@@ -6,6 +6,12 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Family copies dress rehearsal (PR 10, mission 95)**, about 45 minutes on
+  your laptop and phone, before inviting any family: follow
+  `docs/new-family-copy.md` to make a throwaway "Rehearsal family" copy, tick
+  its "Dress rehearsal" list, then retire it. First check your Vercel plan
+  (the runbook's "Checked before the first family", item 1) and that your
+  feedback inbox key and Google client secret are in your password manager.
 - **Install help (family copies PR 7, mission 94)**, about 2 minutes, on your
   iPhone and iPad. Settings: a new "Install on your phone" row under "Open
   Marshee on". Tap it: three steps for Safari, with an iPhone / iPad switch
@@ -473,15 +479,11 @@ it is done. The pre-cleanup text is in
   Giving a kid a password is a separate decision.
 
 **Open, not scheduled:**
-- **Feedback forwarding setup notes (mission 90, family copies PR 9)**, for
-  the runbook (PR 10). In each relative's Vercel project, Production only:
-  `FAMILY_NAME` written in full ("Smith family", not "Smith"; the inbox
-  prints it as is), `FEEDBACK_FORWARD_URL` (your copy's address plus
-  `/api/feedback-inbox`) and `FEEDBACK_FORWARD_KEY`. In your own project,
-  Production only: `FEEDBACK_INBOX_KEY`, the same secret. If forwarding
-  fails (your copy down, or the 10 per family / 30 total per hour cap), the
-  family still sees "Sent" and keeps their own copy; you just don't get it.
-  Wording to decide some day: the inbox subtitle "What the family sent from
+- **Feedback forwarding (mission 90, family copies PR 9).** Setup steps are
+  in `docs/new-family-copy.md` (mission 95). If forwarding fails (your copy
+  down, or the 10 per family / 30 total per hour cap), the family still sees
+  "Sent" and keeps their own copy; you just don't get it. Wording to decide
+  some day: the inbox subtitle "What the family sent from
   Send feedback." now also covers relatives' reports. A family name saved in
   `HouseholdSettings` wins over `FAMILY_NAME`; when the setup wizard (PR 6)
   saves one, decide whether the inbox adds "family" after it.

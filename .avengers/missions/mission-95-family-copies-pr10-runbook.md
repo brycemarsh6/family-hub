@@ -1,0 +1,75 @@
+# Mission 95: family copies PR 10, the runbook
+
+**Status:** BUILDING (Fury drafting the runbook).
+**Branch:** `claude/family-copies-pr10-runbook`, cut from `origin/main` at dc549a5 (PR 7 merged).
+**Plan:** `.avengers/plans/family-copies-v1.md`, section "PR 10", "To check before the first family", "Verification".
+
+## Team
+
+Stark + Vision as always, plus Captain (a new doc file and a mission file). Banner left out:
+Fury read the code inline (the runbook is mostly env var names, and they are a few greps).
+Strange left out: nothing a family sees changes. Stark left out on purpose: a docs-only
+mission where the writing is the work, so Fury writes it and Vision checks every name and
+step against the code (the doctrine's "don't ceremonialize trivial edits"; recorded here so
+the gates know no Stark report exists).
+
+## Done means
+
+- `docs/new-family-copy.md` exists: numbered, plain-English steps Bryce can follow in about
+  15 minutes without Claude, covering Neon, Vercel (production only, every setting), Blob,
+  domain and DNS, Google redirect and consent mode, deploy and checks, the database safety
+  check, the setup link and deleting `SETUP_CODE`, pricing and switching AI by hand, undoing
+  or retiring a copy, and a dress rehearsal checklist with the attack checks.
+- Every setting name in it matches what the code reads (Vision greps each one).
+- The plan's "To check before the first family" items are answered with cited sources, or
+  marked as Bryce's decision.
+- The Google section matches what PR 8 actually shipped (PR 8 merged first).
+- Gauntlet green (docs only, so the code checks must simply stay green), Vision and Captain PASS.
+
+## Out of scope
+
+- Any app code. If a real gap turns up, ask Bryce first.
+- Running the dress rehearsal itself (Bryce does that from the runbook after this merges).
+
+## Danger register
+
+- Never read, print or paste any secret value. Vercel env vars are listed by **name only**
+  (no decrypt). No connection string ever goes in chat, git or the runbook.
+- No changes to Bryce's Vercel project, Neon, Google Cloud or DNS. Research is read-only.
+- No `db:seed` / `db:reset`. No database writes at all.
+- Stage by explicit path. Never push to `main`.
+
+## Gauntlet
+
+- `npx tsc --noEmit`, `npx eslint .`, `npm test`, the direct `TZ=UTC` line from AGENTS.md
+  (docs only, so these prove nothing broke), and the Gauntlet check on the PR.
+
+## Facts gathered (Fury, 2026-11-26)
+
+- Settings the code reads (grep of `process.env` in `src/` and `prisma/`): `DATABASE_URL`,
+  `SESSION_SECRET`, `CRON_SECRET`, `TOKEN_ENCRYPTION_KEY` (must be **standard base64 of
+  exactly 32 bytes**, `src/lib/tokenCryptoCore.ts` `parseKey`; a hex string fails),
+  `NEXT_PUBLIC_HOUSEHOLD_TIME_ZONE`, `MARSHEE_OWNER_COPY`, `SETUP_CODE`, `AI_ALLOWANCE_CENTS`,
+  `STRIPE_PAYMENT_LINK_URL` (https only), `FAMILY_NAME`, `FEEDBACK_FORWARD_URL`,
+  `FEEDBACK_FORWARD_KEY` (32+ characters, `KEY_MIN_LENGTH`), `FEEDBACK_INBOX_KEY` (owner only),
+  `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`. Read by SDKs, not by name in `src/`:
+  `ANTHROPIC_API_KEY`, `BLOB_STORE_ID` (+ OIDC). Owner only, never on a relative's copy:
+  `WINNIE_WEBHOOK_URL`, `WINNIE_WEBHOOK_KEY`, `VOICE_API_TOKEN`, `ALEXA_SKILL_ID`,
+  `ASSISTANT_API_TOKEN_HASH`, `ASSISTANT_OWNER_USER_ID`.
+- Bryce's Vercel project `family-hub` (team "Marsh Team") lives at
+  `marshee.themarshandco.com`. The domain is **themarshandco.com** (DNS at Cloudflare), not
+  the plan's example `marshandco.com`. `FEEDBACK_INBOX_KEY` is already set there (Production).
+- Connecting a Blob store added `BLOB_STORE_ID` and `BLOB_WEBHOOK_PUBLIC_KEY` per environment
+  automatically (seen on Bryce's project).
+- Empty sign-in page words: `RECOVERY_WORDS.emptyLogin` in `src/lib/setupVocabulary.ts`.
+- Google redirect path: `GOOGLE_CALLBACK_PATH = "/api/google/callback"`
+  (`src/lib/google/redirectUri.ts`). Scopes: `calendar.calendarlist.readonly`,
+  `calendar.events.owned`, `openid`, `email`. Bryce's Google app is "In production",
+  unverified (`.avengers/plans/calendar-sync-v1.md`).
+- `vercel.json` crons (briefing twice, calendar pull once) run on every copy; the briefing
+  returns early off the owner copy.
+
+## Progress log
+
+- 2026-11-26 Fury: branch renamed, mission 95 taken (shared notes), facts above gathered,
+  research subagent dispatched for Vercel / Google / Neon / Anthropic / Stripe limits.

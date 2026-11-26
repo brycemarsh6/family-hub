@@ -1,7 +1,7 @@
 # Family copies: household settings, setup and the checklist
 
 Moved out of STRUCTURE.md in mission 94 (family copies PR 7) so the main file stays short.
-Plan: `.avengers/plans/family-copies-v1.md`.
+Plan: `.avengers/plans/family-copies-v1.md`. Making a copy (for Bryce): `docs/new-family-copy.md`.
 
 ## Household settings and the store list (PR 4; PRs 6 and 7 add readers)
 
