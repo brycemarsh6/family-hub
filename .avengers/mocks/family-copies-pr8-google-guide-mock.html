@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Google link guide mock (PR 8)</title>
+<style>
+:root{--bg:#f6f0e8;--fg:#4e5256;--muted:#6f6a60;--line:#e2d9c9;--surface:#fff;--surface2:#ede6d9;--accent:#5a6b4f;--accent-fg:#f6f0e8;--accent-soft:#e4e9dc;--warn:#8a6410;--warn-soft:#faebc3}
+*{box-sizing:border-box}
+body{margin:0;background:#ddd6ca;color:var(--fg);font:15px -apple-system,system-ui,sans-serif}
+.wrap{max-width:1500px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:0 0 4px}
+h2.q{font-size:17px;margin:28px 0 6px;color:#2e3236}
+p.note{margin:0 0 12px;font-size:14px;line-height:1.5;max-width:760px}
+.rec{background:#fff;border-left:4px solid var(--accent);padding:8px 12px;margin:0 0 12px;font-size:14px;max-width:760px;line-height:1.5}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.frame h3{font-size:14px;margin:0 0 6px;max-width:330px}
+.dev{width:330px;height:700px;background:var(--bg);border:6px solid #222;border-radius:28px;overflow:hidden;position:relative}
+.top{height:52px;display:flex;align-items:center;gap:10px;padding:0 12px;font-weight:700;font-size:20px}
+.page{padding:0 14px}
+.back{color:var(--accent);font-size:14px;font-weight:600;margin:2px 0 6px}
+.ttl{font-size:24px;font-weight:800;margin:0 0 14px}
+.empty{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px 14px;text-align:center}
+.empty b{display:block;margin-bottom:4px}
+.muted{color:var(--muted);font-size:14px;line-height:1.45}
+.btn{min-height:48px;padding:0 16px;border-radius:12px;background:var(--accent);color:var(--accent-fg);font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px;border:0;font-size:16px;width:100%}
+.btn.ghost{background:var(--surface2);color:var(--fg)}
+.link{min-height:44px;display:flex;align-items:center;justify-content:center;color:var(--accent);font-weight:600;font-size:15px}
+.sheetwrap{width:330px;height:700px;border:6px solid #222;border-radius:28px;overflow:hidden;position:relative;background:#0007;display:flex;align-items:flex-end}
+.sheet{background:var(--surface);width:100%;border-radius:20px 20px 0 0;padding:12px 16px 18px}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:0 auto 10px}
+.sh{font-size:19px;font-weight:800;margin:0 0 6px}
+.dots{display:flex;gap:6px;margin:0 0 10px;align-items:center;font-size:13px;color:var(--muted);font-weight:600}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line)}
+.dots i.on{background:var(--accent)}
+.body{font-size:15px;line-height:1.45;margin:0 0 10px}
+.navrow{display:flex;gap:10px;margin-top:12px}
+.navrow .btn{flex:1}
+/* drawn Google screen: plain, grey, no logo */
+.g{border:1px solid #cfcfcf;border-radius:12px;background:#fafafa;padding:12px;font-family:Arial,Helvetica,sans-serif;color:#333;font-size:12.5px;position:relative}
+.g .gh{font-size:11px;color:#888;letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.g .big{font-size:15px;font-weight:700;margin-bottom:6px}
+.g .acct{display:flex;align-items:center;gap:8px;padding:7px 6px;border-top:1px solid #e5e5e5}
+.g .av{width:26px;height:26px;border-radius:50%;background:#b9c3cc;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:12px}
+.g .gbtn{display:inline-block;background:#3a6fd8;color:#fff;border-radius:16px;padding:6px 12px;font-weight:700;font-size:12px}
+.g .glink{color:#3a6fd8;font-weight:700}
+.g .cb{display:flex;gap:8px;align-items:flex-start;padding:5px 0}
+.g .box{width:15px;height:15px;border-radius:3px;background:#3a6fd8;color:#fff;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;margin-top:1px}
+.ring{outline:3px solid #d9822b;outline-offset:2px;border-radius:8px}
+.tap{position:absolute;background:#d9822b;color:#fff;font-weight:800;font-size:11px;border-radius:10px;padding:2px 7px;font-family:-apple-system,system-ui,sans-serif}
+.dir{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:10px 2px;min-height:48px}
+.dir span{color:var(--muted);font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:6px 12px}
+</style></head><body><div class="wrap">
+
+<h1>Google link guide: mock for Bryce (family copies PR 8)</h1>
+<p class="note">A relative taps <b>Link a Google account</b> on Settings, Synced calendars. Before Marshee sends them to Google, a sheet walks them through the three Google screens and what happens after. The Google screens are drawn, simplified pictures (no logo, no real account). The orange rings and "Tap" tags show what to press. Every word in the sheets is a draft for you to change.</p>
+
+<h2 class="q">The page, and the sheet's opening screen</h2>
+<div class="row">
+ <div class="frame"><h3>A. Synced calendars, nothing linked yet</h3>
+  <div class="dev"><div class="top">☰</div><div class="page">
+   <div class="back">‹ Settings</div>
+   <div class="ttl">Synced calendars</div>
+   <div class="empty"><b>No calendars linked yet</b><span class="muted">Link a Google account to bring its calendars in.</span></div>
+   <div style="height:16px"></div>
+   <button class="btn">Link a Google account</button>
+   <div class="link">How linking works</div>
+   <p class="muted">You can only change or unlink accounts you linked.</p>
+   <p class="muted" style="margin-top:14px"><i>Change: the grey "Google may say it hasn't verified this app..." line goes away. "How linking works" replaces it and opens the same guide any time.</i></p>
+  </div></div></div>
+
+ <div class="frame"><h3>B. Sheet, start</h3>
+  <div class="sheetwrap"><div class="sheet"><div class="grab"></div>
+   <div class="sh">Linking Google, step by step</div>
+   <p class="body">Google will show you three screens. One of them looks like a warning. That's expected, and this guide shows you what to tap.</p>
+   <p class="body muted">It takes about a minute.</p>
+   <div class="navrow" style="flex-direction:column">
+    <button class="btn">Show me how</button>
+    <button class="btn ghost">I've done this, go to Google</button>
+   </div>
+  </div></div></div>
+</div>
+
+<h2 class="q">The four steps (Back and Next at the bottom of each)</h2>
+<div class="row">
+ <div class="frame"><h3>Step 1. Pick your account</h3>
+  <div class="sheetwrap"><div class="sheet"><div class="grab"></div>
+   <div class="dots"><i class="on"></i><i></i><i></i><i></i>&nbsp;Step 1 of 4</div>
+   <div class="sh">Pick your Google account</div>
+   <p class="body">Choose the account whose calendar you use every day, usually the one on your phone. A personal Gmail works best: some work accounts block apps like this.</p>
+   <div class="g"><div class="gh">Google</div><div class="big">Choose an account</div>
+    <div class="acct ring"><div class="av">J</div><div>Jane Smith<br><span style="color:#777">jane@example.com</span></div></div>
+    <div class="acct"><div class="av" style="background:#c9b7a6">W</div><div>Jane (work)<br><span style="color:#777">jane@work.example</span></div></div>
+    <div class="acct" style="color:#777">Use another account</div>
+    <span class="tap" style="right:10px;top:44px">Tap</span>
+   </div>
+   <div class="navrow"><button class="btn ghost">Back</button><button class="btn">Next</button></div>
+  </div></div></div>
+
+ <div class="frame"><h3>Step 2. The warning</h3>
+  <div class="sheetwrap"><div class="sheet"><div class="grab"></div>
+   <div class="dots"><i class="on"></i><i class="on"></i><i></i><i></i>&nbsp;Step 2 of 4</div>
+   <div class="sh">Google says it hasn't checked Marshee</div>
+   <p class="body">That's expected. Marshee is your family's private app, not one in an app store, so Google has never reviewed it. "Unsafe" is the word Google uses for any app it hasn't reviewed. Your calendar only goes to your family's Marshee.</p>
+   <p class="body"><b>Tap Advanced</b>, then <b>Go to smithfamily.com (unsafe)</b>.</p>
+   <div class="g"><div class="gh">Google</div><div class="big">Google hasn't verified this app</div>
+    <div style="margin-bottom:8px;color:#555">The app is asking for access to your Google Account...</div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><span class="glink ring" style="padding:2px 4px">Advanced</span><span class="gbtn">Back to safety</span></div>
+    <div style="margin-top:8px;border-top:1px solid #e5e5e5;padding-top:6px"><span class="glink ring" style="padding:2px 4px">Go to smithfamily.com (unsafe)</span></div>
+    <span class="tap" style="left:96px;top:78px">1</span><span class="tap" style="right:14px;bottom:10px">2</span>
+   </div>
+   <div class="navrow"><button class="btn ghost">Back</button><button class="btn">Next</button></div>
+  </div></div></div>
+
+ <div class="frame"><h3>Step 3. The boxes</h3>
+  <div class="sheetwrap"><div class="sheet"><div class="grab"></div>
+   <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i></i>&nbsp;Step 3 of 4</div>
+   <div class="sh">Tick every box</div>
+   <p class="body">Google asks what Marshee may see. Make sure every box is ticked, then tap <b>Continue</b>. If a box is empty, Marshee can't see your calendars.</p>
+   <div class="g"><div class="gh">Google</div><div class="big">smithfamily.com wants access to your Google Account</div>
+    <div class="cb"><span class="box">✓</span><span>See the list of your calendars</span></div>
+    <div class="cb"><span class="box">✓</span><span>See, add, change and delete events on calendars you own</span></div>
+    <div style="text-align:right;margin-top:6px"><span class="gbtn ring">Continue</span></div>
+    <span class="tap" style="left:12px;bottom:10px">Tap Continue</span>
+   </div>
+   <div class="navrow"><button class="btn ghost">Back</button><button class="btn">Next</button></div>
+  </div></div></div>
+
+ <div class="frame"><h3>Step 4. Back in Marshee</h3>
+  <div class="sheetwrap"><div class="sheet"><div class="grab"></div>
+   <div class="dots"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i>&nbsp;Step 4 of 4</div>
+   <div class="sh">Choose how each calendar syncs</div>
+   <p class="body">Google sends you back here. Every calendar starts as Not synced. Tap one and pick <b>Both ways</b> to see its events in Marshee, or <b>Marshee to Google only</b>.</p>
+   <div class="card">
+    <div style="font-weight:700;padding:6px 2px">jane@example.com</div>
+    <div class="dir"><b>Jane</b><span>Not synced ›</span></div>
+    <div class="dir"><b>Family</b><span>Not synced ›</span></div>
+   </div>
+   <div class="navrow"><button class="btn ghost">Back</button><button class="btn">Go to Google</button></div>
+  </div></div></div>
+</div>
+
+<h2 class="q">On a wide screen (iPad)</h2>
+<p class="note">The same sheet shows as a centred box, as every Marshee sheet does. Nothing else changes.</p>
+
+</div></body></html>
