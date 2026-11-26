@@ -1,6 +1,6 @@
 # Mission 95: family copies PR 10, the runbook
 
-**Status:** BUILDING (Fury drafting the runbook).
+**Status:** AT-THE-GATES (Captain PASS; Vision pass 2 pending; waiting on PR 8 for the Google wording).
 **Branch:** `claude/family-copies-pr10-runbook`, cut from `origin/main` at dc549a5 (PR 7 merged).
 **Plan:** `.avengers/plans/family-copies-v1.md`, section "PR 10", "To check before the first family", "Verification".
 
@@ -73,3 +73,23 @@ the gates know no Stark report exists).
 
 - 2026-11-26 Fury: branch renamed, mission 95 taken (shared notes), facts above gathered,
   research subagent dispatched for Vercel / Google / Neon / Anthropic / Stripe limits.
+- 2026-11-26 Fury: research subagent back (Vercel terms, Hobby/Pro, cron, Blob, Ignored
+  Build Step, Google testing mode and the 100-user cap, Neon free plan and direct URL,
+  Anthropic workspace spend limits, Stripe links); answers and sources are in the runbook's
+  "Checked before the first family". Biggest find: Hobby's allowance is per plan, so every
+  copy shares one pot with Bryce's copy, and going over pauses for 30 days.
+- 2026-11-26 Captain pass 1: **PASS**, notes only. Taken: no hard-coded settings count;
+  a `docs/` row in STRUCTURE.md's layout map; a rule in `docs/structure/family-copies.md`
+  that a new `process.env` read or owner-only setting updates the runbook's tables in the
+  same PR. Left: naming the vocabulary file beside each quoted sentence (the rehearsal
+  already says to fix the page when words differ).
+- 2026-11-26 Vision pass 1: **BLOCKED**, 3 blockers. (1) `/api/voice` in a browser is a
+  405 on both copies, so the check proved nothing: now a `curl -X POST` that must print 404
+  (owner copy prints 401). (2) The Google walkthrough doesn't exist until PR 8 merges: held,
+  section 5 step 6 and rehearsal check 19 are rewritten after PR 8 merges. (3) One import
+  can leave the usage bar at 0% (whole percents of $3): now "three or four more imports".
+  Notes taken: `FAMILY_NAME` is only a fallback once setup saves a name; reload (not
+  re-open) for the rate limit; Upgrade shows for admins only; a Blob photo check added to
+  the rehearsal; only send the themarshandco.com address (Google redirect is built from the
+  browser's host); new recovery code shows before sign-in. Gauntlet green (tsc, eslint,
+  Denver 2433, UTC 2423), recordcheck 0 hard failures.

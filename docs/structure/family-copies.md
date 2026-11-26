@@ -48,3 +48,9 @@ or validating against `STORES` anywhere else is a BLOCKER. A store rename
 - **Install help** is one component, `src/components/InstallHelp.tsx`, used by welcome step 2
   and `/settings/install`. Its device default is a browser-only read through
   `useSyncExternalStore` (server snapshot: iPhone).
+
+## The runbook's settings list (mission 95)
+
+`docs/new-family-copy.md` section 2 is the full list of settings a relative's copy needs, and
+of the owner-only ones it must never have. A PR that adds or retires a `process.env` read, or
+adds an owner-only setting, updates those tables in the same PR.

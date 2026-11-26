@@ -164,7 +164,7 @@ family's):
 | Key | Value |
 |---|---|
 | `NEXT_PUBLIC_HOUSEHOLD_TIME_ZONE` | The time zone from section 0, for example `America/Los_Angeles`. A typo makes the build fail on purpose, so you'll know. |
-| `FAMILY_NAME` | The family name in full, for example `Smith family`. Shown beside their feedback in your inbox. |
+| `FAMILY_NAME` | The family name in full, for example `Smith family`. Shown beside their feedback in your inbox only until they finish setup; after that, the name they type in the setup wizard is used instead. |
 | `AI_ALLOWANCE_CENTS` | `300` ($3 of AI a month) if AI is on. Leave it out (or `0`) to start with AI locked. See section 9. |
 | `STRIPE_PAYMENT_LINK_URL` | **Required.** Your $5 a month Stripe payment link (starts with `https://`). Without it an admin whose AI is locked or used up has no next step. |
 
@@ -191,8 +191,9 @@ one by mistake would switch on your features (or switch off their setup):
 - `FAMILY_PASSWORD` (an old setting nothing reads any more)
 
 13. When all of them are in, scroll the list once and compare it to the
-    tables: 14 settings, each marked **Production**. (`BLOB_STORE_ID` joins
-    them in section 3.)
+    tables: every row of the three tables is there (one fewer if you left
+    out `AI_ALLOWANCE_CENTS`), each marked **Production**. (`BLOB_STORE_ID`
+    joins them in section 3.)
 
 ### The family's Anthropic key
 
@@ -359,13 +360,16 @@ part 1 (the ledger) and part 3 exist. Prepare one family at a time.
    the same message (section 9).
 4. Tell them the link is only for them, once. Whoever uses it first becomes
    the admin.
-5. **After they've finished setup** (they tell you, or the sign-in page now
+5. Only ever send the `themarshandco.com` address, never the
+   `….vercel.app` one Vercel also shows. Google Calendar linking works only
+   from the address registered in section 5.
+6. **After they've finished setup** (they tell you, or the sign-in page now
    lists their name): in Vercel, **Settings**, **Environment Variables**,
    find `SETUP_CODE`, click **⋯**, **Remove**, confirm. Then redeploy.
    Setup already closed itself the moment their first account existed;
    removing the code is a second lock.
-6. Delete the setup code from the copy ledger too.
-7. Check: open the setup link again. It should show a "page not found"
+7. Delete the setup code from the copy ledger too.
+8. Check: open the setup link again. It should show a "page not found"
    screen.
 
 ---
@@ -392,8 +396,8 @@ Production only, Save, redeploy. Their Settings page shows a usage bar in
 percent, and it resets on the 1st of each month.
 
 **Switch AI off by hand:** edit `AI_ALLOWANCE_CENTS` to `0` (or remove it),
-Save, redeploy. AI features then show "locked" with an Upgrade button that
-opens the Stripe link.
+Save, redeploy. AI features then show "locked". Admins see an Upgrade
+button that opens the Stripe link; everyone else is told to ask an admin.
 
 **Keep an eye on cost:** each family's spend shows under its own workspace
 in the Anthropic console (**Usage** or **Cost**, filtered to
@@ -455,7 +459,7 @@ whole plan end to end, including the attacks. About 45 minutes.
 **Make the copy.** Follow sections 0 to 7 with the name **Rehearsal family**,
 short name `rehearsal`, address `rehearsal.themarshandco.com`, time zone
 `America/New_York` (a zone different from yours, so a wrong date stands
-out), and `AI_ALLOWANCE_CENTS` **left out** (AI locked, for check 13).
+out), and `AI_ALLOWANCE_CENTS` **left out** (AI locked, for check 14).
 
 Tick each one off:
 
@@ -463,12 +467,22 @@ Tick each one off:
 
 1. Open `https://rehearsal.themarshandco.com/setup#wrong-code`. It must say
    **"This setup link doesn't work"**.
-2. Open that wrong link a few more times. It soon says **"Too many tries.
+2. Pull down to reload that page five more times (opening the same link
+   again in the same tab doesn't count). It then says **"Too many tries.
    Wait about 15 minutes, then open your link again."**
 3. Open `https://marshee.themarshandco.com/setup` (your own copy, with or
    without a code). It must be a "page not found" screen.
-4. On the rehearsal copy, open `/api/voice` in the browser. It must be
-   "page not found" too (voice belongs to your copy only).
+4. Voice belongs to your copy only. In Terminal, run:
+
+   ```bash
+   curl -s -o /dev/null -w "%{http_code}\n" -X POST https://rehearsal.themarshandco.com/api/voice
+   ```
+
+   It must print `404`. The same command with `marshee.themarshandco.com`
+   prints `401` (the door exists on yours, it just wants a password), which
+   proves the `404` comes from the rehearsal copy not being yours. (Opening
+   `/api/voice` in Safari doesn't work as a check: it shows the same error
+   page on both copies.)
 
 **Setup and first steps:**
 
@@ -479,7 +493,7 @@ Tick each one off:
    **Add to Home Screen** help.
 7. **Setup after a person exists:** open the real setup link again. It must
    be "page not found", even though `SETUP_CODE` is still set.
-8. Remove `SETUP_CODE` and redeploy (section 8, step 5). The link stays
+8. Remove `SETUP_CODE` and redeploy (section 8, step 6). The link stays
    "page not found".
 9. The dashboard shows the **Finish setting up** card. Do each row (add a
    person, save Stores, add a pantry item, make the Tablet login, link
@@ -490,53 +504,61 @@ Tick each one off:
 11. **Time zone:** add a calendar event for 9 AM tomorrow and check it shows
     9 AM, and that "today" is New York's today.
 12. **Recovery code:** sign out, tap **Forgot password?**, enter the code and
-    a new password. Signing in with the new password works, and you're shown
-    a new recovery code.
+    a new password. It shows you a new recovery code (save it), and then
+    signing in with the new password works.
+
+**Photos:**
+
+13. At `/settings/slideshow` on the rehearsal copy, add one photo. It
+    appears in the list (this proves the Blob store from section 3 is
+    connected).
 
 **AI:**
 
-13. With AI locked, try a recipe import (paste text). You see the locked
+14. With AI locked, try a recipe import (paste text). You see the locked
     notice and an **Upgrade** button, and Upgrade opens your Stripe link.
-14. Switch AI on (`AI_ALLOWANCE_CENTS=300`, redeploy). The same import now
-    works, and Settings shows the usage bar above 0%.
+15. Switch AI on (`AI_ALLOWANCE_CENTS=300`, redeploy). The same import now
+    works, and Settings shows the AI usage bar. One import costs about 2
+    cents, under 1% of $3, so the bar can still say 0%. Do three or four
+    more imports (or one photo import) and it should reach at least 1%.
 
 **Feedback reaches you:**
 
-15. On the rehearsal copy, **Send feedback** with "Share screenshot with
+16. On the rehearsal copy, **Send feedback** with "Share screenshot with
     Bryce" left off. In your own copy, `/settings/feedback` shows it, labeled
     **Rehearsal family**, with no screenshot.
-16. Send another with the switch on. Yours shows the screenshot.
+17. Send another with the switch on. Yours shows the screenshot.
 
 **Link import can't reach inside the server:**
 
-17. On the rehearsal copy, import a recipe from the link
+18. On the rehearsal copy, import a recipe from the link
     `http://169.254.169.254/latest/meta-data/`. It must refuse with
     **"That link points somewhere Marshee can't open. Try a regular recipe
     website."** Try `http://localhost:3000/` too: same answer.
 
 **Google Calendar:**
 
-18. Link a Google account on the rehearsal copy from `/settings/calendars`:
+19. Link a Google account on the rehearsal copy from `/settings/calendars`:
     the walkthrough, the "hasn't verified this app" screen, **Advanced**,
     **Go to …**, then the calendars appear. Make an event in Marshee synced
     to Google and check it appears in Google.
 
 **Your own copy is untouched:**
 
-19. Open your own Marshee. Your family, pantry and calendar are all there,
+20. Open your own Marshee. Your family, pantry and calendar are all there,
     the Settings page still has Winnie, and nothing from the rehearsal
     appears anywhere except the two feedback reports.
 
 **A bad setting fails safely:**
 
-20. Change the rehearsal copy's `NEXT_PUBLIC_HOUSEHOLD_TIME_ZONE` to
+21. Change the rehearsal copy's `NEXT_PUBLIC_HOUSEHOLD_TIME_ZONE` to
     `America/Nowhere` and redeploy. The build fails with a message naming the
     time zone, and the rehearsal copy keeps working on the old version. Put
     it back to `America/New_York`.
 
 **Retire it:**
 
-21. Retire the rehearsal copy with section 10 ("Undo a copy you were still
+22. Retire the rehearsal copy with section 10 ("Undo a copy you were still
     preparing" is fine). That rehearses the clean-up too. Unlink its Google
     account first.
 
