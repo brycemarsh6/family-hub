@@ -5,6 +5,7 @@ import {
   GUIDE_WORDS,
   guideAddress,
   guidePictureWords,
+  guideStepOf,
   guideStepWords,
   shouldAutoOpenGuide,
 } from "./googleLinkGuide";
@@ -42,6 +43,8 @@ describe("guide words", () => {
   it("has four steps that name the address", () => {
     const steps = guideStepWords("smithfamily.com");
     assert.equal(steps.length, GUIDE_STEP_COUNT);
+    assert.equal(guideStepOf(0), "Step 1 of 4");
+    assert.equal(guideStepOf(3), "Step 4 of 4");
     assert.equal(steps[1].action, "Tap Advanced, then Go to smithfamily.com (unsafe).");
     assert.equal(guidePictureWords("smithfamily.com").wantsAccess, "smithfamily.com wants access to your Google Account");
   });
@@ -50,6 +53,7 @@ describe("guide words", () => {
       ...Object.values(GUIDE_WORDS),
       ...guideStepWords("example.com").flatMap((step) => [step.title, step.body, step.action ?? ""]),
       ...Object.values(guidePictureWords("example.com")),
+      guideStepOf(0),
     ];
     for (const text of all) assert.equal(/[\u2013\u2014]/.test(text), false, text);
   });

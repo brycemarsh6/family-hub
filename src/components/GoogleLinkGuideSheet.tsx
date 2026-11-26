@@ -3,7 +3,7 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { GoogleLinkGuidePicture } from "@/components/GoogleLinkGuidePictures";
-import { GUIDE_STEP_COUNT, GUIDE_WORDS, guideStepWords } from "@/lib/googleLinkGuide";
+import { GUIDE_STEP_COUNT, GUIDE_WORDS, guideStepOf, guideStepWords } from "@/lib/googleLinkGuide";
 
 const PRIMARY = "min-h-12 w-full rounded-xl bg-accent px-4 text-base font-semibold text-accent-fg transition-opacity active:opacity-80 disabled:opacity-50";
 const GREY = "min-h-12 w-full rounded-xl bg-surface-2 px-4 text-base font-semibold text-fg transition-opacity active:opacity-80 disabled:opacity-50";
@@ -64,7 +64,7 @@ export function GoogleLinkGuideSheet({
             {steps.map((_, index) => (
               <span key={index} aria-hidden="true" className={`h-2 w-2 rounded-full ${index <= step ? "bg-accent" : "bg-line"}`} />
             ))}
-            <span className="ml-1">{`Step ${step + 1} of ${GUIDE_STEP_COUNT}`}</span>
+            <span className="ml-1">{guideStepOf(step)}</span>
           </div>
         )}
         <h2 className="mb-2 text-lg font-bold">{heading}</h2>

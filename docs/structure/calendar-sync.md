@@ -192,3 +192,14 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   2026-11-09, mission-60, on Captain's ruling; Bryce approved. Widened
   2026-11-09, mission-61, on Captain's ruling; for Bryce to review.) (Story:
   docs/history/structure-rationale.md, "One link per Google calendar".)
+
+The Google link guide (mission-93, family copies PR 8) is the one carve-out
+from the Synced calendars page's words: `src/lib/googleLinkGuide.ts` (pure,
+no imports) is the only home of the guide sheet's words, including the page's
+"How linking works" button and the "Step N of M" line, of `guideAddress` (the
+only turning of a Host header into the name the guide shows; it never builds
+an origin or a redirect URI, which stay `redirectUri.ts`'s) and of
+`shouldAutoOpenGuide`. `GoogleLinkGuideSheet.tsx` and
+`GoogleLinkGuidePictures.tsx` hold no words of their own. A guide word in
+`calendarSyncVocabulary.ts` or in a component is a BLOCKER. (Added
+2026-11-26, mission-93, on Captain's ruling.)

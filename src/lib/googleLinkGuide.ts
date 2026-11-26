@@ -21,6 +21,11 @@ export const GUIDE_WORDS = {
 } as const;
 
 /** `action`, when present, is the bold "what to tap" line under the body (the mock's step 2). */
+/** "Step 1 of 4" for the zero-based step index. */
+export function guideStepOf(step: number): string {
+  return `Step ${step + 1} of ${GUIDE_STEP_COUNT}`;
+}
+
 export type GuideStepWords = { title: string; body: string; action?: string };
 
 export function guideStepWords(address: string): GuideStepWords[] {
