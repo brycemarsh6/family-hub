@@ -5,8 +5,8 @@ Plan: `.avengers/plans/family-copies-v1.md` ("PR 8").
 
 ## Status
 
-**Waiting on Bryce's sign-off of the mock** (`.avengers/mocks/family-copies-pr8-google-guide-mock.html`).
-Nothing visible is built yet.
+Mock signed off by Bryce 2026-11-26 ("Yes to all", relayed by the planning
+chat). Building C1.
 
 ## Done means
 
@@ -39,9 +39,37 @@ Stark + Vision; Strange (visible change); Captain (a new component file).
    (recommended).
 4. The "Go to ___ (unsafe)" name: each copy's own web address (recommended).
 
+## Bryce's answers (2026-11-26, "Yes to all")
+
+All four as recommended: wording as drafted in the mock; a sheet opened by
+"Link a Google account"; it opens on its own until this person has linked an
+account of their own, then the button goes straight to Google, with a "How
+linking works" button always there in place of the old grey unverified hint;
+step 2 names this copy's own web address.
+
 ## Contracts
 
-(Written after sign-off.)
+### C1. The guide sheet
+
+- **Objective:** build the signed-off guide sheet and wire it into the Synced
+  calendars page, with no change to how linking itself works.
+- **May touch:** new `src/lib/googleLinkGuide.ts` (words + pure helpers),
+  new `src/lib/googleLinkGuide.test.ts`, new
+  `src/components/GoogleLinkGuideSheet.tsx`, new
+  `src/components/GoogleLinkGuidePictures.tsx`,
+  `src/components/SyncedCalendarsList.tsx`,
+  `src/app/(app)/settings/calendars/page.tsx`,
+  `src/lib/calendarSyncVocabulary.ts` (only to remove `unverifiedHint` if
+  nothing else uses it) and its test if it names that key.
+- **Must not touch:** `src/lib/google/**`, `src/app/api/google/**`,
+  `src/app/actions/linkedCalendars.ts`, any sync code, `prisma/**`,
+  `package.json`.
+- **Verification:** `npx tsc --noEmit`, `npm run lint`, `npm test`, the
+  direct `TZ=UTC` line from AGENTS.md, `npm run build`.
+- **Evidence:** each command's tail; the test names added.
+- **Done:** words match the mock exactly; sheet follows the house sheet
+  pattern; skip and reopen both work; no file under must-not-touch changed.
+
 
 ## Gate verdicts
 
