@@ -10,8 +10,7 @@ it is done. The pre-cleanup text is in
   your laptop and phone, before inviting any family: follow
   `docs/new-family-copy.md` to make a throwaway "Rehearsal family" copy, tick
   its "Dress rehearsal" list, then retire it. First do the runbook's "Once,
-  before the first family" steps (a fresh feedback key, and your Google
-  client secret saved in your password manager).
+  before the first family" steps (a fresh feedback key).
 - **Install help (family copies PR 7, mission 94)**, about 2 minutes, on your
   iPhone and iPad. Settings: a new "Install on your phone" row under "Open
   Marshee on". Tap it: three steps for Safari, with an iPhone / iPad switch

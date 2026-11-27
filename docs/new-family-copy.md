@@ -51,10 +51,7 @@ Do this once, not per copy.
       **Sensitive**, **Save**. Then redeploy your copy.
    4. Every family copy gets this same key as `FEEDBACK_FORWARD_KEY`
       (section 2, the shared table).
-3. **Google client secret.** Make sure your Google sign-in client ID and
-   client secret are in your password manager. If the secret isn't, follow
-   "If your client ID or secret is missing" in section 5.
-4. Do the **Dress rehearsal** at the end of this page.
+3. Do the **Dress rehearsal** at the end of this page.
 
 ---
 
@@ -200,7 +197,7 @@ family's):
 | Key | Value | Secret? |
 |---|---|---|
 | `GOOGLE_CLIENT_ID` | Your Google sign-in client ID | secret |
-| `GOOGLE_CLIENT_SECRET` | Your Google sign-in client secret | secret |
+| `GOOGLE_CLIENT_SECRET` | Your Google sign-in client secret, pasted from your password manager | secret |
 | `FEEDBACK_FORWARD_URL` | `https://marshee.themarshandco.com/api/feedback-inbox` | no |
 | `FEEDBACK_FORWARD_KEY` | The **same** value as `FEEDBACK_INBOX_KEY` in your own project (at least 32 characters) | secret |
 
@@ -316,12 +313,6 @@ back to addresses on its list, so every new copy's address goes on it.
    Google accounts in total, across every copy, for its whole life. Write
    the number of Google accounts each family links in their ledger note, so
    you can see it coming.
-
-**If your client ID or secret is missing from your password manager:** the
-client ID is shown on the client's page in step 3. Google shows a client
-secret only when it's made, so click **Add secret** on the same page, copy
-the new one into your password manager, and use it for new copies. Your old
-secret keeps working for your own copy and the others.
 
 ---
 

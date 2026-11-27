@@ -101,3 +101,6 @@ the gates know no Stark report exists).
   "If you lost the feedback key" shortened to "If you lose the feedback key later";
   section 9 records the current pricing choice. The Google client secret answer is still
   coming from the planning chat. These edits go to Vision pass 2 with the PR 8 wording.
+- 2026-11-26 Bryce: the Google client secret is saved in his password manager. The
+  runbook's Google secret check and the "missing secret" fallback are removed; the env
+  table says to paste it from the password manager.
