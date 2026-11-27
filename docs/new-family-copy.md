@@ -26,6 +26,38 @@ setup code and checklist: `docs/structure/family-copies.md`.
 
 ---
 
+## Once, before the first family (10 minutes)
+
+Do this once, not per copy.
+
+1. **Vercel plan.** Your team, Marsh Team, is already on **Pro**. Copies
+   need Pro: Hobby forbids charging anyone, and on Hobby every copy shares
+   one monthly allowance with your own. Keep it on Pro.
+2. **A fresh feedback key.** You don't know if your current
+   `FEEDBACK_INBOX_KEY` is saved anywhere, and Vercel won't show it again.
+   No family copy uses it yet, so replace it now:
+   1. In Terminal, run this. It copies a new key to your clipboard and
+      shows nothing:
+
+      ```bash
+      openssl rand -base64 32 | tr -d '\n' | pbcopy
+      ```
+
+   2. Paste it into a new password manager note called **"Marshee
+      feedback key"**. Save.
+   3. Vercel, your own `family-hub` project, **Settings**, **Environment
+      Variables**, find `FEEDBACK_INBOX_KEY`, click **⋯**, **Edit**, paste
+      the key over the old value, keep it **Production** only and
+      **Sensitive**, **Save**. Then redeploy your copy.
+   4. Every family copy gets this same key as `FEEDBACK_FORWARD_KEY`
+      (section 2, the shared table).
+3. **Google client secret.** Make sure your Google sign-in client ID and
+   client secret are in your password manager. If the secret isn't, follow
+   "If your client ID or secret is missing" in section 5.
+4. Do the **Dress rehearsal** at the end of this page.
+
+---
+
 ## 0. Before you start (2 minutes)
 
 1. Decide these five things and write them in a new note in your password
@@ -43,16 +75,11 @@ setup code and checklist: `docs/structure/family-copies.md`.
      `America/Phoenix` (Arizona), `America/Chicago` (Central),
      `America/New_York` (Eastern). This can't be changed safely once the
      family has added anything, because saved dates depend on it.
-   - **AI and price**: see section 9. If you haven't decided, start with
-     "free, AI on" (`AI_ALLOWANCE_CENTS=300`).
-2. Make sure these three shared values are in your password manager
-   already (they are the same for every copy):
-   - Your Google sign-in **client ID** and **client secret** (section 5 says
-     where to find them if they're missing).
-   - Your **feedback inbox key**: the value you saved as
-     `FEEDBACK_INBOX_KEY` in your own Vercel project. Vercel won't show it
-     again. If you didn't keep it, see "If you lost the feedback key" in
-     section 2.
+   - **AI and price**: free with AI on (`AI_ALLOWANCE_CENTS=300`), your
+     current choice. Section 9 has the other options.
+2. Have the three shared values open in your password manager (the same
+   for every copy): your Google sign-in **client ID** and **client secret**,
+   and the **Marshee feedback key** from "Once, before the first family".
 
 ---
 
@@ -212,15 +239,12 @@ Anthropic limit is the one that can't be passed.
     `marshee-smiths`. Click the copy button and paste it straight into
     Vercel as `ANTHROPIC_API_KEY`. Anthropic shows it only once.
 
-### If you lost the feedback key
+### If you lose the feedback key later
 
-Vercel won't show `FEEDBACK_INBOX_KEY` again once it's saved. If it isn't in
-your password manager, make a new one (`openssl rand -hex 32 …`), save it in
-your password manager, then put that same value in two places:
-`FEEDBACK_INBOX_KEY` in your own `family-hub` project (Edit, paste, Save,
-then redeploy your copy) and `FEEDBACK_FORWARD_KEY` in **every** relative's
-copy (then redeploy each). Until both sides match, feedback still works for
-the family; you just don't receive it.
+Make a new one the same way as "Once, before the first family", step 2,
+then put it in your own `FEEDBACK_INBOX_KEY` **and** in `FEEDBACK_FORWARD_KEY`
+on **every** relative's copy, redeploying each. Until both sides match,
+feedback still works for the family; you just don't receive it.
 
 ---
 
@@ -403,10 +427,11 @@ button that opens the Stripe link; everyone else is told to ask an admin.
 in the Anthropic console (**Usage** or **Cost**, filtered to
 `marshee-smiths`).
 
-**Before inviting anyone, and before charging anyone,** read "Checked
-before the first family" at the end of this page. Charging means moving
-Vercel to the Pro plan, and even free copies share your account's monthly
-allowance with your own copy.
+**Your choice for now (2026-11-26):** start every family free with AI on
+(`AI_ALLOWANCE_CENTS=300`) and no setup fee. Still make the $5 a month
+Stripe Payment Link once, because every copy needs a
+`STRIPE_PAYMENT_LINK_URL` for its Upgrade button. Charging is fine because
+Marsh Team is on Pro ("Checked before the first family", item 1).
 
 ---
 
@@ -592,8 +617,8 @@ and where it came from:
   plan, not per project). Going over doesn't send a bill: the feature stops
   for everyone until 30 days have passed. On Pro, going over is billed
   instead of stopped.
-- Check which plan **Marsh Team** is on: vercel.com, **Settings**,
-  **Billing**.
+- **Marsh Team is already on Pro** (Bryce, 2026-11-26), so both points are
+  covered. Keep it there while any family copy exists.
 
 **2. Google sign-in in "testing" mode.**
 

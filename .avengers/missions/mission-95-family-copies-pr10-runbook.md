@@ -93,3 +93,11 @@ the gates know no Stark report exists).
   the rehearsal; only send the themarshandco.com address (Google redirect is built from the
   browser's host); new recovery code shows before sign-in. Gauntlet green (tsc, eslint,
   Denver 2433, UTC 2423), recordcheck 0 hard failures.
+- 2026-11-26 Bryce's answers (relayed by the planning chat): Marsh Team is already on
+  Vercel Pro; start free with AI on (300), no setup fee, still make the $5 Stripe link;
+  `<family>.themarshandco.com` approved; unsure whether `FEEDBACK_INBOX_KEY` is saved.
+  Runbook: a new "Once, before the first family" section (Pro note, a fresh feedback key
+  made with the base64 command and set on his own copy, Google secret check, rehearsal);
+  "If you lost the feedback key" shortened to "If you lose the feedback key later";
+  section 9 records the current pricing choice. The Google client secret answer is still
+  coming from the planning chat. These edits go to Vision pass 2 with the PR 8 wording.
