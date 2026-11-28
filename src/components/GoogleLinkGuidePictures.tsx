@@ -1,6 +1,6 @@
 import { Check, ChevronRight } from "lucide-react";
 import type { ReactNode } from "react";
-import { guidePictureWords } from "@/lib/googleLinkGuide";
+import { GUIDE_WORDS, guidePictureWords } from "@/lib/googleLinkGuide";
 
 /**
  * The four simplified, drawn Google screens inside the link guide. Plain and
@@ -13,7 +13,7 @@ const RING = "rounded-lg outline outline-[3px] outline-offset-2 outline-accent";
 function Frame({ children }: { children: ReactNode }) {
   return (
     <div aria-hidden="true" className="relative rounded-xl border border-line bg-surface-2 p-3 text-xs text-fg">
-      <p className="mb-1 text-[0.6875rem] uppercase tracking-wider text-muted">Google</p>
+      <p className="mb-1 text-[0.6875rem] uppercase tracking-wider text-muted">{GUIDE_WORDS.frameLabel}</p>
       {children}
     </div>
   );
