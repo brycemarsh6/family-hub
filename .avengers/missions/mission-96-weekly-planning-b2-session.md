@@ -1,7 +1,7 @@
 # Mission 96: Weekly Planning build 2, the session
 
 **Project:** family-hub (Marshee)
-**Status:** BUILDING (C1a; UI waits on Bryce's mock answer)
+**Status:** BUILDING (C2a, then C2b and C2c side by side)
 **Started:** 2026-11-29 · **Updated:** 2026-11-29
 **Branch:** `claude/weekly-planning-b2-session`
 **Plan:** `.avengers/plans/weekly-planning-v1.md` ("The builds", item 2)
@@ -38,9 +38,22 @@
   amendment on feature eligibility checks, added to the `validatedPeople`
   entry by Fury. Captain checks it in this mission's gate.
 
-- (waiting) Mock `mocks/weekly-planning-build2.html` in the side-session
-  notes folder, sent 2026-11-29 through the planning chat with five
-  questions.
+- 2026-11-29 (relayed by the planning chat, Bryce's words): "Yes, I approve
+  the updated mock. I'm okay keeping the small With Emily on the shared
+  topics. And yeah, I'm okay with Sunday opening on next week. And yeah,
+  work and money showing as small headings. I'm okay with that". The
+  approved mock is version 2 of https://claude.ai/artifact/VvcA6ncoEb45E96azg93gu
+  (first draft: side-session notes `mocks/weekly-planning-build2.html`).
+  Settled: six tappable area sections above the step (fill as topics are
+  recommitted, green with a tick when all are, current one highlighted;
+  tapping opens that area's first topic not yet recommitted); Next goes in
+  order and skips topics already recommitted; a "With Emily" tag on a
+  Together topic, nothing on your own; no privacy sentences; one main page
+  layout; Sunday opens on Next week; Work and Money as small headings in the
+  plan and History; wording as drawn.
+- 2026-11-29 (Bryce, through the planning chat): "Let's take out the things
+  like separate, your notes are private ... screams AI." The privacy
+  sentences are gone.
 
 ## Fury's calls (inside Bryce's decisions)
 
@@ -55,6 +68,18 @@
   key that matches the topic now, and the week is this week or next week
   (history is read only).
 - Note text is capped at 2000 characters per box (the feedback limit).
+- The approved History shows "20 of 22 recommitted", so `WeeklyPlanSession`
+  gets a nullable `topicCount` (how many topics were yours that week),
+  written by the step and Finish saves. A week with no count shows
+  "N recommitted".
+- The mock's "(Your tick only. Emily ticks her own.)" is written without a
+  pronoun: "(Your tick only. Emily ticks separately.)", built from the
+  names, so it works for any person.
+- The mock's save error names Finish; the words name whichever button was
+  tapped ("tap Next again"), and a save from leaving a box says "try again".
+- A viewer on no topics gets "No topics are yours yet." with the Edit topics
+  button (not drawn; tell Bryce).
+- History is past weeks only (`parseHistoryWeek` stops before this Monday).
 - Note, Recommit and step saves do not call `revalidatePath` (the pages are
   `force-dynamic`, the browser holds the state, and a refresh mid-typing
   would fight the boxes). Finish does.
@@ -296,6 +321,201 @@ quoted.
 
 **Done criteria.** All pass; boundary held; every read path filters through
 `canReadNote` and every write through `canWriteNote`.
+
+### C2a — data tweaks and every session word
+
+**Objective:** the data changes the approved mock and Vision's notes need,
+and every word the four screens show, before the screens are built.
+
+**Boundaries:** May touch:
+- `prisma/schema.prisma` (edit: one field on `WeeklyPlanSession`)
+- `prisma/migrations/20261129300000_weekly_plan_session_count/migration.sql` (new)
+- `src/lib/weeklyPlanWeek.ts`, `src/lib/weeklyPlanWeek.test.ts`
+- `src/lib/weeklyPlanSessionRead.ts`, `src/lib/weeklyPlanWrites.ts`,
+  `src/app/actions/weeklyPlan.ts`, `src/lib/weeklyPlanAccess.ts`,
+  `src/lib/weeklyPlanAccess.test.ts`
+- `src/lib/weeklyPlanVocabulary.ts`, `src/lib/weeklyPlanVocabulary.test.ts`
+- `docs/structure/weekly-planning.md`
+
+Must not touch: any page or component, any database.
+
+**Spec.**
+1. `WeeklyPlanSession.topicCount Int?` (doc comment: how many topics were
+   the person's that week, written by step and Finish saves; null on old
+   rows). Hand-written migration: one `ALTER TABLE ... ADD COLUMN`.
+2. `saveWeeklyPlanNote(raw: { topicId, week, review?, plan? })`: only the
+   boxes sent are written (at least one; each a string within the limit).
+   `validateNoteText` becomes the partial check (missing means "not sent").
+   `upsertWeeklyPlanNote` writes only the given fields (a new row gets ""
+   for the other). Tests.
+3. `lastWeek` in the session reader trims before deciding a plan is empty.
+4. `parseHistoryWeek`: strictly before this week's Monday. Test updated.
+5. `saveWeeklyPlanStep` refuses an archived topic.
+6. `saveWeeklyPlanStep` and `finishWeeklyPlanWeek` write `topicCount` (the
+   viewer's step count now, from the same reader the session uses).
+   `loadWeeklyPlanHistory` returns `topicCount: number | null`.
+7. Words, all in `weeklyPlanVocabulary.ts` (functions where a number or a
+   name goes in). Exact text, from the approved mock:
+   - Week switch: "This week", "Next week"; week title from
+     `formatWeekTitle` ("Nov 30 to Dec 6").
+   - Card: "Plan your week"; "{n} topics are yours this week." (one topic:
+     "1 topic is yours this week."); "Start"; "{n} of {m} recommitted";
+     "Continue at {title}"; finished: "This week's plan" or "Next week's
+     plan" (by the switch), "Planned {Sun, Nov 29}. {n} of {m}
+     recommitted." (`formatWeekdayShortDate`), "Go through it again"; none:
+     "No topics are yours yet.". Buttons "History", "Edit topics" (exists).
+   - Step: "{n} of {m} recommitted"; "{Area}: topic {i} of {k}. Tap any area
+     to jump there."; area section labels (short): Spiritual, Health, Work,
+     Growth, Fun, Relationships (financial shows "Work"; the step's heading
+     and the plan's area heading stay "Work & Money"); "Jump to an area"
+     (group label); "With {names}" (others on a Together topic, joined with
+     "and"); "Last week's plan"; "No plan last week."; "Recommitted",
+     "Not recommitted"; "Review: how last week went" with hint "What went
+     well, what didn't"; "Plan to do better" with hint "My plan this week"
+     (Separate) or "Our plan this week" (Together); "Recommit"; "I'm in for
+     this week."; on a Together topic add "(Your tick only. {names}
+     ticks separately.)" (plural "tick separately"); "Back", "Next",
+     "Finish".
+   - Save error: "Couldn't save your notes. Your words are still here.
+     Check your connection and tap {Next|Back|Finish} again." and, for a
+     save from leaving a box, "... Check your connection and try again.";
+     a Recommit failure: "Couldn't save your tick. Check your connection
+     and try again."
+   - Finish: "Week planned"; "You recommitted to {n} of {m} topics.";
+     "Not recommitted yet"; "Open"; "Every topic recommitted."; "See the
+     week's plan".
+   - Plan list: "No plan written."; area headings, then "Work" and "Money"
+     sub-headings for financial topics by `group` (topics with no group
+     under financial sit first, with no sub-heading).
+   - History: "History"; "{n} of {m} recommitted" or, with no count, "{n}
+     recommitted"; "Not finished. " prefix when the week has no finish;
+     "Review: {text}", "Plan: {text}"; empty state "No past weeks yet."
+     with "Weeks show here once you've planned one." (not drawn; tell Bryce).
+   - Test: the short labels cover all six `WEEKLY_PLAN_AREA_ORDER` areas;
+     plural and singular cases.
+8. Structure doc: `topicCount`, partial saves (so two people in different
+   boxes never overwrite each other), History past weeks only.
+
+**Verification.** prisma validate and generate, tsc, `npx eslint .`,
+`npm test`, the TZ=UTC line, the src/lib import check, `wc -l`, `git
+status --short`. No database command.
+
+**Evidence required.** Outputs; the migration SQL; test counts; line
+counts.
+
+**Done criteria.** All pass; boundary held.
+
+### C2b — the session screen (steps and Finish)
+
+**Objective:** `/weekly-planning/session` as approved: area sections, one
+step per topic, Back/Next/Finish that never wait, saves on blur and on
+moving, Finish screen.
+
+**Boundaries:** May touch (new): `src/app/(app)/weekly-planning/session/page.tsx`,
+`src/app/(app)/weekly-planning/session/loading.tsx`, and new components
+named `src/components/WeeklyPlanSession*.tsx`. Read only: everything else.
+
+**Spec.**
+- Page: `force-dynamic`, `requireVerifiedUser()`, redirect "/" unless
+  `canUseWeeklyPlanning`; `today = householdToday(new Date())!`; `week =
+  parseSessionWeek(searchParams.week, today) ?? weekForChoice(today,
+  defaultWeekChoice(today))`; optional `?topic=<id>` opens that step (else
+  `resumeIndex`); `?again=1` opens step 1 (Go through it again). No topics:
+  redirect to `/weekly-planning?week=`. `BackLink` "Weekly Planning" to
+  `/weekly-planning?week=<key>`. `data-page-width="wide"` per STRUCTURE's
+  iPad rule (the step column stays a readable width). Skeleton loading.
+- One client component holds all steps in state (from
+  `loadWeeklyPlanSession`). Moving is instant: Back = previous step; Next =
+  the next step after this one not yet recommitted (none left: the Finish
+  button shows in place of Next); tapping an area section opens that area's
+  first topic not yet recommitted (all recommitted: its first topic).
+  Every move fires, without awaiting, the save of any box changed since its
+  last save, and `saveWeeklyPlanStep`.
+- Header row: BackLink, then "{n} of {m} recommitted" on the right. Area
+  sections: one per area that has the viewer's topics, in order, a 48px+
+  tap target each, thicker fill bar, `--ok` with a tick and the label in
+  `--ok` when complete, the current area highlighted (`accbg` style token);
+  role group with the "Jump to an area" label; each button's accessible
+  name says the area and "n of k recommitted". Line under it: "{Area}: topic
+  i of k. Tap any area to jump there."
+- The step renderer is a `switch (step.kind)` with a `never` default; case
+  "notes" renders: area heading (small caps), title, the "With {names}" tag
+  on a Together topic with others, Last week's plan box (plan text and the
+  Recommitted / Not recommitted pill, or "No plan last week."), the two
+  boxes only when `reviewPlan` (auto-growing textareas, rem text, the
+  hints as placeholders), and the Recommit tick row (48px+, `--ok` fill when
+  ticked, the hint line). Tick: optimistic, `setWeeklyPlanRecommitAction`,
+  revert and warn on failure.
+- Saves: a box saves on blur if its text changed since its last good save,
+  sending only that box. A failed save keeps the text, marks the box
+  unsaved, and the error shows in the sticky bottom bar above Back/Next
+  (the warn token, `role="alert"`), worded for the button tapped or "try
+  again" for a blur. It clears on the next good save. Each awaited action
+  in try/catch (offline throws). No `useEffect` resync from props while
+  typing.
+- Finish: waits for pending saves (here, waiting is right), then
+  `finishWeeklyPlanWeek`; on success the Finish view (same component): "Week
+  planned", week title, a bar, "You recommitted to n of m topics.", "Not
+  recommitted yet" list with "Open" (opens that step) or "Every topic
+  recommitted.", primary "See the week's plan" linking to
+  `/weekly-planning?week=<key>`. On failure stay and show the error.
+- Sticky bottom bar clears the iOS home bar (safe area), works with the
+  on-screen keyboard (a focused box scrolls into view above it).
+- All words from `weeklyPlanVocabulary.ts`. 48px targets, Lucide outline
+  icons only, rem text, colors by job (DESIGN.md).
+
+**Verification.** tsc, `npx eslint .`, `npm test`, `npm run build` with
+exit code, `wc -l`, `git status --short`.
+
+**Evidence required.** Outputs; file list with line counts.
+
+**Done criteria.** All pass; boundary held.
+
+### C2c — main page card, plan list, History
+
+**Objective:** the main page's week switch, card and This week's plan list,
+and the two History pages, as approved.
+
+**Boundaries:** May touch: `src/app/(app)/weekly-planning/page.tsx`,
+`src/app/(app)/weekly-planning/loading.tsx`, `src/components/WeeklyPlanOverview.tsx`
+(edit: drop its own "Edit topics" link, now on the page), new
+`src/app/(app)/weekly-planning/history/page.tsx`, `history/loading.tsx`,
+`history/[week]/page.tsx`, `history/[week]/loading.tsx`, and new components
+`src/components/WeeklyPlanWeek*.tsx` and `src/components/WeeklyPlanHistory*.tsx`.
+Must not touch C2b's files, shared components, `src/lib/`.
+
+**Spec.**
+- Main page (setup and the Who card stay as build 1 has them): `?week=`
+  via `parseSessionWeek`, default by `defaultWeekChoice`. The switch is two
+  links styled as the house segmented control ("This week" / "Next week",
+  the current one marked `aria-current`), the week title under it. Card:
+  not started (no session row and no notes or ticks): "Plan your week", the
+  count line, Start (to `/weekly-planning/session?week=`). Started, not
+  finished: a bar, "n of m recommitted", "Continue at {title}" (the resume
+  step). Finished: "This week's plan" / "Next week's plan", "Planned {day}.
+  n of m recommitted.", secondary "Go through it again" (to the session
+  with `again=1`). No topics: "No topics are yours yet.". Then "History" and
+  "Edit topics" buttons side by side. Then, when started: the plan list
+  (areas in order with Work and Money sub-headings, each row a tick or
+  circle, title, the plan text or "No plan written.", the row a link to the
+  session at `?topic=`); when not started: the build 1 overview.
+- History: `BackLink` "Weekly Planning"; rows from `loadWeeklyPlanHistory`
+  (week title, the count line with "Not finished. " when unfinished, a
+  chevron, 48px rows) linking to `/weekly-planning/history/<key>`; empty
+  state from the vocabulary. Week page: `parseHistoryWeek` (bad or future
+  week: `notFound()`), `BackLink` "History", the week title, areas with Work
+  and Money sub-headings, each topic with tick or circle, "Review: ...",
+  "Plan: ..." lines (only the ones with text), read only.
+- Both: `force-dynamic`, the guard and redirect, `data-page-width="wide"`,
+  skeleton loading. All words from the vocabulary. Plain text rendering
+  (notes are user text: no HTML).
+
+**Verification.** tsc, `npx eslint .`, `npm test`, `npm run build` with
+exit code, `wc -l`, `git status --short`.
+
+**Evidence required.** Outputs; file list with line counts.
+
+**Done criteria.** All pass; boundary held.
 
 ## Log
 
