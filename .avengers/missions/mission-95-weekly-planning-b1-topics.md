@@ -200,7 +200,7 @@ no file outside the boundary changed (`git status`).
 **Boundaries:** May touch: `src/lib/nav.ts`, `src/lib/startPage.ts`,
 `src/lib/startPage.test.ts` (if present, else new),
 `src/components/NavList.tsx`, `src/components/NavDrawer.tsx`,
-`src/components/PinnedNav.tsx`, `src/components/AppChrome.tsx`,
+`src/components/PinnedNav.tsx`, `src/components/HamburgerButton.tsx` (added after Stark found the phone drawer renders through it), `src/components/AppChrome.tsx`,
 `src/app/(app)/layout.tsx`. Must not touch C1's or C3's files.
 
 **Spec.** `NavItem` gains `adultsOnly?: boolean`. New item right after

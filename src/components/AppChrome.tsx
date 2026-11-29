@@ -46,6 +46,7 @@ export function AppChrome({
   screensaver = null,
   startPage,
   forwardsToOwner = false,
+  showAdultsOnly = false,
   children,
 }: {
   user: DrawerUser | null;
@@ -56,6 +57,8 @@ export function AppChrome({
   startPage?: string;
   /** True when feedback from this copy also reaches Bryce; the sheet then words itself to match. */
   forwardsToOwner?: boolean;
+  /** True when the menu shows the adults-only rows (Weekly Planning); the layout decides. */
+  showAdultsOnly?: boolean;
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
@@ -80,7 +83,7 @@ export function AppChrome({
         */
         <header className="print:hidden sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
           <div className="mx-auto flex w-full max-w-3xl items-center gap-2 px-4 py-3 md:[body:has([data-page-width=wide])_&]:max-w-none">
-            {menuUser && <HamburgerButton onSendFeedback={openFeedback} pinned={pinnedMode !== null} />}
+            {menuUser && <HamburgerButton onSendFeedback={openFeedback} showAdultsOnly={showAdultsOnly} pinned={pinnedMode !== null} />}
             {/* The wordmark alone, in brand Sage — no icon tile beside it.
                 The mark and the word say the same thing, so showing both in
                 a 48px-tall bar just crowds it; the tile still carries the
@@ -95,7 +98,7 @@ export function AppChrome({
           </div>
         </header>
       ) : (
-        menuUser && <HamburgerButton onSendFeedback={openFeedback} floating pinned={pinnedMode !== null} />
+        menuUser && <HamburgerButton onSendFeedback={openFeedback} showAdultsOnly={showAdultsOnly} floating pinned={pinnedMode !== null} />
       )}
 
       {/* The bottom padding keeps the last row of a page clear of the home
@@ -160,7 +163,7 @@ export function AppChrome({
         } as React.CSSProperties
       }
     >
-      <PinnedNav mode={pinnedMode} onSendFeedback={openFeedback} />
+      <PinnedNav mode={pinnedMode} onSendFeedback={openFeedback} showAdultsOnly={showAdultsOnly} />
       <div className="flex min-w-0 flex-1 flex-col">{page}</div>
     </div>
   );
