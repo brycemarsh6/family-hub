@@ -60,5 +60,38 @@ gets it in a session.
 - Reordering is per area: the ids sent must be exactly that area's active
   topics.
 
+### Notes and the session
+
+Mission 96. The tables: `WeeklyPlanNote` (review and plan, by topic, week and
+`noteKey`), `WeeklyPlanRecommit` (one row per person tick) and
+`WeeklyPlanSession` (where a person stopped and when they finished).
+
+- **Who reads a note** (`canReadNote`): a person always reads their own
+  Separate note (history survives being taken off a topic); a Together note
+  only people on the topic; nobody ever reads another person's Separate note.
+- **Who writes a note** (`canWriteNote`): on the topic, topic not archived,
+  and the key matching the topic's setting now. History weeks are read only:
+  the actions refuse any week but this week or next (`parseSessionWeek`).
+- **The key rule:** `noteKey` is "together" for a Together topic, else the
+  writer's user id (`noteKeyFor`). It has no foreign key. A topic switched
+  between Together and Separate keeps its old rows; the step shows the key
+  that matches the topic now.
+- **Recommit is per person on every topic**, even a Together one: a
+  `WeeklyPlanRecommit` row means ticked, unticking deletes it, and a person
+  only reads their own ticks (`canRecommit` decides who may tick).
+- **Weeks:** stored as the Monday at UTC midnight. `weeklyPlanWeek.ts` is the
+  only week rule; a week crosses to the browser only as `YYYY-MM-DD`
+  (`weekKey`), never a `Date`. Callers pass `today` from `householdToday`.
+- **Readers:** `src/lib/weeklyPlanSessionRead.ts` is the only reader of the
+  note, Recommit and session tables (every note it returns has passed
+  `canReadNote`); topics still come from `weeklyPlanRead.ts`. Writes are in
+  `weeklyPlanWrites.ts`, no auth, no `revalidatePath`.
+- **History is read only and rows are never deleted** (only an unticked
+  Recommit row goes). History shows "N recommitted" with no "of M": past
+  totals are not stored.
+- **Why note, Recommit and step saves skip `revalidatePath`:** the pages are
+  `force-dynamic`, the browser already holds the state, and a refresh while
+  someone is typing would fight the boxes. Finish does refresh.
+
 Weekly Planning is not part of the Assistant API, so these writes have no
 audit or undo.

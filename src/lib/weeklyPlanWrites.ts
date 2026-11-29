@@ -2,16 +2,19 @@ import "server-only";
 
 // The writes on Weekly Planning topics (mission 95, C1): set up from the
 // suggested list, add, edit, set who is on one, reorder within an area,
-// archive and restore. One `server-only` module with NO session check and NO
+// archive and restore; and (mission 96) the week's notes, Recommit ticks and
+// session rows. One `server-only` module with NO session check and NO
 // `revalidatePath`: `src/app/actions/weeklyPlan.ts` adds the guard and the
 // page refresh. Topics are household-wide, so no write judges whose a topic is.
 //
-// Nothing is ever deleted: a removed topic is archived (its rows, and later
-// its notes, stay). A missing topic answers `TOPIC_GONE`.
+// Nothing is ever deleted: a removed topic is archived (its rows and its notes
+// stay). Only unticking Recommit deletes a row (the tick itself). A missing
+// topic answers `TOPIC_GONE`. A week arrives as its stored instant
+// (`weekStartInstant`), never a day.
 
 import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
-import { isMissingRowError, isUniqueViolationError } from "./prismaErrors";
+import { isForeignKeyViolationError, isMissingRowError, isUniqueViolationError } from "./prismaErrors";
 import { invalid, missing, type WriteError } from "./writeError";
 import type { WeeklyPlanTopicInput } from "./weeklyPlanAccess";
 import { WEEKLY_PLAN_TEMPLATE } from "./weeklyPlanVocabulary";
@@ -169,4 +172,81 @@ export async function restoreWeeklyPlanTopic(id: string): Promise<{ ok: true } |
     await tx.weeklyPlanTopic.update({ where: { id }, data: { archivedAt: null, sortOrder: await endOfArea(tx, row.area) } });
     return { ok: true as const };
   });
+}
+
+/** Run an upsert; two phones creating the same row at once means the second hits the unique key, so it runs once more (now an update). */
+async function retryOnCreateRace<T>(run: () => Promise<T>): Promise<T> {
+  try {
+    return await run();
+  } catch (error) {
+    if (isUniqueViolationError(error)) return run();
+    throw error;
+  }
+}
+
+/** Save one person's (or the Together) review and plan for a topic and week. Sets the two texts only. */
+export async function upsertWeeklyPlanNote(input: { topicId: string; weekStart: Date; noteKey: string; review: string; plan: string }): Promise<{ ok: true } | WriteError> {
+  const { topicId, weekStart, noteKey, review, plan } = input;
+  try {
+    await retryOnCreateRace(() =>
+      db.weeklyPlanNote.upsert({
+        where: { topicId_weekStart_noteKey: { topicId, weekStart, noteKey } },
+        create: { topicId, weekStart, noteKey, review, plan },
+        update: { review, plan },
+      }),
+    );
+    return { ok: true };
+  } catch (error) {
+    if (isMissingRowError(error) || isForeignKeyViolationError(error)) return missing(TOPIC_GONE);
+    throw error;
+  }
+}
+
+/** Tick or untick one person's Recommit on a topic and week. Ticking twice is fine (already ticked); unticking nothing is fine too. */
+export async function setWeeklyPlanRecommit(input: { topicId: string; weekStart: Date; userId: string; recommitted: boolean }): Promise<{ ok: true } | WriteError> {
+  const { topicId, weekStart, userId, recommitted } = input;
+  try {
+    if (recommitted) {
+      await retryOnCreateRace(() =>
+        db.weeklyPlanRecommit.upsert({
+          where: { topicId_weekStart_userId: { topicId, weekStart, userId } },
+          create: { topicId, weekStart, userId },
+          update: {},
+        }),
+      );
+    } else {
+      await db.weeklyPlanRecommit.deleteMany({ where: { topicId, weekStart, userId } });
+    }
+    return { ok: true };
+  } catch (error) {
+    if (isMissingRowError(error) || isForeignKeyViolationError(error)) return missing(TOPIC_GONE);
+    throw error;
+  }
+}
+
+/** Remember which step a person is on, so they resume there on any device. */
+export async function setWeeklyPlanSessionStep(input: { userId: string; weekStart: Date; topicId: string }): Promise<{ ok: true }> {
+  const { userId, weekStart, topicId } = input;
+  await retryOnCreateRace(() =>
+    db.weeklyPlanSession.upsert({
+      where: { userId_weekStart: { userId, weekStart } },
+      create: { userId, weekStart, lastTopicId: topicId },
+      update: { lastTopicId: topicId },
+    }),
+  );
+  return { ok: true };
+}
+
+/** Mark a person's session finished now (again on every Finish). */
+export async function finishWeeklyPlanSession(input: { userId: string; weekStart: Date }): Promise<{ ok: true }> {
+  const { userId, weekStart } = input;
+  const finishedAt = new Date();
+  await retryOnCreateRace(() =>
+    db.weeklyPlanSession.upsert({
+      where: { userId_weekStart: { userId, weekStart } },
+      create: { userId, weekStart, finishedAt },
+      update: { finishedAt },
+    }),
+  );
+  return { ok: true };
 }

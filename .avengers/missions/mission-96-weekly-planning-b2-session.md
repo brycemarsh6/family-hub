@@ -302,3 +302,13 @@ quoted.
 - 2026-11-29 Fury: plan, mission 95, structure doc and build 1 code read.
   Branch from fresh `origin/main` (0763478). Mock written and sent to Bryce
   through the planning chat. C1a dispatched while waiting.
+- 2026-11-29 Fury: C1a done (Stark, amended mid-run for per-person
+  Recommit). Migration checked against an offline `prisma migrate diff`
+  from main's schema: identical. Committed, host checked (ep-hidden-pine),
+  applied to the dev branch with `prisma migrate deploy`. `npm ci` run in
+  the worktree (node_modules was missing).
+- 2026-11-29 Fury: C1b done. Accepted one boundary stretch: a second topic
+  reader `loadWeeklyPlanSessionTopics()` in `weeklyPlanRead.ts`, so that
+  file stays the only reader of the topic tables. Re-ran tsc, eslint and
+  `npm test` (2485 pass). Committed. Planning chat published the mock as an
+  Artifact for Bryce; UI (C2) waits on his yes.
