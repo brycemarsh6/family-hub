@@ -264,3 +264,19 @@ buttons, Lucide outline icons, rem text only.
 
 - 2026-11-29 Fury: plan read, Banner brief taken, mock approved by Bryce,
   branch renamed to `claude/weekly-planning-b1-topics`. Contracts written.
+
+### C3-F1 — mock wording fixes
+
+**Objective:** use the approved mock's exact words where C3 had stand-ins.
+
+**Boundaries:** may touch `src/lib/weeklyPlanVocabulary.ts`, `src/lib/weeklyPlanVocabulary.test.ts`, and C3's files. Nothing else.
+
+**Spec.** Add sheet headings "Edit topic" / "New topic" and a "Close" label; add the × close button as `RewardSheet` has it; the Topics hint is the mock's line "Tap a topic to edit. Drag to reorder inside its area. Swipe left to archive." The Who card keeps listing every unassigned topic (the mock's "and 8 more" was a drawing shortcut, Fury's call).
+
+**Verification.** tsc, eslint on touched files, `npm test`, `npm run build` with exit code.
+
+**Evidence required.** Outputs, `git status --short`.
+
+**Done criteria.** Verification passes; boundary held.
+
+- 2026-11-29 Fury: C1 committed (6c? see git log), migration applied to dev branch with `prisma migrate deploy` after host check (ep-hidden-pine). C2 blocked once on a missing boundary file (HamburgerButton.tsx, my miss), unblocked, committed. C3 done with four wording stand-ins; C3-F1 dispatched.

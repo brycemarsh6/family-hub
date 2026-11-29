@@ -145,7 +145,10 @@ export const WEEKLY_PLAN_WORDS = {
   whoLabel: "Who",
   notesLabel: "Notes",
   reviewPlanLabel: "Review and plan boxes",
-  reorderHint: "Hold the grip and drag to reorder. Swipe left to archive.",
+  topicsHint: "Tap a topic to edit. Drag to reorder inside its area. Swipe left to archive.",
+  sheetEditHeading: "Edit topic",
+  sheetNewHeading: "New topic",
+  closeLabel: "Close",
 } as const;
 
 /** The archived section's heading with its count: "Archived (3)". */
