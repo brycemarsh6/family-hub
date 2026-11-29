@@ -543,3 +543,13 @@ exit code, `wc -l`, `git status --short`.
   archived topic (harmless, tighten in C2); (e) someone newly added to a
   Together topic reads its older Together notes (as specified; tell Bryce).
   STRUCTURE.md edit noted as Fury's, Bryce approved.
+- 2026-11-29 Fury: C2a done, committed, its migration applied to dev
+  (host checked). C2b and C2c ran side by side on disjoint files. Neither
+  builder could open the mock Artifact; they built from the mission text
+  and the first mock file. No `--ok` token exists: ticks and complete areas
+  use `accent` + `accent-fg` + a Lucide Check, the current area
+  `accent-soft` (Fury's correction mid-run). C2c used `PageTabs` (DESIGN.md's
+  one tab control) for the week switch. Not shown: a topic's own `hint`.
+  Full Gauntlet re-run by Fury: tsc, eslint, npm test 2492, TZ=UTC 2482 + 10
+  skipped, src/lib import check empty, build exit 0. STRUCTURE.md file-size
+  record updated for weekly-planning.md.

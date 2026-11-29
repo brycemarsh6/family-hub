@@ -1,24 +1,15 @@
-import Link from "next/link";
 import type { WeeklyPlanTopicsView } from "@/lib/weeklyPlanRead";
 import { WEEKLY_PLAN_SHARING_LABELS, WEEKLY_PLAN_WORDS } from "@/lib/weeklyPlanVocabulary";
 
 /**
  * The topics, read only, grouped by life area in Bryce's order: a title, who
  * is on it under the title, and the Together/Separate pill (or "Nobody yet").
- * "Edit topics" goes to the manage page. Build 2 turns these rows into the
- * session's entry points.
+ * "Edit topics" is a button on the page (build 2). Shown before a session has
+ * started; after that the plan list takes its place.
  */
 export function WeeklyPlanOverview({ data }: { data: WeeklyPlanTopicsView }) {
   return (
     <div className="@container">
-      <div className="mb-3 flex justify-end">
-        <Link
-          href="/weekly-planning/topics"
-          className="flex min-h-12 items-center rounded-xl border border-line px-4 text-base font-medium transition-colors active:bg-surface-2"
-        >
-          {WEEKLY_PLAN_WORDS.editTopicsLink}
-        </Link>
-      </div>
       <div className="grid grid-cols-1 gap-4 @min-[48rem]:grid-cols-2">
         {data.areas.map((area) => (
           <section key={area.area} className="rounded-2xl border border-line bg-surface p-4">

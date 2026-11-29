@@ -1,0 +1,247 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { BackLink } from "./BackLink";
+import { WeeklyPlanSessionAreas } from "./WeeklyPlanSessionAreas";
+import { WeeklyPlanSessionFinish } from "./WeeklyPlanSessionFinish";
+import { WeeklyPlanSessionStep, type WeeklyPlanNoteField } from "./WeeklyPlanSessionStep";
+import { finishWeeklyPlanWeek, saveWeeklyPlanNote, saveWeeklyPlanStep, setWeeklyPlanRecommitAction } from "@/app/actions/weeklyPlan";
+import type { LifeArea } from "@/lib/goalVocabulary";
+import type { WeeklyPlanStep } from "@/lib/weeklyPlanSessionRead";
+import {
+  WEEKLY_PLAN_SESSION_WORDS as WORDS,
+  weeklyPlanAreaShortLabel,
+  weeklyPlanNoteSaveError,
+  weeklyPlanRecommittedLine,
+  weeklyPlanStepLine,
+} from "@/lib/weeklyPlanVocabulary";
+
+type Button = "Next" | "Back" | "Finish" | null;
+type Texts = Record<string, { review: string; plan: string }>;
+
+const FIELDS: WeeklyPlanNoteField[] = ["review", "plan"];
+
+/**
+ * The whole weekly session in one client component: every step lives in
+ * state, so moving between steps is instant and never waits on the network.
+ * A box saves on blur and whenever the person moves (only the box that
+ * changed is sent, so two people in different boxes of a Together topic never
+ * overwrite each other). A failed save keeps the words and shows the error in
+ * the bottom bar. Finish is the one place that waits for saves.
+ */
+export function WeeklyPlanSession({
+  steps: initialSteps,
+  weekKey,
+  weekTitle,
+  startIndex,
+}: {
+  steps: WeeklyPlanStep[];
+  weekKey: string;
+  weekTitle: string;
+  startIndex: number;
+}) {
+  const [steps, setSteps] = useState(initialSteps);
+  const [index, setIndex] = useState(startIndex);
+  const [view, setView] = useState<"step" | "finish">("step");
+  const [texts, setTexts] = useState<Texts>(() => Object.fromEntries(initialSteps.map((step) => [step.topicId, { ...step.note }])));
+  const [unsaved, setUnsaved] = useState<ReadonlySet<string>>(new Set());
+  const [noteError, setNoteError] = useState<string | null>(null);
+  const [tickError, setTickError] = useState<string | null>(null);
+  const [finishing, setFinishing] = useState(false);
+
+  // The latest text, the last text the server confirmed, and each box's save queue (saves of one box run in order).
+  const textsRef = useRef<Texts>(texts);
+  const savedRef = useRef<Texts>(Object.fromEntries(initialSteps.map((step) => [step.topicId, { ...step.note }])));
+  const unsavedRef = useRef(new Set<string>());
+  const chains = useRef(new Map<string, Promise<void>>());
+
+  const step = steps[index];
+  const done = steps.filter((entry) => entry.recommitted).length;
+  const nextIndex = steps.findIndex((entry, at) => at > index && !entry.recommitted);
+
+  function queue(key: string, run: () => Promise<void>): Promise<void> {
+    const next = (chains.current.get(key) ?? Promise.resolve()).then(run);
+    chains.current.set(key, next);
+    return next;
+  }
+
+  function mark(key: string, isUnsaved: boolean) {
+    if (isUnsaved) unsavedRef.current.add(key);
+    else unsavedRef.current.delete(key);
+    setUnsaved(new Set(unsavedRef.current));
+    if (!isUnsaved && unsavedRef.current.size === 0) setNoteError(null);
+  }
+
+  /** Save one box if its text changed since the last good save. `button` words the error. Never throws. */
+  function saveBox(topicId: string, field: WeeklyPlanNoteField, button: Button): Promise<void> {
+    const key = `${topicId}:${field}`;
+    return queue(key, async () => {
+      const text = textsRef.current[topicId][field];
+      if (text === savedRef.current[topicId][field]) return;
+      try {
+        const result = await saveWeeklyPlanNote({ topicId, week: weekKey, ...(field === "review" ? { review: text } : { plan: text }) });
+        if (result.error) {
+          mark(key, true);
+          setNoteError(result.error);
+          return;
+        }
+        savedRef.current[topicId][field] = text;
+        mark(key, false);
+      } catch {
+        mark(key, true);
+        setNoteError(weeklyPlanNoteSaveError(button));
+      }
+    });
+  }
+
+  function saveStepPosition(topicId: string) {
+    saveWeeklyPlanStep({ week: weekKey, topicId }).catch(() => {});
+  }
+
+  // Opening the session writes the step it opens on (so the week counts as started).
+  const opened = useRef(false);
+  useEffect(() => {
+    if (opened.current) return;
+    opened.current = true;
+    saveStepPosition(initialSteps[startIndex].topicId);
+  });
+
+  function moveTo(to: number, button: Button) {
+    for (const field of FIELDS) void saveBox(step.topicId, field, button);
+    saveStepPosition(steps[to].topicId);
+    setIndex(to);
+    setView("step");
+    window.scrollTo({ top: 0 });
+  }
+
+  function jumpToArea(area: LifeArea) {
+    const inArea = steps.map((entry, at) => ({ entry, at })).filter(({ entry }) => entry.area === area);
+    const target = inArea.find(({ entry }) => !entry.recommitted) ?? inArea[0];
+    if (target) moveTo(target.at, null);
+  }
+
+  function changeText(field: WeeklyPlanNoteField, value: string) {
+    textsRef.current = { ...textsRef.current, [step.topicId]: { ...textsRef.current[step.topicId], [field]: value } };
+    setTexts(textsRef.current);
+  }
+
+  function toggleRecommit() {
+    const topicId = step.topicId;
+    const value = !step.recommitted;
+    const set = (recommitted: boolean) => setSteps((all) => all.map((entry) => (entry.topicId === topicId ? { ...entry, recommitted } : entry)));
+    set(value);
+    setTickError(null);
+    void queue(`${topicId}:tick`, async () => {
+      try {
+        const result = await setWeeklyPlanRecommitAction({ topicId, week: weekKey, recommitted: value });
+        if (!result.error) return;
+        set(!value);
+        setTickError(result.error);
+      } catch {
+        set(!value);
+        setTickError(WORDS.tickSaveError);
+      }
+    });
+  }
+
+  async function finish() {
+    if (finishing) return;
+    setFinishing(true);
+    for (const entry of steps) for (const field of FIELDS) void saveBox(entry.topicId, field, "Finish");
+    await Promise.all([...chains.current.values()]);
+    if (unsavedRef.current.size === 0) {
+      try {
+        const result = await finishWeeklyPlanWeek({ week: weekKey });
+        if (result.error) setNoteError(result.error);
+        else setView("finish");
+      } catch {
+        setNoteError(weeklyPlanNoteSaveError("Finish"));
+      }
+    }
+    setFinishing(false);
+  }
+
+  const error = noteError ?? tickError;
+  const areaIndex = steps.filter((entry) => entry.area === step.area).indexOf(step) + 1;
+  const areaTotal = steps.filter((entry) => entry.area === step.area).length;
+  const boxUnsaved = { review: unsaved.has(`${step.topicId}:review`), plan: unsaved.has(`${step.topicId}:plan`) };
+
+  return (
+    <>
+      <div className="flex items-start justify-between gap-3">
+        <BackLink href={`/weekly-planning?week=${weekKey}`} label="Weekly Planning" />
+        <p className="flex min-h-11 items-center text-sm font-medium text-muted">{weeklyPlanRecommittedLine(done, steps.length)}</p>
+      </div>
+
+      <div className="mx-auto max-w-2xl">
+        {view === "finish" ? (
+          <WeeklyPlanSessionFinish
+            weekTitle={weekTitle}
+            weekKey={weekKey}
+            done={done}
+            total={steps.length}
+            open={steps.filter((entry) => !entry.recommitted).map((entry) => ({ topicId: entry.topicId, title: entry.title }))}
+            onOpen={(topicId) => moveTo(steps.findIndex((entry) => entry.topicId === topicId), null)}
+          />
+        ) : (
+          <>
+            <WeeklyPlanSessionAreas steps={steps} currentArea={step.area} onJump={jumpToArea} />
+            <p className="mt-2 mb-5 text-sm text-muted">{weeklyPlanStepLine(weeklyPlanAreaShortLabel(step.area), areaIndex, areaTotal)}</p>
+            <WeeklyPlanSessionStep
+              key={step.topicId}
+              step={step}
+              text={texts[step.topicId]}
+              unsaved={boxUnsaved}
+              onText={changeText}
+              onLeaveBox={(field) => void saveBox(step.topicId, field, null)}
+              onToggleRecommit={toggleRecommit}
+            />
+
+            {/* Sticky so it stays above the home bar; the error sits over Back and Next. */}
+            <div
+              className="sticky bottom-0 z-20 mt-6 -mx-4 border-t border-line bg-bg px-4 pt-3"
+              style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
+            >
+              {error && (
+                <p role="alert" className="mb-3 rounded-xl bg-warn-soft px-4 py-3 text-sm font-medium text-warn">
+                  {error}
+                </p>
+              )}
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => moveTo(index - 1, "Back")}
+                  disabled={index === 0}
+                  className="flex min-h-12 flex-1 items-center justify-center gap-1 rounded-xl border border-line bg-surface text-base font-semibold transition-colors active:bg-surface-2 disabled:opacity-40"
+                >
+                  <ChevronLeft aria-hidden="true" size={18} />
+                  {WORDS.backButton}
+                </button>
+                {nextIndex >= 0 ? (
+                  <button
+                    type="button"
+                    onClick={() => moveTo(nextIndex, "Next")}
+                    className="flex min-h-12 flex-1 items-center justify-center gap-1 rounded-xl bg-accent text-base font-semibold text-accent-fg transition-opacity active:opacity-80"
+                  >
+                    {WORDS.nextButton}
+                    <ChevronRight aria-hidden="true" size={18} />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => void finish()}
+                    disabled={finishing}
+                    className="flex min-h-12 flex-1 items-center justify-center rounded-xl bg-accent text-base font-semibold text-accent-fg transition-opacity active:opacity-80 disabled:opacity-60"
+                  >
+                    {WORDS.finishButton}
+                  </button>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+    </>
+  );
+}

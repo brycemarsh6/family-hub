@@ -1,0 +1,31 @@
+import { notFound, redirect } from "next/navigation";
+import { BackLink } from "@/components/BackLink";
+import { WeeklyPlanHistoryWeekTopics } from "@/components/WeeklyPlanHistoryWeekTopics";
+import { householdToday } from "@/lib/assistant/today";
+import { isOwnerCopy } from "@/lib/copyConfig";
+import { requireVerifiedUser } from "@/lib/dal";
+import { formatWeekTitle } from "@/lib/householdDate";
+import { canUseWeeklyPlanning } from "@/lib/weeklyPlanAccess";
+import { loadWeeklyPlanHistoryWeek } from "@/lib/weeklyPlanSessionRead";
+import { WEEKLY_PLAN_SESSION_WORDS } from "@/lib/weeklyPlanVocabulary";
+import { parseHistoryWeek } from "@/lib/weeklyPlanWeek";
+
+export const dynamic = "force-dynamic";
+
+export default async function WeeklyPlanHistoryWeekPage({ params }: { params: Promise<{ week: string }> }) {
+  const user = await requireVerifiedUser();
+  if (!canUseWeeklyPlanning(user, isOwnerCopy())) redirect("/");
+
+  const today = householdToday(new Date())!;
+  const week = parseHistoryWeek((await params).week, today);
+  if (!week) notFound();
+  const view = await loadWeeklyPlanHistoryWeek(user.userId, week);
+
+  return (
+    <div className="py-2" data-page-width="wide">
+      <BackLink href="/weekly-planning/history" label={WEEKLY_PLAN_SESSION_WORDS.historyTitle} />
+      <h1 className="mb-4 text-2xl font-bold tracking-tight md:text-3xl">{formatWeekTitle(week, today.year)}</h1>
+      <WeeklyPlanHistoryWeekTopics areas={view.areas} />
+    </div>
+  );
+}
