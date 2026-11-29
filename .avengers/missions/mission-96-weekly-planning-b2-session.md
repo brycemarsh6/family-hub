@@ -1,7 +1,7 @@
 # Mission 96: Weekly Planning build 2, the session
 
 **Project:** family-hub (Marshee)
-**Status:** BUILDING (C2a, then C2b and C2c side by side)
+**Status:** AT-THE-GATES (fix batch F1)
 **Started:** 2026-11-29 · **Updated:** 2026-11-29
 **Branch:** `claude/weekly-planning-b2-session`
 **Plan:** `.avengers/plans/weekly-planning-v1.md` ("The builds", item 2)
@@ -553,3 +553,111 @@ exit code, `wc -l`, `git status --short`.
   Full Gauntlet re-run by Fury: tsc, eslint, npm test 2492, TZ=UTC 2482 + 10
   skipped, src/lib import check empty, build exit 0. STRUCTURE.md file-size
   record updated for weekly-planning.md.
+- 2026-11-29 Vision pass 2: BLOCKED, one BLOCKER. Text is lost (a) when
+  leaving by BackLink or the drawer with the keyboard up (no blur on
+  unmount) and (b) a failed box on an earlier step is never retried by a
+  later Next, so the error's own instruction fails. Fix: flush every
+  changed box on every move, on unmount, and on `visibilitychange` hidden
+  and `pagehide`. NOTEs: clear the old note error when Finish succeeds;
+  words typed while Finish waits; a session open past Sunday midnight can
+  no longer save (tell Bryce); History count can read "21 of 20" after
+  topics change mid-week (cosmetic); opening the session marks the week
+  started (as designed, tell Bryce). Gauntlet and migrations confirmed;
+  boundaries clean. Waiting on Captain and Strange to batch fixes.
+- 2026-11-29 Captain pass 1: BLOCKED, four BLOCKERs, all words layer:
+  (1) the session's BackLink types "Weekly Planning"; (2)
+  `WEEKLY_PLAN_AREA_SHORT_LABELS` retypes five area names that
+  `lifeAreaInfo().short` already has (only financial "Work" differs); (3)
+  `WeeklyPlanWeekGroups.tsx` types the group values "Work"/"Money" and
+  holds the untested grouping rule; (4) "Next"/"Back"/"Finish" typed in the
+  component and passed into the save error. Amendment text confirmed as
+  proposed. NOTEs Fury takes into the fix batch: split the session words
+  into `weeklyPlanSessionVocabulary.ts`; use `WeeklyPlanWeekChoice` instead
+  of hand-typed "this" | "next"; move the "started" decision into the
+  reader. Left: the kind reachability record (builds 6 and 7), `mondayOf`
+  placement, two retry helpers.
+- 2026-11-29 Strange pass 1: BLOCKED, two BLOCKERs: (1) the same failed
+  save then Next not retried (Vision's (b)); (2) three hand-made fraction
+  bars where DESIGN.md says `ProgressBar` is the only way. NOTEs taken into
+  F1: header inside the step column at 1180; Finish scrolls to the top; a
+  ticked Recommit row looks like the primary button (use accent-soft row,
+  accent box); "With Emily" as the mock's pill; "Open {title}" names; sr-only
+  recommitted words in the plan list; no "No plan written." on a topic with
+  its boxes off; an empty past week gets a line. Left for Bryce: the main
+  page stretching full width at 1180 (layout); "Goals & Habits" twice
+  (wording); the switch scrolling away under the Who card. Left on dev
+  (Bryce's account): week 2026-11-30 finished session, notes starting "ZZZ
+  Strange" on Spiritual Goals & Habits, Marriage improvement (Together) and
+  Networking, four ticks; week 2026-11-23 a session row only.
+
+### F1 — gate fix batch (Vision pass 2, Captain pass 1, Strange pass 1)
+
+**Objective:** close every blocker from the three gates and the notes
+listed below, in one pass.
+
+**Boundaries:** May touch: `src/lib/weeklyPlanVocabulary.ts`,
+`src/lib/weeklyPlanVocabulary.test.ts`, new
+`src/lib/weeklyPlanSessionVocabulary.ts`, new
+`src/lib/weeklyPlanSessionVocabulary.test.ts`,
+`src/lib/weeklyPlanSessionRead.ts`, `docs/structure/weekly-planning.md`,
+`src/components/ProgressBar.tsx` (one optional prop only), every
+`src/components/WeeklyPlan*.tsx`, every file under
+`src/app/(app)/weekly-planning/`. Must not touch: schema, migrations,
+actions, writes, access, week module, other shared components, any
+database.
+
+**Spec.**
+1. Saves never drop text (Vision BLOCKER, Strange BLOCKER 1). In
+   `WeeklyPlanSession.tsx` one `flushAll(button)` sends every box whose
+   text differs from its last good save, on every step (unsaved ones
+   included). Call it on every move (in place of saving only the current
+   step), on unmount (effect cleanup, fire and forget), and on
+   `visibilitychange` to hidden and on `pagehide` (one effect, listeners
+   removed in cleanup). Clear the note error when Finish starts. Finish
+   flushes again after its wait, so words typed while it waited are sent.
+   When the view turns to Finish, scroll to the top.
+2. Words in one place (Captain BLOCKERs 1 to 4 and NOTEs). Move the
+   session words and functions (everything C2a added) to
+   `src/lib/weeklyPlanSessionVocabulary.ts` with its own test file, moving
+   the C2a tests with them. Then: the session BackLink uses
+   `WEEKLY_PLAN_WORDS.pageTitle`; `weeklyPlanAreaShortLabel(area)` returns
+   `lifeAreaInfo(area).short` except a one-entry override for financial
+   ("Work"), the record is dropped, the test checks every area is non-empty
+   and financial is "Work"; `WEEKLY_PLAN_TOPIC_GROUPS = ["Work", "Money"]
+   as const` and its type in `weeklyPlanVocabulary.ts`, used by the template
+   type; the grouping function (ungrouped financial first, then Work, then
+   Money, empty runs dropped, other areas one run) moves into the session
+   vocabulary, pure and tested, and `WeeklyPlanWeekGroups.tsx` keeps only
+   the mark and sub-heading; `weeklyPlanNoteSaveError(button: "next" |
+   "back" | "finish" | null)` builds from the three button words (same
+   strings, tests updated); every hand-typed `"this" | "next"` uses
+   `WeeklyPlanWeekChoice` from `weeklyPlanWeek.ts`; the "started" decision
+   moves from the page into `loadWeeklyPlanSession` as a returned boolean
+   (a session row, any tick, or a note with text), and the page uses it.
+   The structure doc's Words section names both vocabulary files and the
+   topic groups.
+3. `ProgressBar` for every fraction (Strange BLOCKER 2): add an optional
+   `size?: "thin" | "thick"` (thin is today's `h-2`; thick `h-3`, for the
+   area sections Bryce asked to be thicker). The week card and the Finish
+   view use `ProgressBar` with the "n of m recommitted" label; each area
+   button wraps a thick `ProgressBar` in `aria-hidden` (the button's name
+   already says the count). No hand-made bars left (grep
+   `style={{ width` in WeeklyPlan components: none).
+4. Strange's notes: the session header row (BackLink and the count) sits
+   inside the step column; a ticked Recommit row is `accent-soft` with the
+   filled accent box (not a solid accent row); "With {names}" is a small
+   pill (accent-soft background, accent text) as the mock drew; Finish's
+   Open buttons are named "Open {title}" (a vocabulary function); the plan
+   list row carries sr-only "Recommitted" / "Not recommitted"; a topic with
+   its boxes off shows no "No plan written." line; a past week with no notes
+   shows "Nothing was written this week." (new word, session vocabulary).
+
+**Verification.** tsc, `npx eslint .`, `npm test` (count), the TZ=UTC
+line, `npm run build` with exit code, the src/lib import check, `wc -l` on
+touched files (vocabulary files well under 350), the grep in point 3,
+`git status --short`.
+
+**Evidence required.** Outputs; line counts; for point 1, the code of
+`flushAll` and where it is called.
+
+**Done criteria.** All pass; boundary held.
