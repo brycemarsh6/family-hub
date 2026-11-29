@@ -63,3 +63,9 @@ export async function loadWeeklyPlanTopics(): Promise<WeeklyPlanTopicsView> {
     archived: views.filter((entry) => entry.archived).map((entry) => entry.view),
   };
 }
+
+/** Who is on a topic right now, read fresh so an edit never trusts the browser for it. Empty for a missing topic. */
+export async function loadWeeklyPlanTopicPersonIds(id: string): Promise<string[]> {
+  const rows = await db.weeklyPlanTopicPerson.findMany({ where: { topicId: id }, select: { userId: true } });
+  return rows.map((row) => row.userId);
+}

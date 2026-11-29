@@ -16,13 +16,13 @@ import { canUseWeeklyPlanning, validateTopicInput, validateTopicPeople, TOPIC_AR
 import {
   archiveWeeklyPlanTopic,
   createWeeklyPlanTopic,
-  loadWeeklyPlanTopicPersonIds,
   reorderWeeklyPlanTopics,
   restoreWeeklyPlanTopic,
   setWeeklyPlanTopicPeople,
   setupWeeklyPlanFromTemplate,
   updateWeeklyPlanTopic,
 } from "@/lib/weeklyPlanWrites";
+import { loadWeeklyPlanTopicPersonIds } from "@/lib/weeklyPlanRead";
 
 const NOT_SIGNED_IN = "Not signed in.";
 const NOT_ALLOWED = "Weekly Planning isn't available to you.";

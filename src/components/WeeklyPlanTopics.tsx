@@ -2,6 +2,7 @@
 
 import { useMemo, useOptimistic, useState, useTransition } from "react";
 import { Archive, Plus, Undo2 } from "lucide-react";
+import { UndoBar } from "./UndoBar";
 import { EmptyState } from "./EmptyState";
 import { SortableList } from "./SortableList";
 import { SwipeActions } from "./SwipeActions";
@@ -72,6 +73,12 @@ export function WeeklyPlanTopics({
   const [flat, applyOptimistic] = useOptimistic(base, applyChange);
   const [sheet, setSheet] = useState<{ topic?: WeeklyPlanTopicView } | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // A new key per failure, so a second failure restarts the bar's 5 seconds.
+  const [errorKey, setErrorKey] = useState(0);
+  function fail(message: string) {
+    setError(message);
+    setErrorKey((key) => key + 1);
+  }
   const [, startTransition] = useTransition();
 
   function run(change: Change, call: () => Promise<{ error?: string }>) {
@@ -80,10 +87,10 @@ export function WeeklyPlanTopics({
       applyOptimistic(change);
       try {
         const result = await call();
-        if (result.error) setError(result.error);
+        if (result.error) fail(result.error);
       } catch {
         // The call never reached the server; the optimistic change reverts when this ends.
-        setError(WEEKLY_PLAN_WORDS.offlineError);
+        fail(WEEKLY_PLAN_WORDS.offlineError);
       }
     });
   }
@@ -108,11 +115,7 @@ export function WeeklyPlanTopics({
         </button>
       </div>
 
-      {error && (
-        <p role="alert" className="mb-4 rounded-xl bg-warn-soft px-4 py-3 text-sm font-medium text-warn">
-          {error}
-        </p>
-      )}
+      {error && <UndoBar key={errorKey} tone="warn" message={error} onClose={() => setError(null)} />}
 
       {areas.length === 0 && <EmptyState emoji="📋" title={WEEKLY_PLAN_WORDS.emptyTopicsTitle} hint={WEEKLY_PLAN_WORDS.emptyTopicsHint} />}
 

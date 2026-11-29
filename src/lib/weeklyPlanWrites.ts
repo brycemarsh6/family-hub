@@ -80,12 +80,6 @@ async function runSetup(input: { createdById: string; adultIds: readonly string[
   );
 }
 
-/** Who is on a topic right now, read fresh so an edit never trusts the browser for it. Empty for a missing topic. */
-export async function loadWeeklyPlanTopicPersonIds(id: string): Promise<string[]> {
-  const rows = await db.weeklyPlanTopicPerson.findMany({ where: { topicId: id }, select: { userId: true } });
-  return rows.map((row) => row.userId);
-}
-
 /** Add a topic at the end of its area. */
 export async function createWeeklyPlanTopic(input: { createdById: string; value: WeeklyPlanTopicInput }): Promise<{ id: string }> {
   const { value } = input;

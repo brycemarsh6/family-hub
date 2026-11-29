@@ -2,6 +2,7 @@
 
 import { useOptimistic, useState, useTransition } from "react";
 import { setWeeklyPlanPeople } from "@/app/actions/weeklyPlan";
+import { UndoBar } from "./UndoBar";
 import { chipClass } from "./ParticipantPicker";
 import { WEEKLY_PLAN_WORDS } from "@/lib/weeklyPlanVocabulary";
 
@@ -18,6 +19,12 @@ export function WeeklyPlanWhoStep({ topics, adults }: { topics: WhoTopic[]; adul
   const [rowIds] = useState(() => topics.filter((topic) => topic.personIds.length === 0).map((topic) => topic.id));
   const [dismissed, setDismissed] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // A new key per failure, so a second failure restarts the bar's 5 seconds.
+  const [errorKey, setErrorKey] = useState(0);
+  function fail(message: string) {
+    setError(message);
+    setErrorKey((key) => key + 1);
+  }
   const [, startTransition] = useTransition();
   const [people, setPeople] = useOptimistic(
     Object.fromEntries(topics.map((topic) => [topic.id, topic.personIds])) as Record<string, string[]>,
@@ -35,10 +42,10 @@ export function WeeklyPlanWhoStep({ topics, adults }: { topics: WhoTopic[]; adul
       setPeople({ id: topicId, personIds: next });
       try {
         const result = await setWeeklyPlanPeople(topicId, next);
-        if (result.error) setError(result.error);
+        if (result.error) fail(result.error);
       } catch {
         // The chip reverts when this ends.
-        setError(WEEKLY_PLAN_WORDS.offlineError);
+        fail(WEEKLY_PLAN_WORDS.offlineError);
       }
     });
   }
@@ -63,11 +70,7 @@ export function WeeklyPlanWhoStep({ topics, adults }: { topics: WhoTopic[]; adul
           </li>
         ))}
       </ul>
-      {error && (
-        <p role="alert" className="mt-2 rounded-xl bg-warn-soft px-4 py-3 text-sm font-medium text-warn">
-          {error}
-        </p>
-      )}
+      {error && <UndoBar key={errorKey} tone="warn" message={error} onClose={() => setError(null)} />}
       <button
         type="button"
         onClick={() => setDismissed(true)}

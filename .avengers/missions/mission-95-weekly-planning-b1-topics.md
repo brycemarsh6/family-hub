@@ -307,3 +307,20 @@ buttons, Lucide outline icons, rem text only.
 **Evidence required.** Outputs, `git status --short`.
 
 **Done criteria.** All pass; boundary held.
+- 2026-11-29 Captain pass 2: BLOCKED on one item, `loadWeeklyPlanTopicPersonIds` was a reader in the writer module. Fury moved it unchanged to `weeklyPlanRead.ts` (F3 part 1); tsc and eslint clean.
+- 2026-11-29 Vision pass 2: PASS at 65297e2 (2460 tests; +5 settled).
+- 2026-11-29 Strange pass 2: four pass-1 blockers closed; one new BLOCKER: the offline line from chip taps and archive/reorder can render off screen. Fix: `UndoBar tone="warn"`.
+
+### F3 — last gate fixes
+
+**Objective:** close Captain pass 2 and Strange pass 2.
+
+**Boundaries:** may touch `src/lib/weeklyPlanRead.ts`, `src/lib/weeklyPlanWrites.ts`, `src/app/actions/weeklyPlan.ts` (part 1, done by Fury), `src/components/WeeklyPlanTopics.tsx`, `src/components/WeeklyPlanWhoStep.tsx` (part 2).
+
+**Spec.** Part 1: move `loadWeeklyPlanTopicPersonIds` to the reader. Part 2: in Topics and the Who step, show failures in `UndoBar` with `tone="warn"` (fresh `key` per failure, `onClose` clears it) instead of the inline `<p role="alert">`; the sheet and setup keep their inline alerts.
+
+**Verification.** tsc, `npx eslint .`, `npm test`, `npm run build` with exit code.
+
+**Evidence required.** Outputs, `git status --short`.
+
+**Done criteria.** All pass; boundary held.
