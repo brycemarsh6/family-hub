@@ -9,7 +9,7 @@ exactly like STRUCTURE.md; a second definition is a BLOCKER. Plan:
 
 ### Words and the suggested list
 
-`src/lib/weeklyPlanVocabulary.ts` holds every Weekly Planning word, the
+`src/lib/weeklyPlanVocabulary.ts` holds every word the Weekly Planning pages show (error messages stay beside the rule or write that raises them), the
 area order (`WEEKLY_PLAN_AREA_ORDER`: Bryce's agenda order, which is not
 `LIFE_AREAS` order), the Together and Separate labels and hints, the topic
 kinds, the title limit, the narrowers, and `WEEKLY_PLAN_TEMPLATE` (the
@@ -27,8 +27,9 @@ and `"each"` (shown as "Separate": each person's notes are private).
 is the only rule for who may open Weekly Planning or call its actions: an
 adult (`MANAGER_ROLES`), not a device login, on the owner copy
 (`isOwnerCopy()`). Pages redirect to the dashboard when it is false; every
-action in `src/app/actions/weeklyPlan.ts` refuses. Topic validation
-(`validateTopicInput`) is in the same file. Who sees a topic's notes and
+action in `src/app/actions/weeklyPlan.ts` refuses. Topic validation (`validateTopicInput`) and who may be put on a topic
+(`validateTopicPeople`: an active adult, or someone already on it) are in
+the same file; actions read the already-on ids on the server. Who sees a topic's notes and
 links (builds 2 and 3) is decided there too, never in a query.
 
 The side menu row carries `adultsOnly: true` in `NAV_SECTIONS`

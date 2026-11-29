@@ -19,7 +19,6 @@ export default async function WeeklyPlanningTopicsPage() {
   return (
     <div className="py-2" data-page-width="wide">
       <BackLink href="/weekly-planning" label={WEEKLY_PLAN_WORDS.pageTitle} />
-      <h1 className="mb-4 text-2xl font-bold tracking-tight md:text-3xl">{WEEKLY_PLAN_WORDS.topicsTitle}</h1>
       <WeeklyPlanTopics data={data} adults={adults.map((adult) => ({ id: adult.id, displayName: adult.displayName }))} viewerId={user.userId} />
     </div>
   );

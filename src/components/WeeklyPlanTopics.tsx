@@ -2,6 +2,7 @@
 
 import { useMemo, useOptimistic, useState, useTransition } from "react";
 import { Archive, Plus, Undo2 } from "lucide-react";
+import { EmptyState } from "./EmptyState";
 import { SortableList } from "./SortableList";
 import { SwipeActions } from "./SwipeActions";
 import { WeeklyPlanTopicSheet } from "./WeeklyPlanTopicSheet";
@@ -13,6 +14,7 @@ import {
   WEEKLY_PLAN_SHARING_LABELS,
   WEEKLY_PLAN_WORDS,
   weeklyPlanArchivedHeading,
+  weeklyPlanRestoreLabel,
 } from "@/lib/weeklyPlanVocabulary";
 
 type Flat = { active: WeeklyPlanTopicView[]; archived: WeeklyPlanTopicView[] };
@@ -46,7 +48,7 @@ function RowPill({ topic }: { topic: WeeklyPlanTopicView }) {
   return topic.people.length === 0 ? (
     <span className="shrink-0 rounded-full bg-warn-soft px-2.5 py-0.5 text-xs font-medium text-warn">{WEEKLY_PLAN_WORDS.nobodyYet}</span>
   ) : (
-    <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-0.5 text-xs text-muted">{WEEKLY_PLAN_SHARING_LABELS[topic.sharing]}</span>
+    <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-0.5 text-xs text-muted-strong">{WEEKLY_PLAN_SHARING_LABELS[topic.sharing]}</span>
   );
 }
 
@@ -76,8 +78,13 @@ export function WeeklyPlanTopics({
     setError(null);
     startTransition(async () => {
       applyOptimistic(change);
-      const result = await call();
-      if (result.error) setError(result.error);
+      try {
+        const result = await call();
+        if (result.error) setError(result.error);
+      } catch {
+        // The call never reached the server; the optimistic change reverts when this ends.
+        setError(WEEKLY_PLAN_WORDS.offlineError);
+      }
     });
   }
 
@@ -89,7 +96,8 @@ export function WeeklyPlanTopics({
 
   return (
     <>
-      <div className="mb-4 flex justify-end">
+      <div className="mb-4 flex items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{WEEKLY_PLAN_WORDS.topicsTitle}</h1>
         <button
           type="button"
           onClick={() => setSheet({})}
@@ -105,6 +113,8 @@ export function WeeklyPlanTopics({
           {error}
         </p>
       )}
+
+      {areas.length === 0 && <EmptyState emoji="📋" title={WEEKLY_PLAN_WORDS.emptyTopicsTitle} hint={WEEKLY_PLAN_WORDS.emptyTopicsHint} />}
 
       <div className="@container">
         <div className="grid grid-cols-1 gap-4 @min-[48rem]:grid-cols-2">
@@ -125,7 +135,7 @@ export function WeeklyPlanTopics({
                         accessibleLabel: `${WEEKLY_PLAN_WORDS.archiveButton} ${topic.title}`,
                         icon: <Archive aria-hidden="true" size={20} />,
                         onAction: () => archive(topic.id),
-                        tone: "danger",
+                        tone: "neutral",
                       },
                     ]}
                   >
@@ -145,7 +155,7 @@ export function WeeklyPlanTopics({
         </div>
       </div>
 
-      <p className="py-3 text-sm text-muted">{WEEKLY_PLAN_WORDS.topicsHint}</p>
+      {areas.length > 0 && <p className="py-3 text-sm text-muted">{WEEKLY_PLAN_WORDS.topicsHint}</p>}
 
       {flat.archived.length > 0 && (
         <section className="max-w-xl">
@@ -157,6 +167,7 @@ export function WeeklyPlanTopics({
                 <button
                   type="button"
                   onClick={() => restore(topic.id)}
+                  aria-label={weeklyPlanRestoreLabel(topic.title)}
                   className="flex min-h-12 items-center gap-1.5 px-3 text-base font-medium text-accent transition-opacity active:opacity-70"
                 >
                   <Undo2 aria-hidden="true" size={16} />

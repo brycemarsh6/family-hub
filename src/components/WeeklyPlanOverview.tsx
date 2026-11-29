@@ -33,7 +33,7 @@ export function WeeklyPlanOverview({ data }: { data: WeeklyPlanTopicsView }) {
                   {topic.people.length === 0 ? (
                     <span className="rounded-full bg-warn-soft px-2.5 py-0.5 text-xs font-medium text-warn">{WEEKLY_PLAN_WORDS.nobodyYet}</span>
                   ) : (
-                    <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs text-muted">{WEEKLY_PLAN_SHARING_LABELS[topic.sharing]}</span>
+                    <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs text-muted-strong">{WEEKLY_PLAN_SHARING_LABELS[topic.sharing]}</span>
                   )}
                 </li>
               ))}

@@ -11,6 +11,7 @@ import {
   WEEKLY_PLAN_TEMPLATE,
   toWeeklyPlanSharing,
   weeklyPlanArchivedHeading,
+  weeklyPlanRestoreLabel,
   weeklyPlanSetupCount,
 } from "./weeklyPlanVocabulary";
 
@@ -62,4 +63,8 @@ test("the sharing words and hints are Bryce's", () => {
 test("the setup line and archived heading are computed", () => {
   assert.equal(weeklyPlanSetupCount(), "37 topics in 6 areas. You can change any of them after.");
   assert.equal(weeklyPlanArchivedHeading(3), "Archived (3)");
+});
+
+test("the restore button names its topic", () => {
+  assert.equal(weeklyPlanRestoreLabel("Prayers"), "Restore Prayers");
 });

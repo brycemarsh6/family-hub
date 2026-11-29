@@ -62,9 +62,13 @@ export function WeeklyPlanTopicSheet({
     setError(null);
     startTransition(async () => {
       const value = { title, area, sharing, reviewPlan, personIds };
-      const result = initial ? await editWeeklyPlanTopic(initial.id, value) : await addWeeklyPlanTopic(value);
-      if (result.error) setError(result.error);
-      else onClose();
+      try {
+        const result = initial ? await editWeeklyPlanTopic(initial.id, value) : await addWeeklyPlanTopic(value);
+        if (result.error) setError(result.error);
+        else onClose();
+      } catch {
+        setError(WEEKLY_PLAN_WORDS.offlineError);
+      }
     });
   }
 

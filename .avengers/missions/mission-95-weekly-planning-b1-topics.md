@@ -280,3 +280,30 @@ buttons, Lucide outline icons, rem text only.
 **Done criteria.** Verification passes; boundary held.
 
 - 2026-11-29 Fury: C1 committed (6c? see git log), migration applied to dev branch with `prisma migrate deploy` after host check (ep-hidden-pine). C2 blocked once on a missing boundary file (HamburgerButton.tsx, my miss), unblocked, committed. C3 done with four wording stand-ins; C3-F1 dispatched.
+- 2026-11-29 Captain pass 1: BLOCKED. B1: `setWeeklyPlanPeople` re-checks adult ids inline (second definition); fix with one pure `validateTopicPeople` in weeklyPlanAccess.ts used by both, tested. B2: `isTopicPerson` exported with no caller and no dormant comment. Ruled `validateTopicInput` is a distinct rule, not a third `validatedPeople` copy. NOTEs: already-on-topic exception for a deactivated adult (take it in the fix); dormant wording for `WEEKLY_PLAN_TOPIC_KINDS`; companion sentence on where error words live; add `weekly-planning.md 63 (new)` to the file-size record; proposed STRUCTURE amendment on feature eligibility checks (needs Bryce).
+- 2026-11-29 Vision pass 1: PASS at 10908e7, full Gauntlet re-run green, migration matches an offline schema diff. NOTEs taken into the fix batch: catch P2002 on a double setup and return SETUP_ALREADY_DONE; check `id` is a string in the actions. Left: Work and Money share one drag list (group not shown in build 1, build 2 decides); sheet Save waits for the server (Strange to rule).
+- 2026-11-29 Strange pass 1: BLOCKED. B1 Together/Separate pill `text-muted` on `bg-surface-2` is 4.33:1 light (use `text-muted-strong`). B2 swipe Archive is red but undoable (tone neutral). B3 no empty state on Topics. B4 an action that can't reach the server crashes the page (no catch). NOTEs: Topics/Add header should be one row as in the mock; Restore aria-label lacks the title; Who card one column on iPad; setup pending label; dnd ids read by screen readers (shared SortableList, follow-up); ClipboardCheck next to ClipboardList. Strange wrote to dev through the UI: setup ran, a test topic "ZZZ Strange gate test" sits archived on dev. Kid and Tablet not checked (no session): Bryce's phone test.
+- 2026-11-29 Bryce: empty state "No topics yet" / "Tap Add to make your first one."; offline line "Couldn't reach Marshee. Check your connection and try again."
+
+### F2 — gate fix batch
+
+**Objective:** clear Captain's and Strange's blockers and Vision's cheap notes in one pass.
+
+**Boundaries:** may touch `src/lib/weeklyPlanAccess.ts`, `src/lib/weeklyPlanAccess.test.ts`, `src/lib/weeklyPlanVocabulary.ts`, `src/lib/weeklyPlanVocabulary.test.ts`, `src/lib/weeklyPlanWrites.ts`, `src/app/actions/weeklyPlan.ts`, `src/app/(app)/weekly-planning/topics/page.tsx`, `src/app/(app)/weekly-planning/page.tsx`, `src/components/WeeklyPlan*.tsx`. Must not touch any shared component, nav files, schema, docs.
+
+**Spec.**
+1. One pure `validateTopicPeople(raw, adultIds, alreadyOnTopicIds = [])` in weeklyPlanAccess.ts (array of strings, dedupe in order, each id an adult OR already on the topic); `validateTopicInput` and `setWeeklyPlanPeople` both use it; the already-on ids are read fresh on the server for edits (never from the browser). Tests.
+2. `isTopicPerson`: comment it as dormant until build 2 (who sees a topic's notes) or delete it. `WEEKLY_PLAN_TOPIC_KINDS`: dormant comment naming builds 6 and 7.
+3. `setupWeeklyPlanFromTemplate` catches Prisma P2002 and returns the setup-already-done refusal. Actions check `typeof id === "string"` (and area via `toLifeArea`) before writing.
+4. Pills: `text-muted` to `text-muted-strong` for Together/Separate in Overview and Topics.
+5. Swipe Archive `tone: "neutral"`.
+6. Topics with no active topics: `EmptyState` with title "No topics yet" and hint "Tap Add to make your first one." (words in the vocabulary; pick the emoji prop the house uses or the nearest), and hide the topics hint; Archived section still shows.
+7. Every awaited action call in the WeeklyPlan components wrapped in try/catch; on catch show "Couldn't reach Marshee. Check your connection and try again." (vocabulary) in the existing warn alert; optimistic ones revert.
+8. "Topics" h1 and Add on one row as in the mock.
+9. Restore button `aria-label` "Restore {title}" built from a vocabulary function.
+
+**Verification.** tsc, `npx eslint .`, `npm test` (count up), the TZ=UTC line, `npm run build` with exit code, `grep -rn "@/app" src/lib/`, `wc -l`.
+
+**Evidence required.** Outputs, `git status --short`.
+
+**Done criteria.** All pass; boundary held.

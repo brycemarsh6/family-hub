@@ -30,7 +30,7 @@ export function toWeeklyPlanSharing(raw: unknown): WeeklyPlanSharing {
   return WEEKLY_PLAN_SHARINGS.find((sharing) => sharing === raw) ?? "each";
 }
 
-/** Only "notes" for now; a kind arrives with the build that has its screen. */
+/** Only "notes" for now. Dormant: builds 6 and 7 add the kinds that have their own screens. */
 export const WEEKLY_PLAN_TOPIC_KINDS = ["notes"] as const;
 
 export const WEEKLY_PLAN_TITLE_MAX = 60;
@@ -149,9 +149,17 @@ export const WEEKLY_PLAN_WORDS = {
   sheetEditHeading: "Edit topic",
   sheetNewHeading: "New topic",
   closeLabel: "Close",
+  emptyTopicsTitle: "No topics yet",
+  emptyTopicsHint: "Tap Add to make your first one.",
+  offlineError: "Couldn't reach Marshee. Check your connection and try again.",
 } as const;
 
 /** The archived section's heading with its count: "Archived (3)". */
 export function weeklyPlanArchivedHeading(count: number): string {
   return `${WEEKLY_PLAN_WORDS.archivedHeading} (${count})`;
+}
+
+/** The Restore button's screen-reader name: "Restore Prayers". */
+export function weeklyPlanRestoreLabel(title: string): string {
+  return `${WEEKLY_PLAN_WORDS.restoreButton} ${title}`;
 }

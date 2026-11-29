@@ -11,7 +11,7 @@ import "server-only";
 
 import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
-import { isMissingRowError } from "./prismaErrors";
+import { isMissingRowError, isUniqueViolationError } from "./prismaErrors";
 import { invalid, missing, type WriteError } from "./writeError";
 import type { WeeklyPlanTopicInput } from "./weeklyPlanAccess";
 import { WEEKLY_PLAN_TEMPLATE } from "./weeklyPlanVocabulary";
@@ -43,6 +43,16 @@ async function replacePeople(tx: Tx, topicId: string, personIds: readonly string
  * nobody. `sortOrder` counts within the topic's area (Work then Money).
  */
 export async function setupWeeklyPlanFromTemplate(input: { createdById: string; adultIds: readonly string[] }): Promise<{ created: number } | WriteError> {
+  try {
+    return await runSetup(input);
+  } catch (error) {
+    // Two taps at once: the second hits the unique `templateKey` and is the same refusal.
+    if (isUniqueViolationError(error)) return invalid(SETUP_ALREADY_DONE);
+    throw error;
+  }
+}
+
+async function runSetup(input: { createdById: string; adultIds: readonly string[] }): Promise<{ created: number } | WriteError> {
   return db.$transaction(
     async (tx) => {
       if ((await tx.weeklyPlanTopic.count()) > 0) return invalid(SETUP_ALREADY_DONE);
@@ -68,6 +78,12 @@ export async function setupWeeklyPlanFromTemplate(input: { createdById: string; 
     },
     { timeout: 15000 },
   );
+}
+
+/** Who is on a topic right now, read fresh so an edit never trusts the browser for it. Empty for a missing topic. */
+export async function loadWeeklyPlanTopicPersonIds(id: string): Promise<string[]> {
+  const rows = await db.weeklyPlanTopicPerson.findMany({ where: { topicId: id }, select: { userId: true } });
+  return rows.map((row) => row.userId);
 }
 
 /** Add a topic at the end of its area. */

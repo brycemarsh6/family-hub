@@ -33,8 +33,13 @@ export function WeeklyPlanWhoStep({ topics, adults }: { topics: WhoTopic[]; adul
     setError(null);
     startTransition(async () => {
       setPeople({ id: topicId, personIds: next });
-      const result = await setWeeklyPlanPeople(topicId, next);
-      if (result.error) setError(result.error);
+      try {
+        const result = await setWeeklyPlanPeople(topicId, next);
+        if (result.error) setError(result.error);
+      } catch {
+        // The chip reverts when this ends.
+        setError(WEEKLY_PLAN_WORDS.offlineError);
+      }
     });
   }
 

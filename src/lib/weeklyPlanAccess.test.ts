@@ -3,7 +3,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canUseWeeklyPlanning, isTopicPerson, validateTopicInput } from "./weeklyPlanAccess";
+import { canUseWeeklyPlanning, isTopicPerson, validateTopicInput, validateTopicPeople, TOPIC_PERSON_INVALID } from "./weeklyPlanAccess";
 
 const ADULTS = ["bryce", "emily"];
 const good = { title: "Follow ups", area: "financial", sharing: "each", reviewPlan: true, personIds: ["bryce"] };
@@ -63,4 +63,25 @@ test("a person who is not an active adult is refused", () => {
 test("anything that is not an object is refused", () => {
   assert.ok("error" in validateTopicInput(null, ADULTS));
   assert.ok("error" in validateTopicInput("topic", ADULTS));
+});
+
+test("validateTopicPeople dedupes in order and accepts active adults", () => {
+  assert.deepEqual(validateTopicPeople(["emily", "bryce", "emily"], ADULTS), { personIds: ["emily", "bryce"] });
+  assert.deepEqual(validateTopicPeople([], ADULTS), { personIds: [] });
+});
+
+test("validateTopicPeople refuses non-arrays, non-strings and strangers", () => {
+  assert.deepEqual(validateTopicPeople("bryce", ADULTS), { error: TOPIC_PERSON_INVALID });
+  assert.deepEqual(validateTopicPeople([1], ADULTS), { error: TOPIC_PERSON_INVALID });
+  assert.deepEqual(validateTopicPeople(["kid"], ADULTS), { error: TOPIC_PERSON_INVALID });
+});
+
+test("validateTopicPeople keeps someone already on the topic who is no longer an active adult", () => {
+  assert.deepEqual(validateTopicPeople(["gone", "bryce"], ADULTS, ["gone"]), { personIds: ["gone", "bryce"] });
+  assert.deepEqual(validateTopicPeople(["gone"], ADULTS), { error: TOPIC_PERSON_INVALID });
+});
+
+test("validateTopicInput passes already-on ids through to the people check", () => {
+  assert.deepEqual("value" in validateTopicInput({ ...good, personIds: ["gone"] }, ADULTS, ["gone"]), true);
+  assert.deepEqual("error" in validateTopicInput({ ...good, personIds: ["gone"] }, ADULTS), true);
 });

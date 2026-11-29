@@ -12,10 +12,11 @@ import { getVerifiedUser, type VerifiedUser } from "@/lib/dal";
 import { isOwnerCopy } from "@/lib/copyConfig";
 import { loadHouseholdAdults } from "@/lib/householdPeople";
 import { toLifeArea } from "@/lib/goalVocabulary";
-import { canUseWeeklyPlanning, validateTopicInput, TOPIC_PERSON_INVALID, TOPIC_AREA_INVALID, TOPIC_INVALID } from "@/lib/weeklyPlanAccess";
+import { canUseWeeklyPlanning, validateTopicInput, validateTopicPeople, TOPIC_AREA_INVALID, TOPIC_INVALID } from "@/lib/weeklyPlanAccess";
 import {
   archiveWeeklyPlanTopic,
   createWeeklyPlanTopic,
+  loadWeeklyPlanTopicPersonIds,
   reorderWeeklyPlanTopics,
   restoreWeeklyPlanTopic,
   setWeeklyPlanTopicPeople,
@@ -69,7 +70,8 @@ export async function editWeeklyPlanTopic(id: string, raw: unknown): Promise<Act
   const allowed = await guard();
   if ("error" in allowed) return { error: allowed.error };
 
-  const checked = validateTopicInput(raw, allowed.adultIds);
+  if (typeof id !== "string") return { error: TOPIC_INVALID };
+  const checked = validateTopicInput(raw, allowed.adultIds, await loadWeeklyPlanTopicPersonIds(id));
   if ("error" in checked) return { error: checked.error };
 
   const result = await updateWeeklyPlanTopic(id, checked.value);
@@ -84,11 +86,11 @@ export async function setWeeklyPlanPeople(id: string, personIds: unknown): Promi
   const allowed = await guard();
   if ("error" in allowed) return { error: allowed.error };
 
-  if (!Array.isArray(personIds) || !personIds.every((person) => typeof person === "string" && allowed.adultIds.includes(person))) {
-    return { error: TOPIC_PERSON_INVALID };
-  }
+  if (typeof id !== "string") return { error: TOPIC_INVALID };
+  const checked = validateTopicPeople(personIds, allowed.adultIds, await loadWeeklyPlanTopicPersonIds(id));
+  if ("error" in checked) return { error: checked.error };
 
-  const result = await setWeeklyPlanTopicPeople(id, [...new Set(personIds as string[])]);
+  const result = await setWeeklyPlanTopicPeople(id, checked.personIds);
   if ("error" in result) return { error: result.error };
 
   refreshWeeklyPlanViews();
@@ -115,6 +117,7 @@ export async function archiveWeeklyPlanTopicAction(id: string): Promise<ActionRe
   const allowed = await guard();
   if ("error" in allowed) return { error: allowed.error };
 
+  if (typeof id !== "string") return { error: TOPIC_INVALID };
   const result = await archiveWeeklyPlanTopic(id);
   if ("error" in result) return { error: result.error };
 
@@ -126,6 +129,7 @@ export async function restoreWeeklyPlanTopicAction(id: string): Promise<ActionRe
   const allowed = await guard();
   if ("error" in allowed) return { error: allowed.error };
 
+  if (typeof id !== "string") return { error: TOPIC_INVALID };
   const result = await restoreWeeklyPlanTopic(id);
   if ("error" in result) return { error: result.error };
 

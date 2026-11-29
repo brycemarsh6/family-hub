@@ -15,7 +15,7 @@ export function canUseWeeklyPlanning(viewer: WeeklyPlanViewer, ownerCopy: boolea
   return ownerCopy && !viewer.isDevice && MANAGER_ROLES.includes(viewer.role);
 }
 
-/** True when the viewer is one of the people on a topic. */
+/** True when the viewer is one of the people on a topic. Dormant until build 2 (who sees a topic's notes in a session). */
 export function isTopicPerson(viewerId: string, personIds: readonly string[]): boolean {
   return personIds.includes(viewerId);
 }
@@ -36,8 +36,28 @@ export const TOPIC_SHARING_INVALID = "Pick Together or Separate for the notes.";
 export const TOPIC_PERSON_INVALID = "Pick people from the family list.";
 export const TOPIC_INVALID = "Something is wrong with that topic. Check it and try again.";
 
-/** Checks a submitted topic. `adultIds` is who may be on a topic (the active adults). */
-export function validateTopicInput(raw: unknown, adultIds: readonly string[]): { value: WeeklyPlanTopicInput } | { error: string } {
+/**
+ * Checks a submitted list of people: strings only, repeats dropped (first kept),
+ * each an active adult or already on the topic (so saving an edit never fails
+ * because someone already on it was deactivated). The one definition of who may
+ * be on a topic; the sheet's Save and the Who chips both come through here.
+ */
+export function validateTopicPeople(
+  raw: unknown,
+  adultIds: readonly string[],
+  alreadyOnTopicIds: readonly string[] = [],
+): { personIds: string[] } | { error: string } {
+  if (!Array.isArray(raw)) return { error: TOPIC_PERSON_INVALID };
+  const personIds: string[] = [];
+  for (const id of raw) {
+    if (typeof id !== "string" || !(adultIds.includes(id) || alreadyOnTopicIds.includes(id))) return { error: TOPIC_PERSON_INVALID };
+    if (!personIds.includes(id)) personIds.push(id);
+  }
+  return { personIds };
+}
+
+/** Checks a submitted topic. `adultIds` is who may be on a topic (the active adults); `alreadyOnTopicIds` is who already is (read on the server for an edit). */
+export function validateTopicInput(raw: unknown, adultIds: readonly string[], alreadyOnTopicIds: readonly string[] = []): { value: WeeklyPlanTopicInput } | { error: string } {
   if (typeof raw !== "object" || raw === null) return { error: TOPIC_INVALID };
   const input = raw as Record<string, unknown>;
 
@@ -54,12 +74,8 @@ export function validateTopicInput(raw: unknown, adultIds: readonly string[]): {
 
   if (typeof input.reviewPlan !== "boolean") return { error: TOPIC_INVALID };
 
-  if (!Array.isArray(input.personIds)) return { error: TOPIC_PERSON_INVALID };
-  const personIds: string[] = [];
-  for (const id of input.personIds) {
-    if (typeof id !== "string" || !adultIds.includes(id)) return { error: TOPIC_PERSON_INVALID };
-    if (!personIds.includes(id)) personIds.push(id);
-  }
+  const people = validateTopicPeople(input.personIds, adultIds, alreadyOnTopicIds);
+  if ("error" in people) return { error: people.error };
 
-  return { value: { title, area, sharing, reviewPlan: input.reviewPlan, personIds } };
+  return { value: { title, area, sharing, reviewPlan: input.reviewPlan, personIds: people.personIds } };
 }

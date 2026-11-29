@@ -18,8 +18,12 @@ export function WeeklyPlanSetup() {
     if (pending) return;
     setError(null);
     startTransition(async () => {
-      const result = await setUpWeeklyPlan();
-      if (result.error) setError(result.error);
+      try {
+        const result = await setUpWeeklyPlan();
+        if (result.error) setError(result.error);
+      } catch {
+        setError(WEEKLY_PLAN_WORDS.offlineError);
+      }
     });
   }
 
