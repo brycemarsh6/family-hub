@@ -701,6 +701,13 @@ amendment id.
   PIN and wishes"; Winnie's in docs/structure/rewards-winnie.md. Added 2026-11-24 on Captain's ruling; Bryce approved.
   R3 homes 2026-11-25, mission-81; R4 and R5 homes 2026-11-25, missions
   82 and 83.)
+- **Weekly Planning** (mission-95): words and the suggested list in
+  `src/lib/weeklyPlanVocabulary.ts`, who may use it and every topic rule
+  in `src/lib/weeklyPlanAccess.ts` (`canUseWeeklyPlanning` is the only
+  gate), one reader `weeklyPlanRead.ts` and one writer
+  `weeklyPlanWrites.ts`. A menu row flagged `adultsOnly` in `nav.ts` shows
+  only when the layout's one `canUseWeeklyPlanning` boolean is true and is
+  never a start page. (Rules: docs/structure/weekly-planning.md.)
 - **The `validatedPeople` decision** — which `User` ids may be **written**
   onto an item. `personInfo.ts` below is the read-side twin of this rule;
   this is the write side, and it is security-relevant for the same reason.

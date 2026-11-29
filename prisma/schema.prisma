@@ -600,6 +600,11 @@ model User {
   rewardRedemptions     RewardRedemption[] @relation("rewardRedemptions")
   rewardRedemptionsMade RewardRedemption[] @relation("rewardRedemptionsMade")
 
+  /// Weekly Planning topics (mission 95): the topics this person added
+  /// (SetNull) and the topics they are on (Cascade).
+  weeklyPlanTopicsCreated WeeklyPlanTopic[]       @relation("weeklyPlanTopicsCreated")
+  weeklyPlanTopicPeople   WeeklyPlanTopicPerson[]
+
   /// Bonus or taken-away stars (mission 83): the ones given to this person
   /// (Cascade) and the ones they gave or took for someone else (SetNull).
   starAdjustments     StarAdjustment[] @relation("starAdjustments")
@@ -1589,4 +1594,59 @@ model HouseholdSettings {
 
   updatedAt   DateTime @updatedAt
   updatedById String?
+}
+
+/// One topic of the Weekly Planning agenda (mission 95): "Prayers", "Follow
+/// ups". Household-wide data: every adult sees and manages every topic, and
+/// `people` decides who gets it in a session. `area` is a `LifeArea` key
+/// (src/lib/goalVocabulary.ts); `group` ("Work" | "Money") only labels the two
+/// kinds of `financial` topic. `sharing` uses the `Habit.sharing` words:
+/// "together" (one set of notes both see) | "each" (each person's own, private).
+/// `kind` is "notes" for now; later builds add kinds with their screens.
+/// `templateKey` marks a row made from the suggested list, so setup can never
+/// make one twice. Archived topics keep their rows (`archivedAt`), never deleted.
+model WeeklyPlanTopic {
+  id String @id @default(cuid())
+
+  title String
+  area  String
+  group String?
+  hint  String?
+
+  sharing    String  @default("each")
+  kind       String  @default("notes")
+  reviewPlan Boolean @default(true)
+
+  sortOrder  Int       @default(0)
+  archivedAt DateTime?
+
+  templateKey String? @unique
+
+  createdById String?
+  createdBy   User?   @relation("weeklyPlanTopicsCreated", fields: [createdById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  people WeeklyPlanTopicPerson[]
+
+  @@index([area, sortOrder])
+  @@index([archivedAt])
+}
+
+/// Who is on a Weekly Planning topic (mission 95): one row per person. The
+/// `TaskPerson` pattern; a deleted topic or person drops the row.
+model WeeklyPlanTopicPerson {
+  id String @id @default(cuid())
+
+  topic   WeeklyPlanTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  topicId String
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  createdAt DateTime @default(now())
+
+  @@unique([topicId, userId])
+  @@index([userId])
 }

@@ -1,0 +1,266 @@
+# Mission 95: Weekly Planning build 1, topics
+
+**Project:** family-hub (Marshee)
+**Status:** BUILDING
+**Started:** 2026-11-29 · **Updated:** 2026-11-29
+**Branch:** `claude/weekly-planning-b1-topics`
+**Plan:** `.avengers/plans/weekly-planning-v1.md` ("The builds", item 1)
+
+## Brief
+
+- **Goal:** the first slice of Weekly Planning. Topics become data: two new
+  tables, a preloaded suggested list in Bryce's order and wording, a side
+  menu row under Plans & Goals for adults on Bryce's copy only, a
+  `/weekly-planning` page that sets up from the suggested list and asks who
+  is on the one-person topics, and a `/weekly-planning/topics` page to add,
+  edit, reorder, archive and restore topics.
+- **Done means:** on the dev database, an adult on the owner copy sees the
+  "Weekly Planning" row, taps "Set up with the suggested list", gets the 37
+  topics grouped by area in the plan's order, assigns the 10 one-person
+  topics, and on Topics can add, edit (title, life area, who,
+  Together/Separate, review and plan boxes), reorder within an area,
+  archive and restore. Kids, the Tablet and a non-owner copy see no row and
+  every action refuses them. Gauntlet green, PR merged, production deploy
+  checked, `git log origin/main..HEAD` empty, phone test in
+  `.avengers/status.md`, build 2 handoff offered.
+- **Out of scope:** the session (steps, boxes, Recommit, history, This
+  week's plan), notes, goal and habit links, quick add, spouse feedback,
+  meal planning step, the `weeklyPlanWeek.ts` week rules. Builds 2 to 7.
+  No Assistant API exposure.
+
+## Bryce's calls this mission
+
+- 2026-11-29: mock approved as drawn (setup with "Set up with the suggested
+  list" plus "Start with an empty list", the "Who's on these?" step, Topics
+  grouped by area with grip, Together/Separate pill and "Nobody yet",
+  Archived section with Restore, edit sheet: Topic, Life area, Who, Notes
+  Together|Separate with the "Separate: each person's notes are private."
+  hint, "Review and plan boxes" switch, Archive and Save). Mock file:
+  side-session-notes `mocks/weekly-planning-build1.html`.
+- 2026-11-29: archive by swipe left on a row AND an Archive button in the
+  sheet.
+
+## Fury's calls (inside Bryce's decisions)
+
+- Topics are household-wide: every adult sees and manages every topic on
+  Topics. "Who" decides who gets the topic in a session (build 2).
+- "Both" topics from the template go to every active adult
+  (`loadHouseholdAdults`) at setup time. One-person topics start with nobody.
+- Setup is idempotent: it refuses when any topic row exists (archived
+  included), and each template row carries a unique `templateKey`.
+- Area order for Weekly Planning is Bryce's agenda order, not `LIFE_AREAS`
+  order: spiritual, health, financial (Work & Money), growth, fun,
+  relationships. It lives in `weeklyPlanVocabulary.ts`.
+- "Start with an empty list" creates nothing and opens Topics; the setup
+  card shows again on `/weekly-planning` until a topic exists.
+- The "Who's on these?" card shows on `/weekly-planning` whenever an active
+  topic has nobody on it. Chip taps save at once (optimistic). Done hides it
+  for this visit.
+- Restore and an area change put the topic at the end of its area.
+- The nav flag is a general `adultsOnly` on `NavItem`; the layout computes
+  one boolean, `canUseWeeklyPlanning(user, isOwnerCopy())`, and threads it
+  to `NavList` as `showAdultsOnly`. Today Weekly Planning is the only
+  flagged row, so "adults only" also means "owner copy only" until build 8
+  opens it to relatives. Recorded in docs/structure/weekly-planning.md.
+
+## Danger register
+
+- Local dev runs against the Neon `dev` branch (host `ep-hidden-pine`). It
+  holds a real snapshot of family data. Production's string lives only in
+  Vercel.
+- Never run `npm run db:seed`, `npm run db:reset`, `prisma migrate reset`,
+  `prisma db push` or `prisma migrate dev` (which can offer a reset).
+  Builders never touch a database. Fury applies the reviewed migration with
+  `npx prisma migrate deploy` after checking the host.
+- Migrations additive only. Never a clean or reset script for `User`.
+- Never `git add -A` / `git add .`. Stage by path, `git show --stat HEAD`.
+- Direct pushes to `main` are blocked: branch, PR, Gauntlet, merge.
+- Secrets never in git, chat or code.
+
+## Gauntlet
+
+- `npx prisma validate` and `npx prisma generate`
+- `npx tsc --noEmit`
+- `npx eslint .`
+- `npm test`
+- `TZ=UTC node --import tsx --test src/lib/*.test.ts src/lib/voice/*.test.ts src/lib/assistant/*.test.ts src/lib/habits/*.test.ts src/lib/google/*.test.ts src/lib/rewards/*.test.ts`
+- `npm run build`
+- `grep -rn "@/app" src/lib/` empty
+- `wc -l` on every touched file: 350 soft, 650 hard
+- CLAUDE.md untouched or still at most 250 lines
+
+## Assembled
+
+- Banner: done (brief in the session; facts used below).
+- Stark: C1, C2, C3.
+- Vision: always.
+- Strange: new screens a human sees.
+- Captain: new modules, a migration, new routes, about 1000 lines.
+
+## Contracts
+
+### C1 — tables, vocabulary, rules, writes, reads, actions
+
+**Objective:** the data layer and Server Actions for Weekly Planning topics.
+
+**Boundaries:** May touch (new unless noted):
+- `prisma/schema.prisma` (edit: two models plus back-relations on `User`)
+- `prisma/migrations/20261129100000_weekly_plan_topics/migration.sql` (new)
+- `src/lib/weeklyPlanVocabulary.ts` (new)
+- `src/lib/weeklyPlanAccess.ts`, `src/lib/weeklyPlanAccess.test.ts` (new)
+- `src/lib/weeklyPlanVocabulary.test.ts` (new)
+- `src/lib/weeklyPlanWrites.ts`, `src/lib/weeklyPlanRead.ts` (new)
+- `src/app/actions/weeklyPlan.ts` (new)
+
+Must not touch: everything else, including `src/lib/constants.ts`,
+`src/lib/goalVocabulary.ts`, `package.json`, any database.
+
+**Spec.**
+- `WeeklyPlanTopic`: `id String @id @default(cuid())`, `title String`,
+  `area String` (a `LifeArea` key), `group String?` ("Work" | "Money"),
+  `hint String?`, `sharing String @default("each")` ("together" | "each",
+  the `Habit.sharing` words), `kind String @default("notes")`,
+  `reviewPlan Boolean @default(true)`, `sortOrder Int @default(0)`,
+  `archivedAt DateTime?`, `templateKey String? @unique`,
+  `createdById String?` (User, `onDelete: SetNull`, named relation),
+  `createdAt`, `updatedAt`, `people WeeklyPlanTopicPerson[]`,
+  `@@index([area, sortOrder])`, `@@index([archivedAt])`. Doc comments in the
+  house style.
+- `WeeklyPlanTopicPerson`: `id`, `topicId` (cascade), `userId` (cascade),
+  `createdAt`, `@@unique([topicId, userId])`, `@@index([userId])` (the
+  `TaskPerson` pattern).
+- Migration SQL written by hand to match exactly what Prisma would generate
+  (CREATE TABLE, CREATE INDEX, ADD CONSTRAINT FOREIGN KEY only). Do not run
+  any prisma command that touches a database.
+- `weeklyPlanVocabulary.ts` (pure, no db): `WEEKLY_PLAN_AREA_ORDER`
+  (spiritual, health, financial, growth, fun, relationships),
+  `WEEKLY_PLAN_SHARINGS` and labels `{ together: "Together", each:
+  "Separate" }` plus the hint "Separate: each person's notes are private."
+  and a Together hint "Together: one set of notes you both see and edit.",
+  `WEEKLY_PLAN_TOPIC_KINDS = ["notes"]`, `WEEKLY_PLAN_TITLE_MAX = 60`,
+  narrowers `toWeeklyPlanSharing`, and `WEEKLY_PLAN_TEMPLATE`: one entry per
+  topic in the plan's table, in Bryce's order and exact wording, each
+  `{ key, title, area, group?, sharing, who: "everyone" | "one" }`. Keys are
+  unique kebab strings (the two "Goals & Habits" get `spiritual-goals-habits`
+  and `health-goals-habits`). Separate = "each", Together = "together",
+  one-person topics are "each" with who "one". 37 entries; 10 with who
+  "one". Area labels come from `lifeAreaInfo()`, never typed here. All page
+  wording for build 1 lives here too (the strings in "Bryce's calls" above,
+  button labels, "Nobody yet", "Who's on these?", the setup line "37 topics
+  in 6 areas. You can change any of them after." computed from the template,
+  the intro "Each week, go topic by topic: how last week went, your plan,
+  and recommit.").
+- `weeklyPlanAccess.ts` (pure): `canUseWeeklyPlanning(viewer: { role,
+  isDevice }, ownerCopy: boolean)` = ownerCopy and not a device and role in
+  `MANAGER_ROLES`. `isTopicPerson(viewerId, personIds)`.
+  `validateTopicInput(raw, adultIds)` returns `{ value } | { error }`:
+  trimmed title 1..60, area via `toLifeArea`, sharing via the narrower,
+  `reviewPlan` boolean, `personIds` deduped and every one in `adultIds`
+  (else error). Tests: owner copy adult yes; kid, device, non-owner copy no;
+  validation cases. Vocabulary test: 37 entries, keys unique, 10 "one",
+  every area a `LifeArea`, template grouped in `WEEKLY_PLAN_AREA_ORDER`
+  order.
+- `weeklyPlanWrites.ts` (`server-only`, no auth, no `revalidatePath`):
+  `setupWeeklyPlanFromTemplate({ createdById, adultIds })` refuses with an
+  error if any topic exists, else creates every template row in one
+  transaction (`sortOrder` = index within its area, "everyone" rows get all
+  `adultIds`); `createWeeklyPlanTopic`, `updateWeeklyPlanTopic` (area change
+  moves it to the end of the new area; people replaced as a set),
+  `setWeeklyPlanTopicPeople`, `reorderWeeklyPlanTopics(area, ids)` (ids must
+  equal the set of active topics in that area, else error),
+  `archiveWeeklyPlanTopic`, `restoreWeeklyPlanTopic` (end of its area).
+- `weeklyPlanRead.ts` (`server-only`): `loadWeeklyPlanTopics()` returns
+  `{ hasAny, areas: { area, label, topics }[] (WEEKLY_PLAN_AREA_ORDER, empty
+  areas left out), archived: topic[] }`, each topic `{ id, title, area,
+  group, sharing, reviewPlan, people: { id, displayName }[] }`, plain data
+  only (no `Date` crosses to the browser).
+- `src/app/actions/weeklyPlan.ts` (`"use server"`, no exported types): one (new)
+  action per write. Each: `getVerifiedUser()` (null: the house
+  not-signed-in error), then `canUseWeeklyPlanning(user, isOwnerCopy())`
+  else a refusal, adult ids from `loadHouseholdAdults()`, then the write,
+  then `revalidatePath("/weekly-planning", "layout")`. Return `{ error?:
+  string }` like `goals.ts`.
+
+**Verification.** `npx prisma validate`, `npx prisma generate`,
+`npx tsc --noEmit`, `npx eslint` on touched files, `npm test` (new tests
+counted), the direct TZ=UTC line, `grep -rn "@/app" src/lib/` empty,
+`wc -l` on touched files.
+
+**Evidence required.** Command outputs; the full migration SQL; test
+counts before and after; line counts.
+
+**Done criteria.** All verification passes; the migration is additive only;
+no file outside the boundary changed (`git status`).
+
+### C2 — the menu row
+
+**Objective:** a "Weekly Planning" row under Plans & Goals, shown only when
+`canUseWeeklyPlanning` is true, never offered as a start page.
+
+**Boundaries:** May touch: `src/lib/nav.ts`, `src/lib/startPage.ts`,
+`src/lib/startPage.test.ts` (if present, else new),
+`src/components/NavList.tsx`, `src/components/NavDrawer.tsx`,
+`src/components/PinnedNav.tsx`, `src/components/AppChrome.tsx`,
+`src/app/(app)/layout.tsx`. Must not touch C1's or C3's files.
+
+**Spec.** `NavItem` gains `adultsOnly?: boolean`. New item right after
+Plans & Goals: `{ href: "/weekly-planning", label: "Weekly Planning",
+icon: ClipboardCheck, adultsOnly: true }`. `NavList` takes
+`showAdultsOnly: boolean` and skips flagged rows when false. The layout
+computes `canUseWeeklyPlanning(user, isOwnerCopy())` (false with no user)
+and threads it through `AppChrome` to both `NavDrawer` and `PinnedNav`.
+`START_PAGE_OPTIONS` skips `adultsOnly` rows. A test proves
+`/weekly-planning` is not in `START_PAGE_OPTIONS` and `toStartPage`
+returns "/" for it.
+
+**Verification.** tsc, eslint on touched files, `npm test`, `wc -l`.
+
+**Evidence required.** Outputs and the diff summary.
+
+**Done criteria.** Verification passes; no other files changed.
+
+### C3 — the two pages
+
+**Objective:** `/weekly-planning` (setup, who step, read-only topic list)
+and `/weekly-planning/topics` (manage), as in the approved mock.
+
+**Boundaries:** May touch (new): `src/app/(app)/weekly-planning/page.tsx`,
+`loading.tsx`, `src/app/(app)/weekly-planning/topics/page.tsx`,
+`loading.tsx`, and new components in `src/components/` named
+`WeeklyPlan*.tsx`. Must not touch C1's or C2's files (read only), or any
+shared component.
+
+**Spec.** Pages: `export const dynamic = "force-dynamic"`,
+`requireVerifiedUser()`, redirect to "/" unless `canUseWeeklyPlanning(user,
+isOwnerCopy())`, `data-page-width="wide"` per the iPad rule in STRUCTURE.md,
+`BackLink` (Plans & Goals from the main page to `/plans`, Weekly Planning
+from Topics), skeleton `loading.tsx` shaped like the content. Main page: no
+topics: the setup card (title, intro, primary "Set up with the suggested
+list", the count line, secondary "Start with an empty list" linking to
+Topics). Topics exist: "Who's on these?" card when any active topic has
+nobody (rows with adult chips, chip tap saves through
+`setWeeklyPlanTopicPeople`, optimistic, Done hides it), then the topics
+grouped by area (read only, "Nobody yet" pill where empty) and an "Edit
+topics" link to Topics. Topics page: header with "Add", one `SortableList`
+per area (grip, title, who under it, Together/Separate pill or "Nobody
+yet"), tap opens the edit sheet, `SwipeActions` with Archive, a hint line,
+an "Archived (n)" section with Restore. Sheet: house sheet shell (bottom
+sheet on phones, dialog on wide screens, as `RewardSheet` does), fields
+Topic, Life area (pick the way `GoalForm` picks an area), Who (adult chips,
+the existing `chipClass`), Notes (`Segmented` Together|Separate with the
+matching hint), the "Review and plan boxes" `ToggleSwitch`, Archive (edit
+mode only) and Save; create mode defaults Who to the viewer and Notes to
+Separate. All wording from `weeklyPlanVocabulary.ts`. Optimistic updates;
+an error shows inline in `--warn` and names a next step. 48px rows and
+buttons, Lucide outline icons, rem text only.
+
+**Verification.** tsc, eslint, `npm test`, `npm run build`, `wc -l`.
+
+**Evidence required.** Outputs, a list of files with line counts.
+
+**Done criteria.** Verification passes; files within boundary.
+
+## Log
+
+- 2026-11-29 Fury: plan read, Banner brief taken, mock approved by Bryce,
+  branch renamed to `claude/weekly-planning-b1-topics`. Contracts written.
