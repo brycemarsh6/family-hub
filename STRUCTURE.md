@@ -722,6 +722,11 @@ amendment id.
   (`actions/tasks.ts`, `actions/calendar.ts`) are grandfathered debt to
   migrate in one contract; a third copy is a BLOCKER.**
   (Added 2026-09-05, mission-16, on Captain's ruling; Bryce approved.) (Story: docs/history/structure-rationale.md, "validatedPeople: what changed its class".)
+  A feature's own eligibility check (who may be on this kind of item, such
+  as `participantsAllowed` in habits and `validateTopicPeople` in Weekly
+  Planning) is a separate rule, not a copy, provided it is pure in
+  `src/lib/`, tested, and gets its eligible set from `householdPeople.ts`.
+  (Added 2026-11-29, mission 96, on Captain's mission 95 ruling; Bryce approved.)
   **"Code lines" means one thing, and the tool is the definition.**
   `preflight.mjs`'s `lineCounts` is the canonical counter; a report quoting a
   code count states which counter produced it. Its original heuristic did

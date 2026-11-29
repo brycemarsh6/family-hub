@@ -30,10 +30,20 @@ export function toWeeklyPlanSharing(raw: unknown): WeeklyPlanSharing {
   return WEEKLY_PLAN_SHARINGS.find((sharing) => sharing === raw) ?? "each";
 }
 
-/** Only "notes" for now. Dormant: builds 6 and 7 add the kinds that have their own screens. */
+/** Only "notes" for now. The session step switches on it; builds 6 and 7 add the kinds that have their own screens. */
 export const WEEKLY_PLAN_TOPIC_KINDS = ["notes"] as const;
 
+export type WeeklyPlanTopicKind = (typeof WEEKLY_PLAN_TOPIC_KINDS)[number];
+
+/** The stored kind as a known one; null for anything unknown (the step skips a kind it can't draw). */
+export function toWeeklyPlanTopicKind(raw: unknown): WeeklyPlanTopicKind | null {
+  return WEEKLY_PLAN_TOPIC_KINDS.find((kind) => kind === raw) ?? null;
+}
+
 export const WEEKLY_PLAN_TITLE_MAX = 60;
+
+/** The most characters one note box (review or plan) holds, the feedback limit. */
+export const WEEKLY_PLAN_NOTE_MAX = 2000;
 
 /** One suggested topic. `who`: "everyone" goes to every active adult at setup; "one" starts with nobody. */
 export type WeeklyPlanTemplateTopic = {

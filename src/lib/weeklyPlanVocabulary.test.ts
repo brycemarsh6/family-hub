@@ -9,7 +9,9 @@ import {
   WEEKLY_PLAN_SHARING_HINTS,
   WEEKLY_PLAN_SHARING_LABELS,
   WEEKLY_PLAN_TEMPLATE,
+  WEEKLY_PLAN_NOTE_MAX,
   toWeeklyPlanSharing,
+  toWeeklyPlanTopicKind,
   weeklyPlanArchivedHeading,
   weeklyPlanRestoreLabel,
   weeklyPlanSetupCount,
@@ -67,4 +69,14 @@ test("the setup line and archived heading are computed", () => {
 
 test("the restore button names its topic", () => {
   assert.equal(weeklyPlanRestoreLabel("Prayers"), "Restore Prayers");
+});
+
+test("the kind narrower knows notes and returns null for anything else", () => {
+  assert.equal(toWeeklyPlanTopicKind("notes"), "notes");
+  assert.equal(toWeeklyPlanTopicKind("habits"), null);
+  assert.equal(toWeeklyPlanTopicKind(undefined), null);
+});
+
+test("a note box holds 2000 characters", () => {
+  assert.equal(WEEKLY_PLAN_NOTE_MAX, 2000);
 });

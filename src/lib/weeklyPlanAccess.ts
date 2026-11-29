@@ -1,6 +1,6 @@
 import { MANAGER_ROLES, type Role } from "./constants";
 import { toLifeArea, type LifeArea } from "./goalVocabulary";
-import { WEEKLY_PLAN_SHARINGS, WEEKLY_PLAN_TITLE_MAX, toWeeklyPlanSharing, type WeeklyPlanSharing } from "./weeklyPlanVocabulary";
+import { WEEKLY_PLAN_NOTE_MAX, WEEKLY_PLAN_SHARINGS, WEEKLY_PLAN_TITLE_MAX, toWeeklyPlanSharing, type WeeklyPlanSharing } from "./weeklyPlanVocabulary";
 
 // Who may use Weekly Planning and what a topic may be (mission 95). Pure: no
 // db, no session, so the rules are tested here and the actions only ask.
@@ -15,7 +15,7 @@ export function canUseWeeklyPlanning(viewer: WeeklyPlanViewer, ownerCopy: boolea
   return ownerCopy && !viewer.isDevice && MANAGER_ROLES.includes(viewer.role);
 }
 
-/** True when the viewer is one of the people on a topic. Dormant until build 2 (who sees a topic's notes in a session). */
+/** True when the viewer is one of the people on a topic: the one question behind who sees a topic's notes in a session. */
 export function isTopicPerson(viewerId: string, personIds: readonly string[]): boolean {
   return personIds.includes(viewerId);
 }
@@ -78,4 +78,58 @@ export function validateTopicInput(raw: unknown, adultIds: readonly string[], al
   if ("error" in people) return { error: people.error };
 
   return { value: { title, area, sharing, reviewPlan: input.reviewPlan, personIds: people.personIds } };
+}
+
+/** The `noteKey` of a Together topic's one shared set of notes. */
+export const WEEKLY_PLAN_TOGETHER_KEY = "together";
+
+export const NOTE_TEXT_INVALID = "Something is wrong with that note. Check it and try again.";
+export const NOTE_TEXT_TOO_LONG = `Keep each note to ${WEEKLY_PLAN_NOTE_MAX} characters or fewer.`;
+
+/** The part of a topic the note rules read. */
+type NoteTopic = { sharing: WeeklyPlanSharing; personIds: readonly string[] };
+
+/** The key the viewer's notes on a topic are stored under right now: "together", or their own id. */
+export function noteKeyFor(sharing: WeeklyPlanSharing, viewerId: string): string {
+  return sharing === "together" ? WEEKLY_PLAN_TOGETHER_KEY : viewerId;
+}
+
+/**
+ * Whether the viewer may read a note. Their own Separate notes always (history
+ * survives being taken off a topic); a Together note only for people on the
+ * topic; anyone else's Separate notes never.
+ */
+export function canReadNote(topic: NoteTopic, noteKey: string, viewerId: string): boolean {
+  if (noteKey === viewerId) return true;
+  return noteKey === WEEKLY_PLAN_TOGETHER_KEY && isTopicPerson(viewerId, topic.personIds);
+}
+
+/** Whether the viewer may write a note: on the topic, topic not archived, and the key matching the topic's setting now. */
+export function canWriteNote(topic: NoteTopic & { archived: boolean }, noteKey: string, viewerId: string): boolean {
+  return isTopicPerson(viewerId, topic.personIds) && !topic.archived && noteKey === noteKeyFor(topic.sharing, viewerId);
+}
+
+/**
+ * Whether the viewer may tick Recommit on a topic: on it and not archived. The
+ * tick is per person even on a Together topic, and a person only ever reads
+ * their own ticks (the query is "where userId = viewer"), so there is no read rule.
+ */
+export function canRecommit(topic: { personIds: readonly string[]; archived: boolean }, viewerId: string): boolean {
+  return isTopicPerson(viewerId, topic.personIds) && !topic.archived;
+}
+
+/** Checks the submitted review and plan: strings (missing means empty), each within the limit, kept exactly as typed. */
+export function validateNoteText(raw: unknown): { review: string; plan: string } | { error: string } {
+  if (typeof raw !== "object" || raw === null) return { error: NOTE_TEXT_INVALID };
+  const input = raw as Record<string, unknown>;
+  const review = input.review === undefined ? "" : input.review;
+  const plan = input.plan === undefined ? "" : input.plan;
+  if (typeof review !== "string" || typeof plan !== "string") return { error: NOTE_TEXT_INVALID };
+  if (review.length > WEEKLY_PLAN_NOTE_MAX || plan.length > WEEKLY_PLAN_NOTE_MAX) return { error: NOTE_TEXT_TOO_LONG };
+  return { review, plan };
+}
+
+/** The ids of the topics the viewer is on, in the order given (the session's steps). */
+export function sessionTopicIds(viewerId: string, topics: readonly { id: string; personIds: readonly string[] }[]): string[] {
+  return topics.filter((topic) => isTopicPerson(viewerId, topic.personIds)).map((topic) => topic.id);
 }
