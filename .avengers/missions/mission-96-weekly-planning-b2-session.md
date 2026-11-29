@@ -1,7 +1,7 @@
 # Mission 96: Weekly Planning build 2, the session
 
 **Project:** family-hub (Marshee)
-**Status:** AT-THE-GATES (fix batch F1)
+**Status:** DELIVERED (merge pending at time of writing; see Delivery)
 **Started:** 2026-11-29 · **Updated:** 2026-11-29
 **Branch:** `claude/weekly-planning-b2-session`
 **Plan:** `.avengers/plans/weekly-planning-v1.md` ("The builds", item 2)
@@ -728,3 +728,44 @@ exit code, `git status --short`.
 **Evidence required.** Outputs; the function and where it is used.
 
 **Done criteria.** All pass; boundary held.
+- 2026-11-29 Fury: F2 done (Bryce's repeated-name rule, Who card width,
+  ProgressBar comment). 60 lines; Fury read the diff and re-ran the full
+  Gauntlet (2499 tests, TZ=UTC 2489 + 10 skipped, build exit 0). Not
+  re-gated: every gate had passed, and F2 is one tested pure function and
+  two class or comment edits, recorded here so it is not mistaken for a
+  gated change.
+
+## Delivery
+
+- Gates: Vision PASS (pass 3; pass 1 was the data layer alone), Captain
+  PASS (pass 2), Strange PASS (pass 2). Every blocker closed, none argued
+  away.
+- Migrations `20261129200000_weekly_plan_notes` and
+  `20261129300000_weekly_plan_session_count` are on the Neon dev branch;
+  production gets them from the Vercel build hook on merge.
+- STRUCTURE.md: the eligibility-check amendment (Bryce approved) and the
+  file-size record.
+- Phone test for Bryce added to `.avengers/status.md` (Emily's login, the
+  real keyboard and a real tab close were not checked by a gate).
+- Dev data left by the gates (Bryce's account): weeks 2026-11-23 and
+  2026-11-30, notes starting "ZZZ Strange", a few ticks, finished session
+  rows. Harmless on dev; the next Neon branch reset clears it.
+
+## Deliberate leftovers
+
+- For Bryce: the Topic sheet still says "Separate: each person's notes are
+  private." (build 1); the session column is centred while the main page
+  block is left-aligned; a proposed DESIGN.md line for `ProgressBar
+  size="thick"`.
+- Someone added later to a Together topic reads its older Together notes;
+  a session open past Sunday midnight cannot save until reopened; opening
+  the session marks the week started; History can read "21 of 20" after
+  topics change mid-week; the card's bar label and visible count repeat
+  for a screen reader; `pagehide` saves may be cancelled on a real tab
+  close.
+- Structure: `WeeklyPlanSession.tsx` at 284 lines (move the save logic to a
+  hook if build 3 grows it); the kind reachability record arrives with
+  builds 6 and 7; `mondayOf` moves beside `startOfWeek` if a second feature
+  needs Monday weeks; two retry helpers (a third goes to `prismaErrors.ts`);
+  the main page's "Plans & Goals" BackLink label is typed (mission 95).
+- A topic's own `hint` is not shown on the step.

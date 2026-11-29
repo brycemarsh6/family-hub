@@ -14,7 +14,7 @@ import { loadHouseholdAdults } from "@/lib/householdPeople";
 import { canUseWeeklyPlanning } from "@/lib/weeklyPlanAccess";
 import { loadWeeklyPlanTopics } from "@/lib/weeklyPlanRead";
 import { loadWeeklyPlanSession } from "@/lib/weeklyPlanSessionRead";
-import { WEEKLY_PLAN_SESSION_WORDS } from "@/lib/weeklyPlanSessionVocabulary";
+import { WEEKLY_PLAN_SESSION_WORDS, weeklyPlanTopicNames } from "@/lib/weeklyPlanSessionVocabulary";
 import { WEEKLY_PLAN_WORDS } from "@/lib/weeklyPlanVocabulary";
 import { choiceForWeek, defaultWeekChoice, parseSessionWeek, weekForChoice, weekKey, type WeeklyPlanWeekChoice } from "@/lib/weeklyPlanWeek";
 
@@ -35,6 +35,8 @@ export default async function WeeklyPlanningPage({ searchParams }: { searchParam
 
   const total = session?.steps.length ?? 0;
   const started = session?.started ?? false;
+  const topicNames = weeklyPlanTopicNames((session?.steps ?? []).map((step) => ({ id: step.topicId, title: step.title, area: step.area })));
+  const resumeStep = session?.steps[session.resumeIndex];
   const finishedDay = session?.finishedDay ? parseDateParam(session.finishedDay) : null;
   const state = total === 0 ? "none" : finishedDay ? "finished" : started ? "started" : "notStarted";
   const keyOfWeek = weekKey(week);
@@ -66,7 +68,7 @@ export default async function WeeklyPlanningPage({ searchParams }: { searchParam
               done={session.recommittedCount}
               total={total}
               plannedDay={finishedDay ? formatWeekdayShortDate(finishedDay) : null}
-              resumeTitle={session.steps[session.resumeIndex]?.title ?? null}
+              resumeTitle={resumeStep ? topicNames[resumeStep.topicId] : null}
             />
             <WeeklyPlanWeekButtons historyLabel={WEEKLY_PLAN_SESSION_WORDS.historyButton} editLabel={WEEKLY_PLAN_WORDS.editTopicsLink} />
           </div>

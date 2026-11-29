@@ -53,6 +53,24 @@ export function weeklyPlanAreaShortLabel(area: LifeArea): string {
   return SHORT_LABEL_OVERRIDES[area] ?? lifeAreaInfo(area).short;
 }
 
+/**
+ * Each topic's name for a list: the title, or "{title} ({area})" when another
+ * of the given topics has the same title (trimmed, any case). Keyed by id.
+ */
+export function weeklyPlanTopicNames(topics: readonly { id: string; title: string; area: LifeArea }[]): Record<string, string> {
+  const seen = new Map<string, number>();
+  for (const topic of topics) {
+    const key = topic.title.trim().toLowerCase();
+    seen.set(key, (seen.get(key) ?? 0) + 1);
+  }
+  const names: Record<string, string> = {};
+  for (const topic of topics) {
+    const repeats = (seen.get(topic.title.trim().toLowerCase()) ?? 0) > 1;
+    names[topic.id] = repeats ? `${topic.title} (${weeklyPlanAreaShortLabel(topic.area)})` : topic.title;
+  }
+  return names;
+}
+
 /** "Emily", "Emily and Sam", "Emily, Sam and Alex". */
 export function weeklyPlanJoinNames(names: readonly string[]): string {
   if (names.length <= 1) return names.join("");

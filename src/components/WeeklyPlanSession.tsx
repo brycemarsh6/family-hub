@@ -15,6 +15,7 @@ import {
   weeklyPlanAreaShortLabel,
   weeklyPlanNoteSaveError,
   weeklyPlanRecommittedLine,
+  weeklyPlanTopicNames,
   weeklyPlanStepLine,
   type WeeklyPlanSaveButton,
 } from "@/lib/weeklyPlanSessionVocabulary";
@@ -61,6 +62,7 @@ export function WeeklyPlanSession({
   const chains = useRef(new Map<string, Promise<void>>());
 
   const step = steps[index];
+  const topicNames = weeklyPlanTopicNames(steps.map((entry) => ({ id: entry.topicId, title: entry.title, area: entry.area })));
   const done = steps.filter((entry) => entry.recommitted).length;
   const nextIndex = steps.findIndex((entry, at) => at > index && !entry.recommitted);
 
@@ -216,7 +218,7 @@ export function WeeklyPlanSession({
             weekKey={weekKey}
             done={done}
             total={steps.length}
-            open={steps.filter((entry) => !entry.recommitted).map((entry) => ({ topicId: entry.topicId, title: entry.title }))}
+            open={steps.filter((entry) => !entry.recommitted).map((entry) => ({ topicId: entry.topicId, title: topicNames[entry.topicId] }))}
             onOpen={(topicId) => moveTo(steps.findIndex((entry) => entry.topicId === topicId), null)}
           />
         ) : (

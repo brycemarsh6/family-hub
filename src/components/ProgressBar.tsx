@@ -1,5 +1,5 @@
 /**
- * A thin 0 to 100% bar. `label` is what a screen reader hears, e.g. "Weigh 165 lb progress".
+ * A 0 to 100% bar, thin or thick (see `size`). `label` is what a screen reader hears, e.g. "Weigh 165 lb progress".
  * `tone` is the fill's job: the usual accent, or warn for "running out, nothing wrong".
  * `size` is the bar's height: thin (the default) or thick.
  */

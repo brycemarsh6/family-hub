@@ -21,6 +21,7 @@ import {
   weeklyPlanRecommitHint,
   weeklyPlanRecommittedLine,
   weeklyPlanStepLine,
+  weeklyPlanTopicNames,
   weeklyPlanTopicsLine,
   weeklyPlanWithTag,
 } from "./weeklyPlanSessionVocabulary";
@@ -106,4 +107,23 @@ test("every other area is one run with no heading, order kept", () => {
 test("the session words carry no gendered pronoun", () => {
   const all = JSON.stringify(WEEKLY_PLAN_SESSION_WORDS) + weeklyPlanRecommitHint(["Emily"], true) + weeklyPlanWithTag(["Emily"]);
   assert.doesNotMatch(all, /\b(he|she|him|her|his|hers|they|them|their)\b/i);
+});
+
+test("topic names stay plain unless a title repeats, then the area is added", () => {
+  const unique = [
+    { id: "a", title: "Prayers", area: "spiritual" as const },
+    { id: "b", title: "Run", area: "health" as const },
+  ];
+  assert.deepEqual(weeklyPlanTopicNames(unique), { a: "Prayers", b: "Run" });
+  const repeated = [
+    { id: "a", title: "Goals & Habits", area: "spiritual" as const },
+    { id: "b", title: " goals & habits ", area: "health" as const },
+    { id: "c", title: "Prayers", area: "spiritual" as const },
+    { id: "d", title: "Goals & Habits", area: "financial" as const },
+  ];
+  const names = weeklyPlanTopicNames(repeated);
+  assert.equal(names.a, "Goals & Habits (Spiritual)");
+  assert.equal(names.b, " goals & habits  (Health)");
+  assert.equal(names.c, "Prayers");
+  assert.equal(names.d, "Goals & Habits (Work)");
 });

@@ -6,6 +6,19 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Weekly Planning session (build 2, mission 96)**, about 10 minutes, on
+  your iPhone, then the iPad, then Emily's phone. Open Weekly Planning: on a
+  Sunday it opens on Next week, other days on This week. Tap Start, type a
+  review and a plan on one topic, tap Next, tick Recommit on another, then
+  tap an area section to jump. Type in a box and tap "Weekly Planning" at the
+  top with the keyboard still up; open it again on the iPad: you land on the
+  same step and the words are there. Turn on Airplane mode, type, tap Next:
+  a warning shows and your words stay; turn it off, tap Next again: the
+  warning clears. Finish, then "See the week's plan". On Emily's phone: your
+  Separate notes (Prayers) never show; a Together note (Marriage
+  improvement) does, and her Recommit tick is her own. History fills in from
+  next week. Kid and Tablet logins: no row, and `/weekly-planning/session`
+  goes to the dashboard.
 - **Weekly Planning topics (build 1, mission 95)**, about 5 minutes, on your
   iPhone and the iPad. Side menu: "Weekly Planning" sits under Plans &
   Goals. Tap it, then "Set up with the suggested list": "Who's on these?"

@@ -51,7 +51,7 @@ export function WeeklyPlanWhoStep({ topics, adults }: { topics: WhoTopic[]; adul
   }
 
   return (
-    <section className="mb-5 max-w-xl rounded-2xl border border-line bg-surface p-4">
+    <section className="mb-5 max-w-2xl rounded-2xl border border-line bg-surface p-4">
       <h2 className="text-lg font-semibold">{WEEKLY_PLAN_WORDS.whoStepTitle}</h2>
       <ul className="mt-2">
         {rows.map((topic) => (
