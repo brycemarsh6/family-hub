@@ -1,7 +1,7 @@
 # Mission 95: Weekly Planning build 1, topics
 
 **Project:** family-hub (Marshee)
-**Status:** BUILDING
+**Status:** DELIVERED (merge pending at time of writing; see Delivery)
 **Started:** 2026-11-29 · **Updated:** 2026-11-29
 **Branch:** `claude/weekly-planning-b1-topics`
 **Plan:** `.avengers/plans/weekly-planning-v1.md` ("The builds", item 1)
@@ -324,3 +324,20 @@ buttons, Lucide outline icons, rem text only.
 **Evidence required.** Outputs, `git status --short`.
 
 **Done criteria.** All pass; boundary held.
+- 2026-11-29 Captain pass 3: PASS. Vision pass 3: PASS (2460 tests, full Gauntlet). Strange pass 3: PASS (warn bar visible at 390 and 1180, light and dark, restarts on a second failure).
+
+## Delivery
+
+- Gates: Vision PASS (pass 3), Strange PASS (pass 3), Captain PASS (pass 3). Each used all three passes; every blocker was closed, none argued away.
+- Migration `20261129100000_weekly_plan_topics` is on the Neon dev branch; production gets it from the Vercel build hook on merge.
+- Dev branch data left by the gates: the 37 suggested topics (setup ran), a few people assigned, and an archived test topic "ZZZ Strange gate test". Harmless on dev; the next Neon branch reset clears it.
+- Phone test for Bryce added to `.avengers/status.md` (kid and Tablet logins were not checked by a gate: no session).
+
+## Deliberate leftovers (for build 2 or later)
+
+- Work and Money share one drag list; `group` is stored but not shown. Build 2 decides if Work and Money get their own headings.
+- The edit sheet's Save waits for the server (inline error, keeps the text) rather than updating first.
+- `WeeklyPlanTopics` and `WeeklyPlanWhoStep` hand-roll warn bar state; move both to `useUndoBar()` (Captain NOTE).
+- Setup button shows no "Setting up..." words while pending; Who card is one column on iPad; Together hint says "you both" even for one person; ClipboardCheck sits next to ClipboardList in the icon rail (Strange NOTEs, Bryce's calls if he cares).
+- dnd-kit's default screen reader messages read ids (shared `SortableList`, not this mission).
+- For Bryce: Captain's proposed STRUCTURE.md amendment, that a feature's own eligibility check (`participantsAllowed`, `validateTopicPeople`) is a separate rule from `validatedPeople` when it is pure, tested and takes its set from `householdPeople.ts`.

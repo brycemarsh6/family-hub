@@ -6,6 +6,16 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Weekly Planning topics (build 1, mission 95)**, about 5 minutes, on your
+  iPhone and the iPad. Side menu: "Weekly Planning" sits under Plans &
+  Goals. Tap it, then "Set up with the suggested list": "Who's on these?"
+  lists the 10 one-person topics; tap Emily on Meal Plan, Kids activities,
+  Kids development and Returns, and yourself on the six work ones, then
+  Done. The list shows 37 topics in six areas. "Edit topics": tap one, change
+  Who or Together/Separate, Save; drag one inside its area; swipe one left
+  to Archive, then Restore it from Archived. Ask Emily to check the row shows
+  on her login too. On the Tablet and a kid's login there is no Weekly
+  Planning row, and typing `/weekly-planning` goes to the dashboard.
 - **Install help (family copies PR 7, mission 94)**, about 2 minutes, on your
   iPhone and iPad. Settings: a new "Install on your phone" row under "Open
   Marshee on". Tap it: three steps for Safari, with an iPhone / iPad switch
