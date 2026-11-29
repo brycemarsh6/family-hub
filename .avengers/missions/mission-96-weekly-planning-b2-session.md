@@ -312,3 +312,14 @@ quoted.
   file stays the only reader of the topic tables. Re-ran tsc, eslint and
   `npm test` (2485 pass). Committed. Planning chat published the mock as an
   Artifact for Bryce; UI (C2) waits on his yes.
+- 2026-11-29 Vision pass 1 (data layer only): PASS, full Gauntlet re-run
+  green (2485). NOTEs to take into C2: (a) a Together save sends both boxes,
+  so two people typing in different boxes can overwrite each other's
+  field: C2 sends only the box that changed (the action accepts `review`
+  or `plan` or both); (b) `lastWeek` should trim before deciding a plan is
+  empty (session reader line 117); (c) decide whether `/history/<this
+  Monday>` is allowed (Fury: no, History is past weeks only, use
+  `mondayOf(today)` as the upper bound); (d) `saveWeeklyPlanStep` accepts an
+  archived topic (harmless, tighten in C2); (e) someone newly added to a
+  Together topic reads its older Together notes (as specified; tell Bryce).
+  STRUCTURE.md edit noted as Fury's, Bryce approved.
