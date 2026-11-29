@@ -86,9 +86,19 @@ Mission 96. The tables: `WeeklyPlanNote` (review and plan, by topic, week and
   note, Recommit and session tables (every note it returns has passed
   `canReadNote`); topics still come from `weeklyPlanRead.ts`. Writes are in
   `weeklyPlanWrites.ts`, no auth, no `revalidatePath`.
-- **History is read only and rows are never deleted** (only an unticked
-  Recommit row goes). History shows "N recommitted" with no "of M": past
-  totals are not stored.
+- **Saves are partial.** A note save sends only the box that changed
+  (`validateNoteText` returns just the boxes sent, at least one), and
+  `upsertWeeklyPlanNote` writes only those, so two people typing in different
+  boxes of a Together note never overwrite each other.
+- **`WeeklyPlanSession.topicCount`** is how many topics were the person's that
+  week, written by the step save and Finish (`countWeeklyPlanSteps`, the same
+  definition of a step the session uses). Null on older rows. The step save
+  refuses an archived topic.
+- **History is past weeks only** (`parseHistoryWeek` stops before this
+  week's Monday) and read only; rows are never deleted (only an unticked
+  Recommit row goes). A History row shows "N of M recommitted" when
+  `topicCount` is stored, else "N recommitted". Every word the session
+  screens show is in `weeklyPlanVocabulary.ts`.
 - **Why note, Recommit and step saves skip `revalidatePath`:** the pages are
   `force-dynamic`, the browser already holds the state, and a refresh while
   someone is typing would fight the boxes. Finish does refresh.

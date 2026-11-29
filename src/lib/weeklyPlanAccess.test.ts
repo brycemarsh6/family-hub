@@ -145,12 +145,18 @@ test("the note key must match the topic's setting now", () => {
   assert.equal(canWriteNote(separate, "emily", "bryce"), false);
 });
 
-test("note text is kept as typed, missing means empty, and 2000 is the limit", () => {
+test("note text is kept as typed, only the boxes sent come back, and 2000 is the limit", () => {
   assert.deepEqual(validateNoteText({ review: "  hi \n", plan: "x" }), { review: "  hi \n", plan: "x" });
-  assert.deepEqual(validateNoteText({ plan: "x" }), { review: "", plan: "x" });
+  assert.deepEqual(validateNoteText({ plan: "x" }), { plan: "x" });
+  assert.deepEqual(validateNoteText({ review: "" }), { review: "" });
   assert.deepEqual(validateNoteText({ review: "a".repeat(2000), plan: "b".repeat(2000) }), { review: "a".repeat(2000), plan: "b".repeat(2000) });
   assert.deepEqual(validateNoteText({ review: "a".repeat(2001) }), { error: NOTE_TEXT_TOO_LONG });
   assert.deepEqual(validateNoteText({ plan: "b".repeat(2001) }), { error: NOTE_TEXT_TOO_LONG });
+});
+
+test("a save with neither box is refused", () => {
+  assert.ok("error" in validateNoteText({}));
+  assert.ok("error" in validateNoteText({ review: undefined, plan: undefined }));
 });
 
 test("note text that is not strings is refused", () => {

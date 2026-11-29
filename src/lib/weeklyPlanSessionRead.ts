@@ -46,7 +46,8 @@ export type WeeklyPlanSessionView = {
   recommittedCount: number;
 };
 
-export type WeeklyPlanHistoryWeek = { weekKey: string; recommittedCount: number; finished: boolean };
+/** `topicCount` is how many topics were the person's that week; null when it was never stored. */
+export type WeeklyPlanHistoryWeek = { weekKey: string; recommittedCount: number; topicCount: number | null; finished: boolean };
 
 export type WeeklyPlanHistoryWeekView = {
   weekKey: string;
@@ -64,16 +65,27 @@ function hasText(note: Pick): boolean {
   return note.review.trim().length > 0 || note.plan.trim().length > 0;
 }
 
-/** The viewer's session for one week: a step per topic they are on, each with their note and tick. */
-export async function loadWeeklyPlanSession(viewerId: string, week: CalendarDate): Promise<WeeklyPlanSessionView> {
+/** The active topics the viewer is on, in area order, each with a kind this screen can draw. The one definition of "a step". */
+async function loadViewerStepTopics(viewerId: string): Promise<{ topic: WeeklyPlanSessionTopic; kind: WeeklyPlanTopicKind }[]> {
   const topics = (await loadWeeklyPlanSessionTopics()).filter((topic) => !topic.archived);
   const ordered = WEEKLY_PLAN_AREA_ORDER.flatMap((area) => topics.filter((topic) => topic.area === area));
   const onIds = new Set(sessionTopicIds(viewerId, ordered.map((topic) => ({ id: topic.id, personIds: topic.people.map((person) => person.id) }))));
-  const mine = ordered.filter((topic) => onIds.has(topic.id));
-  const known = mine.flatMap((topic) => {
-    const kind = toWeeklyPlanTopicKind(topic.kind);
-    return kind ? [{ topic, kind }] : [];
-  });
+  return ordered
+    .filter((topic) => onIds.has(topic.id))
+    .flatMap((topic) => {
+      const kind = toWeeklyPlanTopicKind(topic.kind);
+      return kind ? [{ topic, kind }] : [];
+    });
+}
+
+/** How many steps the viewer's session has right now (written as `topicCount` by the step and Finish saves). */
+export async function countWeeklyPlanSteps(viewerId: string): Promise<number> {
+  return (await loadViewerStepTopics(viewerId)).length;
+}
+
+/** The viewer's session for one week: a step per topic they are on, each with their note and tick. */
+export async function loadWeeklyPlanSession(viewerId: string, week: CalendarDate): Promise<WeeklyPlanSessionView> {
+  const known = await loadViewerStepTopics(viewerId);
   const topicIds = known.map((entry) => entry.topic.id);
 
   const thisWeek = weekStartInstant(week);
@@ -114,7 +126,7 @@ export async function loadWeeklyPlanSession(viewerId: string, week: CalendarDate
       others: topic.people.filter((person) => person.id !== viewerId),
       note: noteFor(topic, thisWeek) ?? EMPTY,
       recommitted: ticked(topic.id, thisWeek),
-      lastWeek: (before && before.plan.length > 0) || beforeTick ? { plan: before?.plan ?? "", recommitted: beforeTick } : null,
+      lastWeek: (before && before.plan.trim().length > 0) || beforeTick ? { plan: before?.plan ?? "", recommitted: beforeTick } : null,
     };
   });
 
@@ -158,7 +170,7 @@ export async function loadWeeklyPlanHistory(viewerId: string, today: CalendarDat
       select: { topicId: true, weekStart: true, noteKey: true, review: true, plan: true },
     }),
     db.weeklyPlanRecommit.findMany({ where: { userId: viewerId, weekStart: { lt: before } }, select: { weekStart: true } }),
-    db.weeklyPlanSession.findMany({ where: { userId: viewerId, weekStart: { lt: before } }, select: { weekStart: true, finishedAt: true } }),
+    db.weeklyPlanSession.findMany({ where: { userId: viewerId, weekStart: { lt: before } }, select: { weekStart: true, finishedAt: true, topicCount: true } }),
   ]);
 
   const byTopic = new Map(topics.map((topic) => [topic.id, topic]));
@@ -175,6 +187,7 @@ export async function loadWeeklyPlanHistory(viewerId: string, today: CalendarDat
     .map(([time, held]) => ({
       weekKey: weekKey(weekFromStored(new Date(time))),
       recommittedCount: held.recommittedCount,
+      topicCount: sessions.find((session) => session.weekStart.getTime() === time)?.topicCount ?? null,
       finished: sessions.some((session) => session.weekStart.getTime() === time && session.finishedAt !== null),
     }));
 }

@@ -184,15 +184,20 @@ async function retryOnCreateRace<T>(run: () => Promise<T>): Promise<T> {
   }
 }
 
-/** Save one person's (or the Together) review and plan for a topic and week. Sets the two texts only. */
-export async function upsertWeeklyPlanNote(input: { topicId: string; weekStart: Date; noteKey: string; review: string; plan: string }): Promise<{ ok: true } | WriteError> {
-  const { topicId, weekStart, noteKey, review, plan } = input;
+/**
+ * Save one person's (or the Together) review and/or plan for a topic and week.
+ * Writes only the texts given, so two people in different boxes of a Together
+ * note never overwrite each other; a new row gets "" for the box not given.
+ */
+export async function upsertWeeklyPlanNote(input: { topicId: string; weekStart: Date; noteKey: string; review?: string; plan?: string }): Promise<{ ok: true } | WriteError> {
+  const { topicId, weekStart, noteKey } = input;
+  const texts = { ...(input.review !== undefined ? { review: input.review } : {}), ...(input.plan !== undefined ? { plan: input.plan } : {}) };
   try {
     await retryOnCreateRace(() =>
       db.weeklyPlanNote.upsert({
         where: { topicId_weekStart_noteKey: { topicId, weekStart, noteKey } },
-        create: { topicId, weekStart, noteKey, review, plan },
-        update: { review, plan },
+        create: { topicId, weekStart, noteKey, ...texts },
+        update: texts,
       }),
     );
     return { ok: true };
@@ -224,28 +229,28 @@ export async function setWeeklyPlanRecommit(input: { topicId: string; weekStart:
   }
 }
 
-/** Remember which step a person is on, so they resume there on any device. */
-export async function setWeeklyPlanSessionStep(input: { userId: string; weekStart: Date; topicId: string }): Promise<{ ok: true }> {
-  const { userId, weekStart, topicId } = input;
+/** Remember which step a person is on (and how many topics were theirs), so they resume there on any device. */
+export async function setWeeklyPlanSessionStep(input: { userId: string; weekStart: Date; topicId: string; topicCount: number }): Promise<{ ok: true }> {
+  const { userId, weekStart, topicId, topicCount } = input;
   await retryOnCreateRace(() =>
     db.weeklyPlanSession.upsert({
       where: { userId_weekStart: { userId, weekStart } },
-      create: { userId, weekStart, lastTopicId: topicId },
-      update: { lastTopicId: topicId },
+      create: { userId, weekStart, lastTopicId: topicId, topicCount },
+      update: { lastTopicId: topicId, topicCount },
     }),
   );
   return { ok: true };
 }
 
-/** Mark a person's session finished now (again on every Finish). */
-export async function finishWeeklyPlanSession(input: { userId: string; weekStart: Date }): Promise<{ ok: true }> {
-  const { userId, weekStart } = input;
+/** Mark a person's session finished now (again on every Finish), with how many topics were theirs. */
+export async function finishWeeklyPlanSession(input: { userId: string; weekStart: Date; topicCount: number }): Promise<{ ok: true }> {
+  const { userId, weekStart, topicCount } = input;
   const finishedAt = new Date();
   await retryOnCreateRace(() =>
     db.weeklyPlanSession.upsert({
       where: { userId_weekStart: { userId, weekStart } },
-      create: { userId, weekStart, finishedAt },
-      update: { finishedAt },
+      create: { userId, weekStart, finishedAt, topicCount },
+      update: { finishedAt, topicCount },
     }),
   );
   return { ok: true };

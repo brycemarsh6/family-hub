@@ -53,10 +53,10 @@ export function parseSessionWeek(raw: unknown, today: CalendarDate): CalendarDat
   return monday && choiceForWeek(today, monday) ? monday : null;
 }
 
-/** History's week from the URL: a strict Monday on or before this week's Monday, else null. */
+/** History's week from the URL: a strict Monday strictly before this week's Monday (past weeks only), else null. */
 export function parseHistoryWeek(raw: unknown, today: CalendarDate): CalendarDate | null {
   const monday = parseMonday(raw);
-  return monday && calendarDaysBetween(monday, mondayOf(today)) >= 0 ? monday : null;
+  return monday && calendarDaysBetween(monday, mondayOf(today)) > 0 ? monday : null;
 }
 
 /** The Monday a week earlier. */

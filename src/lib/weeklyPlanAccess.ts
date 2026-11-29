@@ -118,15 +118,24 @@ export function canRecommit(topic: { personIds: readonly string[]; archived: boo
   return isTopicPerson(viewerId, topic.personIds) && !topic.archived;
 }
 
-/** Checks the submitted review and plan: strings (missing means empty), each within the limit, kept exactly as typed. */
-export function validateNoteText(raw: unknown): { review: string; plan: string } | { error: string } {
+/**
+ * Checks the submitted review and/or plan: only the boxes sent are returned (a
+ * missing one means "not sent", so a save of one box never touches the other),
+ * at least one, each a string within the limit, kept exactly as typed.
+ */
+export function validateNoteText(raw: unknown): { review?: string; plan?: string } | { error: string } {
   if (typeof raw !== "object" || raw === null) return { error: NOTE_TEXT_INVALID };
   const input = raw as Record<string, unknown>;
-  const review = input.review === undefined ? "" : input.review;
-  const plan = input.plan === undefined ? "" : input.plan;
-  if (typeof review !== "string" || typeof plan !== "string") return { error: NOTE_TEXT_INVALID };
-  if (review.length > WEEKLY_PLAN_NOTE_MAX || plan.length > WEEKLY_PLAN_NOTE_MAX) return { error: NOTE_TEXT_TOO_LONG };
-  return { review, plan };
+  const out: { review?: string; plan?: string } = {};
+  for (const name of ["review", "plan"] as const) {
+    const value = input[name];
+    if (value === undefined) continue;
+    if (typeof value !== "string") return { error: NOTE_TEXT_INVALID };
+    if (value.length > WEEKLY_PLAN_NOTE_MAX) return { error: NOTE_TEXT_TOO_LONG };
+    out[name] = value;
+  }
+  if (out.review === undefined && out.plan === undefined) return { error: NOTE_TEXT_INVALID };
+  return out;
 }
 
 /** The ids of the topics the viewer is on, in the order given (the session's steps). */

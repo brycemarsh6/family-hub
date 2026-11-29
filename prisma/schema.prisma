@@ -1687,7 +1687,9 @@ model WeeklyPlanNote {
 /// One person's Weekly Planning session for one week (mission 96): where they
 /// stopped (`lastTopicId`) and when they finished. **No foreign key on
 /// `lastTopicId`**: a topic is only ever archived, and the reader ignores an id
-/// it doesn't know. A deleted person's sessions go with them.
+/// it doesn't know. `topicCount` is how many topics were the person's that
+/// week, written by the step and Finish saves (null on older rows). A deleted
+/// person's sessions go with them.
 model WeeklyPlanSession {
   id String @id @default(cuid())
 
@@ -1697,6 +1699,7 @@ model WeeklyPlanSession {
   weekStart   DateTime
   lastTopicId String?
   finishedAt  DateTime?
+  topicCount  Int?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

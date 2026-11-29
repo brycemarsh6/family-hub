@@ -43,6 +43,7 @@ import {
   updateWeeklyPlanTopic,
   upsertWeeklyPlanNote,
 } from "@/lib/weeklyPlanWrites";
+import { countWeeklyPlanSteps } from "@/lib/weeklyPlanSessionRead";
 import { loadWeeklyPlanTopicAccess, loadWeeklyPlanTopicPersonIds } from "@/lib/weeklyPlanRead";
 
 const NOT_SIGNED_IN = "Not signed in.";
@@ -171,8 +172,8 @@ function field(raw: unknown, name: string): unknown {
   return typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>)[name] : undefined;
 }
 
-/** Save a topic's review and plan (on blur and on Back, Next and Finish). */
-export async function saveWeeklyPlanNote(raw: { topicId: string; week: string; review: string; plan: string }): Promise<ActionResult> {
+/** Save a topic's review and/or plan (on blur and on Back, Next and Finish): only the boxes sent are written. */
+export async function saveWeeklyPlanNote(raw: { topicId: string; week: string; review?: string; plan?: string }): Promise<ActionResult> {
   const allowed = await guard();
   if ("error" in allowed) return { error: allowed.error };
 
@@ -189,7 +190,7 @@ export async function saveWeeklyPlanNote(raw: { topicId: string; week: string; r
   const noteKey = noteKeyFor(topic.sharing, viewerId);
   if (!canWriteNote(topic, noteKey, viewerId)) return { error: NOTE_NOT_ALLOWED };
 
-  const result = await upsertWeeklyPlanNote({ topicId, weekStart, noteKey, review: text.review, plan: text.plan });
+  const result = await upsertWeeklyPlanNote({ topicId, weekStart, noteKey, ...text });
   if ("error" in result) return { error: result.error };
   return {};
 }
@@ -228,9 +229,9 @@ export async function saveWeeklyPlanStep(raw: { week: string; topicId: string })
   const topic = await loadWeeklyPlanTopicAccess(topicId);
   if (!topic) return { error: TOPIC_GONE };
   const userId = allowed.user.userId;
-  if (!isTopicPerson(userId, topic.personIds)) return { error: NOTE_NOT_ALLOWED };
+  if (!isTopicPerson(userId, topic.personIds) || topic.archived) return { error: NOTE_NOT_ALLOWED };
 
-  await setWeeklyPlanSessionStep({ userId, weekStart, topicId });
+  await setWeeklyPlanSessionStep({ userId, weekStart, topicId, topicCount: await countWeeklyPlanSteps(userId) });
   return {};
 }
 
@@ -242,7 +243,8 @@ export async function finishWeeklyPlanWeek(raw: { week: string }): Promise<Actio
   const weekStart = sessionWeekInstant(field(raw, "week"));
   if (!weekStart) return { error: WEEK_REFUSED };
 
-  await finishWeeklyPlanSession({ userId: allowed.user.userId, weekStart });
+  const userId = allowed.user.userId;
+  await finishWeeklyPlanSession({ userId, weekStart, topicCount: await countWeeklyPlanSteps(userId) });
   refreshWeeklyPlanViews();
   return {};
 }

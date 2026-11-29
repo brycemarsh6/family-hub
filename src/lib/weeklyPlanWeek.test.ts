@@ -86,10 +86,10 @@ test("parseSessionWeek accepts this and next Monday only", () => {
   assert.equal(parseSessionWeek(undefined, today), null);
 });
 
-test("parseHistoryWeek accepts a Monday on or before this week and refuses later ones", () => {
+test("parseHistoryWeek accepts a Monday before this week and refuses this week and later ones", () => {
   const today = day("2026-11-25");
   assert.equal(weekKey(parseHistoryWeek("2026-11-16", today)!), "2026-11-16");
-  assert.equal(weekKey(parseHistoryWeek("2026-11-23", today)!), "2026-11-23");
+  assert.equal(parseHistoryWeek("2026-11-23", today), null);
   assert.equal(parseHistoryWeek("2026-11-30", today), null);
   assert.equal(parseHistoryWeek("2026-11-17", today), null);
   assert.equal(parseHistoryWeek(["2026-11-16"], today), null);
