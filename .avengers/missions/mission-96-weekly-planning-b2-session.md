@@ -54,7 +54,10 @@
 - 2026-11-29 (relayed by the planning chat): iPad landscape main page,
   Bryce picked "Same width as the step (Recommended)": the week switch, the
   card and the History/Edit topics buttons sit at the step column's width,
-  left-aligned (added to F1). The repeated "Goals & Habits" name: open.
+  left-aligned (added to F1). The repeated "Goals & Habits" name: Bryce answered "Yes" to "add the
+  area in brackets only when two topic names match, like 'Goals & Habits
+  (Health)'": in "Continue at" and the Finish list, only when the name
+  repeats among the viewer's topics.
 - 2026-11-29 (Bryce, through the planning chat): "Let's take out the things
   like separate, your notes are private ... screams AI." The privacy
   sentences are gone.
@@ -668,3 +671,60 @@ touched files (vocabulary files well under 350), the grep in point 3,
 - 2026-11-29 Fury: F1 done (plus Bryce's iPad width, sent mid-run). Re-ran
   tsc, eslint, npm test (2498), build exit 0. STRUCTURE.md size record:
   weekly-planning.md 125. Committed; re-gating all three.
+- 2026-11-29 Captain pass 2: PASS. All four blockers and Fury's three
+  NOTEs closed; ProgressBar's default unchanged for its 11 other callers;
+  size record correct. NOTEs: ProgressBar header still says "thin"; a
+  proposed DESIGN.md line for `size="thick"` (needs Bryce); session
+  component at 282 (move save logic to a hook if it grows); the main page's
+  "Plans & Goals" BackLink label is typed (from mission 95).
+- 2026-11-29 Vision pass 3: PASS. BLOCKER closed on both routes; no
+  double sends, no unmount race with Finish, no leaks, moved words
+  identical, ProgressBar default unchanged. NOTEs: Finish bar is thin
+  (was h-3 hand-made); the card's bar label and visible line repeat for a
+  screen reader; `pagehide` sends may be cancelled on a real tab close
+  (the hidden flush fires first on iPhone).
+- 2026-11-29 Strange pass 2: PASS. Both blockers closed (failed save then
+  Next saves and clears; leaving by BackLink without a blur still saved,
+  confirmed after reload); every F1 note done; ProgressBar elsewhere
+  unchanged. NOTEs: the Who card is `max-w-xl` above the `max-w-2xl` block
+  (taken in F2); the session column is centred while the main page block is
+  left-aligned (Bryce's call covered the main page only); the empty thick
+  track is faint on the highlighted area in light mode; the Topic sheet
+  still says "Separate: each person's notes are private." (build 1; ask
+  Bryce). Left on dev: week 2026-11-23 notes "ZZZ Strange p2 offline
+  review" and "ZZZ Strange p2 leave plan", one tick; week 2026-11-30
+  finished again.
+
+### F2 — Bryce's repeated-name rule and two tidies
+
+**Objective:** add the area in brackets when a topic name repeats, and two
+one-line tidies.
+
+**Boundaries:** May touch: `src/lib/weeklyPlanSessionVocabulary.ts`,
+`src/lib/weeklyPlanSessionVocabulary.test.ts`,
+`src/components/WeeklyPlanWeekCard.tsx`,
+`src/components/WeeklyPlanSessionFinish.tsx`,
+`src/components/WeeklyPlanSession.tsx`,
+`src/components/WeeklyPlanWhoStep.tsx`, `src/components/ProgressBar.tsx`
+(comment only), `src/app/(app)/weekly-planning/page.tsx`. Nothing else.
+
+**Spec.**
+1. A pure `weeklyPlanTopicNames(topics: { id; title; area }[]): Record<id,
+   string>` in the session vocabulary: the title, or "{title}
+   ({area short label})" when another of the given topics has the same
+   title (compare trimmed, case-insensitive). Tested: unique names
+   unchanged; the two "Goals & Habits" become "Goals & Habits (Spiritual)"
+   and "Goals & Habits (Health)"; financial uses "Work".
+2. Use it, over the viewer's own steps, in "Continue at {name}" on the
+   card and in the Finish list rows and their "Open {name}" labels. The
+   step title and the plan list stay plain (the area is already shown).
+3. `WeeklyPlanWhoStep.tsx`: `max-w-xl` to `max-w-2xl`, so the main page's
+   top block is one width (Bryce's "same width").
+4. `ProgressBar.tsx` header comment: "A thin" to "A" with the sizes named.
+
+**Verification.** tsc, `npx eslint .`, `npm test`, `npm run build` with
+exit code, `git status --short`.
+
+**Evidence required.** Outputs; the function and where it is used.
+
+**Done criteria.** All pass; boundary held.
