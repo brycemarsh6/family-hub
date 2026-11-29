@@ -701,6 +701,13 @@ amendment id.
   PIN and wishes"; Winnie's in docs/structure/rewards-winnie.md. Added 2026-11-24 on Captain's ruling; Bryce approved.
   R3 homes 2026-11-25, mission-81; R4 and R5 homes 2026-11-25, missions
   82 and 83.)
+- **Weekly Planning** (mission-95): words and the suggested list in
+  `src/lib/weeklyPlanVocabulary.ts`, who may use it and every topic rule
+  in `src/lib/weeklyPlanAccess.ts` (`canUseWeeklyPlanning` is the only
+  gate), one reader `weeklyPlanRead.ts` and one writer
+  `weeklyPlanWrites.ts`. A menu row flagged `adultsOnly` in `nav.ts` shows
+  only when the layout's one `canUseWeeklyPlanning` boolean is true and is
+  never a start page. (Rules: docs/structure/weekly-planning.md.)
 - **The `validatedPeople` decision** — which `User` ids may be **written**
   onto an item. `personInfo.ts` below is the read-side twin of this rule;
   this is the write side, and it is security-relevant for the same reason.
@@ -974,7 +981,7 @@ amendment id.
   `calendar.md` 87, `plans-goals.md` 68; 2026-11-24 (mission-79)
   `rewards.md` 113 (new), `habits.md` 309; 2026-11-25 (mission-81)
   `rewards.md` 193 (was 113; R2 and R3 together), `layout.md` 332, `habits.md` 309; 2026-11-25 (mission-83) `rewards.md` 240 (was 193), `habits.md` 312, `layout.md` 334;
-  2026-11-25 (mission-82, after syncing with R5) `rewards.md` 296 (was 240); 2026-11-26 (mission-85) `rewards.md` 300 (was 312 after mission-84; Winnie's rules moved to the new `rewards-winnie.md`), `rewards-winnie.md` 78 (new); 2026-11-26 (mission-90) `feedback.md` 57 (new); 2026-11-26 (mission-94) `family-copies.md` 50 (new), `dashboard.md` 91 (was 89). (Added
+  2026-11-25 (mission-82, after syncing with R5) `rewards.md` 296 (was 240); 2026-11-26 (mission-85) `rewards.md` 300 (was 312 after mission-84; Winnie's rules moved to the new `rewards-winnie.md`), `rewards-winnie.md` 78 (new); 2026-11-26 (mission-90) `feedback.md` 57 (new); 2026-11-26 (mission-94) `family-copies.md` 50 (new), `dashboard.md` 91 (was 89); 2026-11-29 (mission-95) `weekly-planning.md` 64 (new). (Added
   2026-11-04, mission-27, on Captain's ruling; Bryce approved. Reworded
   2026-11-08, mission-54, Bryce approved. Widened 2026-11-09, mission-59,
   Bryce approved. Widened again 2026-11-09, Captain's mission-59 NOTEs,

@@ -23,6 +23,11 @@ test("START_PAGE_OPTIONS: ten pages, Dashboard first, no Lists, no Settings", ()
   assert.equal(new Set(hrefs).size, hrefs.length);
 });
 
+test("Weekly Planning is an adults-only row, never a start page", () => {
+  assert.ok(!START_PAGE_OPTIONS.some((option) => option.href === "/weekly-planning"));
+  assert.equal(toStartPage("/weekly-planning"), "/");
+});
+
 test("DEFAULT_START_PAGE is the Dashboard", () => {
   assert.equal(DEFAULT_START_PAGE, "/");
 });
