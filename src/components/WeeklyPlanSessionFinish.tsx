@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { WEEKLY_PLAN_SESSION_WORDS as WORDS, weeklyPlanFinishSummary } from "@/lib/weeklyPlanVocabulary";
+import { ProgressBar } from "./ProgressBar";
+import { WEEKLY_PLAN_SESSION_WORDS as WORDS, weeklyPlanFinishSummary, weeklyPlanOpenLabel, weeklyPlanRecommittedLine } from "@/lib/weeklyPlanSessionVocabulary";
 
 /**
  * The Finish view: the week planned, how many topics were recommitted, the
@@ -32,9 +33,7 @@ export function WeeklyPlanSessionFinish({
       </div>
 
       <div>
-        <div aria-hidden="true" className="h-3 overflow-hidden rounded-full bg-surface-2">
-          <div className="h-full rounded-full bg-accent" style={{ width: `${total === 0 ? 0 : (done / total) * 100}%` }} />
-        </div>
+        <ProgressBar fraction={total === 0 ? 0 : done / total} label={weeklyPlanRecommittedLine(done, total)} />
         <p className="mt-2 text-base font-semibold">{weeklyPlanFinishSummary(done, total)}</p>
       </div>
 
@@ -51,6 +50,7 @@ export function WeeklyPlanSessionFinish({
                   <button
                     type="button"
                     onClick={() => onOpen(topic.topicId)}
+                    aria-label={weeklyPlanOpenLabel(topic.title)}
                     className="min-h-12 shrink-0 rounded-xl px-4 text-base font-semibold text-accent transition-colors active:bg-surface-2"
                   >
                     {WORDS.openButton}

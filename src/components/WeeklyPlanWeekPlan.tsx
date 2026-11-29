@@ -1,9 +1,10 @@
 import Link from "next/link";
 import type { LifeArea } from "@/lib/goalVocabulary";
-import { WEEKLY_PLAN_AREA_ORDER, WEEKLY_PLAN_SESSION_WORDS } from "@/lib/weeklyPlanVocabulary";
-import { WeeklyPlanSubHeading, WeeklyPlanTickMark, weeklyPlanGroupRuns } from "./WeeklyPlanWeekGroups";
+import { WEEKLY_PLAN_AREA_ORDER } from "@/lib/weeklyPlanVocabulary";
+import { WEEKLY_PLAN_SESSION_WORDS, weeklyPlanGroupRuns } from "@/lib/weeklyPlanSessionVocabulary";
+import { WeeklyPlanSubHeading, WeeklyPlanTickMark } from "./WeeklyPlanWeekGroups";
 
-type PlanTopic = { topicId: string; title: string; group: string | null; plan: string; recommitted: boolean; area: LifeArea; areaLabel: string };
+type PlanTopic = { topicId: string; title: string; group: string | null; plan: string; recommitted: boolean; reviewPlan: boolean; area: LifeArea; areaLabel: string };
 
 /**
  * This week's plan: the viewer's topics by area in order, a tick or circle,
@@ -32,8 +33,13 @@ export function WeeklyPlanWeekPlan({ week, topics }: { week: string; topics: rea
                         >
                           <WeeklyPlanTickMark done={topic.recommitted} />
                           <span className="flex min-w-0 flex-1 flex-col">
-                            <span className="text-base">{topic.title}</span>
-                            <span className="whitespace-pre-wrap break-words text-sm text-muted">{topic.plan.trim() || WEEKLY_PLAN_SESSION_WORDS.noPlanWritten}</span>
+                            <span className="text-base">
+                              {topic.title}
+                              <span className="sr-only"> {topic.recommitted ? WEEKLY_PLAN_SESSION_WORDS.recommittedPill : WEEKLY_PLAN_SESSION_WORDS.notRecommittedPill}</span>
+                            </span>
+                            {(topic.plan.trim() || topic.reviewPlan) && (
+                              <span className="whitespace-pre-wrap break-words text-sm text-muted">{topic.plan.trim() || WEEKLY_PLAN_SESSION_WORDS.noPlanWritten}</span>
+                            )}
                           </span>
                         </Link>
                       </li>

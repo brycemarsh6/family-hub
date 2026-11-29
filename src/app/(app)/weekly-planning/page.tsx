@@ -14,8 +14,9 @@ import { loadHouseholdAdults } from "@/lib/householdPeople";
 import { canUseWeeklyPlanning } from "@/lib/weeklyPlanAccess";
 import { loadWeeklyPlanTopics } from "@/lib/weeklyPlanRead";
 import { loadWeeklyPlanSession } from "@/lib/weeklyPlanSessionRead";
-import { WEEKLY_PLAN_SESSION_WORDS, WEEKLY_PLAN_WORDS } from "@/lib/weeklyPlanVocabulary";
-import { choiceForWeek, defaultWeekChoice, parseSessionWeek, weekForChoice, weekKey } from "@/lib/weeklyPlanWeek";
+import { WEEKLY_PLAN_SESSION_WORDS } from "@/lib/weeklyPlanSessionVocabulary";
+import { WEEKLY_PLAN_WORDS } from "@/lib/weeklyPlanVocabulary";
+import { choiceForWeek, defaultWeekChoice, parseSessionWeek, weekForChoice, weekKey, type WeeklyPlanWeekChoice } from "@/lib/weeklyPlanWeek";
 
 export const dynamic = "force-dynamic";
 
@@ -33,12 +34,11 @@ export default async function WeeklyPlanningPage({ searchParams }: { searchParam
   const session = needsSetup ? null : await loadWeeklyPlanSession(user.userId, week);
 
   const total = session?.steps.length ?? 0;
-  // Started: a session row, or anything saved for the week (a note with text or a tick).
-  const started = session !== null && (session.started || session.recommittedCount > 0 || session.steps.some((step) => step.note.review.trim() || step.note.plan.trim()));
+  const started = session?.started ?? false;
   const finishedDay = session?.finishedDay ? parseDateParam(session.finishedDay) : null;
   const state = total === 0 ? "none" : finishedDay ? "finished" : started ? "started" : "notStarted";
   const keyOfWeek = weekKey(week);
-  const tab = (key: "this" | "next", label: string) => ({ key, label, href: `/weekly-planning?week=${weekKey(weekForChoice(today, key))}` });
+  const tab = (key: WeeklyPlanWeekChoice, label: string) => ({ key, label, href: `/weekly-planning?week=${weekKey(weekForChoice(today, key))}` });
 
   return (
     <div className="py-2" data-page-width="wide">
@@ -52,22 +52,24 @@ export default async function WeeklyPlanningPage({ searchParams }: { searchParam
             topics={data.areas.flatMap((entry) => entry.topics).map((topic) => ({ id: topic.id, title: topic.title, personIds: topic.people.map((person) => person.id) }))}
             adults={adults.map((adult) => ({ id: adult.id, displayName: adult.displayName }))}
           />
-          <PageTabs
-            label={WEEKLY_PLAN_WORDS.pageTitle}
-            value={choice}
-            tabs={[tab("this", WEEKLY_PLAN_SESSION_WORDS.thisWeek), tab("next", WEEKLY_PLAN_SESSION_WORDS.nextWeek)]}
-          />
-          <p className="-mt-2 mb-3 text-center text-sm text-muted">{formatWeekTitle(week, today.year)}</p>
-          <WeeklyPlanWeekCard
-            state={state}
-            week={keyOfWeek}
-            choice={choice}
-            done={session.recommittedCount}
-            total={total}
-            plannedDay={finishedDay ? formatWeekdayShortDate(finishedDay) : null}
-            resumeTitle={session.steps[session.resumeIndex]?.title ?? null}
-          />
-          <WeeklyPlanWeekButtons historyLabel={WEEKLY_PLAN_SESSION_WORDS.historyButton} editLabel={WEEKLY_PLAN_WORDS.editTopicsLink} />
+          <div className="max-w-2xl">
+            <PageTabs
+              label={WEEKLY_PLAN_WORDS.pageTitle}
+              value={choice}
+              tabs={[tab("this", WEEKLY_PLAN_SESSION_WORDS.thisWeek), tab("next", WEEKLY_PLAN_SESSION_WORDS.nextWeek)]}
+            />
+            <p className="-mt-2 mb-3 text-center text-sm text-muted">{formatWeekTitle(week, today.year)}</p>
+            <WeeklyPlanWeekCard
+              state={state}
+              week={keyOfWeek}
+              choice={choice}
+              done={session.recommittedCount}
+              total={total}
+              plannedDay={finishedDay ? formatWeekdayShortDate(finishedDay) : null}
+              resumeTitle={session.steps[session.resumeIndex]?.title ?? null}
+            />
+            <WeeklyPlanWeekButtons historyLabel={WEEKLY_PLAN_SESSION_WORDS.historyButton} editLabel={WEEKLY_PLAN_WORDS.editTopicsLink} />
+          </div>
           {started ? (
             <WeeklyPlanWeekPlan
               week={keyOfWeek}
@@ -77,6 +79,7 @@ export default async function WeeklyPlanningPage({ searchParams }: { searchParam
                 group: step.group,
                 plan: step.note.plan,
                 recommitted: step.recommitted,
+                reviewPlan: step.reviewPlan,
                 area: step.area,
                 areaLabel: step.areaLabel,
               }))}

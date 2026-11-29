@@ -9,15 +9,17 @@ import { WeeklyPlanSessionStep, type WeeklyPlanNoteField } from "./WeeklyPlanSes
 import { finishWeeklyPlanWeek, saveWeeklyPlanNote, saveWeeklyPlanStep, setWeeklyPlanRecommitAction } from "@/app/actions/weeklyPlan";
 import type { LifeArea } from "@/lib/goalVocabulary";
 import type { WeeklyPlanStep } from "@/lib/weeklyPlanSessionRead";
+import { WEEKLY_PLAN_WORDS } from "@/lib/weeklyPlanVocabulary";
 import {
   WEEKLY_PLAN_SESSION_WORDS as WORDS,
   weeklyPlanAreaShortLabel,
   weeklyPlanNoteSaveError,
   weeklyPlanRecommittedLine,
   weeklyPlanStepLine,
-} from "@/lib/weeklyPlanVocabulary";
+  type WeeklyPlanSaveButton,
+} from "@/lib/weeklyPlanSessionVocabulary";
 
-type Button = "Next" | "Back" | "Finish" | null;
+type Button = WeeklyPlanSaveButton | null;
 type Texts = Record<string, { review: string; plan: string }>;
 
 const FIELDS: WeeklyPlanNoteField[] = ["review", "plan"];
@@ -25,10 +27,12 @@ const FIELDS: WeeklyPlanNoteField[] = ["review", "plan"];
 /**
  * The whole weekly session in one client component: every step lives in
  * state, so moving between steps is instant and never waits on the network.
- * A box saves on blur and whenever the person moves (only the box that
- * changed is sent, so two people in different boxes of a Together topic never
- * overwrite each other). A failed save keeps the words and shows the error in
- * the bottom bar. Finish is the one place that waits for saves.
+ * A box saves on blur, and `flushAll` sends every box whose text differs from
+ * its last good save (on every step, failed ones included) on every move, when
+ * the screen unmounts, and when the page is hidden or closed. Only the box
+ * that changed is sent, so two people in different boxes of a Together topic
+ * never overwrite each other. A failed save keeps the words and shows the
+ * error in the bottom bar. Finish is the one place that waits for saves.
  */
 export function WeeklyPlanSession({
   steps: initialSteps,
@@ -95,6 +99,33 @@ export function WeeklyPlanSession({
     });
   }
 
+  /** Save every box (on any step) whose text differs from its last good save. Never throws. */
+  function flushAll(button: Button): Promise<void> {
+    const saves = Object.keys(textsRef.current).flatMap((topicId) => FIELDS.map((field) => saveBox(topicId, field, button)));
+    return Promise.all(saves).then(() => undefined);
+  }
+
+  // The effects below must call the latest flushAll without re-subscribing on every render.
+  const flushRef = useRef(flushAll);
+  useEffect(() => {
+    flushRef.current = flushAll;
+  });
+
+  // Words must survive leaving by any road: the screen closing (BackLink, the drawer), the page hiding or closing.
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === "hidden") void flushRef.current(null);
+    };
+    const onPageHide = () => void flushRef.current(null);
+    document.addEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", onPageHide);
+      void flushRef.current(null);
+    };
+  }, []);
+
   function saveStepPosition(topicId: string) {
     saveWeeklyPlanStep({ week: weekKey, topicId }).catch(() => {});
   }
@@ -108,7 +139,7 @@ export function WeeklyPlanSession({
   });
 
   function moveTo(to: number, button: Button) {
-    for (const field of FIELDS) void saveBox(step.topicId, field, button);
+    void flushAll(button);
     saveStepPosition(steps[to].topicId);
     setIndex(to);
     setView("step");
@@ -148,15 +179,20 @@ export function WeeklyPlanSession({
   async function finish() {
     if (finishing) return;
     setFinishing(true);
-    for (const entry of steps) for (const field of FIELDS) void saveBox(entry.topicId, field, "Finish");
-    await Promise.all([...chains.current.values()]);
+    setNoteError(null);
+    await flushAll("finish");
+    // Words typed while the first save was waiting go out now.
+    await flushAll("finish");
     if (unsavedRef.current.size === 0) {
       try {
         const result = await finishWeeklyPlanWeek({ week: weekKey });
         if (result.error) setNoteError(result.error);
-        else setView("finish");
+        else {
+          setView("finish");
+          window.scrollTo({ top: 0 });
+        }
       } catch {
-        setNoteError(weeklyPlanNoteSaveError("Finish"));
+        setNoteError(weeklyPlanNoteSaveError("finish"));
       }
     }
     setFinishing(false);
@@ -169,12 +205,11 @@ export function WeeklyPlanSession({
 
   return (
     <>
-      <div className="flex items-start justify-between gap-3">
-        <BackLink href={`/weekly-planning?week=${weekKey}`} label="Weekly Planning" />
-        <p className="flex min-h-11 items-center text-sm font-medium text-muted">{weeklyPlanRecommittedLine(done, steps.length)}</p>
-      </div>
-
       <div className="mx-auto max-w-2xl">
+        <div className="flex items-start justify-between gap-3">
+          <BackLink href={`/weekly-planning?week=${weekKey}`} label={WEEKLY_PLAN_WORDS.pageTitle} />
+          <p className="flex min-h-11 items-center text-sm font-medium text-muted">{weeklyPlanRecommittedLine(done, steps.length)}</p>
+        </div>
         {view === "finish" ? (
           <WeeklyPlanSessionFinish
             weekTitle={weekTitle}
@@ -211,7 +246,7 @@ export function WeeklyPlanSession({
               <div className="flex gap-2">
                 <button
                   type="button"
-                  onClick={() => moveTo(index - 1, "Back")}
+                  onClick={() => moveTo(index - 1, "back")}
                   disabled={index === 0}
                   className="flex min-h-12 flex-1 items-center justify-center gap-1 rounded-xl border border-line bg-surface text-base font-semibold transition-colors active:bg-surface-2 disabled:opacity-40"
                 >
@@ -221,7 +256,7 @@ export function WeeklyPlanSession({
                 {nextIndex >= 0 ? (
                   <button
                     type="button"
-                    onClick={() => moveTo(nextIndex, "Next")}
+                    onClick={() => moveTo(nextIndex, "next")}
                     className="flex min-h-12 flex-1 items-center justify-center gap-1 rounded-xl bg-accent text-base font-semibold text-accent-fg transition-opacity active:opacity-80"
                   >
                     {WORDS.nextButton}

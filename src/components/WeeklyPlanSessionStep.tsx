@@ -8,7 +8,7 @@ import {
   weeklyPlanPlanHint,
   weeklyPlanRecommitHint,
   weeklyPlanWithTag,
-} from "@/lib/weeklyPlanVocabulary";
+} from "@/lib/weeklyPlanSessionVocabulary";
 
 export type WeeklyPlanNoteField = "review" | "plan";
 
@@ -43,7 +43,9 @@ export function WeeklyPlanSessionStep({
             <h2 id="weekly-plan-step-title" className="text-2xl font-bold tracking-tight">
               {step.title}
             </h2>
-            {together && otherNames.length > 0 && <p className="mt-1 text-sm text-muted">{weeklyPlanWithTag(otherNames)}</p>}
+            {together && otherNames.length > 0 && (
+              <p className="mt-2 inline-block rounded-full bg-accent-soft px-3 py-1 text-[0.8125rem] font-semibold text-accent">{weeklyPlanWithTag(otherNames)}</p>
+            )}
           </div>
 
           <div className="rounded-2xl border border-line bg-surface p-4">
@@ -88,20 +90,20 @@ export function WeeklyPlanSessionStep({
             aria-checked={step.recommitted}
             onClick={onToggleRecommit}
             className={`flex min-h-14 items-center gap-3 rounded-2xl border px-4 py-3 text-left transition-colors ${
-              step.recommitted ? "border-accent bg-accent text-accent-fg" : "border-line bg-surface active:bg-surface-2"
+              step.recommitted ? "border-accent bg-accent-soft" : "border-line bg-surface active:bg-surface-2"
             }`}
           >
             <span
               aria-hidden="true"
               className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg border-2 ${
-                step.recommitted ? "border-accent-fg" : "border-line-strong"
+                step.recommitted ? "border-accent bg-accent text-accent-fg" : "border-line-strong"
               }`}
             >
               {step.recommitted && <Check size={18} strokeWidth={3} />}
             </span>
             <span className="flex flex-col">
               <span className="text-base font-semibold">{WORDS.recommitLabel}</span>
-              <span className={`text-sm ${step.recommitted ? "" : "text-muted"}`}>{weeklyPlanRecommitHint(otherNames, together)}</span>
+              <span className={`text-sm ${step.recommitted ? "text-muted-strong" : "text-muted"}`}>{weeklyPlanRecommitHint(otherNames, together)}</span>
             </span>
           </button>
         </section>

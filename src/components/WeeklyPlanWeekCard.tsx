@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { ProgressBar } from "./ProgressBar";
+import type { WeeklyPlanWeekChoice } from "@/lib/weeklyPlanWeek";
 import {
   WEEKLY_PLAN_SESSION_WORDS,
   weeklyPlanContinueLabel,
@@ -6,7 +8,7 @@ import {
   weeklyPlanPlannedLine,
   weeklyPlanRecommittedLine,
   weeklyPlanTopicsLine,
-} from "@/lib/weeklyPlanVocabulary";
+} from "@/lib/weeklyPlanSessionVocabulary";
 
 const BUTTON = "flex min-h-12 items-center justify-center rounded-xl px-4 text-base font-medium transition-colors";
 const PRIMARY = `${BUTTON} bg-accent text-accent-fg active:opacity-90`;
@@ -29,7 +31,7 @@ export function WeeklyPlanWeekCard({
   state: "none" | "notStarted" | "started" | "finished";
   /** "2026-11-30": the only shape a week crosses in. */
   week: string;
-  choice: "this" | "next";
+  choice: WeeklyPlanWeekChoice;
   done: number;
   total: number;
   /** "Sun, Nov 29" (finished only). */
@@ -38,7 +40,6 @@ export function WeeklyPlanWeekCard({
   resumeTitle: string | null;
 }) {
   const session = `/weekly-planning/session?week=${week}`;
-  const percent = total === 0 ? 0 : Math.round((done / total) * 100);
   return (
     <section className="rounded-2xl border border-line bg-surface p-4">
       <h2 className="text-base font-semibold">{state === "finished" ? weeklyPlanFinishedHeading(choice) : WEEKLY_PLAN_SESSION_WORDS.cardTitle}</h2>
@@ -53,8 +54,8 @@ export function WeeklyPlanWeekCard({
       )}
       {state === "started" && (
         <>
-          <div className="mt-3 h-2 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
-            <div className="h-full rounded-full bg-accent" style={{ width: `${percent}%` }} />
+          <div className="mt-3">
+            <ProgressBar fraction={total === 0 ? 0 : done / total} label={weeklyPlanRecommittedLine(done, total)} />
           </div>
           <p className="mt-2 text-sm text-muted">{weeklyPlanRecommittedLine(done, total)}</p>
           <Link href={session} className={`mt-3 ${PRIMARY}`}>

@@ -12,11 +12,22 @@ exactly like STRUCTURE.md; a second definition is a BLOCKER. Plan:
 `src/lib/weeklyPlanVocabulary.ts` holds every word the Weekly Planning pages show (error messages stay beside the rule or write that raises them), the
 area order (`WEEKLY_PLAN_AREA_ORDER`: Bryce's agenda order, which is not
 `LIFE_AREAS` order), the Together and Separate labels and hints, the topic
-kinds, the title limit, the narrowers, and `WEEKLY_PLAN_TEMPLATE` (the
+kinds, the title limit, the topic groups (`WEEKLY_PLAN_TOPIC_GROUPS`: "Work"
+and "Money", the sub-headings inside Work & Money), the narrowers, and
+`WEEKLY_PLAN_TEMPLATE` (the
 suggested list, in Bryce's order and wording, one unique `key` per topic).
 Area names come from `lifeAreaInfo()` in `goalVocabulary.ts`; a page or
 component that types an area name or a Weekly Planning word itself is a
 BLOCKER. It reads no database, so client components may import it.
+
+The session screens' words (the week switch and card, the step, Finish, the
+plan list, History) are in the second file,
+`src/lib/weeklyPlanSessionVocabulary.ts`: `WEEKLY_PLAN_SESSION_WORDS`, the
+functions where a number or a name goes in, the short area names
+(`lifeAreaInfo().short`, with one override: financial shows "Work") and the
+Work and Money grouping rule (`weeklyPlanGroupRuns`). A component never types
+a word, a button name or the grouping itself; no word function uses a
+gendered pronoun (a name stands in). Both files are pure and tested.
 
 `sharing` uses the `Habit.sharing` words: `"together"` (one set of notes)
 and `"each"` (shown as "Separate": each person's notes are private).
@@ -86,6 +97,13 @@ Mission 96. The tables: `WeeklyPlanNote` (review and plan, by topic, week and
   note, Recommit and session tables (every note it returns has passed
   `canReadNote`); topics still come from `weeklyPlanRead.ts`. Writes are in
   `weeklyPlanWrites.ts`, no auth, no `revalidatePath`.
+- **A week is "started"** (the main page's card) when a session row exists, any
+  tick exists, or a note has text: one boolean, `started`, from
+  `loadWeeklyPlanSession`.
+- **Saves never drop text.** The session's `flushAll` sends every box (on any
+  step) whose text differs from its last good save, on every move, on unmount
+  and on the page being hidden or closed; a failed box is retried by the next
+  one. Every fraction is a `ProgressBar` (`size="thick"` on the area sections).
 - **Saves are partial.** A note save sends only the box that changed
   (`validateNoteText` returns just the boxes sent, at least one), and
   `upsertWeeklyPlanNote` writes only those, so two people typing in different
@@ -98,7 +116,7 @@ Mission 96. The tables: `WeeklyPlanNote` (review and plan, by topic, week and
   week's Monday) and read only; rows are never deleted (only an unticked
   Recommit row goes). A History row shows "N of M recommitted" when
   `topicCount` is stored, else "N recommitted". Every word the session
-  screens show is in `weeklyPlanVocabulary.ts`.
+  screens show is in `weeklyPlanSessionVocabulary.ts`.
 - **Why note, Recommit and step saves skip `revalidatePath`:** the pages are
   `force-dynamic`, the browser already holds the state, and a refresh while
   someone is typing would fight the boxes. Finish does refresh.

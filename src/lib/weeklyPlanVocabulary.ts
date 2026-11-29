@@ -2,7 +2,8 @@ import { lifeAreaInfo, type LifeArea } from "./goalVocabulary";
 
 // Weekly Planning's one vocabulary (mission 95): the area order, the
 // Together/Separate words, the suggested topic list in Bryce's order and
-// wording, and every string the topic pages show. Pure: no db, no React, so
+// wording, and every string the topic pages show (the session's words are in
+// weeklyPlanSessionVocabulary.ts). Pure: no db, no React, so
 // an action, a page and a test can all import it. Area labels come from
 // `lifeAreaInfo()`, never typed here. No Prisma enums: the database stores
 // these as plain strings and the narrowers below repair anything unexpected.
@@ -45,19 +46,24 @@ export const WEEKLY_PLAN_TITLE_MAX = 60;
 /** The most characters one note box (review or plan) holds, the feedback limit. */
 export const WEEKLY_PLAN_NOTE_MAX = 2000;
 
+/** The sub-headings inside Work & Money: `group` on a topic is one of these (or null). */
+export const WEEKLY_PLAN_TOPIC_GROUPS = ["Work", "Money"] as const;
+
+export type WeeklyPlanTopicGroup = (typeof WEEKLY_PLAN_TOPIC_GROUPS)[number];
+
 /** One suggested topic. `who`: "everyone" goes to every active adult at setup; "one" starts with nobody. */
 export type WeeklyPlanTemplateTopic = {
   key: string;
   title: string;
   area: LifeArea;
-  group?: "Work" | "Money";
+  group?: WeeklyPlanTopicGroup;
   sharing: WeeklyPlanSharing;
   who: "everyone" | "one";
 };
 
 type Entry = [key: string, title: string, sharing: WeeklyPlanSharing, who: "everyone" | "one"];
 
-function inArea(areaKey: LifeArea, entries: Entry[], group?: "Work" | "Money"): WeeklyPlanTemplateTopic[] {
+function inArea(areaKey: LifeArea, entries: Entry[], group?: WeeklyPlanTopicGroup): WeeklyPlanTemplateTopic[] {
   return entries.map(([key, title, sharing, who]) => ({ key, title, area: areaKey, ...(group ? { group } : {}), sharing, who }));
 }
 
@@ -90,7 +96,7 @@ export const WEEKLY_PLAN_TEMPLATE: readonly WeeklyPlanTemplateTopic[] = [
       ["referrals", "Referrals", "each", "one"],
       ["meta-project-hours", "Meta project hours", "each", "one"],
     ],
-    "Work",
+    WEEKLY_PLAN_TOPIC_GROUPS[0],
   ),
   ...inArea(
     "financial",
@@ -100,7 +106,7 @@ export const WEEKLY_PLAN_TEMPLATE: readonly WeeklyPlanTemplateTopic[] = [
       ["returns", "Returns", "each", "one"],
       ["alternative-income-sources", "Alternative income sources", "each", "everyone"],
     ],
-    "Money",
+    WEEKLY_PLAN_TOPIC_GROUPS[1],
   ),
   ...inArea("growth", [
     ["self-help-book-or-podcast", "Self help book or podcast", "each", "everyone"],
@@ -172,147 +178,4 @@ export function weeklyPlanArchivedHeading(count: number): string {
 /** The Restore button's screen-reader name: "Restore Prayers". */
 export function weeklyPlanRestoreLabel(title: string): string {
   return `${WEEKLY_PLAN_WORDS.restoreButton} ${title}`;
-}
-
-// The session's words (mission 96): the main page's week switch and card, the
-// step, Finish, the plan list and History. Every screen reads them from here.
-// Functions where a number or a name goes in. No pronouns anywhere: a name
-// stands in, so the words fit any person.
-
-export const WEEKLY_PLAN_SESSION_WORDS = {
-  thisWeek: "This week",
-  nextWeek: "Next week",
-  cardTitle: "Plan your week",
-  startButton: "Start",
-  goAgainButton: "Go through it again",
-  noTopics: "No topics are yours yet.",
-  historyButton: "History",
-  jumpGroupLabel: "Jump to an area",
-  lastWeekHeading: "Last week's plan",
-  noPlanLastWeek: "No plan last week.",
-  recommittedPill: "Recommitted",
-  notRecommittedPill: "Not recommitted",
-  reviewLabel: "Review: how last week went",
-  reviewHint: "What went well, what didn't",
-  planLabel: "Plan to do better",
-  planHintSeparate: "My plan this week",
-  planHintTogether: "Our plan this week",
-  recommitLabel: "Recommit",
-  recommitHint: "I'm in for this week.",
-  backButton: "Back",
-  nextButton: "Next",
-  finishButton: "Finish",
-  tickSaveError: "Couldn't save your tick. Check your connection and try again.",
-  finishedTitle: "Week planned",
-  notRecommittedYet: "Not recommitted yet",
-  openButton: "Open",
-  everyTopicRecommitted: "Every topic recommitted.",
-  seePlanButton: "See the week's plan",
-  noPlanWritten: "No plan written.",
-  workHeading: "Work",
-  moneyHeading: "Money",
-  historyTitle: "History",
-  notFinishedPrefix: "Not finished. ",
-  historyEmptyTitle: "No past weeks yet.",
-  historyEmptyHint: "Weeks show here once you've planned one.",
-} as const;
-
-/** The short names on the step's area sections. Financial shows "Work"; its headings elsewhere stay "Work & Money". */
-export const WEEKLY_PLAN_AREA_SHORT_LABELS: Record<LifeArea, string> = {
-  spiritual: "Spiritual",
-  health: "Health",
-  financial: "Work",
-  growth: "Growth",
-  fun: "Fun",
-  relationships: "Relationships",
-};
-
-/** "Spiritual", "Work" ... for an area section. */
-export function weeklyPlanAreaShortLabel(area: LifeArea): string {
-  return WEEKLY_PLAN_AREA_SHORT_LABELS[area];
-}
-
-/** "Emily", "Emily and Sam", "Emily, Sam and Alex". */
-export function weeklyPlanJoinNames(names: readonly string[]): string {
-  if (names.length <= 1) return names.join("");
-  return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
-}
-
-/** The card's count line: "3 topics are yours this week." / "1 topic is yours this week." */
-export function weeklyPlanTopicsLine(count: number): string {
-  return count === 1 ? "1 topic is yours this week." : `${count} topics are yours this week.`;
-}
-
-/** "20 of 22 recommitted". */
-export function weeklyPlanRecommittedLine(done: number, total: number): string {
-  return `${done} of ${total} recommitted`;
-}
-
-/** The started card's resume button: "Continue at Prayers". */
-export function weeklyPlanContinueLabel(title: string): string {
-  return `Continue at ${title}`;
-}
-
-/** The finished card's heading, by the week switch. */
-export function weeklyPlanFinishedHeading(choice: "this" | "next"): string {
-  return choice === "next" ? "Next week's plan" : "This week's plan";
-}
-
-/** The finished card's second line: "Planned Sun, Nov 29. 20 of 22 recommitted." (`day` is already formatted). */
-export function weeklyPlanPlannedLine(day: string, done: number, total: number): string {
-  return `Planned ${day}. ${weeklyPlanRecommittedLine(done, total)}.`;
-}
-
-/** The line under the area sections: "Health: topic 2 of 4. Tap any area to jump there." */
-export function weeklyPlanStepLine(areaLabel: string, index: number, total: number): string {
-  return `${areaLabel}: topic ${index} of ${total}. Tap any area to jump there.`;
-}
-
-/** An area section's screen-reader name: "Health, 2 of 4 recommitted". */
-export function weeklyPlanAreaButtonLabel(areaLabel: string, done: number, total: number): string {
-  return `${areaLabel}, ${weeklyPlanRecommittedLine(done, total)}`;
-}
-
-/** The tag on a Together topic: "With Emily and Sam". */
-export function weeklyPlanWithTag(names: readonly string[]): string {
-  return `With ${weeklyPlanJoinNames(names)}`;
-}
-
-/** The Recommit row's hint: "I'm in for this week." and, on a Together topic, who ticks separately. */
-export function weeklyPlanRecommitHint(otherNames: readonly string[], together: boolean): string {
-  const base = WEEKLY_PLAN_SESSION_WORDS.recommitHint;
-  if (!together || otherNames.length === 0) return base;
-  const verb = otherNames.length === 1 ? "ticks" : "tick";
-  return `${base} (Your tick only. ${weeklyPlanJoinNames(otherNames)} ${verb} separately.)`;
-}
-
-/** The plan box's hint: Together topics say "Our". */
-export function weeklyPlanPlanHint(together: boolean): string {
-  return together ? WEEKLY_PLAN_SESSION_WORDS.planHintTogether : WEEKLY_PLAN_SESSION_WORDS.planHintSeparate;
-}
-
-/** A failed save of the notes: names the button tapped, or says "try again" for a save from leaving a box. */
-export function weeklyPlanNoteSaveError(button: "Next" | "Back" | "Finish" | null): string {
-  const end = button ? `tap ${button} again.` : "try again.";
-  return `Couldn't save your notes. Your words are still here. Check your connection and ${end}`;
-}
-
-/** Finish's summary: "You recommitted to 20 of 22 topics." */
-export function weeklyPlanFinishSummary(done: number, total: number): string {
-  return `You recommitted to ${done} of ${total} topics.`;
-}
-
-/** A History row's count line: "20 of 22 recommitted", or "20 recommitted" with no count; "Not finished. " first when unfinished. */
-export function weeklyPlanHistoryLine(done: number, total: number | null, finished: boolean): string {
-  const line = total === null ? `${done} recommitted` : weeklyPlanRecommittedLine(done, total);
-  return finished ? line : `${WEEKLY_PLAN_SESSION_WORDS.notFinishedPrefix}${line}`;
-}
-
-/** History's "Review: ..." and "Plan: ..." lines. */
-export function weeklyPlanHistoryReviewLine(text: string): string {
-  return `Review: ${text}`;
-}
-
-export function weeklyPlanHistoryPlanLine(text: string): string {
-  return `Plan: ${text}`;
 }

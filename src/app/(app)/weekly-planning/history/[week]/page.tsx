@@ -7,7 +7,7 @@ import { requireVerifiedUser } from "@/lib/dal";
 import { formatWeekTitle } from "@/lib/householdDate";
 import { canUseWeeklyPlanning } from "@/lib/weeklyPlanAccess";
 import { loadWeeklyPlanHistoryWeek } from "@/lib/weeklyPlanSessionRead";
-import { WEEKLY_PLAN_SESSION_WORDS } from "@/lib/weeklyPlanVocabulary";
+import { WEEKLY_PLAN_SESSION_WORDS } from "@/lib/weeklyPlanSessionVocabulary";
 import { parseHistoryWeek } from "@/lib/weeklyPlanWeek";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +25,11 @@ export default async function WeeklyPlanHistoryWeekPage({ params }: { params: Pr
     <div className="py-2" data-page-width="wide">
       <BackLink href="/weekly-planning/history" label={WEEKLY_PLAN_SESSION_WORDS.historyTitle} />
       <h1 className="mb-4 text-2xl font-bold tracking-tight md:text-3xl">{formatWeekTitle(week, today.year)}</h1>
-      <WeeklyPlanHistoryWeekTopics areas={view.areas} />
+      {view.areas.length === 0 ? (
+        <p className="rounded-2xl border border-line bg-surface p-4 text-base text-muted">{WEEKLY_PLAN_SESSION_WORDS.nothingWritten}</p>
+      ) : (
+        <WeeklyPlanHistoryWeekTopics areas={view.areas} />
+      )}
     </div>
   );
 }

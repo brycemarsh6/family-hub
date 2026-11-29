@@ -41,7 +41,7 @@ export type WeeklyPlanSessionView = {
   resumeIndex: number;
   /** The day the session was finished (household date), or null. */
   finishedDay: string | null;
-  /** A session row exists for this person and week. */
+  /** The week has begun for this person: a session row, any tick, or a note with text. */
   started: boolean;
   recommittedCount: number;
 };
@@ -130,14 +130,15 @@ export async function loadWeeklyPlanSession(viewerId: string, week: CalendarDate
     };
   });
 
+  const recommittedCount = steps.filter((step) => step.recommitted).length;
   const resume = session?.lastTopicId ? topicIds.indexOf(session.lastTopicId) : -1;
   return {
     weekKey: weekKey(week),
     steps,
     resumeIndex: resume < 0 ? 0 : resume,
     finishedDay: session?.finishedAt ? weekKey(calendarDateInZone(session.finishedAt, HOUSEHOLD_TIME_ZONE)) : null,
-    started: session !== null,
-    recommittedCount: steps.filter((step) => step.recommitted).length,
+    started: session !== null || recommittedCount > 0 || steps.some((step) => hasText(step.note)),
+    recommittedCount,
   };
 }
 

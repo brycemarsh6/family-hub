@@ -1,6 +1,6 @@
 import type { WeeklyPlanHistoryWeekView } from "@/lib/weeklyPlanSessionRead";
-import { weeklyPlanHistoryPlanLine, weeklyPlanHistoryReviewLine } from "@/lib/weeklyPlanVocabulary";
-import { WeeklyPlanSubHeading, WeeklyPlanTickMark, weeklyPlanGroupRuns } from "./WeeklyPlanWeekGroups";
+import { weeklyPlanGroupRuns, weeklyPlanHistoryPlanLine, weeklyPlanHistoryReviewLine } from "@/lib/weeklyPlanSessionVocabulary";
+import { WeeklyPlanSubHeading, WeeklyPlanTickMark } from "./WeeklyPlanWeekGroups";
 
 /** One past week, read only: areas with Work and Money sub-headings, each topic with its tick and the Review and Plan lines that have text. */
 export function WeeklyPlanHistoryWeekTopics({ areas }: { areas: WeeklyPlanHistoryWeekView["areas"] }) {

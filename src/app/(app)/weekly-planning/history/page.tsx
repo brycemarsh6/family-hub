@@ -8,7 +8,8 @@ import { requireVerifiedUser } from "@/lib/dal";
 import { formatWeekTitle, parseDateParam } from "@/lib/householdDate";
 import { canUseWeeklyPlanning } from "@/lib/weeklyPlanAccess";
 import { loadWeeklyPlanHistory } from "@/lib/weeklyPlanSessionRead";
-import { WEEKLY_PLAN_SESSION_WORDS, WEEKLY_PLAN_WORDS, weeklyPlanHistoryLine } from "@/lib/weeklyPlanVocabulary";
+import { WEEKLY_PLAN_SESSION_WORDS, weeklyPlanHistoryLine } from "@/lib/weeklyPlanSessionVocabulary";
+import { WEEKLY_PLAN_WORDS } from "@/lib/weeklyPlanVocabulary";
 
 export const dynamic = "force-dynamic";
 

@@ -1,21 +1,7 @@
 import { Check, Circle } from "lucide-react";
-import type { LifeArea } from "@/lib/goalVocabulary";
-import { WEEKLY_PLAN_SESSION_WORDS } from "@/lib/weeklyPlanVocabulary";
 
-/**
- * Shared by the plan list and History: Work & Money topics sit under "Work"
- * and "Money" sub-headings by `group` (topics with no group come first, with
- * no sub-heading); every other area is one run with no sub-heading.
- */
-export function weeklyPlanGroupRuns<T extends { group: string | null }>(area: LifeArea, topics: readonly T[]): { heading: string | null; topics: T[] }[] {
-  if (area !== "financial") return [{ heading: null, topics: [...topics] }];
-  const runs: { heading: string | null; topics: T[] }[] = [
-    { heading: null, topics: topics.filter((topic) => topic.group !== "Work" && topic.group !== "Money") },
-    { heading: WEEKLY_PLAN_SESSION_WORDS.workHeading, topics: topics.filter((topic) => topic.group === "Work") },
-    { heading: WEEKLY_PLAN_SESSION_WORDS.moneyHeading, topics: topics.filter((topic) => topic.group === "Money") },
-  ];
-  return runs.filter((run) => run.topics.length > 0);
-}
+// Shared by the plan list and History: the tick mark and the sub-heading.
+// The grouping rule itself is `weeklyPlanGroupRuns` in the session vocabulary.
 
 /** The tick (recommitted) or empty circle at the start of a topic row. Decoration: the row's text says the rest. */
 export function WeeklyPlanTickMark({ done }: { done: boolean }) {

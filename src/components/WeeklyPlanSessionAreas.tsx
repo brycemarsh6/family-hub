@@ -1,13 +1,10 @@
 "use client";
 
 import { Check } from "lucide-react";
+import { ProgressBar } from "./ProgressBar";
 import type { LifeArea } from "@/lib/goalVocabulary";
-import {
-  WEEKLY_PLAN_AREA_ORDER,
-  WEEKLY_PLAN_SESSION_WORDS,
-  weeklyPlanAreaButtonLabel,
-  weeklyPlanAreaShortLabel,
-} from "@/lib/weeklyPlanVocabulary";
+import { WEEKLY_PLAN_AREA_ORDER } from "@/lib/weeklyPlanVocabulary";
+import { WEEKLY_PLAN_SESSION_WORDS, weeklyPlanAreaButtonLabel, weeklyPlanAreaShortLabel } from "@/lib/weeklyPlanSessionVocabulary";
 
 /**
  * The area sections above the step: one button per area that has the viewer's
@@ -49,8 +46,8 @@ export function WeeklyPlanSessionAreas({
               {complete && <Check aria-hidden="true" size={14} strokeWidth={3} />}
               {label}
             </span>
-            <span aria-hidden="true" className="block h-2 overflow-hidden rounded-full bg-surface-2">
-              <span className="block h-full rounded-full bg-accent" style={{ width: `${(done / total) * 100}%` }} />
+            <span aria-hidden="true">
+              <ProgressBar fraction={done / total} label={weeklyPlanAreaButtonLabel(label, done, total)} size="thick" />
             </span>
           </button>
         );

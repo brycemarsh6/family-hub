@@ -51,6 +51,10 @@
   Together topic, nothing on your own; no privacy sentences; one main page
   layout; Sunday opens on Next week; Work and Money as small headings in the
   plan and History; wording as drawn.
+- 2026-11-29 (relayed by the planning chat): iPad landscape main page,
+  Bryce picked "Same width as the step (Recommended)": the week switch, the
+  card and the History/Edit topics buttons sit at the step column's width,
+  left-aligned (added to F1). The repeated "Goals & Habits" name: open.
 - 2026-11-29 (Bryce, through the planning chat): "Let's take out the things
   like separate, your notes are private ... screams AI." The privacy
   sentences are gone.
@@ -661,3 +665,6 @@ touched files (vocabulary files well under 350), the grep in point 3,
 `flushAll` and where it is called.
 
 **Done criteria.** All pass; boundary held.
+- 2026-11-29 Fury: F1 done (plus Bryce's iPad width, sent mid-run). Re-ran
+  tsc, eslint, npm test (2498), build exit 0. STRUCTURE.md size record:
+  weekly-planning.md 125. Committed; re-gating all three.

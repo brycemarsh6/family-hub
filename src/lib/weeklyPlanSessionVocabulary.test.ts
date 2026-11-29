@@ -1,0 +1,109 @@
+// Pins the session's words and rules (weeklyPlanSessionVocabulary.ts): the
+// short area names, the lines with a number or a name in them, the save error
+// and the Work and Money grouping.
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { WEEKLY_PLAN_AREA_ORDER } from "./weeklyPlanVocabulary";
+import {
+  WEEKLY_PLAN_SESSION_WORDS,
+  weeklyPlanAreaButtonLabel,
+  weeklyPlanAreaShortLabel,
+  weeklyPlanFinishSummary,
+  weeklyPlanFinishedHeading,
+  weeklyPlanGroupRuns,
+  weeklyPlanHistoryLine,
+  weeklyPlanJoinNames,
+  weeklyPlanNoteSaveError,
+  weeklyPlanOpenLabel,
+  weeklyPlanPlannedLine,
+  weeklyPlanPlanHint,
+  weeklyPlanRecommitHint,
+  weeklyPlanRecommittedLine,
+  weeklyPlanStepLine,
+  weeklyPlanTopicsLine,
+  weeklyPlanWithTag,
+} from "./weeklyPlanSessionVocabulary";
+
+test("the short area labels are never empty, and financial shows Work", () => {
+  for (const area of WEEKLY_PLAN_AREA_ORDER) assert.ok(weeklyPlanAreaShortLabel(area).length > 0, area);
+  assert.equal(weeklyPlanAreaShortLabel("financial"), "Work");
+  assert.equal(weeklyPlanAreaShortLabel("relationships"), "Relationships");
+  assert.equal(weeklyPlanAreaShortLabel("health"), "Health");
+});
+
+test("names join with and", () => {
+  assert.equal(weeklyPlanJoinNames(["Emily"]), "Emily");
+  assert.equal(weeklyPlanJoinNames(["Emily", "Sam"]), "Emily and Sam");
+  assert.equal(weeklyPlanJoinNames(["Emily", "Sam", "Alex"]), "Emily, Sam and Alex");
+  assert.equal(weeklyPlanWithTag(["Emily"]), "With Emily");
+});
+
+test("the card and step lines, singular and plural", () => {
+  assert.equal(weeklyPlanTopicsLine(1), "1 topic is yours this week.");
+  assert.equal(weeklyPlanTopicsLine(22), "22 topics are yours this week.");
+  assert.equal(weeklyPlanRecommittedLine(20, 22), "20 of 22 recommitted");
+  assert.equal(weeklyPlanFinishedHeading("this"), "This week's plan");
+  assert.equal(weeklyPlanFinishedHeading("next"), "Next week's plan");
+  assert.equal(weeklyPlanPlannedLine("Sun, Nov 29", 20, 22), "Planned Sun, Nov 29. 20 of 22 recommitted.");
+  assert.equal(weeklyPlanStepLine("Health", 2, 4), "Health: topic 2 of 4. Tap any area to jump there.");
+  assert.equal(weeklyPlanAreaButtonLabel("Health", 2, 4), "Health, 2 of 4 recommitted");
+  assert.equal(weeklyPlanFinishSummary(20, 22), "You recommitted to 20 of 22 topics.");
+});
+
+test("the Recommit hint names who ticks separately, with no pronoun", () => {
+  assert.equal(weeklyPlanRecommitHint([], false), "I'm in for this week.");
+  assert.equal(weeklyPlanRecommitHint(["Emily"], false), "I'm in for this week.");
+  assert.equal(weeklyPlanRecommitHint(["Emily"], true), "I'm in for this week. (Your tick only. Emily ticks separately.)");
+  assert.equal(weeklyPlanRecommitHint(["Emily", "Sam"], true), "I'm in for this week. (Your tick only. Emily and Sam tick separately.)");
+  assert.equal(weeklyPlanPlanHint(true), "Our plan this week");
+  assert.equal(weeklyPlanPlanHint(false), "My plan this week");
+});
+
+test("the save error names the button tapped, or says try again", () => {
+  assert.equal(weeklyPlanNoteSaveError("next"), "Couldn't save your notes. Your words are still here. Check your connection and tap Next again.");
+  assert.equal(weeklyPlanNoteSaveError("finish"), "Couldn't save your notes. Your words are still here. Check your connection and tap Finish again.");
+  assert.equal(weeklyPlanNoteSaveError(null), "Couldn't save your notes. Your words are still here. Check your connection and try again.");
+});
+
+test("the save error names Back too", () => {
+  assert.equal(weeklyPlanNoteSaveError("back"), "Couldn't save your notes. Your words are still here. Check your connection and tap Back again.");
+});
+
+test("Finish's Open button names its topic", () => {
+  assert.equal(weeklyPlanOpenLabel("Prayers"), "Open Prayers");
+});
+
+test("a History line shows the count, or just the total recommitted, and flags an unfinished week", () => {
+  assert.equal(weeklyPlanHistoryLine(20, 22, true), "20 of 22 recommitted");
+  assert.equal(weeklyPlanHistoryLine(5, null, true), "5 recommitted");
+  assert.equal(weeklyPlanHistoryLine(5, 22, false), "Not finished. 5 of 22 recommitted");
+  assert.equal(weeklyPlanHistoryLine(5, null, false), "Not finished. 5 recommitted");
+});
+
+test("Work & Money groups: ungrouped first, then Work, then Money, empty runs dropped", () => {
+  const topics = [
+    { id: "a", group: "Money" },
+    { id: "b", group: "Work" },
+    { id: "c", group: null },
+    { id: "d", group: "Work" },
+  ];
+  const runs = weeklyPlanGroupRuns("financial", topics);
+  assert.deepEqual(runs.map((run) => run.heading), [null, "Work", "Money"]);
+  assert.deepEqual(runs.map((run) => run.topics.map((topic) => topic.id)), [["c"], ["b", "d"], ["a"]]);
+  assert.deepEqual(weeklyPlanGroupRuns("financial", [topics[1]]).map((run) => run.heading), ["Work"]);
+  assert.deepEqual(weeklyPlanGroupRuns("financial", []), []);
+});
+
+test("every other area is one run with no heading, order kept", () => {
+  const topics = [{ group: "Work" }, { group: null }];
+  const runs = weeklyPlanGroupRuns("health", topics);
+  assert.equal(runs.length, 1);
+  assert.equal(runs[0].heading, null);
+  assert.deepEqual(runs[0].topics, topics);
+});
+
+test("the session words carry no gendered pronoun", () => {
+  const all = JSON.stringify(WEEKLY_PLAN_SESSION_WORDS) + weeklyPlanRecommitHint(["Emily"], true) + weeklyPlanWithTag(["Emily"]);
+  assert.doesNotMatch(all, /\b(he|she|him|her|his|hers|they|them|their)\b/i);
+});
