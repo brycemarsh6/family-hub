@@ -4,8 +4,11 @@ import { LinkedAccountCard } from "@/components/LinkedAccountCard";
 import { EmptyState } from "@/components/EmptyState";
 import { SyncNowButton } from "@/components/SyncNowButton";
 import { startGoogleLink } from "@/app/actions/linkedCalendars";
+import { useState } from "react";
+import { GoogleLinkGuideSheet } from "@/components/GoogleLinkGuideSheet";
 import { useOptimisticRun } from "@/lib/useOptimisticRun";
 import { SYNCED_CALENDARS_EXTRA_WORDS, SYNCED_CALENDARS_WORDS } from "@/lib/calendarSyncVocabulary";
+import { GUIDE_WORDS, shouldAutoOpenGuide } from "@/lib/googleLinkGuide";
 import type { SyncedAccountRow } from "@/lib/linkedCalendarsRead";
 
 /**
@@ -19,11 +22,15 @@ export function SyncedCalendarsList({
   accounts,
   viewerId,
   configured,
+  address,
 }: {
   accounts: SyncedAccountRow[];
   viewerId: string;
   configured: boolean;
+  /** This copy's web address, as the guide names it in Google's warning. */
+  address: string;
 }) {
+  const [guideOpen, setGuideOpen] = useState(false);
   const link = useOptimisticRun<never>(() => {});
   // The button shows only when Google is set up and some "Both ways" calendar sits on an account that still
   // works (the pull skips the rest); its time is the newest good pull of those.
@@ -44,6 +51,12 @@ export function SyncedCalendarsList({
       window.location.href = result.url;
       return {};
     });
+  }
+
+  // Until this person has linked an account of their own, the button opens the guide first.
+  function handleLinkTap() {
+    if (shouldAutoOpenGuide(accounts, viewerId)) setGuideOpen(true);
+    else startLink();
   }
 
   return (
@@ -68,7 +81,7 @@ export function SyncedCalendarsList({
       {configured ? (
         <button
           type="button"
-          onClick={startLink}
+          onClick={handleLinkTap}
           disabled={link.pending}
           className="mt-4 min-h-12 w-full rounded-xl bg-accent text-base font-semibold text-accent-fg transition-opacity active:opacity-80 disabled:opacity-50"
         >
@@ -78,7 +91,13 @@ export function SyncedCalendarsList({
         <p className="mt-4 text-sm text-muted">{SYNCED_CALENDARS_WORDS.notConfigured}</p>
       )}
       {configured && (
-        <p className="mt-2 text-sm text-muted">{SYNCED_CALENDARS_EXTRA_WORDS.unverifiedHint}</p>
+        <button
+          type="button"
+          onClick={() => setGuideOpen(true)}
+          className="mt-1 flex min-h-11 w-full items-center justify-center text-base font-semibold text-accent"
+        >
+          {GUIDE_WORDS.howLinkingWorks}
+        </button>
       )}
       {link.error && (
         <p role="alert" className="mt-2 text-sm text-warn">
@@ -90,6 +109,16 @@ export function SyncedCalendarsList({
         <p className="mt-3 text-sm text-muted">{SYNCED_CALENDARS_EXTRA_WORDS.syncHowItWorks}</p>
       )}
       <p className="mt-3 text-sm text-muted">{SYNCED_CALENDARS_EXTRA_WORDS.ownerOnlyNote}</p>
+
+      {guideOpen && (
+        <GoogleLinkGuideSheet
+          address={address}
+          onClose={() => setGuideOpen(false)}
+          onGoToGoogle={startLink}
+          pending={link.pending}
+          error={link.error}
+        />
+      )}
     </div>
   );
 }

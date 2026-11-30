@@ -1,7 +1,7 @@
 # Mission 103: Weekly Planning build 9, fixes from the Nov 29 feedback
 
 **Project:** family-hub (Marshee)
-**Status:** GATES PASSED, delivering (2026-11-30)
+**Status:** DELIVERED (2026-11-30)
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 
 ## Brief
@@ -229,3 +229,14 @@ the full form.
   "notes didn't save" error also fires for a failed feedback save.
 - Trend: `planItemWrites.ts` 322, `WeeklyPlanSession.tsx` 317, `goals.ts`
   349, `docs/structure/weekly-planning.md` 350.
+
+## Delivery
+
+- Merged as PR #164 (merge commit 0d9c44e) on 2026-11-30 after the
+  Gauntlet passed. The Vercel production deploy for 0d9c44e reported
+  success, so the additive migration `20261130185031_weekly_plan_topic_parts`
+  ran in the build.
+- `git log origin/main..HEAD` was empty on the build branch after the merge.
+- Record check: 0 hard failures. Its 25 REVIEW lines all point at frozen
+  history in older mission files, none at this mission.
+- Bryce's phone test is in `.avengers/status.md`.
