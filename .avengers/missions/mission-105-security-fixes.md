@@ -3,7 +3,7 @@
 (Started as "Mission 104"; the Winnie API announce mission merged first under 104, so this one was renumbered to 105 at merge. Commit messages still say "Mission 104 C1" to "C4".)
 
 **Project:** family-hub (Marshee)
-**Status:** DELIVERED (PR #171 merged as 99aa57b; live through this delivery PR, see Delivery)
+**Status:** DELIVERED (PR #171 merged as 99aa57b; live in production, see Delivery)
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 
 ## Brief
@@ -204,7 +204,7 @@ Notes kept for later (not this mission):
 - 2026-11-30 Fury: both gates PASS. C4 (comments and rules from the NOTEs) dispatched; Vision pass 2 after.
 - 2026-11-30 Fury: Vision pass 2 PASS; three STRUCTURE.md wording NOTEs fixed; phone test added to status.md; merged origin/main; pushing.
 - 2026-11-30 Fury: PR 171 Gauntlet green, then main gained another mission 104 (Winnie API announce). Renumbered this mission to 105, merged main again, added `/api/cron/api-announce` to the owner-only rule instances.
-- 2026-11-30 Fury: PR 171 merged (99aa57b); production build failed on the migration lock; Bryce chose a delivery PR to redeploy.
+- 2026-11-30 Fury: PR 171 merged (99aa57b); production build failed on the migration lock; Bryce chose a delivery PR. The 99aa57b redeploy and PR 172 both went Ready first; production confirmed serving the fixes.
 
 ## Delivery
 
@@ -220,8 +220,12 @@ Notes kept for later (not this mission):
   Postgres advisory lock (P1002, 10 s), most likely because PR 10's production
   build was migrating at the same moment. The two builds before it
   (81a5414, 1f8054e) were Ready. No code cause. A manual redeploy from Claude
-  was refused by the permission check, so Bryce chose this small delivery PR,
-  whose merge runs a fresh production build with the PR 171 code in it.
+  was refused by the permission check, and Bryce chose a small delivery PR
+  (#174, this record). Before it merged, the 99aa57b build was redeployed
+  from Vercel and went Ready, and PR 172 (2284380) merged on top. Production
+  was confirmed on 2026-11-30 serving deployment `dpl_5op4vPjtPAzPbdrbvYdZzhPiHsM8`
+  (commit 2284380, state READY, alias marshee.themarshandco.com), which
+  contains 99aa57b (`git merge-base --is-ancestor`).
 - **Lesson:** two merges a few minutes apart can collide on the migration
   lock. When several chats merge at once, check each production build, not
   just the last.
