@@ -1,7 +1,7 @@
 # Mission: A habit under a shared goal can't turn Private
 
 **Project:** family-hub (Marshee)
-**Status:** BUILDING
+**Status:** AT-THE-GATES (all gates PASS, merging)
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 
 ## Brief
@@ -143,3 +143,28 @@ treat it as private.
 - **Boundaries, may touch:** `src/components/WeeklyPlanStepSheets.tsx`.
   Must not touch anything else.
 - **Verification / evidence / done:** the gauntlet green; diff stat.
+
+## Gates, pass 2 (2026-11-30)
+
+- **Vision: PASS.** Gauntlet re-run with exit codes: tsc, eslint,
+  `npm test` 2696 pass, UTC 2686 pass and 10 skipped, Los Angeles 2696 pass,
+  build. The Edit everything sheet now passes `privateHidden`; no other
+  `HabitForm` with an existing habit lacks it. Note: the phone test names a
+  Together goal only; a non-private Mine goal follows the same rule.
+- **Strange: PASS** (pass 1). **Captain:** not assembled.
+
+## Deliberate leftovers and follow-ups
+
+- Making a goal shared while a private habit sits under it is still allowed
+  (the same leak from the goal's side). A follow-up for the planning chat.
+- Assistant undo restores row copies directly, so undoing an old "make not
+  private" after the habit was filed under a shared goal puts Private back.
+- A millisecond race between turning Private on and `attachHabitToGoal`
+  (two transactions at once). Recorded, not fixed.
+- Wording idea for Bryce: a muted helper where the hidden switch would be,
+  for example "Under a goal others can see, so it can't be private", beside
+  mission 103's wording ideas.
+- `ToggleSwitch` hit area measured 56x44, under the 48px headline (existing
+  component).
+- Trend: `habitsRead.ts` 417 lines (past the 350 soft cap), `habitWrites.ts`
+  344.
