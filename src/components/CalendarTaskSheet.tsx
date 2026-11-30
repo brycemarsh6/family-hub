@@ -3,6 +3,7 @@
 import { TaskDetailSheet } from "./TaskDetailSheet";
 import { allDayInstantToLocalDay } from "@/lib/calendarDates";
 import { isSameDay } from "@/lib/mealPlanDates";
+import { taskCalendarDay } from "@/lib/taskDays";
 import type { CalendarPersonView, CalendarTaskView } from "@/lib/types";
 
 /**
@@ -21,10 +22,10 @@ type CalendarTaskSheetProps = {
   onTaskCompleted: (taskId: string, refresh: () => void) => void;
   /** Mission 74: any other change to a task drops its optimistic tick before the refresh. */
   clearTaskDone: (taskId: string) => void;
-  /** Redraws after a change: `old` is the task's due day, `next` its new one when an edit moved it. */
-  refresh: (days: { old: Date; next?: Date }) => void;
+  /** Redraws after a change: `old` is the task's calendar day (absent for a task with none), `next` its new one when an edit moved it. */
+  refresh: (days: { old?: Date; next?: Date }) => void;
   /** An edit moved the due date: the caller re-seats its copy of the task (Schedule needs the new day for a second edit). */
-  onDueDateChanged?: (dueDate: Date) => void;
+  onDueDateChanged?: (dueDate: Date | null) => void;
 };
 
 export function CalendarTaskSheet({
@@ -38,7 +39,8 @@ export function CalendarTaskSheet({
   refresh,
   onDueDateChanged,
 }: CalendarTaskSheetProps) {
-  const dueDay = allDayInstantToLocalDay(task.dueDate);
+  const placed = taskCalendarDay(task);
+  const dueDay = placed ? allDayInstantToLocalDay(placed.day) : undefined;
   return (
     <TaskDetailSheet
       task={task}
@@ -58,8 +60,8 @@ export function CalendarTaskSheet({
         // MOVES the due date must redraw the old day AND the new one (and the caller re-seats
         // its copy), or the task shows on no day until the view remounts.
         clearTaskDone(task.id);
-        const next = updated ? allDayInstantToLocalDay(updated.dueDate) : null;
-        refresh({ old: dueDay, next: next && !isSameDay(next, dueDay) ? next : undefined });
+        const next = updated?.dueDate ? allDayInstantToLocalDay(updated.dueDate) : null;
+        refresh({ old: dueDay, next: next && !(dueDay && isSameDay(next, dueDay)) ? next : undefined });
         if (updated) onDueDateChanged?.(updated.dueDate);
       }}
       onDeleted={() => {

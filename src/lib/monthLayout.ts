@@ -30,6 +30,7 @@
 
 import { addDays, isSameDay, isSameMonth, startOfDay, sundayOf, toLocalDateString } from "./mealPlanDates";
 import { allDayInstantToLocalDay, daysEventCovers } from "./calendarDates";
+import { taskCalendarDay } from "./taskDays";
 
 const GRID_ROWS = 6;
 const DAYS_PER_ROW = 7;
@@ -72,7 +73,7 @@ export function isTodayCell(day: Date, shownMonth: Date, today: Date): boolean {
 /** The local "YYYY-MM-DD" of every day that has an event (across its whole span) or a task, for the small month's dots (mission-72). Reads only what was loaded; a span is capped at 62 days. */
 export function daysWithItems(
   events: { startAt: Date; endAt: Date; allDay: boolean }[],
-  tasks: { dueDate: Date }[],
+  tasks: { dueDate: Date | null; deadline: Date | null }[],
 ): Set<string> {
   const keys = new Set<string>();
   for (const event of events) {
@@ -83,7 +84,10 @@ export function daysWithItems(
       keys.add(toLocalDateString(day));
     }
   }
-  for (const task of tasks) keys.add(toLocalDateString(allDayInstantToLocalDay(task.dueDate)));
+  for (const task of tasks) {
+    const placed = taskCalendarDay(task);
+    if (placed) keys.add(toLocalDateString(allDayInstantToLocalDay(placed.day)));
+  }
   return keys;
 }
 

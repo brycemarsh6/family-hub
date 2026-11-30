@@ -19,6 +19,8 @@ import {
 } from "@/lib/householdDate";
 import { VACATION_TODAY_LABEL, vacationThroughLabel } from "@/lib/habitVocabulary";
 import { FULL_DAY_NAMES, MONTH_NAMES } from "@/lib/mealPlanDates";
+import { taskCalendarDay, taskOverdueDay } from "@/lib/taskDays";
+import { taskDueTitle } from "@/lib/taskVocabulary";
 import { bucketEventsByDay, eventDayRange } from "@/lib/assistant/summary";
 
 export const BRIEFING_EVENT_TYPE = "briefing.daily";
@@ -43,21 +45,34 @@ export function joinNames(names: string[]): string {
   return `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
-/** Tasks due today, then overdue ones (most recently due first); future ones are dropped. */
-export function briefingTasks(tasks: { title: string; dueDate: Date }[], today: CalendarDate): string[] {
-  const dated = tasks
-    .map((task, index) => ({
-      title: task.title,
-      index,
-      late: calendarDaysBetween(calendarDateFromUtcMidnight(task.dueDate), today),
-    }))
-    .filter((task) => task.late >= 0);
-  const dueToday = dated.filter((task) => task.late === 0);
-  const overdue = dated.filter((task) => task.late > 0).sort((a, b) => a.late - b.late || a.index - b.index);
-  return [
-    ...dueToday.map((task) => task.title),
-    ...overdue.map((task) => `${task.title} (${task.late} ${task.late === 1 ? "day" : "days"} overdue)`),
-  ];
+/**
+ * Tasks on the calendar today (a deadline-only one reads "Due: title"), then
+ * overdue ones (most recently late first, counted from the deadline, else the
+ * "Do it on" day); future ones, tasks with no day, and a task whose "Do it on"
+ * day has passed but whose deadline is still ahead are dropped.
+ */
+export function briefingTasks(
+  tasks: { title: string; dueDate: Date | null; deadline: Date | null }[],
+  today: CalendarDate,
+): string[] {
+  const dueToday: string[] = [];
+  const overdue: { line: string; late: number; index: number }[] = [];
+  tasks.forEach((task, index) => {
+    const overdueDay = taskOverdueDay(task);
+    if (!overdueDay) return;
+    const late = calendarDaysBetween(calendarDateFromUtcMidnight(overdueDay), today);
+    const label = task.dueDate ? task.title : taskDueTitle(task.title);
+    if (late > 0) {
+      overdue.push({ line: `${label} (${late} ${late === 1 ? "day" : "days"} overdue)`, late, index });
+      return;
+    }
+    const placed = taskCalendarDay(task);
+    if (placed && calendarDaysBetween(calendarDateFromUtcMidnight(placed.day), today) === 0) {
+      dueToday.push(placed.isDue ? taskDueTitle(task.title) : task.title);
+    }
+  });
+  overdue.sort((a, b) => a.late - b.late || a.index - b.index);
+  return [...dueToday, ...overdue.map((task) => task.line)];
 }
 
 type BriefingEvent = { title: string; startAt: Date; endAt: Date; allDay: boolean; others: string[] };

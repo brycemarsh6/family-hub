@@ -29,8 +29,11 @@ export type TaskFormDefaults = {
   details: string;
   /** The stored UTC-midnight instant (Task.dueDate) — converted to a local
    * calendar day once, in the constructor below, via
-   * allDayInstantToLocalDay. Never read with local getters directly. */
-  dueDate: Date;
+   * allDayInstantToLocalDay. Never read with local getters directly. Null
+   * for a task with no "Do it on" day (Quick Lists L2). */
+  dueDate: Date | null;
+  /** The task's Deadline, kept as-is on save until the form edits it. */
+  deadline: Date | null;
   userIds: string[];
 };
 
@@ -95,7 +98,8 @@ export function TaskForm({
     id: string;
     title: string;
     details: string | null;
-    dueDate: Date;
+    dueDate: Date | null;
+    deadline: Date | null;
     people: CalendarPersonView[];
   }) => void;
 }) {
@@ -105,7 +109,7 @@ export function TaskForm({
   const [title, setTitle] = useState(defaultValues?.title ?? initialTitle ?? "");
   const [details, setDetails] = useState(defaultValues?.details ?? "");
   const [dueDay, setDueDay] = useState<Date | null>(
-    defaultValues ? allDayInstantToLocalDay(defaultValues.dueDate) : null,
+    defaultValues?.dueDate ? allDayInstantToLocalDay(defaultValues.dueDate) : null,
   );
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>(
     defaultValues?.userIds ?? initialUserIds ?? (currentUserId ? [currentUserId] : []),
@@ -144,6 +148,7 @@ export function TaskForm({
       title: title.trim(),
       details: details.trim() || null,
       dueDate: localDayToAllDayInstant(dueDay),
+      deadline: defaultValues?.deadline ?? null,
       userIds: selectedUserIds,
     };
 
@@ -160,6 +165,7 @@ export function TaskForm({
           title: input.title,
           details: input.details ?? null,
           dueDate: input.dueDate,
+          deadline: input.deadline,
           people: people.filter((person) => selectedUserIds.includes(person.userId)),
         });
         return;

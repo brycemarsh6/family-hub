@@ -17,6 +17,7 @@ const CALENDAR_TASK_SELECT = {
   title: true,
   details: true,
   dueDate: true,
+  deadline: true,
   completedAt: true,
   people: {
     select: {
@@ -31,7 +32,8 @@ type CalendarTaskRow = {
   id: string;
   title: string;
   details: string | null;
-  dueDate: Date;
+  dueDate: Date | null;
+  deadline: Date | null;
   completedAt: Date | null;
   people: {
     user: {
@@ -51,6 +53,7 @@ function toCalendarTaskView(task: CalendarTaskRow, viewerUserId: string | null):
     title: task.title,
     details: task.details,
     dueDate: task.dueDate,
+    deadline: task.deadline,
     completedAt: task.completedAt,
     people: task.people.map((person) => ({
       userId: person.user.id,
@@ -73,7 +76,23 @@ function toCalendarTaskView(task: CalendarTaskRow, viewerUserId: string | null):
 }
 
 /**
- * Tasks whose due date falls in `[dueStart, dueEnd)`, soonest first. A Task
+ * The one "is this task in the window" test (Quick Lists L2): its "Do it on"
+ * day is in `[start, end)`, or it has no "Do it on" day and its deadline is.
+ * Mirrors taskCalendarDay in taskDays.ts. Prisma's `gte`/`lt` leave out NULL,
+ * so a deadline-only task needs its own branch. Shared by the range query
+ * below and the Calendar page's roster filter.
+ */
+export function taskWindowWhere(start: Date, end: Date) {
+  return {
+    OR: [
+      { dueDate: { gte: start, lt: end } },
+      { dueDate: null, deadline: { gte: start, lt: end } },
+    ],
+  };
+}
+
+/**
+ * Tasks whose calendar day falls in `[dueStart, dueEnd)`, soonest first. A Task
  * has one due date, not a start/end span, so "in range" is a plain
  * point-in-window test rather than the events query's overlap test.
  * `dueDate` is stored at UTC midnight (Task's own schema comment, the same
@@ -96,8 +115,10 @@ export async function getTasksInDueRange(
   viewerUserId: string | null,
 ): Promise<CalendarTaskView[]> {
   const tasks = await db.task.findMany({
-    where: { dueDate: { gte: dueStart, lt: dueEnd } },
-    orderBy: { dueDate: "asc" },
+    where: taskWindowWhere(dueStart, dueEnd),
+    // Stable, and every row in the window has a dueDate or a deadline, so
+    // soonest-first holds well enough; createdAt breaks ties.
+    orderBy: [{ dueDate: "asc" }, { deadline: "asc" }, { createdAt: "asc" }],
     select: CALENDAR_TASK_SELECT,
   });
 
@@ -111,10 +132,10 @@ export async function getTasksInDueRange(
  * select and one mapper.
  */
 export async function getTaskSearchRows(): Promise<
-  { id: string; title: string; details: string | null; dueDate: Date }[]
+  { id: string; title: string; details: string | null; dueDate: Date | null; deadline: Date | null }[]
 > {
   return db.task.findMany({
-    select: { id: true, title: true, details: true, dueDate: true },
+    select: { id: true, title: true, details: true, dueDate: true, deadline: true },
   });
 }
 

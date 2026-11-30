@@ -147,7 +147,7 @@ Carried from the template; ticked per dispatch in the handoff log.
 
 ### C1 — Make the day optional underneath: migration, the rule file, the query, the actions and every reader, with no visible change for existing tasks
 
-- **Status:** DISPATCHED
+- **Status:** DONE
 - **Boundaries:** may touch: `prisma/schema.prisma` (model Task only),
   new `prisma/migrations/20261130100000_task_optional_days/migration.sql`,
   new `src/lib/taskDays.ts`, new `src/lib/taskDays.test.ts`,
@@ -261,26 +261,123 @@ Carried from the template; ticked per dispatch in the handoff log.
 - **Done criteria:** Fury re-runs the Gauntlet and reads the migration; the
   positive-control test exists and passes; no file outside the boundary in
   `git diff --stat`.
-- **Report:** —
+- **Report:** DONE. Stark: 28 tracked files changed (+293/-81) and 6 new
+  (migration, `taskDays.ts` + test, `taskVocabulary.ts` + test, and
+  `scheduleWindowStateTaskDays.test.ts`, a new small file because
+  `scheduleWindowState.test.ts` sits at 632 lines). Ordering: DB order
+  `[dueDate, deadline, createdAt]` asc (NULL dueDate last; every consumer
+  places by day itself). Search: `arrangeSearch` returns `anytime` (task ids,
+  title order, uncapped). Fury re-ran: migration SQL read (exactly the plan's
+  three statements plus a header comment); dev host `ep-hidden-pine`
+  confirmed; `prisma migrate status` showed only this migration pending
+  (plus two on the dev DB from other unmerged chats: L1's
+  `20261130100000_quick_lists` and Build 9's `20261130185031_weekly_plan_topic_parts`);
+  `npx prisma migrate deploy` applied it; the drift check now lists only
+  those other chats' objects and no Task line; tsc and eslint clean; tests
+  2675/2675 Denver, 2665 pass + 10 zone skips UTC, 2675/2675 Los Angeles
+  (before: 2659). Stark's notes taken into C2: the search action does not yet
+  carry `anytime` to the page; a both-days task whose "Do it on" passed and
+  whose deadline is today is missing from the briefing; the form cannot yet
+  save a no-day task. Stark used a named `git stash` once for a baseline and
+  restored it by SHA; `git stash list` is empty after.
 
-### C2 — The visible part: the form's two switch rows, the sheet's day lines, the Due mark, search's Anytime section
+### C2 — The visible part: the form's two switch rows, the sheet's day lines, the Due mark, search's Anytime section, and the briefing's deadline-today line
 
-- **Status:** PENDING (after C1)
-- **Boundaries:** may touch: `src/components/TaskForm.tsx`,
+- **Status:** PENDING
+- **Boundaries:** may touch: `src/lib/taskVocabulary.ts`,
+  `src/lib/taskVocabulary.test.ts`, `src/components/TaskForm.tsx`,
   `src/components/TaskDetailSheet.tsx`, `src/components/TaskCard.tsx`,
   `src/components/TimelineAllDayBar.tsx`, `src/components/MonthGrid.tsx`,
-  `src/components/MonthCell.tsx` (only if the Due mark cannot be carried
-  through MonthGrid's task-as-event shape), `src/components/CalendarSearch.tsx`,
-  `src/components/CalendarWidgetTile.tsx` (only if it draws task titles
-  itself), `src/lib/taskVocabulary.ts` (+ test). Must not touch: everything
-  in C1's list not named here, `ScheduleView.tsx`, `ToggleSwitch.tsx`,
-  `DESIGN.md`, `globals.css`.
-- **What to build:** written after C1 reports and the planning chat answers
-  the wording questions.
+  `src/components/MonthCell.tsx` (only if the Due mark cannot ride on the
+  title MonthGrid builds), `src/components/CalendarSearch.tsx`,
+  `src/app/actions/calendarSearch.ts`, `src/lib/calendarSearch.ts` (only if
+  the result type needs it), `src/components/CalendarWidgetTile.tsx` (only if
+  it draws task titles itself rather than through `TaskCard`),
+  `src/lib/briefing.ts`, `src/lib/briefing.test.ts`. Must not touch:
+  `prisma/**`, `src/lib/taskDays.ts`, `src/lib/types.ts`,
+  `src/lib/calendarTaskQuery.ts`, `src/app/actions/tasks.ts`,
+  `src/components/ScheduleView.tsx`, `src/components/ToggleSwitch.tsx`,
+  `src/components/EventDateTimeFields.tsx`, `DESIGN.md`, `STRUCTURE.md`,
+  `src/app/globals.css`, any Weekly Planning file, `package.json`.
+- **What to build (words are Bryce's, approved 2026-11-30; see "Questions to
+  the planning chat"):**
+  1. `taskVocabulary.ts`: `TASK_DEADLINE_LABEL` becomes `"Hard deadline"`.
+     Add `taskDoItOnLine(dayLabel)` → `"Do it on Wed, Dec 2"` and
+     `taskDeadlineLine(dayLabel)` → `"Hard deadline Fri, Dec 4"` (built from
+     the label constants), and pin them in the test.
+  2. **Task form (`TaskForm.tsx`), mock screen E:** replace the "Due date"
+     field with one card holding two switch rows, "Do it on" then "Hard
+     deadline", each optional, **no helper note under them**. Each row:
+     a Lucide outline icon (`CalendarDays` for Do it on, `Flag` for Hard
+     deadline), the label, and the canonical `ToggleSwitch` (DESIGN.md: the
+     only on/off switch) at the right; the row is at least 48px tall. When a
+     switch is on, its day shows under the label as the native
+     `<input type="date">` the form uses today (same classes, min-h-12), so
+     the person can change it; off hides it and saves null. Style the card
+     with the existing field tokens (`bg-surface-2`, `rounded-xl`, a
+     `border-line` divider between rows); no new colors, text in rem.
+     Defaults (Fury's call 6): new task, "Do it on" ON on `initialDateISO`
+     or today (seeded as today), "Hard deadline" OFF; turning Hard deadline
+     on starts it on the "Do it on" day if that is on, else today. Edit:
+     each switch reflects the stored value. Submit works with both off; it
+     is disabled only while saving, or while a switch is on and its day is
+     not set yet. `onSaved` carries both values. Keep the disabled "Repeat ·
+     coming soon" row exactly as it is. Use `TASK_DO_IT_ON_LABEL` /
+     `TASK_DEADLINE_LABEL` for the labels and the switches' `label` props.
+     Keep `TaskForm.tsx` under 350 code lines.
+  3. **Task sheet (`TaskDetailSheet.tsx`):** where it says "Due {day}"
+     today, show `taskDoItOnLine(...)` when the task has a "Do it on" day and
+     `taskDeadlineLine(...)` when it has a deadline (both lines when both),
+     and `TASK_ANYTIME_LABEL` ("Anytime") when it has neither. Same day
+     format as today (`formatDayLabel`). It is a split candidate: do not grow
+     it by more than ~10 lines; if it would, report rather than split.
+  4. **The Due mark:** a task whose `taskCalendarDay(task)?.isDue` is true
+     shows `TASK_DUE_MARK` ("Due") in front of its title, in the title's own
+     color (font-semibold is enough; no new color), on `TaskCard` (Schedule,
+     search, and the widget if it uses `TaskCard`), the all-day strip's
+     `AllDayTaskBar`, and the Month pill. Its accessible name reads
+     "Due: {title}" (plus ", completed" when done, as today). Search's
+     highlight still marks words in the title. A task with a "Do it on"
+     day looks exactly as it does today.
+  5. **Search's Anytime section:** `src/app/actions/calendarSearch.ts`
+     loads the `anytime` ids through `getTasksByIds` (same viewer mapping as
+     the other task results) and returns `anytime: CalendarTaskView[]`;
+     `CalendarSearch.tsx` shows them after the upcoming days and before past
+     results, under a heading `TASK_ANYTIME_LABEL` drawn like a day
+     section's date heading, as `TaskCard`s that open the same task sheet
+     (`CalendarTaskSheet`, the only mount). Nothing shows when it is empty.
+  6. **Briefing (`briefing.ts`):** a task with a deadline of today that is
+     not otherwise on today's list (for example both days set, "Do it on"
+     already passed) reads `taskDueTitle(title)` among today's tasks, never
+     "(0 days overdue)". Every existing briefing test passes unchanged; add
+     this case.
+- **Verification:** the Gauntlet (tsc, eslint, `npm test`, both direct
+  zone runs, `npm run build`), all green; `wc -l` plus code-line counts of
+  `TaskForm.tsx` and `TaskDetailSheet.tsx`.
+- **Evidence required:** test counts for the three runs; diff stat; for
+  each surface of the Due mark, the file:line where it is drawn; the
+  vocabulary test output.
+- **Done criteria:** Fury re-runs the Gauntlet; `git diff --stat` stays
+  inside the boundary; Strange then screenshots the form, the sheet, the
+  Due mark on Month, Schedule and the timeline, and search's Anytime
+  section, in light and dark at 375px and iPad landscape.
+- **Report:** —
 
 ## Questions to the planning chat
 
-Sent 2026-11-30. Recommendation first; building on it meanwhile.
+Sent 2026-11-30. **Answered 2026-11-30: Bryce approved all three**, quoted
+by the planning chat: "I'm good with all those recommendations." (He also
+asked whether "Do it on" and "Deadline" should merge into one date; the
+planning chat recommends keeping both, as built, and will say if he changes
+his mind.)
+
+**Update 2026-11-30 (planning chat, Bryce quoted):** "maybe we just add hard
+deadline and that kind of helps the idea there". Both dates stay; the label
+"Deadline" becomes **"Hard deadline"** on the form's switch row and the
+sheet's line ("Hard deadline Fri, Dec 4"). Unchanged: the "Due" mark on
+Calendar, the "Due Fri" tag and the briefing's "Due: <title>". The column
+stays `deadline`. C1 writes `TASK_DEADLINE_LABEL = "Deadline"`; C2 changes
+that one constant (and its test) to "Hard deadline".
 
 1. Task sheet's date lines: "Do it on Wed, Dec 2" and/or "Deadline Fri,
    Dec 4"; a task with neither says "Anytime". (Today it says "Due Wed,
@@ -305,6 +402,11 @@ Sent 2026-11-30. Recommendation first; building on it meanwhile.
   entry), so it stands. REVIEW: `scheduleWindowState.test.ts` is 19 lines from
   the hard cap (the contract sends new cases to a new file). Wording questions
   sent to the planning chat. Stark dispatched on C1.
+- 2026-11-30 — Bryce approved the three wording picks, then renamed
+  "Deadline" to "Hard deadline" (both via the planning chat, quoted above).
+- 2026-11-30 — C1 DONE; Fury reviewed and applied the migration to dev and
+  re-ran the gauntlet (see C1's report). C2 written. Next: preflight C2,
+  dispatch Stark.
 
 ## Delivery
 

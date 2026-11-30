@@ -12,6 +12,7 @@ const task = (id: string, completedAt: Date | null): CalendarTaskView => ({
   title: id,
   details: null,
   dueDate: new Date("2026-11-12T00:00:00Z"),
+  deadline: null,
   completedAt,
   people: [],
   isMine: true,

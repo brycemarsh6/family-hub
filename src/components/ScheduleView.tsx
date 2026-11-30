@@ -545,7 +545,7 @@ export function ScheduleView({
           onTaskCompleted={onTaskCompleted}
           clearTaskDone={clearTaskDone}
           refresh={({ old, next }) => {
-            refreshDay(old);
+            if (old) refreshDay(old);
             if (next) refreshDay(next);
             router.refresh();
           }}

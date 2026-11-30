@@ -6,6 +6,7 @@ import { AvatarBadge } from "./AvatarBadge";
 import { TaskForm } from "./TaskForm";
 import { completeTask, deleteTask, uncompleteTask } from "@/app/actions/tasks";
 import { allDayInstantToLocalDay } from "@/lib/calendarDates";
+import { taskCalendarDay } from "@/lib/taskDays";
 import { mayCompleteTask } from "@/lib/taskUndoRules";
 import { formatDayLabel } from "@/lib/mealPlanDates";
 import type { CalendarPersonView, CalendarTaskView } from "@/lib/types";
@@ -83,7 +84,7 @@ export function TaskDetailSheet({
    * uncomplete never move the due date, so they call this with no
    * argument and the caller's existing single-day refresh is still
    * correct for them. */
-  onChanged: (updated?: { dueDate: Date }) => void;
+  onChanged: (updated?: { dueDate: Date | null }) => void;
   /** Mission 74: called after a successful mark-complete instead of
    * `onChanged`. The parent closes the sheet, refreshes and shows the
    * "Task completed, Undo" bar. */
@@ -190,7 +191,8 @@ export function TaskDetailSheet({
     });
   }
 
-  const dueLabel = formatDayLabel(allDayInstantToLocalDay(current.dueDate));
+  const placedDay = taskCalendarDay(current);
+  const dueLabel = placedDay ? formatDayLabel(allDayInstantToLocalDay(placedDay.day)) : null;
 
   const headerText = view === "edit" ? "Edit task" : current.title;
 
@@ -276,6 +278,7 @@ export function TaskDetailSheet({
               title: current.title,
               details: current.details ?? "",
               dueDate: current.dueDate,
+              deadline: current.deadline,
               userIds: current.people.map((person) => person.userId),
             }}
             onSaved={(updated) => {
@@ -286,7 +289,7 @@ export function TaskDetailSheet({
           />
         ) : (
           <>
-            <p className="mb-4 text-sm text-muted">Due {dueLabel}</p>
+            {dueLabel && <p className="mb-4 text-sm text-muted">Due {dueLabel}</p>}
 
             {current.people.length > 0 && (
               <div className="mb-4 flex flex-wrap gap-2">

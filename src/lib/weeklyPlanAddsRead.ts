@@ -5,6 +5,8 @@ import { calendarDateFromUtcMidnight, formatCalendarDate, formatWeekdayShortDate
 import { canReadAdd } from "./weeklyPlanAccess";
 import { loadWeeklyPlanTopicSharing } from "./weeklyPlanRead";
 import { eventWhenLabel, isPrepAdd } from "./weeklyPlanSchedule";
+import { taskCalendarDay } from "./taskDays";
+import { TASK_ANYTIME_LABEL } from "./taskVocabulary";
 import { taskDueLabel } from "./weeklyPlanSessionVocabulary";
 import { weekStartInstant } from "./weeklyPlanWeek";
 
@@ -51,7 +53,7 @@ export async function loadWeeklyPlanScheduled(viewerId: string, topicIds: string
   const [authors, events, tasks] = await Promise.all([
     db.user.findMany({ where: { id: { in: authorIds } }, select: { id: true, displayName: true } }),
     db.calendarEvent.findMany({ where: { id: { in: eventIds } }, select: { id: true, title: true, startAt: true, allDay: true } }),
-    db.task.findMany({ where: { id: { in: taskIds } }, select: { id: true, title: true, dueDate: true, completedAt: true } }),
+    db.task.findMany({ where: { id: { in: taskIds } }, select: { id: true, title: true, dueDate: true, deadline: true, completedAt: true } }),
   ]);
 
   for (const add of readable) {
@@ -64,8 +66,12 @@ export async function loadWeeklyPlanScheduled(viewerId: string, topicIds: string
     } else if (add.kind === "task") {
       const task = tasks.find((candidate) => candidate.id === add.refId);
       if (!task) continue;
-      const due = calendarDateFromUtcMidnight(task.dueDate);
-      result[add.topicId].push({ addId: add.id, kind: "task", refId: task.id, title: task.title, whenLabel: taskDueLabel(formatWeekdayShortDate(due)), done: task.completedAt !== null, prep, byName, openHref: `/calendar?date=${formatCalendarDate(due)}` });
+      // Quick Lists L2: a deadline-only task reads "Due {day}" and opens on that day; a no-day task reads "Anytime" and opens Calendar search.
+      const placed = taskCalendarDay(task);
+      const due = placed ? calendarDateFromUtcMidnight(placed.day) : null;
+      const whenLabel = due ? taskDueLabel(formatWeekdayShortDate(due)) : TASK_ANYTIME_LABEL;
+      const openHref = due ? `/calendar?date=${formatCalendarDate(due)}` : "/calendar/search";
+      result[add.topicId].push({ addId: add.id, kind: "task", refId: task.id, title: task.title, whenLabel, done: task.completedAt !== null, prep, byName, openHref });
     }
   }
   return result;

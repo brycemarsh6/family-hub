@@ -4,7 +4,7 @@ import { MANAGER_ROLES } from "@/lib/constants";
 import { tabletMayCompleteAnyTask } from "@/lib/tabletRules";
 import { resolveServerFetchWindow } from "@/lib/calendarPaging";
 import { getCalendarEventsInRange } from "@/lib/calendarEventQuery";
-import { getTasksInDueRange } from "@/lib/calendarTaskQuery";
+import { getTasksInDueRange, taskWindowWhere } from "@/lib/calendarTaskQuery";
 import { loadPlannedHabitDays } from "@/lib/habitsStatsRead";
 import { localDayToAllDayInstant } from "@/lib/calendarDates";
 import { startOfDay } from "@/lib/mealPlanDates";
@@ -114,7 +114,7 @@ export default async function CalendarPage({
       where: {
         OR: [
           { deactivatedAt: null },
-          { taskPeople: { some: { task: { dueDate: { gte: windowStart, lt: windowEnd } } } } },
+          { taskPeople: { some: { task: taskWindowWhere(windowStart, windowEnd) } } },
         ],
       },
       select: { id: true, displayName: true, avatarColor: true, deactivatedAt: true },

@@ -15,6 +15,7 @@ import {
   localDayToAllDayInstant,
 } from "@/lib/calendarDates";
 import { addDays, isSameMonth, SHORT_DAY_NAMES } from "@/lib/mealPlanDates";
+import { taskCalendarDay } from "@/lib/taskDays";
 import { MonthCell, type MonthCellSlot } from "./MonthCell";
 import type { CalendarEventView, CalendarHabitDayView, CalendarTaskView } from "@/lib/types";
 
@@ -31,14 +32,17 @@ import type { CalendarEventView, CalendarHabitDayView, CalendarTaskView } from "
  * CalendarEventView would use when absent — a Task genuinely has none of
  * these, not merely unset ones.
  */
-function taskAsMonthEvent(task: CalendarTaskView): CalendarEventView {
-  const localDay = allDayInstantToLocalDay(task.dueDate);
+function taskAsMonthEvent(task: CalendarTaskView): CalendarEventView | null {
+  // Quick Lists L2: a task with no calendar day (taskDays.ts) has no pill.
+  const placed = taskCalendarDay(task);
+  if (!placed) return null;
+  const localDay = allDayInstantToLocalDay(placed.day);
   return {
     id: task.id,
     title: task.title,
     notes: null,
     location: null,
-    startAt: task.dueDate,
+    startAt: placed.day,
     endAt: localDayToAllDayInstant(addDays(localDay, 1)),
     allDay: true,
     people: task.people,
@@ -158,7 +162,10 @@ export function MonthGrid({
   // {id, startAt, endAt, allDay} spans.
   const eventById = new Map<string, CalendarEventView>([
     ...events.map((event) => [event.id, event] as const),
-    ...tasks.map((task) => [task.id, taskAsMonthEvent(task)] as const),
+    ...tasks.flatMap((task) => {
+      const asEvent = taskAsMonthEvent(task);
+      return asEvent ? [[task.id, asEvent] as const] : [];
+    }),
     ...habitDays.map((item) => [item.id, habitDayAsMonthEvent(item)] as const),
   ]);
   const layoutEvents: MonthLayoutEvent[] = Array.from(eventById.values()).map((event) => ({
