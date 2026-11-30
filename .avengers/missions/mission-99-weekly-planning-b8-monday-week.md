@@ -365,7 +365,7 @@ where a date or day order changes (Bryce's pick 7).
   in `git diff --stat` for this commit.
 
 ### C2 - the data move for every-other-week habits and one-week chore changes
-- **Status:** DISPATCHED
+- **Status:** DONE (853c984), applied to dev
 - **Objective:** a reviewed, additive-only migration that re-keys
   `Habit.anchorWeek` and `ChoreWeekOverride.weekStart` from Sundays to the
   Monday weeks Bryce chose, with a pure model of the move proven by tests.
@@ -409,7 +409,7 @@ where a date or day order changes (Bryce's pick 7).
   `ep-hidden-pine-` host check, and re-runs the SELECTs (0 Sunday-keyed rows).
 
 ### C3 - weekdays read Monday first outside the Calendar
-- **Status:** PENDING (after C2)
+- **Status:** DISPATCHED
 - **Objective:** every weekday list, grid and letter row outside the Calendar
   shows Monday first using `TRACKING_WEEKDAYS`.
 - **Boundaries:** may touch: `src/components/ChoreChart.tsx`,
@@ -503,6 +503,20 @@ where a date or day order changes (Bryce's pick 7).
   Monday; stored-meal lookups on `storedMealSunday`. New test "on Sunday Nov 29
   2026 the Next week tab's last week is Nov 23 to 29, not this week". Gauntlet:
   tsc 0, eslint 0, 2623 pass Denver, 2623 (10 Calendar DST skips) UTC.
+- **C2 report (Stark):** migration `20261130000000_monday_weeks` (two UPDATEs,
+  no DDL), `habits/mondayWeekMove.ts` + 6 tests (all 127 masks over 730 days
+  around both DST changes; every from/action/to over 2026 and 2027). 2630 pass
+  Denver and UTC. **Fury read the SQL line by line** (columns are
+  TIMESTAMP(3) without zone, so DOW and day intervals are exact; collision
+  argument holds: every old key is a Sunday, every new key a Monday).
+  **Applied to dev 2026-11-29** after the `ep-hidden-pine-` host check:
+  `migrate status` showed only this migration pending; dry run 0 Sunday
+  anchors and 3 overrides (fromWeekday 4, 5, 6, weekStart Nov 1 to Nov 2);
+  `migrate deploy` applied it; re-run 0 Sunday-keyed rows, 3 Monday-keyed.
+  Note for production: the old deployment keeps serving until the new one is
+  promoted, so a chore change saved in that minute would be Sunday-keyed and
+  missed; tiny window, accepted, re-check with the SELECT after deploy is not
+  possible for Fury (no production access).
 
 ## Gate ledger
 
