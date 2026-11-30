@@ -32,7 +32,7 @@ function ev(id: string, title: string, startIso: string, endIso: string, more: P
 }
 
 function task(id: string, title: string, dueIso: string, details: string | null = null): SearchTaskRow {
-  return { id, title, details, dueDate: new Date(dueIso) };
+  return { id, title, details, dueDate: new Date(dueIso), deadline: null };
 }
 
 function run(text: string, events: SearchEventRow[], tasks: SearchTaskRow[] = [], more: { upcomingLimit?: number; pastLimit?: number } = {}) {
@@ -200,4 +200,19 @@ test("the highlight length stays aligned for a precomposed accented word", () =>
 
 test("a stray piece of an accented word does not match: me is not in Crème brûlée", () => {
   assert.equal(matchesSearch(searchWords("me")!, ["Crème brûlée"]), false);
+});
+
+test("a task with no day lands in anytime, in title order, and does not crash", () => {
+  const none = (id: string, title: string): SearchTaskRow => ({ id, title, details: null, dueDate: null, deadline: null });
+  const out = run("call", [], [none("b", "Call the bank"), none("a", "Call the insurance company"), task("d", "Call dad", "2026-11-15T00:00:00Z")]);
+  assert.deepEqual(out.anytime, ["b", "a"]);
+  assert.deepEqual(out.upcoming.flatMap((d) => d.taskIds), ["d"]);
+  assert.equal(run("zzz", [], [none("a", "Call")]).anytime.length, 0);
+});
+
+test("a deadline-only task is filed on its deadline day", () => {
+  const deadlineOnly: SearchTaskRow = { id: "x", title: "Renew passport", details: null, dueDate: null, deadline: new Date("2026-11-20T00:00:00Z") };
+  const out = run("renew", [], [deadlineOnly]);
+  assert.deepEqual(out.upcoming, [{ day: "2026-11-20", eventIds: [], taskIds: ["x"] }]);
+  assert.deepEqual(out.anytime, []);
 });

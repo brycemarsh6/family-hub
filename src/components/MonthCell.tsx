@@ -1,7 +1,8 @@
-import { CalendarOff } from "lucide-react";
+import { CalendarOff, Flag } from "lucide-react";
 import { avatarColorHex } from "@/lib/constants";
 import { isPast } from "@/lib/calendarDates";
 import { laneVisibility } from "@/lib/monthLayout";
+import { TASK_DUE_MARK } from "@/lib/taskVocabulary";
 import { formatDayLabel } from "@/lib/mealPlanDates";
 import { personFill } from "@/lib/color";
 import type { CalendarEventView } from "@/lib/types";
@@ -43,6 +44,9 @@ export type MonthCellSlot = {
    * below for why each of the three states gets its own always-visible
    * glyph (or none) rather than leaning on `line-through` alone. */
   taskStatus: "open" | "completed" | null;
+  /** A deadline-only task (no "Do it on" day): its pill leads with a flag on
+   * a phone and the word "Due" from 48rem, so the title keeps its room. */
+  taskDue: boolean;
 } | null;
 
 // Up to THREE diagonal color bands, a deliberate cap for Month's small pill
@@ -329,6 +333,17 @@ export function MonthCell({
                     never the accessible name computed from the underlying
                     text. */}
                 <span className={done ? "line-through" : ""}>
+                  {slot.taskDue && slot.showLabel && (
+                    <>
+                      {/* One spoken "Due: " at both widths; the flag (phone)
+                          and the word (48rem up) are the sighted marks. */}
+                      <span className="sr-only">{TASK_DUE_MARK}: </span>
+                      <Flag aria-hidden="true" size={9} className="mr-0.5 -mt-0.5 inline-block @min-[768px]:hidden" />
+                      <span aria-hidden="true" className="hidden @min-[768px]:inline">
+                        {TASK_DUE_MARK}{" "}
+                      </span>
+                    </>
+                  )}
                   {slot.showLabel ? slot.event.title : ""}
                 </span>
               </span>

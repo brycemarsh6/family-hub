@@ -34,7 +34,7 @@ const timed = (id: string, startDay: number, startHour: number, endDay: number, 
 // An all-day event stores UTC-midnight instants, end exclusive.
 const allDayEvent = (id: string, firstDay: number, lastDay = firstDay) => event(id, utcDay(firstDay), utcDay(lastDay + 1), true);
 const task = (id: string, day: number, done = false): CalendarTaskView => ({
-  id, title: id, details: null, dueDate: utcDay(day), completedAt: done ? local(1) : null, people: [], isMine: false,
+  id, title: id, details: null, dueDate: utcDay(day), deadline: null, completedAt: done ? local(1) : null, people: [], isMine: false,
 });
 const habit = (id: string, day: number, done = false): CalendarHabitDayView => ({
   id: `${id}:${day}`, habitId: id, title: id, icon: null, kind: "habit", dayInstant: utcDay(day), done,
@@ -215,4 +215,15 @@ test("empty words: every branch", () => {
   assert.equal(dayEmptyWord(full, opts(), "column"), null);
   assert.equal(nextEmptyWord(opts()), "Nothing in the next 7 days");
   assert.equal(nextEmptyWord(opts({ tasksOnly: true })), "No tasks in the next 7 days");
+});
+
+test("tasks with no Do it on day: a deadline-only task sits on its deadline day, a no-day task is nowhere", () => {
+  const deadlineOnly: CalendarTaskView = { ...task("dl", 13), dueDate: null, deadline: utcDay(13) };
+  const noDay: CalendarTaskView = { ...task("nd", 13), dueDate: null, deadline: null };
+  const d = data({ tasks: [deadlineOnly, noDay] });
+  assert.deepEqual(ids(calendarDayItems(d, local(13), now, opts(), { hideEnded: false }).tasks), ["dl"]);
+  assert.deepEqual(ids(calendarDayItems(d, local(12), now, opts(), { hideEnded: false }).tasks), []);
+  const next = nextCalendarItem(d, today, now, opts({ tasksOnly: true }));
+  assert.ok(next?.type === "task" && next.task.id === "dl");
+  assert.equal(nextCalendarItem(data({ tasks: [noDay] }), today, now, opts({ tasksOnly: true })), null);
 });

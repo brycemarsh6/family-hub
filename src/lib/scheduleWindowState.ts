@@ -30,6 +30,7 @@ import {
 } from "./scheduleWindow";
 import { addDays, startOfDay } from "./mealPlanDates";
 import { allDayInstantToLocalDay } from "./calendarDates";
+import { taskCalendarDay } from "./taskDays";
 import type { CalendarEventView, CalendarTaskView } from "./types";
 
 /**
@@ -108,8 +109,11 @@ function eventToScheduleEvent(event: CalendarEventView): ScheduleEvent {
  * fixing it would mean changing calendarDates.ts's shared, DB-storage-
  * convention-aware decoder, outside this fix's own boundary.
  */
-function taskToScheduleEvent(task: CalendarTaskView): ScheduleEvent {
-  const localDay = allDayInstantToLocalDay(task.dueDate);
+function taskToScheduleEvent(task: CalendarTaskView): ScheduleEvent | null {
+  // Quick Lists L2: a task with no calendar day (taskDays.ts) is never placed.
+  const placed = taskCalendarDay(task);
+  if (!placed) return null;
+  const localDay = allDayInstantToLocalDay(placed.day);
   return { id: task.id, startAt: localDay, endAt: addDays(localDay, 1), allDay: true };
 }
 
@@ -123,13 +127,14 @@ function toFetchedParts(
   events: CalendarEventView[],
   tasks: CalendarTaskView[],
 ): { scheduleEvents: ScheduleEvent[]; recordsById: Map<string, ScheduleFullRecord> } {
+  const placedTasks = tasks.filter((task) => taskToScheduleEvent(task) !== null);
   const scheduleEvents: ScheduleEvent[] = [
     ...events.map(eventToScheduleEvent),
-    ...tasks.map(taskToScheduleEvent),
+    ...placedTasks.map((task) => taskToScheduleEvent(task) as ScheduleEvent),
   ];
   const recordsById = new Map<string, ScheduleFullRecord>();
   for (const event of events) recordsById.set(event.id, { kind: "event", event });
-  for (const task of tasks) recordsById.set(task.id, { kind: "task", task });
+  for (const task of placedTasks) recordsById.set(task.id, { kind: "task", task });
   return { scheduleEvents, recordsById };
 }
 

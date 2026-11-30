@@ -83,8 +83,8 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
 ### Start page
 
 `src/lib/startPage.ts` (pure; imports only `nav.ts`) is the only home of
-  `START_PAGE_OPTIONS` (the drawer's destinations minus Lists; Settings is
-  not offered), `DEFAULT_START_PAGE`, the cleaner `toStartPage` (anything
+  `START_PAGE_OPTIONS` (the drawer's destinations minus any adults-only
+  row; Settings is not offered), `DEFAULT_START_PAGE`, the cleaner `toStartPage` (anything
   not exactly in the list reads as `/`, so a stored value can never
   redirect off the app), `isStartPage` (the save actions' check),
   `startPageLabel` (which asks `navLabelForPath`) and `START_PAGE_WORDS`;

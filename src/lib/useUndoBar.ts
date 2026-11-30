@@ -17,6 +17,9 @@ export type UndoBarState = {
   onAction?: () => void;
 };
 
+/** The warn bar's words when an Undo's call never reached the server (Calendar tasks and Quick Lists). */
+export const UNDO_FAILED = "Couldn't undo. Try again.";
+
 export type ShowBar = (next: Omit<UndoBarState, "id">) => void;
 
 export function useUndoBar() {
@@ -70,7 +73,7 @@ export function showTaskCompleted({ showBar, closeBar, taskId, refresh, uncomple
       };
       uncomplete(taskId).then(
         (result) => (result.error ? fail(result.error) : refresh()),
-        () => fail("Couldn't undo. Try again."),
+        () => fail(UNDO_FAILED),
       );
     },
   });
