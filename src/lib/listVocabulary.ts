@@ -126,3 +126,8 @@ export const EMPTY_TODO_BODY = "Tasks from the Calendar show up here.";
 export function openCountLabel(n: number): string {
   return `${n} open`;
 }
+
+/** For screen readers on a To-do card: "To-do, 7 open". */
+export function todoCardLabel(label: string, n: number): string {
+  return `${label}, ${openCountLabel(n)}`;
+}

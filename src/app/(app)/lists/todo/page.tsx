@@ -7,7 +7,7 @@ import { canUsePrivate } from "@/lib/lists/access";
 import { loadListsForViewer } from "@/lib/listsRead";
 import { LISTS_PAGE_TITLE } from "@/lib/listVocabulary";
 import { tabletMayCompleteAnyTask } from "@/lib/tabletRules";
-import { loadTodoForViewer } from "@/lib/todoRead";
+import { loadTodoCounts, loadTodoForViewer } from "@/lib/todoRead";
 
 // Reads the session, so it can never be cached.
 export const dynamic = "force-dynamic";
@@ -23,7 +23,11 @@ export default async function TodoPage() {
   const canManage = MANAGER_ROLES.includes(user.role);
   const isTablet = tabletMayCompleteAnyTask(user.role);
   const viewer = { userId: user.userId, role: user.role };
-  const [todo, lists] = await Promise.all([loadTodoForViewer(viewer), loadListsForViewer(viewer)]);
+  const [todo, lists, todoCounts] = await Promise.all([
+    loadTodoForViewer(viewer),
+    loadListsForViewer(viewer),
+    loadTodoCounts(),
+  ]);
 
   return (
     <ListsSplit
@@ -32,7 +36,7 @@ export default async function TodoPage() {
         <>
           {/* The page's h1 on a phone is the To-do title, so this one only shows beside it. */}
           <h1 className="mb-4 text-2xl font-bold tracking-tight">{LISTS_PAGE_TITLE}</h1>
-          <ListsHome lists={lists} canUsePrivate={canUsePrivate(user.role)} />
+          <ListsHome lists={lists} canUsePrivate={canUsePrivate(user.role)} todoCounts={todoCounts} todoActive />
         </>
       }
       right={

@@ -129,9 +129,9 @@ files named beside it.
   under a goal are habits, steps or reminders. The Vision tab holds one
   statement per life area at 5, 10 or 15 years. Plan: `.avengers/plans/plans-goals-v1.md`.
 - **Lists** (`/lists`, Quick Lists L1): shared family lists with colors,
-  icons, notes and Clear; a parent's or admin's list can be Private (its
-  maker only, not even admins or the Tablet). Rules `docs/structure/lists.md`,
-  plan `.avengers/plans/quick-lists-v1.md` (L3, L4 still to come).
+  icons, notes and Clear; a list can be Private (its maker only).
+  `/lists/todo` (L3) groups every open Task by due day. Rules
+  `docs/structure/lists.md`, plan `.avengers/plans/quick-lists-v1.md` (L4 to come).
 - **Habits & Chores** (`/habits`): Today, Manage, Whole family, chore chart,
   streaks, nudges, vacation mode, plan the day, Report, stats, hours habits.
   Rules are pure code in `src/lib/habits/`, words in `habitVocabulary.ts`.

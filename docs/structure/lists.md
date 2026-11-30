@@ -85,3 +85,43 @@ To-do list (L3) and the dashboard tile (L4) add their sections here.
   404 never shows.
 - Colors: the `--list-*` token family in `globals.css` (DESIGN.md, Color
   semantics, "List colors"). A list color is never used for small text.
+
+## To-do (L3)
+
+`/lists/todo` shows every open Task in the family, grouped Overdue, Today,
+This week, Later and Anytime. It is the Calendar's Task table, not a list:
+there is no second table and no second write path.
+
+- **Rules:** `src/lib/lists/todoGroups.ts` (pure, tested in Denver and UTC),
+  built on `taskOverdueDay` in `src/lib/taskDays.ts`. It decides the group,
+  the counts for the two cards, the 7 day done window and the row words. A
+  second copy of the overdue rule is a BLOCKER.
+- **Group calls:**
+  - A task is Overdue when `taskOverdueDay` (deadline, else "Do it on" day)
+    is before today.
+  - Otherwise it sits in the group of its soonest day that has not passed.
+  - This week is the next six days after today (rolling), Later is seven or
+    more days out.
+  - The "N done" footer uses the same words as a list and counts tasks
+    finished in the last 7 days.
+  - A new task from To-do starts with no day (Anytime) through TaskForm's
+    `startWithNoDay`; Calendar is unchanged.
+  - Tapping a task's name opens the Calendar's `CalendarTaskSheet`, so edit,
+    delete and complete live in one place.
+  - A task the viewer may not check draws a disabled circle; the server
+    guard stays the real gate.
+- **Who sees and checks:** Calendar's rule, reused. Every verified login
+  sees every Task. `mayCompleteTask` (`src/lib/taskUndoRules.ts`) decides
+  what is drawn; `completeTask` and `uncompleteTask` in
+  `src/app/actions/tasks.ts` are the gate. Pages derive `canManage` and
+  `isTablet` as the Calendar search page does. There is no private task.
+- **One select:** `getTodoTasks` in `src/lib/calendarTaskQuery.ts` (open
+  tasks plus those done since the window, through `CALENDAR_TASK_SELECT` and
+  `toCalendarTaskView`). `src/lib/todoRead.ts` is the reader;
+  `loadTodoCounts` uses one narrow select of open tasks' days for the cards.
+  A second Task select is a BLOCKER.
+- **Screens:** `TodoView`, `TodoRow` and `TodoNewTaskSheet` for the pane;
+  `TodoCards` for the two cards above "My lists" (To-do and Today and
+  overdue, both linking to `/lists/todo`). `ListsHome` takes the counts as
+  plain numbers from each of the three pages and marks the To-do card open
+  on `/lists/todo` (soft tint on a wide screen only, as `QuickListRow`).

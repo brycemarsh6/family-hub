@@ -5,6 +5,7 @@ import { QuickListView } from "@/components/QuickListView";
 import { requireVerifiedUser } from "@/lib/dal";
 import { canUsePrivate } from "@/lib/lists/access";
 import { loadListForViewer, loadListsForViewer } from "@/lib/listsRead";
+import { loadTodoCounts } from "@/lib/todoRead";
 import { LISTS_PAGE_TITLE } from "@/lib/listVocabulary";
 
 // Reads the session, so it can never be cached.
@@ -15,7 +16,11 @@ export default async function ListPage({ params }: { params: Promise<{ id: strin
   const { id } = await params;
   const viewer = { userId: user.userId, role: user.role };
   // Null for a missing list and for a private one that is not the viewer's: the same 404.
-  const [list, lists] = await Promise.all([loadListForViewer(viewer, id), loadListsForViewer(viewer)]);
+  const [list, lists, todoCounts] = await Promise.all([
+    loadListForViewer(viewer, id),
+    loadListsForViewer(viewer),
+    loadTodoCounts(),
+  ]);
   if (!list) notFound();
 
   return (
@@ -25,7 +30,7 @@ export default async function ListPage({ params }: { params: Promise<{ id: strin
         <>
           {/* The page's h1 on a phone is the list's name, so this one only shows beside it. */}
           <h1 className="mb-4 text-2xl font-bold tracking-tight">{LISTS_PAGE_TITLE}</h1>
-          <ListsHome lists={lists} canUsePrivate={canUsePrivate(user.role)} activeId={list.id} currentId={list.id} />
+          <ListsHome lists={lists} canUsePrivate={canUsePrivate(user.role)} activeId={list.id} currentId={list.id} todoCounts={todoCounts} />
         </>
       }
       right={<QuickListView key={list.id} list={list} />}

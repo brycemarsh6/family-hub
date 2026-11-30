@@ -1,7 +1,7 @@
 # Mission: Quick Lists L3, To-do list
 
 **Project:** family-hub (Marshee)
-**Status:** BUILDING
+**Status:** AT-THE-GATES
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 **Branch:** `claude/quick-lists-l3-todo`, cut from `main` after L1 (PR 173) and L2 (PR 172) merged.
 
@@ -34,13 +34,15 @@ with "Do it on" ON unless given a prop.
 
 ## Fury's calls (small rules the plan does not spell out; recorded for Bryce)
 
-1. **Which group a task sits in.** Overdue exactly as the plan's rule:
+1. **Which group a task sits in** (Bryce's decision, 2026-11-30: "Keep the
+   rules", relayed by the planning chat). Overdue exactly as the plan's rule:
    `taskOverdueDay(task)` (deadline, else "Do it on" day) is before today.
    Otherwise the task sits in the group of its **soonest day that has not
    passed** ("Do it on" or deadline). So "Do it on today, deadline in three
    weeks" is under Today (you planned it for today), and "Do it on passed,
    deadline Friday" is under This week (the plan's own example).
-2. **This week = the next six days after today** (a rolling week), Later =
+2. **This week = the next six days after today** (Bryce's decision,
+   2026-11-30, same message) (a rolling week), Later =
    seven or more days out. No week-start question, and Saturday's "This
    week" is never empty.
 3. **"Today and overdue" card** opens `/lists/todo` at the top: Overdue and
@@ -274,7 +276,7 @@ From AGENTS.md (absolute for every agent):
 
 ### C3 - the two cards, the left pane and the docs
 
-- **Status:** PENDING (after C2)
+- **Status:** DONE. Stark: tsc, eslint, both TZ runs (2806), build green; CLAUDE.md 250 lines.
 - **Objective:** Lists home shows the "To-do" and "Today and overdue"
   cards above "My lists" on `/lists`, `/lists/[id]` and `/lists/todo`, the
   To-do card marked as open on `/lists/todo`, and the docs say how it works.
@@ -315,6 +317,7 @@ From AGENTS.md (absolute for every agent):
   `2b06248`. Next: dispatch C1.
 - 2026-11-30: C1 DONE and committed. Next: C2.
 - 2026-11-30: C2 DONE and committed. Next: C3.
+- 2026-11-30: C3 DONE and committed. Next: Vision, Strange, Captain pass 1.
 
 ## Delivery
 
