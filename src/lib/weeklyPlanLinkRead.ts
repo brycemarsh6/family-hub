@@ -2,10 +2,12 @@ import "server-only";
 
 import { db } from "@/lib/db";
 import type { Role } from "./constants";
-import { earlierDate, planHabitFor } from "./goals";
+import { canEdit, earlierDate, planHabitFor } from "./goals";
 import { toGoalVisibility, toHabitPeriod, toLifeArea, toPlanKind, LIFE_AREAS, type LifeArea } from "./goalVocabulary";
 import { progressFraction, type PlanHabit, type PlanItemRow } from "./goalsProgress";
+import { canEditHabit } from "./habits/access";
 import { specFromRow } from "./habits/habitRows";
+import { habitTargetOf, type HabitTargetView } from "./habitTarget";
 import { hoursSpecOf } from "./habitsHours";
 import { loadHabitsForPlan } from "./habitsRead";
 import { calendarDateFromUtcMidnight, startOfMonth, startOfWeek, type CalendarDate } from "./householdDate";
@@ -34,11 +36,30 @@ import { mondayOf, previousWeek } from "./weeklyPlanWeek";
 /** Who is reading: the signed-in person. */
 export type LinkViewer = { userId: string; role: Role; isDevice: boolean };
 
-/** A habit on a step: `linkId` is the link row when it was linked directly, null when it sits under a linked goal. */
-export type PlanLinkView = { linkId: string | null; habitId: string; title: string } & PlanResult;
+/**
+ * A habit on a step: `linkId` is the link row when it was linked directly, null
+ * when it sits under a linked goal. `planItemId` is the goal's plan item behind
+ * it (null for a direct link). `target` is what the target sheet starts from,
+ * null when the viewer may not edit the habit or its target is not a number.
+ */
+export type PlanLinkView = { linkId: string | null; habitId: string; title: string; planItemId: string | null; target: HabitTargetView | null } & PlanResult;
+
+/** What the Check in sheet reads of a goal with a number: unit, where it started, the target, where it stands. */
+export type GoalCheckIn = { unit: string; start: number; target: number; current: number };
 
 export type WeeklyPlanTopicLinks = {
-  goals: { linkId: string; goalId: string; title: string; dateLabel: string; number: { line: string; fraction: number } | null; plans: PlanLinkView[] }[];
+  goals: {
+    linkId: string;
+    goalId: string;
+    title: string;
+    dateLabel: string;
+    number: { line: string; fraction: number } | null;
+    /** The viewer may edit this goal (`canEdit`): the title opens Edit goal and the card offers a new plan. */
+    editable: boolean;
+    /** Null when the goal tracks no number. */
+    checkIn: GoalCheckIn | null;
+    plans: PlanLinkView[];
+  }[];
   plans: PlanLinkView[];
 };
 
@@ -107,19 +128,22 @@ export async function loadWeeklyPlanLinks(viewer: LinkViewer, topicIds: string[]
         // An archived habit under a goal is left out; the goal's own plan hides it too.
         if (!item.habitId || !habit || habit.archivedAt !== null || !canShowLinkedHabit(habit, actor)) continue;
         const planItem: PlanItemRow = { id: item.id, goalId: item.goalId, title: item.title, kind: toPlanKind(item.kind) ?? "habit", timesPerPeriod: item.timesPerPeriod, period: toHabitPeriod(item.period), habitId: item.habitId, doneAt: item.doneAt, sortOrder: item.sortOrder, createdAt: item.createdAt };
-        plans.push({ linkId: null, habitId: item.habitId, title: item.title, ...planResult(planItem, planHabitFor(habit, goal, viewer.userId), week, today) });
+        const mayEdit = canEditHabit(actor, { isPrivate: habit.isPrivate, participantIds: habit.participantIds });
+        plans.push({ linkId: null, habitId: item.habitId, title: item.title, planItemId: item.id, target: mayEdit ? habitTargetOf(habit) : null, ...planResult(planItem, planHabitFor(habit, goal, viewer.userId), week, today) });
       }
       const { measureUnit: unit, startValue, targetValue, currentValue } = goal;
       const number = unit !== null && startValue !== null && targetValue !== null && currentValue !== null
         ? { line: goalNumberLine(startValue, currentValue, targetValue, unit), fraction: progressFraction(goal) }
         : null;
-      links.goals.push({ linkId: row.id, goalId: goal.id, title: goal.title, dateLabel: goalDateLabel(goal.targetDate ? calendarDateFromUtcMidnight(goal.targetDate) : null), number, plans });
+      const checkIn = unit !== null && startValue !== null && targetValue !== null && currentValue !== null ? { unit, start: startValue, target: targetValue, current: currentValue } : null;
+      links.goals.push({ linkId: row.id, goalId: goal.id, title: goal.title, dateLabel: goalDateLabel(goal.targetDate ? calendarDateFromUtcMidnight(goal.targetDate) : null), number, editable: canEdit({ ownerId: goal.ownerId, visibility: toGoalVisibility(goal.visibility) }, viewer), checkIn, plans });
     } else if (row.habitId) {
       const habit = habits.get(row.habitId);
       // An archived habit linked directly still shows: its history is the point.
       if (!habit || !canShowLinkedHabit(habit, actor)) continue;
       // Read as the viewer's own Habits & Chores does: their checks and hours when on the habit, else the target only.
-      links.plans.push({ linkId: row.id, habitId: habit.id, title: habit.title, ...directLinkResult(habit, viewer.userId, week, today) });
+      const mayEdit = canEditHabit(actor, { isPrivate: habit.isPrivate, participantIds: habit.participantIds });
+      links.plans.push({ linkId: row.id, habitId: habit.id, title: habit.title, planItemId: null, target: mayEdit ? habitTargetOf(habit) : null, ...directLinkResult(habit, viewer.userId, week, today) });
     }
   }
   return out;

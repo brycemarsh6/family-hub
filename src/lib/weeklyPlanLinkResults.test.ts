@@ -82,7 +82,7 @@ test("an hours result equals weekTotals for the Habits week, and Sunday's minute
 test("an hours habit with nobody to read shows only its target", () => {
   const entries: TimeEntry[] = [{ userId: "u1", day: d(2026, 11, 24), minutes: 300 }];
   const result = planResult(item, hours(entries, null), WEEK, WEEK);
-  assert.deepEqual(result, { targetText: "10 hours a week", lastWeek: null, thisMonth: null, thisWeek: null });
+  assert.deepEqual(result, { targetText: "10 hours a week", lastWeek: null, thisMonth: null, thisWeek: null, isNew: false });
 });
 
 test("a monthly habit shows this month so far and no last week", () => {
@@ -130,6 +130,24 @@ test("a daily habit's target is 7, or the days left of its first week", () => {
   assert.equal(planResult(item, checks(spec, [], d(2026, 11, 29)), WEEK, WEEK).lastWeek, null);
 });
 
+test("isNew is true for a habit made after last week ended, and false for one that existed then", () => {
+  const spec: ScheduleSpec = { schedule: "weekly", times: 3 };
+  assert.equal(planResult(item, checks(spec, [], d(2026, 11, 29)), WEEK, WEEK).isNew, true);
+  assert.equal(planResult(item, checks(spec, [], d(2026, 11, 28)), WEEK, WEEK).isNew, false);
+  assert.equal(planResult(item, checks(spec, [], d(2026, 10, 1)), WEEK, WEEK).isNew, false);
+  assert.equal(planResult(item, checks(spec, []), WEEK, WEEK).isNew, false);
+  // A new habit shows no last week, which is what "New this week" stands in for.
+  assert.equal(planResult(item, checks(spec, [], d(2026, 11, 29)), WEEK, WEEK).lastWeek, null);
+});
+
+test("isNew is false with no readable habit, and a direct link read as someone not on it keeps it", () => {
+  assert.equal(planResult(item, null, WEEK, WEEK).isNew, false);
+  const base = checks({ schedule: "weekly", times: 3 }, [], d(2026, 11, 29));
+  const habit: DirectLinkHabit = { ...base, id: "h1", title: "Calls", participantIds: ["emily"] };
+  assert.equal(directLinkResult(habit, "emily", WEEK, WEEK).isNew, true);
+  assert.equal(directLinkResult(habit, "sam", WEEK, WEEK).isNew, true);
+});
+
 test("an off week of a biweekly habit has no target, so no last week line", () => {
   const spec: ScheduleSpec = { schedule: "biweekly", days: [1], anchorWeek: d(2026, 11, 22) };
   assert.equal(planResult(item, checks(spec, []), d(2026, 12, 7), d(2026, 12, 7)).lastWeek, null);
@@ -138,9 +156,9 @@ test("an off week of a biweekly habit has no target, so no last week line", () =
 
 test("with no readable habit the target comes from the item's own columns and nothing else shows", () => {
   const own = { ...item, timesPerPeriod: 3, period: "week" as const };
-  assert.deepEqual(planResult(own, null, WEEK, WEEK), { targetText: "3 times a week", lastWeek: null, thisMonth: null, thisWeek: null });
+  assert.deepEqual(planResult(own, null, WEEK, WEEK), { targetText: "3 times a week", lastWeek: null, thisMonth: null, thisWeek: null, isNew: false });
   const unscheduled: PlanHabit = { spec: null, schedule: { schedule: "weekly", times: 2 }, logs: [] };
-  assert.deepEqual(planResult({ ...own, period: "month", timesPerPeriod: 1 }, unscheduled, WEEK, WEEK), { targetText: "1 time a month", lastWeek: null, thisMonth: null, thisWeek: null });
+  assert.deepEqual(planResult({ ...own, period: "month", timesPerPeriod: 1 }, unscheduled, WEEK, WEEK), { targetText: "1 time a month", lastWeek: null, thisMonth: null, thisWeek: null, isNew: false });
   assert.equal(planResult(item, null, WEEK, WEEK).targetText, "");
 });
 
@@ -173,7 +191,7 @@ test("a Together habit reads the same for both people (one row per participant)"
 test("someone not on a linked habit sees its target only", () => {
   const logs: HabitLogDay[] = lastWeekDays.map((day) => ({ day, status: "done", userId: "emily" }));
   const result = directLinkResult(direct(logs, ["emily"]), "sam", WEEK, WEEK);
-  assert.deepEqual(result, { targetText: "3 times a week", lastWeek: null, thisMonth: null, thisWeek: null });
+  assert.deepEqual(result, { targetText: "3 times a week", lastWeek: null, thisMonth: null, thisWeek: null, isNew: false });
 });
 
 test("a linked hours habit is read for the viewer when on it, else nobody", () => {

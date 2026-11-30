@@ -25,6 +25,8 @@ import { loadHabitForAction } from "./habitsRead";
 import type { PlanItemRow } from "./goalsProgress";
 import type { CalendarDate } from "./householdDate";
 import { isMissingRowError } from "./prismaErrors";
+import type { CheckedHabitTarget } from "./habitTarget";
+import { HABIT_GONE } from "./weeklyPlanWrites";
 import { invalid, missing, type WriteError } from "./writeError";
 
 export const PLAN_ITEM_GONE = "That plan no longer exists.";
@@ -56,6 +58,8 @@ async function newHabit(tx: Client, input: PlanItemInput, goal: GoalPolicyRow, c
  * Brings the linked Habit in step with an edited item. An edit that names no
  * Track never changes it (decision 198): an hours habit (`keepsHours`) then
  * only takes the new title, because the item's repeat fields stand for checks.
+ * The count is stored twice (the item's `timesPerPeriod`, the habit's `times`);
+ * `setHabitTarget` (below) writes the pair from the habit, so change both together.
  */
 async function updateLinkedHabit(
   tx: Client,
@@ -241,4 +245,28 @@ export async function setStepDone(
     if (isMissingRowError(error)) return missing(PLAN_ITEM_GONE);
     throw error;
   }
+}
+
+/**
+ * Changes a habit's weekly target and nothing else (Weekly Planning build 4):
+ * `updateHabit` with only that column, so streaks rebuild as for any schedule
+ * change. A checks habit's count also moves the `timesPerPeriod` of every plan
+ * item pointing at it, in the same transaction, so Plans & Goals and Habits &
+ * Chores agree. An hours goal lives only on the Habit (an hours item's own
+ * repeat fields stand for checks and are never read for it), so no item changes.
+ * `target` has already passed `checkHabitTarget`.
+ */
+export async function setHabitTarget(
+  habitId: string,
+  target: CheckedHabitTarget,
+  today: CalendarDate,
+  client: Client = db,
+): Promise<{ ok: true } | WriteError> {
+  return atomically(client, async (tx) => {
+    const habit = await updateHabit(habitId, "times" in target ? { times: target.times } : { weeklyMinutes: target.weeklyMinutes }, today, tx);
+    if (!habit) return missing(HABIT_GONE);
+    // The count is stored twice (the habit's `times`, the item's `timesPerPeriod`); `updateLinkedHabit` (above) writes the same pair from the plan item, so change both together.
+    if ("times" in target) await tx.planItem.updateMany({ where: { habitId }, data: { timesPerPeriod: target.times } });
+    return { ok: true as const };
+  });
 }

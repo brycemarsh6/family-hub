@@ -20,6 +20,8 @@ type ActionResult = { error?: string; links?: WeeklyPlanTopicLinks };
 export type WeeklyPlanLinkActions = {
   link: (raw: { topicId: string; week: string } & LinkTarget) => Promise<ActionResult>;
   unlink: (raw: { linkId: string; week: string }) => Promise<ActionResult>;
+  /** Reads a topic's links again, changing nothing. */
+  refresh: (raw: { topicId: string; week: string }) => Promise<ActionResult>;
 };
 
 const isGoal = (target: LinkTarget): target is { goalId: string } => "goalId" in target;
@@ -77,10 +79,10 @@ export function useWeeklyPlanLinks(initial: Record<string, WeeklyPlanTopicLinks>
         const now = isGoal(target) ? current.goals.some((goal) => goal.goalId === target.goalId) : current.plans.some((plan) => plan.habitId === target.habitId);
         if (now) return current;
         if (isGoal(target)) {
-          const goal = { linkId: `pending:${key}`, goalId: target.goalId, title: draft.title, dateLabel: draft.detail, number: null, plans: [] };
+          const goal = { linkId: `pending:${key}`, goalId: target.goalId, title: draft.title, dateLabel: draft.detail, number: null, editable: false, checkIn: null, plans: [] };
           return { ...current, goals: [...current.goals, goal] };
         }
-        const plan = { linkId: `pending:${key}`, habitId: target.habitId, title: draft.title, targetText: "", lastWeek: null, thisMonth: null, thisWeek: null };
+        const plan = { linkId: `pending:${key}`, habitId: target.habitId, title: draft.title, planItemId: null, target: null, targetText: "", lastWeek: null, thisMonth: null, thisWeek: null, isNew: false };
         return { ...current, plans: [...current.plans, plan] };
       },
       () => actions.link({ topicId, week, ...target }),
@@ -111,5 +113,26 @@ export function useWeeklyPlanLinks(initial: Record<string, WeeklyPlanTopicLinks>
     else link(topicId, target, draft);
   }
 
-  return { links, error, link, unlink, toggle };
+  /** A goal or habit was just made in a sheet: link it to the topic. It goes through the topic's queue, so an older answer never draws over it. The make worked, so any failure says so and points at the list. */
+  function made(topicId: string, target: LinkTarget) {
+    run(
+      topicId,
+      (current) => current,
+      async () => {
+        try {
+          const result = await actions.link({ topicId, week, ...target });
+          return result.links ? result : { error: WEEKLY_PLAN_LINK_WORDS.linkedButFailed };
+        } catch {
+          return { error: WEEKLY_PLAN_LINK_WORDS.linkedButFailed };
+        }
+      },
+    );
+  }
+
+  /** Reads a topic's links again after a sheet changed something (a goal, a number, a target, a plan). The links are state here, so a page refresh would not show it. Queued like a tap. */
+  function reload(topicId: string) {
+    run(topicId, (current) => current, () => actions.refresh({ topicId, week }));
+  }
+
+  return { links, error, link, unlink, toggle, made, reload };
 }

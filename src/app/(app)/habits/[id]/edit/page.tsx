@@ -3,13 +3,9 @@ import { notFound, redirect } from "next/navigation";
 import { ChartNoAxesColumn } from "lucide-react";
 import { BackLink } from "@/components/BackLink";
 import { HabitForm } from "@/components/HabitForm";
-import { hoursInitialOf } from "@/lib/habitHoursVocabulary";
+import { buildHabitFormData } from "@/lib/habitFormData";
 import { requireVerifiedUser } from "@/lib/dal";
-import { canSetStars } from "@/lib/rewards/access";
-import { householdToday } from "@/lib/assistant/today";
-import { loadHabitForEdit, loadHabitRoster } from "@/lib/habitsRead";
 import { manageHref, personParam, resolveManagePerson } from "@/lib/habitsManage";
-import { addCalendarDays, formatCalendarDate, startOfWeek } from "@/lib/householdDate";
 
 // Reads the session, so it can never be cached.
 export const dynamic = "force-dynamic";
@@ -20,13 +16,11 @@ export default async function EditHabitPage({ params, searchParams }: { params: 
   if (user.isDevice) redirect("/habits");
   const { id } = await params;
   const { person } = await searchParams;
-  const today = householdToday(new Date())!;
   // Any habit this login may edit, a kid's chore included for a parent, not only their own.
-  const habit = await loadHabitForEdit({ userId: user.userId, role: user.role }, id);
-  if (!habit) notFound();
+  const form = await buildHabitFormData({ userId: user.userId, role: user.role }, id);
+  if (!form) notFound();
+  const { people } = form;
 
-  const thisSunday = startOfWeek(today);
-  const people = await loadHabitRoster();
   // Back and after-save return to the Manage list the habit was opened from (mission 89).
   const returnHref = manageHref(personParam(resolveManagePerson({ userId: user.userId, role: user.role }, person, people), user.userId));
 
@@ -34,7 +28,7 @@ export default async function EditHabitPage({ params, searchParams }: { params: 
     <div className="py-2" data-page-width="wide">
       <BackLink href={returnHref} label="Manage" />
       <Link
-        href={`/habits/${habit.id}`}
+        href={`/habits/${id}`}
         className="mb-3 ml-3 inline-flex min-h-11 items-center gap-1.5 text-sm font-medium text-accent"
       >
         <ChartNoAxesColumn aria-hidden="true" size={16} />
@@ -43,12 +37,12 @@ export default async function EditHabitPage({ params, searchParams }: { params: 
       <h1 className="mb-4 text-2xl font-bold tracking-tight md:text-3xl">Edit habit</h1>
       <HabitForm
         people={people}
-        viewerId={user.userId}
-        canSetStars={canSetStars(user.role)}
-        thisSunday={formatCalendarDate(thisSunday)}
-        nextSunday={formatCalendarDate(addCalendarDays(thisSunday, 7))}
+        viewerId={form.viewerId}
+        canSetStars={form.canSetStars}
+        thisSunday={form.thisSunday}
+        nextSunday={form.nextSunday}
         returnHref={returnHref}
-        initial={{ ...habit, ...hoursInitialOf(habit.hours) }}
+        initial={form.initial}
       />
     </div>
   );
