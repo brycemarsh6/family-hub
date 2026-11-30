@@ -169,6 +169,15 @@ tell when a rule's reason has expired.
   the store list). It removes only the link: the goal or habit and all its
   history are untouched, Add goal or Add plan puts it back, and a failed
   save returns the card with the error, which reads as a correction.
+  **Named exception (Bryce, 2026-11-30, Quick Lists L1): a delete that
+  raises an Undo bar may be optimistic.** The row leaves at once and the
+  `UndoBar` offers it back; if the save fails, the row returns with a warn
+  bar saying why. Undo is the stronger safety net, and with it on screen a
+  returning row reads as a correction, not a loss. Lists (a list, its
+  items, Clear) works this way. A delete with no Undo bar still waits for
+  the server. (Grocery's delete is optimistic with no Undo bar, which this
+  exception does not cover; it predates the rule and is logged in
+  `.avengers/status.md`.)
 - **Delete is a single tap, no confirmation** — everywhere, for consistency.
   Exactly two sanctioned exceptions, both because they silently touch many
   rows' relationships: deleting a **cookbook** and deleting a **tag**, each
