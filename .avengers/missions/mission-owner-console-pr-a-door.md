@@ -1,0 +1,136 @@
+# Mission: Owner console PR A, the read-only support door
+
+(Mission number is given at merge time: check the highest number on fresh main first, numbers have clashed.)
+
+**Project:** family-hub (Marshee)
+**Status:** BUILDING
+**Started:** 2026-11-30 · **Updated:** 2026-11-30
+
+## Brief
+
+- **Goal:** build PR A of `.avengers/plans/owner-console-v1.md` (the plan is in PR 177,
+  branch `claude/owner-console-plan`, not yet on main when this started): a locked,
+  read-only API in every relative's copy that Bryce's copy will later call
+  (`GET /api/owner/v1/status`, `GET /api/owner/v1/accounts`). Accounts only, never
+  family data.
+- **Done means:**
+  - Both routes answer 404 when `isOwnerCopy()` is true or `OWNER_SUPPORT_KEY` is
+    unset or shorter than 32 characters; 401 for a missing or wrong key (constant-time
+    check); 429 over the rate limit; all before any database work. The key is never logged.
+  - With the right key on a relative's copy, the answers carry exactly the allowed
+    fields (below) and nothing else, and a test fails if a field outside the list ever appears.
+  - Exact entries for both paths in `src/proxy.ts` `PUBLIC_ROUTES`.
+  - `src/lib/ownerSupport/*.test.ts` is in `package.json`'s test glob and in AGENTS.md's
+    direct `TZ=UTC` command, in the same commit.
+  - `.env.example` has `OWNER_SUPPORT_KEY` as a placeholder; `docs/structure/owner-support.md`
+    holds the rules and STRUCTURE.md points to it.
+  - Gauntlet green.
+- **Out of scope:** console screens (PR B), any POST action, any migration, the runbook
+  `docs/new-family-copy.md` (the rehearsal chat owns it), `FamilyCopy`/`OwnerSupportLog` tables.
+
+### The allowed answers (Fury, from the plan's table and Bryce's screen decisions 2 and 3)
+
+`GET /status` → exactly:
+```
+{ familyName: string, version: string | null, setupFinished: boolean,
+  setupFinishedDay: "YYYY-MM-DD" | null, lastSignInDay: "YYYY-MM-DD" | null,
+  ai: { spentCents: number, allowanceCents: number },
+  googleCalendarsLinked: number, adults: number, kids: number }
+```
+`GET /accounts` → exactly:
+```
+{ adults: [{ name: string, role: "admin" | "parent", hasPassword: boolean,
+             turnedOff: boolean, lastSignInDay: "YYYY-MM-DD" | null }],
+  kids: number }
+```
+Definitions: `familyName` = `familyName(savedFamilyName() ?? process.env.FAMILY_NAME)` (the
+existing rule in `feedbackForward.ts`). `version` = first 7 characters of
+`VERCEL_GIT_COMMIT_SHA`, or null. Days are household-zone days (`HOUSEHOLD_TIME_ZONE`), never
+a time. `adults` = role admin or parent; `kids` = role kid; the Tablet ("device") is in
+neither. Counts in `/status` are active people only (no `deactivatedAt`); `/accounts` lists
+turned-off adults too, with `turnedOff: true`. `ai.spentCents` = this household month's
+`loadAiMonthSummary` micro-dollars rounded to cents; `allowanceCents` = `allowanceCents()`.
+`googleCalendarsLinked` = `LinkedCalendar` rows whose `direction` is not `"off"`. No ids, no
+emails, no hashes in either answer.
+
+**Last sign-in, an honest limit (Fury's structure call, reported to the parent chat):** there
+is no last-sign-in column. The only record is `LoginAttempt` (success rows), and
+`recordLoginAttempt` deletes rows older than 24 hours on every successful sign-in. So the
+household's newest success always survives (accurate `status.lastSignInDay`), but one
+adult's newest success can be swept by someone else's sign-in a day later: their
+`lastSignInDay` is then null, meaning "not known". PR A reports what exists and does not
+change login code or add a column. A durable per-person day needs an additive column, which
+belongs in PR B or C (they carry migrations).
+
+**Rate limit (Fury's structure call):** no table may be added and the door must not write,
+so the limit is an in-memory counter per running server instance: 30 requests per rolling
+60 seconds across both routes. It only counts requests that already passed the key check.
+Honest limit: Vercel can run several instances, so the real ceiling is 30 per instance. A
+durable limit can ride on PR C's `OwnerSupportLog` table.
+
+## Danger register
+
+- Local dev runs against the Neon `dev` branch, a copy of real family data (names, password
+  hashes). Reads only. Never print names or rows into chat or reports; counts only.
+- If a `DATABASE_URL` host is not the dev branch endpoint, stop and say so.
+- `npm run db:seed` / `db:reset` forbidden. No clean script for `User`. No migrations in this PR.
+- Never print or log `OWNER_SUPPORT_KEY` or any secret. Test keys are generated in the shell
+  (`openssl rand -hex 24`) and never echoed.
+- Stage by explicit path, never `git add -A`. No push except Fury at delivery.
+- Do not touch `docs/new-family-copy.md`.
+
+## Gauntlet
+
+- `npx tsc --noEmit`
+- `npx eslint .`
+- `npm test`
+- `TZ=UTC node --import tsx --test src/lib/*.test.ts src/lib/voice/*.test.ts src/lib/assistant/*.test.ts src/lib/habits/*.test.ts src/lib/google/*.test.ts src/lib/rewards/*.test.ts src/lib/ownerSupport/*.test.ts`
+- `npm run build`
+- GitHub's **Gauntlet** check on the PR.
+
+## Assembled
+
+- Stark + Vision (always).
+- Captain: new folder `src/lib/ownerSupport/`, new route tree, a new public route.
+- No Strange: nothing a person sees changes.
+- No Banner: Fury read the pattern files inline (feedback inbox, proxy, AI meter, settings reader, LoginAttempt).
+
+## Contracts
+
+### C1: build the read-only support door with its pure rules, tests, proxy entries and docs
+- **Status:** BUILT (awaiting gates)
+- **Boundaries:** may touch (new): `src/lib/ownerSupport/` (pure rules + tests, plus one
+  `server-only` file for the key check, rate counter and loaders), `src/app/api/owner/v1/status/route.ts`,
+  `src/app/api/owner/v1/accounts/route.ts`, `docs/structure/owner-support.md`.
+  May touch (small edits): `src/proxy.ts`, `package.json` (test glob only), `AGENTS.md`
+  (the `TZ=UTC` command only), `.env.example`, `STRUCTURE.md` (pointer entry, proxy row,
+  bearer-route list), `src/lib/householdSettingsRead.ts` (one added reader for
+  `setupFinishedAt`, since it is that table's only reader), `src/lib/loginRateLimit.ts` (one
+  added reader of newest successful sign-ins, since it owns `LoginAttempt`),
+  `src/lib/linkedCalendarsRead.ts` (one added count), this mission file's C1 Report line.
+  Must not touch: `prisma/`, `docs/new-family-copy.md`, `CLAUDE.md`, any page or component,
+  `src/lib/feedbackForward.ts`, `src/lib/feedbackInbox.ts`, `src/lib/aiMeter.ts`,
+  `src/lib/copyConfig.ts`, login/session code other than the one added reader.
+- **Verification:** the Gauntlet commands above, all green; `npm test` count rises by the new tests.
+- **Evidence required:** the command outputs (tails); test names; `git diff --stat`; the
+  list of answer fields as built; a short live check against `next dev` with the dev DB:
+  404 without key set, 404 with `MARSHEE_OWNER_COPY=1`, 401 wrong key, 200 right key
+  (report keys of the JSON only, never values), 429 after 30 calls.
+- **Done criteria:** Vision re-runs the gauntlet and the attack checks himself and passes;
+  Captain passes.
+- **Report:** Stark, 2026-11-30: DONE. Gauntlet green (tsc, eslint 0 errors, npm test 2753/2753, TZ=UTC run 0 fail, build). 14 new tests in `src/lib/ownerSupport/`. Live check on `next dev` against the dev DB: 404 (no key, and owner copy), 401 (missing, wrong), 200 with exactly the allowed keys, 429 from the 31st request on, key never in the dev log; row counts unchanged.
+
+## Gate ledger
+
+| Pass | Gate | Verdict | Blockers | Notes |
+|---|---|---|---|---|
+
+## Handoff log
+
+- 2026-11-30: mission opened on branch `claude/owner-console-pra-door-9ec91d` from main 3819692. C1 written and dispatched to Stark.
+
+## Delivery
+
+- **Shipped:** (pending)
+- **Shipped check:** (pending)
+- **Deliberate leftovers:** per-person last sign-in can be null (see Brief); rate limit is per instance.

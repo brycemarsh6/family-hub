@@ -21,7 +21,7 @@ a one-line pointer.
 | `src/app/setup/` | A relative's first-run setup page (own root layout like `/privacy`, no chrome, `noindex`; `notFound()` unless `isSetupOpen()`; no `loading.tsx`, so the 404 is a real HTTP 404 and not a 200 with a not-found screen) | A `loading.tsx`; any session read |
 | `src/app/api/` | Route Handlers for non-browser clients (e.g. `/api/voice`, `/api/assistant/v1/`), plus **session-gated GET routes for bytes a page cannot inline** (an `<img src>`), where a Server Action cannot serve the response: `/api/feedback/[id]/screenshot` (mission-38) and `/api/slideshow/[id]/image` (mission-57) are the two instances. Such a route calls `getVerifiedUser()` itself, answers 404 to anyone not allowed (the same answer as an unknown id), reads through the domain's one reader, never writes, and is never added to proxy.ts's public lists. It sends `Cache-Control: private, no-store` by default. It may send `private, max-age=31536000, immutable` only when the bytes behind a URL can never change: the id in the path is made by the server, and the stored file is written once with overwrite refused (the slideshow image). That choice accepts that a copy stays in one device's own cache after sign-out or delete, so it is for household photos, never for anything a person reports or edits. Also **browser return routes**, where a third party sends a person's browser back and a Server Action cannot receive the GET: `/api/google/callback` is the one instance (mission-55; rules under "Browser return routes" below). A handler may run its own reads the way a page does — one `Promise.all`, a narrow `select`, shaped by a lib serializer; every write, and any rule the app also applies (a threshold, a bucket, a filter), is a lib call | Logic that belongs in an action or lib — writes and shared rules above all |
 | `src/app/actions/` | Server Actions — **every exported action opens with a DAL guard, except `auth.ts`'s `login`/`logout`/`resetPasswordWithRecoveryCode` and `setup.ts`'s `checkSetupLink`/`createFamily`** (`logout` reads the session only to send a device login back to `/settings`; the tablet signs out through `logoutWithAdminPassword`, which is guard form (a) and not part of the exception) — a login action can't require the session it exists to create. The recovery and setup actions are reachable with no session by design: the recovery code and the setup code are their gates, each rechecked, rate limited and refused before any write (`src/lib/recoveryFlow.ts`, `src/lib/setupFlow.ts`); `prisma/setup-attack-smoke.ts` proves it in CI. Two forms, chosen by who can reach the trigger, never by taste (see the guard-form rule below) | Unguarded exports outside those named exceptions; pure logic (goes in lib); hiding a control instead of guarding its action; **type re-exports** (mission-53, A-L3-10: a component takes a type from its lib home, never through a `"use server"` file, because Turbopack dev threw `HabitInput is not defined` on `export type { HabitInput };`. A new one is a BLOCKER; existing debt to fix on the next touch: `groceriesRecipes.ts:35`, `groceriesPutAway.ts:28-33`) |
-| `src/proxy.ts` | The Next 16 proxy — redirect-to-login UX, plus the narrow public routes (`/login`, `/privacy`, `/api/voice`, `/api/alexa`, `/api/cron/briefing`, `/api/cron/calendar-pull`, `/api/cron/api-announce`, `/api/google/callback`, `/api/feedback-inbox`, `/setup` — exact matches) and prefixes (`/share/recipe/`, `/share/cookbook/`, `/api/assistant/v1/`) | A second `middleware.ts` file (won't run under Next 16); treating this as the real auth gate — that's the in-action `getVerifiedSession()` guard, this is only UX |
+| `src/proxy.ts` | The Next 16 proxy — redirect-to-login UX, plus the narrow public routes (`/login`, `/privacy`, `/api/voice`, `/api/alexa`, `/api/cron/briefing`, `/api/cron/calendar-pull`, `/api/cron/api-announce`, `/api/google/callback`, `/api/feedback-inbox`, `/api/owner/v1/status`, `/api/owner/v1/accounts`, `/setup` — exact matches) and prefixes (`/share/recipe/`, `/share/cookbook/`, `/api/assistant/v1/`) | A second `middleware.ts` file (won't run under Next 16); treating this as the real auth gate — that's the in-action `getVerifiedSession()` guard, this is only UX |
 | `src/lib/` | Pure helpers, `server-only` AI/external-call wrappers (no auth checks of their own — the wrapping Server Action guards), and the auth/db infrastructure itself (`dal.ts`, `session.ts`, `db.ts`) | Anything importing from `app/` or `components/` |
 | `src/components/` | Shared client components, flat directory, PascalCase | Server-only logic |
 | `src/generated/` | Generated Prisma client — never hand-edited, exempt from all caps | Everything else |
@@ -54,7 +54,10 @@ a one-line pointer.
   `inboxKeyMatches` (constant time, in `src/lib/feedbackInbox.ts`) answers
   401 before the body is read. The body is read with a byte cap
   (`FORWARD_BODY_MAX_BYTES`) and parsed only by `parseForwardedFeedback`.
-  It is POST only and an exact `PUBLIC_ROUTES` entry. A new cron
+  It is POST only and an exact `PUBLIC_ROUTES` entry. `/api/owner/v1/status`
+  and `/api/owner/v1/accounts` (owner console PR A) are GET-only instances
+  whose one gate is `supportDoorGate` (`src/lib/ownerSupport/door.ts`; rules:
+  docs/structure/owner-support.md). A new cron
   job is its own route under `src/app/api/cron/<job>/`, carries the same
   first-line `CRON_SECRET` check, and gets its own exact entry in
   `PUBLIC_ROUTES`; `/api/cron/` is never a public prefix (A-48-1).
@@ -637,6 +640,10 @@ amendment id.
   only insert, and forwarding between copies is `feedbackForward.ts` (pure)
   plus `feedbackInbox.ts` (server-only). (Rules: docs/structure/feedback.md,
   "Send feedback".)
+- **Owner support door (owner console PR A).** `src/lib/ownerSupport/` holds
+  the read-only answers Bryce's copy asks of a relative's copy: pure rules
+  and builders plus `door.ts` (`server-only`: the key check, the rate counter
+  and the one gate). Rules: docs/structure/owner-support.md.
 - **Meal quick picks: `src/lib/mealPresets.ts`** is the one list of
   `MEAL_PRESETS` ("Leftovers", "Takeout", "Eating out"): the Meal Plan's
   slot sheet shows them and Weekly Planning's prep list skips them. (Added
