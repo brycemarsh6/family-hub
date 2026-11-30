@@ -6,6 +6,11 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Family copies dress rehearsal (PR 10, mission 95)**, about 45 minutes on
+  your laptop and phone, before inviting any family: follow
+  `docs/new-family-copy.md` to make a throwaway "Rehearsal family" copy, tick
+  its "Dress rehearsal" list, then retire it. First do the runbook's "Once,
+  before the first family" steps (a fresh feedback key).
 - **Winnie hears about new API endpoints (mission 104)**, about 1 minute,
   in Winnie's chat, on 2026-12-01 after noon Denver (the cron runs once a
   day between 11 AM and 1 PM). Winnie has one new message titled "Marshee
@@ -616,23 +621,19 @@ it is done. The pre-cleanup text is in
   Giving a kid a password is a separate decision.
 
 **Open, not scheduled:**
+- **Feedback forwarding (mission 90, family copies PR 9).** Setup steps are
+  in `docs/new-family-copy.md` (mission 95). If forwarding fails (your copy
+  down, or the 10 per family / 30 total per hour cap), the family still sees
+  "Sent" and keeps their own copy; you just don't get it. Wording to decide
+  some day: the inbox subtitle "What the family sent from
+  Send feedback." now also covers relatives' reports. A family name saved in
+  `HouseholdSettings` wins over `FAMILY_NAME`; when the setup wizard (PR 6)
+  saves one, decide whether the inbox adds "family" after it.
 - **Meal Plan follow-ups from mission 99** (small): lock the `MealPlan` row
   before the prune and week delete count it (two phones at the same instant
   could lose a meal); the Add to meal plan "Planned" tag misses a week whose
   only meal is on its Sunday; the delete-week trash button is 36px, under
   the 44px floor (`WeekCard.tsx`, `h-11 w-11`).
-- **Feedback forwarding setup notes (mission 90, family copies PR 9)**, for
-  the runbook (PR 10). In each relative's Vercel project, Production only:
-  `FAMILY_NAME` written in full ("Smith family", not "Smith"; the inbox
-  prints it as is), `FEEDBACK_FORWARD_URL` (your copy's address plus
-  `/api/feedback-inbox`) and `FEEDBACK_FORWARD_KEY`. In your own project,
-  Production only: `FEEDBACK_INBOX_KEY`, the same secret. If forwarding
-  fails (your copy down, or the 10 per family / 30 total per hour cap), the
-  family still sees "Sent" and keeps their own copy; you just don't get it.
-  Wording to decide some day: the inbox subtitle "What the family sent from
-  Send feedback." now also covers relatives' reports. A family name saved in
-  `HouseholdSettings` wins over `FAMILY_NAME`; when the setup wizard (PR 6)
-  saves one, decide whether the inbox adds "family" after it.
 - Winnie's shopping store list is still the built-in six
   (`src/lib/assistant/schemasShopping.ts`, `z.enum(STORES)`). If Bryce edits
   his own store list, teach the Assistant API the saved list (family copies
