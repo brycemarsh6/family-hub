@@ -10,6 +10,8 @@ import { searchCalendar } from "@/app/actions/calendarSearch";
 import { uncompleteTask } from "@/app/actions/tasks";
 import { DEFAULT_SEARCH_LIMIT, searchWords, type CalendarSearchResult, type SearchResultDay } from "@/lib/calendarSearch";
 import { parseDateParam } from "@/lib/calendarPaging";
+import { TASK_ANYTIME_LABEL } from "@/lib/taskVocabulary";
+import { TaskCard } from "./TaskCard";
 import { useToday } from "@/lib/useToday";
 import { useUndoBar } from "@/lib/useUndoBar";
 import { useTaskDone } from "@/lib/useTaskDone";
@@ -96,7 +98,7 @@ export function CalendarSearch({
   const isCurrent = shown !== null && shown.asked === query;
   const searching = words !== null && !isCurrent;
   const failed = isCurrent && shown.result === null;
-  const nothingFound = isCurrent && result !== null && result.upcoming.length === 0 && result.past.length === 0;
+  const nothingFound = isCurrent && result !== null && result.upcoming.length === 0 && result.past.length === 0 && result.anytime.length === 0;
   const typedWords = useMemo(() => searchWords(shown?.asked ?? "") ?? [], [shown?.asked]);
 
   // The sheets' changes run the current search again.
@@ -104,7 +106,7 @@ export function CalendarSearch({
 
   const { bar, showBar, closeBar } = useUndoBar();
   const serverTasks = useMemo(
-    () => (result ? [...result.upcoming, ...result.past].flatMap((entry) => entry.tasks) : []),
+    () => (result ? [...result.upcoming, ...result.past].flatMap((entry) => entry.tasks).concat(result.anytime) : []),
     [result],
   );
   const { applyDone, clearTaskDone, onTaskCompleted } = useTaskDone(serverTasks, {
@@ -202,6 +204,16 @@ export function CalendarSearch({
         <>
           {renderDays(result.upcoming)}
           {result.hasMoreUpcoming && isCurrent && <ShowMore label="Show more" busy={moreBusy} onClick={() => showMore("upcoming")} />}
+          {result.anytime.length > 0 && (
+            <section>
+              <h2 className="mb-2 px-1 text-xs font-semibold uppercase tracking-wide text-muted">{TASK_ANYTIME_LABEL}</h2>
+              <div className="flex flex-col gap-2">
+                {applyDone(result.anytime).map((task) => (
+                  <TaskCard key={task.id} task={task} highlightWords={typedWords} onOpen={() => setSelectedTask(task)} />
+                ))}
+              </div>
+            </section>
+          )}
           {result.past.length > 0 && (
             <>
               <h2 className="mt-2 border-t border-line px-1 pt-4 text-xs font-extrabold uppercase tracking-wider text-muted">Past</h2>

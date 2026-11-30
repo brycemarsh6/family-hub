@@ -6,6 +6,7 @@
 
 import { addDays } from "./mealPlanDates";
 import { allDayInstantToLocalDay, localDayToAllDayInstant } from "./calendarDates";
+import { taskCalendarDay } from "./taskDays";
 import { assignLanes, type MonthLayoutEvent } from "./monthLayout";
 import { partitionForTimeline, type TimelineEvent } from "./timelineLayout";
 import type { CalendarHabitDayView, CalendarTaskView } from "./types";
@@ -23,12 +24,19 @@ export function timelineAllDayItems(
   tasks: CalendarTaskView[],
   habitDays: CalendarHabitDayView[],
 ): MonthLayoutEvent[] {
-  const taskLayoutEvents: MonthLayoutEvent[] = tasks.map((task) => ({
-    id: task.id,
-    startAt: task.dueDate,
-    endAt: localDayToAllDayInstant(addDays(allDayInstantToLocalDay(task.dueDate), 1)),
-    allDay: true,
-  }));
+  // A task with no calendar day (taskDays.ts) has no place in the row.
+  const taskLayoutEvents: MonthLayoutEvent[] = tasks.flatMap((task) => {
+    const placed = taskCalendarDay(task);
+    if (!placed) return [];
+    return [
+      {
+        id: task.id,
+        startAt: placed.day,
+        endAt: localDayToAllDayInstant(addDays(allDayInstantToLocalDay(placed.day), 1)),
+        allDay: true,
+      },
+    ];
+  });
   const habitLayoutEvents: MonthLayoutEvent[] = habitDays.map((item) => ({
     id: item.id,
     startAt: item.dayInstant,

@@ -27,7 +27,7 @@ import type { CalendarEventView } from "@/lib/types";
 // one person's share and adds their own habits. No auth: only the
 // CRON_SECRET-protected route calls this.
 
-type SharedTask = { title: string; dueDate: Date; personIds: string[] };
+type SharedTask = { title: string; dueDate: Date | null; deadline: Date | null; personIds: string[] };
 type SharedMeals = { slot: string; title: string | null }[];
 
 /** What every adult's briefing reads in common, fetched once per run. */
@@ -47,9 +47,15 @@ export async function loadBriefingShared(today: CalendarDate): Promise<BriefingS
       zoneMidnightInstant(addCalendarDays(today, 1), HOUSEHOLD_TIME_ZONE),
     ),
     db.task.findMany({
-      where: { completedAt: null, dueDate: { lt: utcMidnightInstant(addCalendarDays(today, 1)) } },
-      orderBy: [{ dueDate: "asc" }, { createdAt: "asc" }],
-      select: { title: true, dueDate: true, people: { select: { userId: true } } },
+      where: {
+        completedAt: null,
+        OR: [
+          { dueDate: { lt: utcMidnightInstant(addCalendarDays(today, 1)) } },
+          { deadline: { lt: utcMidnightInstant(addCalendarDays(today, 1)) } },
+        ],
+      },
+      orderBy: [{ dueDate: "asc" }, { deadline: "asc" }, { createdAt: "asc" }],
+      select: { title: true, dueDate: true, deadline: true, people: { select: { userId: true } } },
     }),
     db.mealPlan.findMany({
       where: { weekStart: planWindow(sundayInstant) },
@@ -63,7 +69,7 @@ export async function loadBriefingShared(today: CalendarDate): Promise<BriefingS
   const meals = slotsForDay(plan?.entries ?? [], calendarDaysBetween(sunday, today)).map(({ slot, title }) => ({ slot, title }));
   return {
     events,
-    tasks: taskRows.map((row) => ({ title: row.title, dueDate: row.dueDate, personIds: row.people.map((p) => p.userId) })),
+    tasks: taskRows.map((row) => ({ title: row.title, dueDate: row.dueDate, deadline: row.deadline, personIds: row.people.map((p) => p.userId) })),
     meals,
   };
 }

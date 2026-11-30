@@ -60,11 +60,14 @@ export type TaskActionResult = { error?: string };
 export type TaskInput = {
   title: string;
   details?: string | null;
-  /** A UTC-midnight instant — a Task's due date is all-day by construction
-   * (see Task.dueDate's own schema comment). Always build this with
+  /** The "Do it on" day: a UTC-midnight instant — a Task's day is all-day
+   * by construction (see Task.dueDate's own schema comment) — or null for a
+   * task with no day of its own. Always build this with
    * localDayToAllDayInstant, never a bare `new Date(y, m, d)`, or the row
    * reintroduces the exact bug CT1 exists to close. */
-  dueDate: Date;
+  dueDate: Date | null;
+  /** The optional Deadline day, built the same way, or null. */
+  deadline: Date | null;
   /** rrule is K1/CT1-opaque: stored verbatim, never parsed or expanded
    * here. No UI sets it yet. */
   rrule?: string | null;
@@ -130,7 +133,7 @@ async function validatedPeople(
 
 /** Shared field validation for both create and update — title and people.
  * No time-range check the way calendar.ts's validateEventInput has one:
- * a task has exactly one due date, nothing to compare it against. Returns
+ * a deadline before the "Do it on" day is allowed (the plan sets no rule). Returns
  * an error message, or null when the input is good. `alreadyAssignedUserIds`
  * passes straight through to validatedPeople — see that function's own
  * comment (mission-16/C3b). */
@@ -139,6 +142,10 @@ async function validateTaskInput(
   alreadyAssignedUserIds: readonly string[] = [],
 ): Promise<string | null> {
   if (!input.title.trim()) return "Give the task a title.";
+  // Each day is a real date or null (a Server Action is a public POST
+  // endpoint, so the Date type is a claim to verify).
+  if (input.dueDate !== null && !isValidDate(input.dueDate)) return "That day isn't a real date.";
+  if (input.deadline !== null && !isValidDate(input.deadline)) return "That deadline isn't a real date.";
   return validatedPeople(input.userIds, alreadyAssignedUserIds);
 }
 
@@ -166,6 +173,7 @@ export async function createTask(input: TaskInput): Promise<CreateTaskResult> {
       title: input.title.trim(),
       details: input.details?.trim() || null,
       dueDate: input.dueDate,
+      deadline: input.deadline,
       rrule: input.rrule?.trim() || null,
       createdById: user.userId,
       people: { create: uniqueUserIds.map((userId) => ({ userId })) },
@@ -219,6 +227,7 @@ export async function updateTask(
           title: input.title.trim(),
           details: input.details?.trim() || null,
           dueDate: input.dueDate,
+          deadline: input.deadline,
           rrule: input.rrule?.trim() || null,
         },
       }),
