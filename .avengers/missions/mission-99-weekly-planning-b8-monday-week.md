@@ -547,7 +547,8 @@ where a date or day order changes (Bryce's pick 7).
   test still passes.
 
 ### F2 - gate fixes, pass 1 (Vision and Captain)
-- **Status:** DISPATCHED
+- **Status:** DONE (20 files, +177/-72; 2648 pass Denver and UTC; new
+  `clearMealOnDayAndPrune` and `deleteMealWeekRows` in `mealPlanWrites.ts`)
 - **Objective:** fix Vision's and Captain's pass 1 blockers and the cheap
   notes, with no change to what any screen shows except removing the empty
   "next week" Vision found.
