@@ -5,6 +5,9 @@ import ChoresTile from "@/components/ChoresTile";
 import { ChoreShoutOutCard } from "@/components/ChoreShoutOutCard";
 import GoalsTile from "@/components/GoalsTile";
 import HabitsTile from "@/components/HabitsTile";
+import HabitRingsTile from "@/components/HabitRingsTile";
+import HabitBarsTile from "@/components/HabitBarsTile";
+import HabitWeekTile from "@/components/HabitWeekTile";
 import { NudgeCards } from "@/components/NudgeCard";
 import { PlanDayCard } from "@/components/PlanDayCard";
 import { PlannedTodayCard } from "@/components/PlannedTodayCard";
@@ -14,9 +17,9 @@ import DashboardWidgetList from "@/components/DashboardWidgetList";
 import { SetupChecklistCard } from "@/components/SetupChecklistCard";
 import { db } from "@/lib/db";
 import { requireVerifiedUser } from "@/lib/dal";
-import { DEFAULT_DASHBOARD_LAYOUT, parseDashboardLayout, type DashboardWidget } from "@/lib/dashboardLayout";
+import { DEFAULT_DASHBOARD_LAYOUT, parseDashboardLayout, widgetStyleOf, type DashboardWidget } from "@/lib/dashboardLayout";
 import { calendarOptionsOf } from "@/lib/dashboardWidgetOptions";
-import { layoutForViewer, picksOf } from "@/lib/dashboardPicks";
+import { keepOwnPicks, layoutForViewer, picksOf } from "@/lib/dashboardPicks";
 import {
   loadCalendarWidget,
   loadGrocerySummary,
@@ -28,6 +31,9 @@ import { DASHBOARD_WIDGETS, DASHBOARD_WIDGET_WORDS } from "@/lib/dashboardWidget
 import { householdToday } from "@/lib/assistant/today";
 import { goalsTileFor, loadGoalsTile } from "@/lib/goalsRead";
 import { habitsTileFor, loadDashboardHabits } from "@/lib/habitsRead";
+import { habitStyleRows } from "@/lib/habitsDashboard";
+import { parseReportParams } from "@/lib/habitsReportScope";
+import { loadHabitReport } from "@/lib/habitsStatsRead";
 import { loadLateStars } from "@/lib/rewardSettingsRead";
 import { loadSetupChecklist } from "@/lib/setupChecklistRead";
 
@@ -78,13 +84,15 @@ export default async function DashboardPage() {
     isDevice,
   );
   const kinds = new Set(layout.widgets.map((widget) => widget.kind));
+  // The Week and Week report styles read the Report's own week; load it only when one is on the layout.
+  const needsWeek = layout.widgets.some((widget) => widget.kind === "habits" && ["week", "weekReport"].includes(widgetStyleOf(widget) ?? ""));
 
   // A kind with two widgets is read once; each widget applies its own picks
   // below. Goals load for every signed-in viewer, so the Goals
   // picker has its list even before a Goals widget is on the layout. Habits & Chores read the same rows Today does and have no widget on
   // the tablet; the cards above the tiles (nudges and the rest) need them
   // whenever the viewer is not a device, with or without a Habits widget.
-  const [mealPlans, inventory, grocery, recipes, goalsData, habitsData, calendarData, lateStars, checklist] = await Promise.all([
+  const [mealPlans, inventory, grocery, recipes, goalsData, habitsData, calendarData, lateStars, checklist, habitReport] = await Promise.all([
     kinds.has("todayMeals") ? loadMealPlans(serverNow) : null,
     kinds.has("inventory") ? loadInventorySummary(serverNow) : null,
     kinds.has("grocery") ? loadGrocerySummary() : null,
@@ -96,6 +104,7 @@ export default async function DashboardPage() {
     loadLateStars(),
     // Null unless an admin on a set-up copy still has the card (the loader checks everything else).
     !user.isDevice ? loadSetupChecklist(user.role) : null,
+    needsWeek && !user.isDevice ? loadHabitReport({ userId: user.userId, role: user.role }, parseReportParams({}, goalsToday), goalsToday) : null,
   ]);
 
   // One tile per widget, keyed by its uid. A widget whose data is missing
@@ -108,6 +117,26 @@ export default async function DashboardPage() {
       case "habits": {
         if (!habitsData) return null;
         const { tile, todayRows } = habitsTileFor(habitsData, picks);
+        const style = widgetStyleOf(widget);
+        if (style === "week" || style === "weekReport") {
+          return habitReport ? <HabitWeekTile style={style} report={habitReport} picks={picks} /> : null;
+        }
+        const styled = habitStyleRows(habitsData.rows, keepOwnPicks(picks, habitsData.pickable.map((item) => item.id)));
+        if (style === "ring" || style === "rings") {
+          return (
+            <HabitRingsTile
+              key={picks.join(",")}
+              size={widget.size === "s" ? "s" : widget.size === "l" ? "l" : "m"}
+              rows={styled}
+              todayRows={todayRows}
+              showStreaks={user.showStreaks}
+              lateStars={lateStars}
+            />
+          );
+        }
+        if (style === "bars" || style === "barsGrid") {
+          return <HabitBarsTile style={style} size={widget.size === "xl" ? "xl" : widget.size === "l" ? "l" : "m"} rows={styled} />;
+        }
         return (
           <HabitsTile
             key={picks.join(",")}
