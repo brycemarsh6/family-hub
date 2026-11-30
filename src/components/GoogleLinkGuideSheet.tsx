@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { X } from "lucide-react";
 import { GoogleLinkGuidePicture } from "@/components/GoogleLinkGuidePictures";
 import { GUIDE_STEP_COUNT, GUIDE_WORDS, guideStepOf, guideStepWords } from "@/lib/googleLinkGuide";
 
@@ -12,7 +13,7 @@ const GREY = "min-h-12 w-full rounded-xl bg-surface-2 px-4 text-base font-semibo
  * "Linking Google, step by step": one sheet with an internal view (the intro,
  * then steps 1 to 4), never stacked modals. "Go to Google" on the intro or on
  * the last step hands off to `onGoToGoogle` (the caller starts the link).
- * Backdrop and Escape close it, except while the hand-off is in flight.
+ * The X, the backdrop and Escape close it, except while the hand-off is in flight.
  */
 export function GoogleLinkGuideSheet({
   address,
@@ -59,15 +60,28 @@ export function GoogleLinkGuideSheet({
         className="relative flex max-h-[90vh] w-full flex-col overflow-y-auto rounded-t-2xl bg-surface p-4 shadow-lg md:max-w-md md:rounded-2xl"
         style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}
       >
-        {step !== null && (
-          <div className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-muted">
-            {steps.map((_, index) => (
-              <span key={index} aria-hidden="true" className={`h-2 w-2 rounded-full ${index <= step ? "bg-accent" : "bg-line"}`} />
-            ))}
-            <span className="ml-1">{guideStepOf(step)}</span>
+        <div className="mb-2 flex items-start justify-between gap-2">
+          <div className="min-w-0">
+            {step !== null && (
+              <div className="mb-2 flex items-center gap-1.5 text-sm font-semibold text-muted">
+                {steps.map((_, index) => (
+                  <span key={index} aria-hidden="true" className={`h-2 w-2 rounded-full ${index <= step ? "bg-accent" : "bg-line"}`} />
+                ))}
+                <span className="ml-1">{guideStepOf(step)}</span>
+              </div>
+            )}
+            <h2 className="text-lg font-bold">{heading}</h2>
           </div>
-        )}
-        <h2 className="mb-2 text-lg font-bold">{heading}</h2>
+          <button
+            type="button"
+            onClick={onClose}
+            disabled={pending}
+            aria-label={GUIDE_WORDS.closeLabel}
+            className="-mr-1 -mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-lg text-muted active:bg-surface-2 disabled:opacity-50"
+          >
+            <X aria-hidden="true" size={22} />
+          </button>
+        </div>
 
         {current && step !== null ? (
           <>

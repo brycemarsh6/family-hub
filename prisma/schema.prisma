@@ -1897,3 +1897,25 @@ model QuickListItem {
 
   @@index([listId])
 }
+
+/// What Winnie was last told about the Assistant API's endpoints (mission
+/// 104). The api-announce cron inserts a row BEFORE it sends; `followsId` is
+/// the id of the announcement this one follows (or "first-run"), and it is
+/// unique so a second run at the same time hits a clash and sends nothing.
+/// `endpoints` is the full list as "METHOD /path" lines joined by newlines.
+/// `status` is plain text: "sending" | "accepted". A failed send deletes the
+/// row so the next daily run tries again.
+model WinnieApiAnnouncement {
+  id String @id @default(cuid())
+
+  followsId String @unique
+
+  endpoints String
+
+  /// The eventId sent to Winnie, so one announcement can be traced in the logs.
+  eventId String
+
+  status String
+
+  createdAt DateTime @default(now())
+}
