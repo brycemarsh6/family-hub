@@ -9,13 +9,14 @@ import {
   type HabitSchedule,
   type Weekday,
 } from "@/lib/habitVocabulary";
+import { TRACKING_WEEKDAYS } from "@/lib/householdDate";
 import { FULL_DAY_NAMES, SHORT_DAY_NAMES } from "@/lib/mealPlanDates";
 
 export type ScheduleValue = {
   schedule: HabitSchedule;
   days: Weekday[];
   times: number;
-  /** A Sunday as "YYYY-MM-DD"; only used by Every other week. */
+  /** A Monday as "YYYY-MM-DD"; only used by Every other week. */
   anchorWeek: string;
 };
 
@@ -23,18 +24,18 @@ export type ScheduleValue = {
  * "How often": the five schedules as a radio list, with the choice's own
  * control opening under it: a -/+ for the number of times, the weekday row for
  * Certain days and Every other week, which week it starts for Every other
- * week. The caller owns the state and passes the two Sundays it can offer.
+ * week. The caller owns the state and passes the two Mondays it can offer.
  */
 export function HabitScheduleField({
   value,
   onChange,
-  thisSunday,
-  nextSunday,
+  thisWeekStart,
+  nextWeekStart,
 }: {
   value: ScheduleValue;
   onChange: (next: ScheduleValue) => void;
-  thisSunday: string;
-  nextSunday: string;
+  thisWeekStart: string;
+  nextWeekStart: string;
 }) {
   const { schedule } = value;
 
@@ -50,9 +51,9 @@ export function HabitScheduleField({
 
   // An older start week stays on offer so saving does not move it.
   const anchorChoices = [
-    { date: thisSunday, label: "This week" },
-    { date: nextSunday, label: "Next week" },
-    ...(value.anchorWeek !== thisSunday && value.anchorWeek !== nextSunday
+    { date: thisWeekStart, label: "This week" },
+    { date: nextWeekStart, label: "Next week" },
+    ...(value.anchorWeek !== thisWeekStart && value.anchorWeek !== nextWeekStart
       ? [{ date: value.anchorWeek, label: "Keep its weeks" }]
       : []),
   ];
@@ -93,8 +94,8 @@ export function HabitScheduleField({
               <div className="pb-2 pl-0 sm:pl-9">
                 {option === "biweekly" && <p className="mb-1 text-sm text-muted">Pick days (optional)</p>}
                 <div role="group" aria-label="Days" className="flex gap-1">
-                  {FULL_DAY_NAMES.map((name, index) => {
-                    const day = index as Weekday;
+                  {TRACKING_WEEKDAYS.map((day) => {
+                    const name = FULL_DAY_NAMES[day];
                     const on = value.days.includes(day);
                     return (
                       <button
@@ -102,7 +103,7 @@ export function HabitScheduleField({
                         type="button"
                         aria-pressed={on}
                         aria-label={name}
-                        title={SHORT_DAY_NAMES[index]}
+                        title={SHORT_DAY_NAMES[day]}
                         onClick={() => toggleDay(day)}
                         className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border text-sm font-semibold transition-colors ${
                           on ? "border-accent bg-accent text-accent-fg" : "border-line bg-surface text-fg"

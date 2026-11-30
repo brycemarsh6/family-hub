@@ -1,6 +1,7 @@
 import {
   BookOpen,
   CalendarDays,
+  ClipboardCheck,
   ClipboardList,
   Gift,
   Hourglass,
@@ -17,8 +18,10 @@ import {
 // The drawer's one destination list: every page the side drawer links to,
 // in the order it shows them. Sections carry an optional heading (Kitchen);
 // the footer item (Settings) sits below them, above the Send feedback button
-// (a button, not a destination, so it is not in this list).
-export type NavItem = { href: string; label: string; icon: LucideIcon };
+// (a button, not a destination, so it is not in this list). `adultsOnly` rows
+// show only when the layout says the viewer may use them, and are never offered
+// as a start page.
+export type NavItem = { href: string; label: string; icon: LucideIcon; adultsOnly?: boolean };
 export type NavSection = { heading: string | null; items: readonly NavItem[] };
 
 export const NAV_SECTIONS: readonly NavSection[] = [
@@ -30,6 +33,7 @@ export const NAV_SECTIONS: readonly NavSection[] = [
       { href: "/habits", label: "Habits & Chores", icon: ListChecks },
       { href: "/rewards", label: "Rewards", icon: Gift },
       { href: "/plans", label: "Plans & Goals", icon: Target },
+      { href: "/weekly-planning", label: "Weekly Planning", icon: ClipboardCheck, adultsOnly: true },
       { href: "/lists", label: "Lists", icon: ClipboardList },
     ],
   },

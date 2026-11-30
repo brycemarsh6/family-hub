@@ -6,6 +6,138 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Weekly Planning Goal / Plan / Notes step (build 9, mission 103)**,
+  about 10 minutes, on your iPhone, then the iPad. Open the session. A step
+  reads: Goal (your linked goals, no plans under them), Plan (one list with
+  Habit, Chore, Task and Event tags, then Habit or chore / Task / Event
+  buttons, "Add one you already have", "View calendar ›"), Notes (one box,
+  your old Review and Plan text joined), Last week's check-in, Recommit.
+  Tap "Habit or chore": the full Habits form, Goal chips with the first
+  goal picked; turn Private on and the Goal row hides. Save one: it shows
+  in Plan and under the goal on Plans & Goals. Tap the pencil: rename,
+  then turn Goal off and back on. Turn Recommit off on a sync-only topic:
+  the "N of M" count drops it. Tap "View calendar ›", flip a month, tap
+  "← Back to Weekly Planning": same step. Send feedback from a scrolled
+  step: Back/Next sits at the bottom of the picture. Check the overview
+  shows your notes and History says "Notes: …".
+- **Recipe stars are Rewards gold (mission recipe-stars-polish)**, about 1
+  minute, on your iPhone in light mode. Open a recipe: its filled rating
+  stars are the same gold as a Rewards star, not the darker amber. Open a
+  cookbook and tap a rating star in the filter row: same gold. Tap "A to Z"
+  beside it: the sort sheet opens easily.
+- **Recipe picker browses like Recipes (mission recipe-picker-browse)**,
+  about 5 minutes, on Emily's phone, then the iPad. Meal Plan: tap a Dinner
+  slot, "Pick from your recipes". It opens on Cookbooks: each cookbook with
+  its count, plus "Not in a cookbook" if any recipe has none. Tap a
+  cookbook: its recipes, with the filter chips, and "Dinner" lit right after
+  "All". Tap All: every recipe in that cookbook shows. Each row has a second
+  line: the website name (or "Added by hand"), the time and the rating. Try
+  the All recipes tab and the "Search all recipes" box. Tap a recipe: it
+  fills the slot as before. Back arrow steps cookbook, then list, then the
+  slot. Then do the same in Weekly Planning's Meal plan step (not checked on
+  screen before merge: the test data had no meals topic).
+- **Monday weeks (Weekly Planning build 8, mission 99)**, about 10 minutes,
+  on your iPhone, then the iPad. First, right after it goes live, an admin
+  taps Settings, Recompute streaks once. Habits & Chores: a "3 times a week"
+  habit counts Monday to Sunday. The chore chart says "This week, Nov 30 to
+  Dec 6" style dates, Monday first and Sunday last. Report and a habit's
+  month calendar read M T W T F S S. A habit set to every other week still
+  falls on the same days it did before. Meal Plan weeks run Monday to Sunday
+  and every saved meal is on the day it was. On a Sunday night "This week"
+  is the week ending tonight, and the week starting tomorrow is under Coming
+  up: that is on purpose. Weekly Planning's "Last week" lines cover Monday to
+  Sunday. Calendar still starts on Sunday. Also read the new "tracking week"
+  rule in STRUCTURE.md (added on Captain's call, waiting for your OK).
+- **Weekly Planning spouse feedback (build 6, mission 102)**, about 10
+  minutes, on your iPhone and Emily's phone, then the iPad. First turn it on
+  (it is off on your real topic): Weekly Planning, Edit topics, Marriage
+  improvement, turn on "Spouse feedback", Save. Start a session and go to
+  Marriage improvement: under the boxes, "Feedback for Emily" has five
+  numbered boxes and "1 thing Emily can improve this week". Fill in three:
+  it says "3 of 6 filled in", and below it "Emily wrote about you" says it
+  stays hidden until you fill in yours. Fill all six: it says "Waiting for
+  Emily". On Emily's phone, her step says "Feedback for Bryce"; she can't
+  see a word of yours. When she fills her six in, both of you see the
+  other's right away (pull the page down on yours to refresh). Empty one of
+  your boxes: hers hides again. On the iPad (sideways) yours and hers sit
+  side by side. Next week, History shows that week's feedback once both
+  were complete.
+- **Weekly Planning make and change in a step (build 4, mission 100)**,
+  about 10 minutes, on your iPhone, then the iPad. Start a session and go to
+  a notes topic such as Goals & Habits. Tap "Add goal": your goals show, with
+  "+ New goal" at the bottom. Tap it, make a goal with a number, tap "Add
+  goal": you're back on the step and it's linked. Tap "Log" on it, change the
+  number, Save. Tap the goal's name, change it, Save. Tap "+ Plan for this
+  goal", make a habit 3 times a week: it shows inside the goal card with "New
+  this week". Tap that habit, step it to 4, Save. Tap "Add plan", "+ New
+  plan", pick "On its own", make one: it links on its own. Check Plans &
+  Goals and Habits & Chores show all of it with the new numbers. On a
+  Together topic (Marriage improvement), "+ New goal" starts on Together
+  with no Keep private. On the iPad, after a sheet closes the page may
+  scroll a little: say if it bothers you. Delete your test goal and habits
+  in Plans & Goals and Habits after.
+- **Weekly Planning schedule from a step (build 5, mission 101)**, about 5
+  minutes, on your iPhone, then the iPad. Start a session and go to any
+  notes topic. Under "Plan to do better" tap "+ Task": the sheet says "Add
+  to this week", starts on Task, due Monday when you plan next week. Save:
+  you stay on the step and it shows under "Scheduled this week". Tap "+
+  Event", type a title, Save: it shows there too, and tapping it opens the
+  event in Calendar. On a Fun or Relationships topic, tap "Text someone": the
+  title reads "Text " ready for a name. On a Together topic both of you start
+  ticked. Back on the main page, This week's plan lists what you scheduled
+  under each topic. Add an event from a step with a Google calendar ticked
+  under Sync to, then check it shows up in Google Calendar (delete it after).
+  On Emily's phone: what you scheduled on a Together topic shows with "Added
+  by Bryce"; a Separate topic's never shows.
+- **Weekly Planning goals and plans (build 3, mission 97)**, about 5
+  minutes, on your iPhone, then the iPad. Start a session, go to a notes
+  topic such as Goals & Habits. Tap "Add goal": your goals list with this
+  topic's area first. Pick one: its card shows its date (or "Ongoing"), its
+  number and its habits with "Last week" and this week. Tap "Add plan" and
+  pick a habit: it shows its weekly target and last week's result. Swipe a
+  card left and tap Remove: it goes, and the goal or habit is still in Plans
+  & Goals. On a Together topic, a private goal is not in the list. Back on
+  the main page, the week that holds today shows a progress line under each
+  plan. A goal that goes down (a weight) reads like its Plans & Goals card,
+  "180 lb · now 190 lb". On Emily's phone: your Separate links never show.
+- **Weekly Planning meals step (build 7, mission 98)**, about 5 minutes, on
+  your iPhone, then the iPad. Your Meal Plan topic stays a notes topic until
+  you switch it: Weekly Planning, Edit topics, Meal Plan, turn on "Meal
+  plan", Save. Add yourself to it for this test. Start a session and go to
+  Meal Plan: the week runs Monday to Sunday and shows the same meals as the
+  Meal Plan page. Add a meal, tap Next then Back: it is still there. Tap
+  "Plan when to prep", tick two meals, Next: the event form says "Prep: ..."
+  on the first meal's day at 2 PM. Add it: the step lists it, and "Open"
+  lands on that event in Calendar. On the iPad sideways the week is a grid
+  with the tools beside the boxes. Take yourself off the topic after.
+- **For Emily (build 7)**, on her phone, about 5 minutes: in her Weekly
+  Planning session, the Meal Plan step shows the week's meals. She adds or
+  changes a meal there, plans a prep time for a couple of meals, and checks
+  the prep shows in Calendar. Ask her if the words read plainly and if
+  anything felt slow or confusing.
+- **Weekly Planning session (build 2, mission 96)**, about 10 minutes, on
+  your iPhone, then the iPad, then Emily's phone. Open Weekly Planning: on a
+  Sunday it opens on Next week, other days on This week. Tap Start, type a
+  review and a plan on one topic, tap Next, tick Recommit on another, then
+  tap an area section to jump. Type in a box and tap "Weekly Planning" at the
+  top with the keyboard still up; open it again on the iPad: you land on the
+  same step and the words are there. Turn on Airplane mode, type, tap Next:
+  a warning shows and your words stay; turn it off, tap Next again: the
+  warning clears. Finish, then "See the week's plan". On Emily's phone: your
+  Separate notes (Prayers) never show; a Together note (Marriage
+  improvement) does, and her Recommit tick is her own. History fills in from
+  next week. Kid and Tablet logins: no row, and `/weekly-planning/session`
+  goes to the dashboard.
+- **Weekly Planning topics (build 1, mission 95)**, about 5 minutes, on your
+  iPhone and the iPad. Side menu: "Weekly Planning" sits under Plans &
+  Goals. Tap it, then "Set up with the suggested list": "Who's on these?"
+  lists the 10 one-person topics; tap Emily on Meal Plan, Kids activities,
+  Kids development and Returns, and yourself on the six work ones, then
+  Done. The list shows 37 topics in six areas. "Edit topics": tap one, change
+  Who or Together/Separate, Save; drag one inside its area; swipe one left
+  to Archive, then Restore it from Archived. Ask Emily to check the row shows
+  on her login too. On the Tablet and a kid's login there is no Weekly
+  Planning row, and typing `/weekly-planning` goes to the dashboard.
 - **Install help (family copies PR 7, mission 94)**, about 2 minutes, on your
   iPhone and iPad. Settings: a new "Install on your phone" row under "Open
   Marshee on". Tap it: three steps for Safari, with an iPhone / iPad switch
@@ -473,6 +605,11 @@ it is done. The pre-cleanup text is in
   Giving a kid a password is a separate decision.
 
 **Open, not scheduled:**
+- **Meal Plan follow-ups from mission 99** (small): lock the `MealPlan` row
+  before the prune and week delete count it (two phones at the same instant
+  could lose a meal); the Add to meal plan "Planned" tag misses a week whose
+  only meal is on its Sunday; the delete-week trash button is 36px, under
+  the 44px floor (`WeekCard.tsx`, `h-11 w-11`).
 - **Feedback forwarding setup notes (mission 90, family copies PR 9)**, for
   the runbook (PR 10). In each relative's Vercel project, Production only:
   `FAMILY_NAME` written in full ("Smith family", not "Smith"; the inbox

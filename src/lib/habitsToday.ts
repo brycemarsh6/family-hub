@@ -131,7 +131,7 @@ export type TodayPage = {
   prompts: TodayPrompt[];
   /** True when every required row is done or skipped (decision 76); the page fires the confetti once a day. */
   confetti: boolean;
-  /** The viewer's chore streak, the Sunday shout-out and the end of their current vacation ("YYYY-MM-DD"): `ChoreHeader` in choreChart.ts. */
+  /** The viewer's chore streak, the Monday shout-out and the end of their current vacation ("YYYY-MM-DD"): `ChoreHeader` in choreChart.ts. */
   choreStreak: number;
   shoutOut: boolean;
   vacationThrough: string | null;

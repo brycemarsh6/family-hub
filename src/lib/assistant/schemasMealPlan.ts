@@ -5,7 +5,7 @@ import { calendarDateString } from "@/lib/assistant/schemas";
 // Request shapes for the Assistant API's meal-plan routes. Pure (zod only),
 // `.strict()` everywhere, the slot vocabulary from constants.ts.
 
-/** `?weekOf=`: any day; its Denver Sunday is the week. Omitted = this week. */
+/** `?weekOf=`: any day; its Monday is the week. Omitted = this week. */
 export const mealPlanWeekQuery = z
   .object({ weekOf: calendarDateString.optional() })
   .strict();

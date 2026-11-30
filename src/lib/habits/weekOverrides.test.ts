@@ -1,5 +1,5 @@
 // Pins weekOverrides.ts (decision 117): a weekdays chore moved or skipped for
-// one week only. Weeks start on Sunday. Plain calendar dates, so the results
+// one week only. Weeks start on Monday. Plain calendar dates, so the results
 // are the same in every time zone. November 2026: Sun 1, Mon 2, Tue 3, Wed 4,
 // Thu 5, Fri 6, Sat 7, Sun 8.
 
@@ -11,7 +11,7 @@ import type { ScheduleSpec, WeekOverride } from "./types";
 
 const d = (year: number, month: number, day: number): CalendarDate => ({ year, month, day });
 const mondayAndWednesday: ScheduleSpec = { schedule: "weekdays", days: [1, 3] };
-const week = d(2026, 11, 1);
+const week = d(2026, 11, 2);
 const moved = (from: 1 | 3, to: 0 | 1 | 2 | 3 | 4 | 5 | 6, weekStart = week): WeekOverride => ({ weekStart, fromWeekday: from, action: "moved", toWeekday: to });
 const skipped = (from: 1 | 3, weekStart = week): WeekOverride => ({ weekStart, fromWeekday: from, action: "skipped", toWeekday: null });
 
@@ -29,15 +29,16 @@ test("a skip: excused on its day, the other days unchanged", () => {
   assert.equal(choreDayState(mondayAndWednesday, changes, d(2026, 11, 2)), "required");
 });
 
-test("the week boundary: a change reads only in its own Sunday-to-Saturday week", () => {
+test("the week boundary: a change reads only in its own Monday-to-Sunday week", () => {
   const changes = [moved(1, 5), skipped(3)];
   assert.equal(choreDayState(mondayAndWednesday, changes, d(2026, 11, 9)), "required"); // next Monday
   assert.equal(choreDayState(mondayAndWednesday, changes, d(2026, 11, 11)), "required"); // next Wednesday
   assert.equal(choreDayState(mondayAndWednesday, changes, d(2026, 11, 13)), "none"); // next Friday
-  // Sunday belongs to the week it starts: moving Monday to Sunday lands on Nov 1, not Nov 8.
-  assert.equal(choreDayState(mondayAndWednesday, [moved(1, 0)], d(2026, 11, 1)), "required");
-  assert.equal(choreDayState(mondayAndWednesday, [moved(1, 0)], d(2026, 11, 8)), "none");
-  // Saturday is the last day of the week.
+  // Sunday ends the week it belongs to: moving Monday to Sunday lands on Nov 8, not Nov 1 or Nov 15.
+  assert.equal(choreDayState(mondayAndWednesday, [moved(1, 0)], d(2026, 11, 8)), "required");
+  assert.equal(choreDayState(mondayAndWednesday, [moved(1, 0)], d(2026, 11, 1)), "none");
+  assert.equal(choreDayState(mondayAndWednesday, [moved(1, 0)], d(2026, 11, 15)), "none");
+  // Saturday is the sixth day of the week.
   assert.equal(choreDayState(mondayAndWednesday, [moved(1, 6)], d(2026, 11, 7)), "required");
   assert.equal(choreDayState(mondayAndWednesday, [moved(1, 6)], d(2026, 11, 14)), "none");
 });
@@ -67,7 +68,7 @@ test("choreTag: moved away names the new weekday, moved here and skipped have th
 });
 
 test("overrideFromRow: stored days are read as calendar days; unknown rows are null", () => {
-  const row = { weekStart: new Date("2026-11-01T00:00:00Z"), fromWeekday: 1, action: "moved", toWeekday: 4 };
+  const row = { weekStart: new Date("2026-11-02T00:00:00Z"), fromWeekday: 1, action: "moved", toWeekday: 4 };
   assert.deepEqual(overrideFromRow(row), { weekStart: week, fromWeekday: 1, action: "moved", toWeekday: 4 });
   assert.equal(overrideFromRow({ ...row, action: "swapped" }), null);
   assert.equal(overrideFromRow({ ...row, fromWeekday: 9 }), null);
@@ -75,7 +76,7 @@ test("overrideFromRow: stored days are read as calendar days; unknown rows are n
 });
 
 test("weekChange: today's state and tag, and any other day's state", () => {
-  const rows = [{ weekStart: new Date("2026-11-01T00:00:00Z"), fromWeekday: 1, action: "moved", toWeekday: 4 }];
+  const rows = [{ weekStart: new Date("2026-11-02T00:00:00Z"), fromWeekday: 1, action: "moved", toWeekday: 4 }];
   const change = weekChange(mondayAndWednesday, rows, d(2026, 11, 5));
   assert.equal(change.state, "required");
   assert.deepEqual(change.tag, { kind: "moved-here" });
@@ -89,7 +90,7 @@ test("weekChange: today's state and tag, and any other day's state", () => {
 
 test("weekChange: a stale override on a weekly or monthly habit changes neither its state nor its tag", () => {
   // The Monday-to-Thursday move was saved while the chore was on certain days; the schedule has since changed.
-  const rows = [{ weekStart: new Date("2026-11-01T00:00:00Z"), fromWeekday: 1, action: "moved", toWeekday: 4 }];
+  const rows = [{ weekStart: new Date("2026-11-02T00:00:00Z"), fromWeekday: 1, action: "moved", toWeekday: 4 }];
   for (const spec of [{ schedule: "weekly", times: 2 }, { schedule: "monthly", times: 3 }, { schedule: "daily" }] as ScheduleSpec[]) {
     for (const day of [d(2026, 11, 2), d(2026, 11, 5)]) {
       const change = weekChange(spec, rows, day);

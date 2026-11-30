@@ -4,7 +4,9 @@ import "../globals.css";
 import { AppChrome } from "@/components/AppChrome";
 import { StarFlightLayer } from "@/components/StarFlightLayer";
 import { getVerifiedUser } from "@/lib/dal";
+import { isOwnerCopy } from "@/lib/copyConfig";
 import { feedbackForwardsToOwner } from "@/lib/feedbackInbox";
+import { canUseWeeklyPlanning } from "@/lib/weeklyPlanAccess";
 import { DEFAULT_NAV_MODE } from "@/lib/navMode";
 import { DEFAULT_TEXT_SIZE } from "@/lib/textSize";
 import { loadScreensaverSettings } from "@/lib/screensaverRead";
@@ -82,6 +84,8 @@ export default async function RootLayout({
   // login gets null, so no screensaver is mounted and no settings are read.
   // True only on a relative's copy that is set up to pass feedback to Bryce.
   const forwardsToOwner = user ? feedbackForwardsToOwner() : false;
+  // The Weekly Planning menu row: adults on the owner copy only (false with no user).
+  const showAdultsOnly = user ? canUseWeeklyPlanning(user, isOwnerCopy()) : false;
   const screensaver = user?.isDevice ? await loadScreensaverSettings() : null;
 
   return (
@@ -96,6 +100,7 @@ export default async function RootLayout({
           screensaver={screensaver}
           startPage={user?.startPage}
           forwardsToOwner={forwardsToOwner}
+          showAdultsOnly={showAdultsOnly}
           user={
             user && {
               displayName: user.displayName,

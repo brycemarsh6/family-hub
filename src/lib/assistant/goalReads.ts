@@ -66,7 +66,7 @@ export async function getGoal(id: string, today: CalendarDate) {
 
 /**
  * The This week view: every goal she can see (the app's Everyone chip), or one
- * person's goals plus Together's. The Sunday recap is the owner's "Mine" one
+ * person's goals plus Together's. The Monday recap is the owner's "Mine" one
  * for the owner, Everyone's without a person, and none for anyone else. An
  * unknown person throws 404.
  */

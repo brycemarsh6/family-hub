@@ -1,0 +1,274 @@
+"use server";
+
+// Server Actions for Weekly Planning's topics (mission 95). Each export is a
+// real public POST endpoint, so each one opens with its own guard: signed in,
+// then `canUseWeeklyPlanning` (an adult, never the Tablet, owner copy only),
+// then the household's active adults (who may be on a topic). The rules live in
+// src/lib/weeklyPlanAccess.ts and the writes in src/lib/weeklyPlanWrites.ts;
+// this file adds the session and the page refresh. The session's note, Recommit
+// and step saves skip the refresh on purpose (the pages are `force-dynamic`, the
+// browser holds the state, and a refresh mid-typing would fight the boxes);
+// Finish refreshes. The link actions (mission 97) live in weeklyPlanLinks.ts.
+
+import { revalidatePath } from "next/cache";
+import { db } from "@/lib/db";
+import { toLifeArea } from "@/lib/goalVocabulary";
+import { householdToday } from "@/lib/assistant/today";
+import {
+  canRecommit,
+  canRecordPrep,
+  canWriteNote,
+  isTopicPerson,
+  noteKeyFor,
+  validateNoteText,
+  validateTopicInput,
+  validateTopicPeople,
+  TOPIC_AREA_INVALID,
+  TOPIC_INVALID,
+} from "@/lib/weeklyPlanAccess";
+import { WEEK_REFUSED, weeklyPlanGuard as guard } from "@/lib/weeklyPlanGuard";
+import { parseSessionWeek, weekStartInstant } from "@/lib/weeklyPlanWeek";
+import { parseMealKeys } from "@/lib/weeklyPlanMeals";
+import {
+  TOPIC_GONE,
+  archiveWeeklyPlanTopic,
+  createWeeklyPlanTopic,
+  finishWeeklyPlanSession,
+  recordWeeklyPlanAdd,
+  reorderWeeklyPlanTopics,
+  restoreWeeklyPlanTopic,
+  setWeeklyPlanRecommit,
+  setWeeklyPlanSessionStep,
+  setWeeklyPlanTopicPeople,
+  setupWeeklyPlanFromTemplate,
+  updateWeeklyPlanTopic,
+  upsertWeeklyPlanNote,
+} from "@/lib/weeklyPlanWrites";
+import { countWeeklyPlanSteps } from "@/lib/weeklyPlanSessionRead";
+import { loadWeeklyPlanTopicAccess, loadWeeklyPlanTopicPersonIds } from "@/lib/weeklyPlanRead";
+
+const NOTE_NOT_ALLOWED = "You can't change that topic's notes.";
+const PREP_NOT_ALLOWED = "You can't plan prep on that topic.";
+const PREP_EVENT_INVALID = "That prep event couldn't be found. Try again.";
+const PREP_MEALS_INVALID = "Pick at least one meal from this week to prep.";
+
+type ActionResult = { error?: string };
+
+function refreshWeeklyPlanViews() {
+  revalidatePath("/weekly-planning", "layout");
+}
+
+/** Make every topic of the suggested list. Refused if any topic already exists. */
+export async function setUpWeeklyPlan(): Promise<ActionResult> {
+  const allowed = await guard();
+  if ("error" in allowed) return { error: allowed.error };
+
+  const result = await setupWeeklyPlanFromTemplate({ createdById: allowed.user.userId, adultIds: allowed.adultIds });
+  if ("error" in result) return { error: result.error };
+
+  refreshWeeklyPlanViews();
+  return {};
+}
+
+export async function addWeeklyPlanTopic(raw: unknown): Promise<ActionResult & { id?: string }> {
+  const allowed = await guard();
+  if ("error" in allowed) return { error: allowed.error };
+
+  const checked = validateTopicInput(raw, allowed.adultIds);
+  if ("error" in checked) return { error: checked.error };
+
+  const { id } = await createWeeklyPlanTopic({ createdById: allowed.user.userId, value: checked.value });
+  refreshWeeklyPlanViews();
+  return { id };
+}
+
+export async function editWeeklyPlanTopic(id: string, raw: unknown): Promise<ActionResult> {
+  const allowed = await guard();
+  if ("error" in allowed) return { error: allowed.error };
+
+  if (typeof id !== "string") return { error: TOPIC_INVALID };
+  const checked = validateTopicInput(raw, allowed.adultIds, await loadWeeklyPlanTopicPersonIds(id));
+  if ("error" in checked) return { error: checked.error };
+
+  const result = await updateWeeklyPlanTopic(id, checked.value);
+  if ("error" in result) return { error: result.error };
+
+  refreshWeeklyPlanViews();
+  return {};
+}
+
+/** Who is on a topic, from the "Who's on these?" chips. */
+export async function setWeeklyPlanPeople(id: string, personIds: unknown): Promise<ActionResult> {
+  const allowed = await guard();
+  if ("error" in allowed) return { error: allowed.error };
+
+  if (typeof id !== "string") return { error: TOPIC_INVALID };
+  const checked = validateTopicPeople(personIds, allowed.adultIds, await loadWeeklyPlanTopicPersonIds(id));
+  if ("error" in checked) return { error: checked.error };
+
+  const result = await setWeeklyPlanTopicPeople(id, checked.personIds);
+  if ("error" in result) return { error: result.error };
+
+  refreshWeeklyPlanViews();
+  return {};
+}
+
+export async function reorderWeeklyPlanArea(area: unknown, ids: unknown): Promise<ActionResult> {
+  const allowed = await guard();
+  if ("error" in allowed) return { error: allowed.error };
+
+  const lifeArea = toLifeArea(area);
+  if (!lifeArea) return { error: TOPIC_AREA_INVALID };
+  if (!Array.isArray(ids) || !ids.every((topicId) => typeof topicId === "string")) return { error: TOPIC_INVALID };
+
+  const result = await reorderWeeklyPlanTopics(lifeArea, ids as string[]);
+  if ("error" in result) return { error: result.error };
+
+  refreshWeeklyPlanViews();
+  return {};
+}
+
+/** One tap, no confirmation. The topic keeps its row; Restore brings it back. */
+export async function archiveWeeklyPlanTopicAction(id: string): Promise<ActionResult> {
+  const allowed = await guard();
+  if ("error" in allowed) return { error: allowed.error };
+
+  if (typeof id !== "string") return { error: TOPIC_INVALID };
+  const result = await archiveWeeklyPlanTopic(id);
+  if ("error" in result) return { error: result.error };
+
+  refreshWeeklyPlanViews();
+  return {};
+}
+
+export async function restoreWeeklyPlanTopicAction(id: string): Promise<ActionResult> {
+  const allowed = await guard();
+  if ("error" in allowed) return { error: allowed.error };
+
+  if (typeof id !== "string") return { error: TOPIC_INVALID };
+  const result = await restoreWeeklyPlanTopic(id);
+  if ("error" in result) return { error: result.error };
+
+  refreshWeeklyPlanViews();
+  return {};
+}
+
+/** The week a session action names (this week or next, a strict Monday), as the stored instant; null when it is anything else. */
+function sessionWeekInstant(raw: unknown): Date | null {
+  const week = parseSessionWeek(raw, householdToday(new Date())!);
+  return week ? weekStartInstant(week) : null;
+}
+
+/** The submitted object's field, or undefined when the submission is not an object. */
+function field(raw: unknown, name: string): unknown {
+  return typeof raw === "object" && raw !== null ? (raw as Record<string, unknown>)[name] : undefined;
+}
+
+/** Save a topic's review and/or plan (on blur and on Back, Next and Finish): only the boxes sent are written. */
+export async function saveWeeklyPlanNote(raw: { topicId: string; week: string; review?: string; plan?: string }): Promise<ActionResult> {
+  const allowed = await guard();
+  if ("error" in allowed) return { error: allowed.error };
+
+  const weekStart = sessionWeekInstant(field(raw, "week"));
+  if (!weekStart) return { error: WEEK_REFUSED };
+  const topicId = field(raw, "topicId");
+  if (typeof topicId !== "string") return { error: TOPIC_INVALID };
+  const text = validateNoteText(raw);
+  if ("error" in text) return { error: text.error };
+
+  const topic = await loadWeeklyPlanTopicAccess(topicId);
+  if (!topic) return { error: TOPIC_GONE };
+  const viewerId = allowed.user.userId;
+  const noteKey = noteKeyFor(topic.sharing, viewerId);
+  if (!canWriteNote(topic, noteKey, viewerId)) return { error: NOTE_NOT_ALLOWED };
+
+  const result = await upsertWeeklyPlanNote({ topicId, weekStart, noteKey, ...text });
+  if ("error" in result) return { error: result.error };
+  return {};
+}
+
+/** Tick or untick the viewer's own Recommit on a topic. Saved at once. */
+export async function setWeeklyPlanRecommitAction(raw: { topicId: string; week: string; recommitted: boolean }): Promise<ActionResult> {
+  const allowed = await guard();
+  if ("error" in allowed) return { error: allowed.error };
+
+  const weekStart = sessionWeekInstant(field(raw, "week"));
+  if (!weekStart) return { error: WEEK_REFUSED };
+  const topicId = field(raw, "topicId");
+  const recommitted = field(raw, "recommitted");
+  if (typeof topicId !== "string" || typeof recommitted !== "boolean") return { error: TOPIC_INVALID };
+
+  const topic = await loadWeeklyPlanTopicAccess(topicId);
+  if (!topic) return { error: TOPIC_GONE };
+  const userId = allowed.user.userId;
+  if (!canRecommit(topic, userId)) return { error: NOTE_NOT_ALLOWED };
+
+  const result = await setWeeklyPlanRecommit({ topicId, weekStart, userId, recommitted });
+  if ("error" in result) return { error: result.error };
+  return {};
+}
+
+/** Remember the step the person is on. */
+export async function saveWeeklyPlanStep(raw: { week: string; topicId: string }): Promise<ActionResult> {
+  const allowed = await guard();
+  if ("error" in allowed) return { error: allowed.error };
+
+  const weekStart = sessionWeekInstant(field(raw, "week"));
+  if (!weekStart) return { error: WEEK_REFUSED };
+  const topicId = field(raw, "topicId");
+  if (typeof topicId !== "string") return { error: TOPIC_INVALID };
+
+  const topic = await loadWeeklyPlanTopicAccess(topicId);
+  if (!topic) return { error: TOPIC_GONE };
+  const userId = allowed.user.userId;
+  if (!isTopicPerson(userId, topic.personIds) || topic.archived) return { error: NOTE_NOT_ALLOWED };
+
+  await setWeeklyPlanSessionStep({ userId, weekStart, topicId, topicCount: await countWeeklyPlanSteps(userId) });
+  return {};
+}
+
+/** Mark the person's session for the week finished. */
+export async function finishWeeklyPlanWeek(raw: { week: string }): Promise<ActionResult> {
+  const allowed = await guard();
+  if ("error" in allowed) return { error: allowed.error };
+
+  const weekStart = sessionWeekInstant(field(raw, "week"));
+  if (!weekStart) return { error: WEEK_REFUSED };
+
+  const userId = allowed.user.userId;
+  await finishWeeklyPlanSession({ userId, weekStart, topicCount: await countWeeklyPlanSteps(userId) });
+  refreshWeeklyPlanViews();
+  return {};
+}
+
+/**
+ * Remember a prep event the viewer just made from the Meals step (mission 98):
+ * the event itself is made by `createCalendarEvent` (so it syncs like any other);
+ * this records that it belongs to this topic and week, so the step can list it.
+ * Skips the refresh for the same reason note saves do.
+ */
+export async function recordWeeklyPlanPrep(raw: { topicId: string; week: string; eventId: string; mealKeys: string[] }): Promise<ActionResult> {
+  const allowed = await guard();
+  if ("error" in allowed) return { error: allowed.error };
+
+  const week = parseSessionWeek(field(raw, "week"), householdToday(new Date())!);
+  if (!week) return { error: WEEK_REFUSED };
+  const topicId = field(raw, "topicId");
+  const eventId = field(raw, "eventId");
+  if (typeof topicId !== "string" || typeof eventId !== "string") return { error: TOPIC_INVALID };
+
+  const topic = await loadWeeklyPlanTopicAccess(topicId);
+  if (!topic) return { error: TOPIC_GONE };
+  const userId = allowed.user.userId;
+  if (!canRecordPrep(topic, userId)) return { error: PREP_NOT_ALLOWED };
+
+  const event = await db.calendarEvent.findUnique({ where: { id: eventId }, select: { createdById: true } });
+  if (!event || event.createdById !== userId) return { error: PREP_EVENT_INVALID };
+
+  const mealKeys = parseMealKeys(field(raw, "mealKeys"), week);
+  if (!mealKeys) return { error: PREP_MEALS_INVALID };
+
+  const result = await recordWeeklyPlanAdd({ topicId, weekStart: weekStartInstant(week), userId, kind: "event", refId: eventId, mealKeys });
+  if ("error" in result) return { error: result.error };
+  return {};
+}

@@ -46,7 +46,7 @@ export const goalOperations: Operation[] = [
     summary:
       "The This week view: every goal she can see (the app's Everyone chip) that has something for the week, or with personId that person's goals plus Together's. " +
       "Each goal lists its rows in the app's order: habits (with this week's count), steps ticked this week, the next step, reminders. " +
-      "summary is the week's habit count; habitsLeft the habits still to do; nextSteps each goal's first step not done. On Sundays (Denver) recap is last week's summary, " +
+      "summary is the week's habit count; habitsLeft the habits still to do; nextSteps each goal's first step not done. On Mondays (Denver) recap is last week's summary, " +
       "the household owner's Mine view for the owner, Everyone's without personId, null for anyone else. Habit rows are checked with POST /habits/{habitId}/check. " + WHO,
     query: goalWeekQuery,
     response:

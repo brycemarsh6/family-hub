@@ -2,7 +2,7 @@ import "server-only";
 
 import { db } from "@/lib/db";
 import { AVATAR_COLORS } from "@/lib/constants";
-import { addCalendarDays, utcMidnightInstant, startOfMonth, startOfWeek, type CalendarDate } from "./householdDate";
+import { addCalendarDays, utcMidnightInstant, startOfMonth, startOfTrackingWeek, type CalendarDate } from "./householdDate";
 import { carrySince, habitStartDay } from "./habits/carryOver";
 import { canEditHabit, othersPrivateHidden } from "./habits/access";
 import { choreCacheFromRow, overrideWindowStart } from "./choreChart";
@@ -170,7 +170,7 @@ export async function loadFamilyPage(viewer: HabitActor, today: CalendarDate): P
     habitIds.length === 0
       ? []
       : db.habitTimeEntry.findMany({
-          where: { habitId: { in: habitIds }, habit: { track: "hours" }, day: { gte: utcMidnightInstant(addCalendarDays(startOfWeek(today), -7)), lte: utcMidnightInstant(today) } },
+          where: { habitId: { in: habitIds }, habit: { track: "hours" }, day: { gte: utcMidnightInstant(addCalendarDays(startOfTrackingWeek(today), -7)), lte: utcMidnightInstant(today) } },
           select: { habitId: true, userId: true, day: true, minutes: true },
         }),
   ]);
@@ -264,7 +264,7 @@ export async function loadHabitReport(viewer: HabitActor, params: ReportParams, 
             select: { habitId: true, userId: true, day: true, status: true },
           }),
           db.choreWeekOverride.findMany({
-            where: { habitId: { in: ids }, weekStart: { gte: utcMidnightInstant(startOfWeek(scope.from)), lte: utcMidnightInstant(scope.to) } },
+            where: { habitId: { in: ids }, weekStart: { gte: utcMidnightInstant(startOfTrackingWeek(scope.from)), lte: utcMidnightInstant(scope.to) } },
             select: { habitId: true, weekStart: true, fromWeekday: true, action: true, toWeekday: true },
           }),
           db.vacationPeriod.findMany({ where: { userId: scope.personId, startDay: { lte: utcMidnightInstant(scope.to) }, endDay: { gte: utcMidnightInstant(scope.from) } }, select: { userId: true, startDay: true, endDay: true } }),

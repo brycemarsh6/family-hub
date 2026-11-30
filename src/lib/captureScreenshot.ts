@@ -4,6 +4,7 @@
 
 import "client-only";
 import { toCanvas } from "html-to-image";
+import { stickyOverrideStyle } from "./stickyCaptureOffset";
 
 /** The longest side of the picture we keep, in pixels. */
 const LONGEST_SIDE_PX = 1000;
@@ -91,6 +92,46 @@ function pageBackground(): string {
   return getComputedStyle(document.body).backgroundColor;
 }
 
+// A sticky bar is drawn where it sits in the page flow, because the copy of
+// <main> the library draws never scrolls. So while the library copies the
+// styles, each sticky bar is set to `relative` at its on-screen spot (see
+// stickyCaptureOffset.ts). The change is live for only the few microtasks the
+// copy takes: it is undone when the library reaches the sentinel node added at
+// the very end of <main> (copying is in document order, so by then every bar's
+// style has been read), and again in `finally` if the copy never gets there.
+function pinStickyBars(main: Element): { sentinel: Element; restore: () => void } {
+  const saved: { element: HTMLElement; cssText: string }[] = [];
+  const bars = Array.from(main.querySelectorAll("*")).filter(
+    (el): el is HTMLElement => el instanceof HTMLElement && getComputedStyle(el).position === "sticky",
+  );
+  const measured = bars.map((el) => {
+    const live = el.getBoundingClientRect();
+    const cssText = el.style.cssText;
+    el.style.setProperty("top", "auto");
+    el.style.setProperty("bottom", "auto");
+    el.style.setProperty("left", "auto");
+    el.style.setProperty("right", "auto");
+    const inflow = el.getBoundingClientRect();
+    el.style.cssText = cssText;
+    return { el, cssText, style: stickyOverrideStyle(live, inflow) };
+  });
+  for (const { el, cssText, style } of measured) {
+    saved.push({ element: el, cssText });
+    for (const [name, value] of Object.entries(style)) el.style.setProperty(name, value);
+  }
+  const sentinel = document.createElement("span");
+  sentinel.hidden = true;
+  main.appendChild(sentinel);
+  let done = false;
+  const restore = () => {
+    if (done) return;
+    done = true;
+    for (const { element, cssText } of saved) element.style.cssText = cssText;
+    sentinel.remove();
+  };
+  return { sentinel, restore };
+}
+
 async function draw(): Promise<string | null> {
   const main = document.querySelector("main");
   if (!main) return null;
@@ -106,26 +147,39 @@ async function draw(): Promise<string | null> {
 
   const scale = Math.min(1, LONGEST_SIDE_PX / Math.max(width, height));
   const background = pageBackground();
-  const canvas = await toCanvas(main as HTMLElement, {
-    pixelRatio: scale,
-    cacheBust: true,
-    backgroundColor: background,
-    // The picture is the visible rectangle; <main> keeps its full size and is
-    // shifted so that rectangle sits at the top left (the svg clips the rest).
-    width,
-    height,
-    style: {
-      width: `${box.width}px`,
-      height: `${box.height}px`,
-      // <main> is centred with auto margins, which the library would copy onto the picture.
-      margin: "0",
-      transformOrigin: "0 0",
-      transform: `translate(${-left}px, ${-top}px)`,
-    },
-    // Contents of anything wholly outside the window are skipped; the empty
-    // shells stay at full size so the layout above the window does not move.
-    filter: (node) => isKept(node, main),
-  });
+  const sticky = pinStickyBars(main);
+  let canvas: HTMLCanvasElement;
+  try {
+    canvas = await toCanvas(main as HTMLElement, {
+      pixelRatio: scale,
+      cacheBust: true,
+      backgroundColor: background,
+      // The picture is the visible rectangle; <main> keeps its full size and is
+      // shifted so that rectangle sits at the top left (the svg clips the rest).
+      width,
+      height,
+      style: {
+        width: `${box.width}px`,
+        height: `${box.height}px`,
+        // <main> is centred with auto margins, which the library would copy onto the picture.
+        margin: "0",
+        transformOrigin: "0 0",
+        transform: `translate(${-left}px, ${-top}px)`,
+      },
+      // Contents of anything wholly outside the window are skipped; the empty
+      // shells stay at full size so the layout above the window does not move.
+      // Reaching the sentinel means every style has been read: undo the sticky change.
+      filter: (node) => {
+        if (node === sticky.sentinel) {
+          sticky.restore();
+          return false;
+        }
+        return isKept(node, main);
+      },
+    });
+  } finally {
+    sticky.restore();
+  }
 
   const out = document.createElement("canvas");
   out.width = Math.max(1, Math.round(width * scale));

@@ -1,11 +1,11 @@
 import { HabitDayCell } from "./HabitDayCell";
 import { ReportItemHead } from "./ReportItemHead";
 import type { HabitReport, ReportWeekRow } from "@/lib/habitsReport";
-
-const WEEKDAY_LETTERS = ["S", "M", "T", "W", "T", "F", "S"];
+import { TRACKING_WEEKDAYS } from "@/lib/householdDate";
+import { WEEKDAY_LETTERS } from "@/lib/mealPlanDates";
 
 /**
- * The Week view (decision 166): one S M T W T F S header row (one per column
+ * The Week view (decision 166): one M T W T F S S header row (one per column
  * when the cards sit two across, from a 50rem container), then a card per
  * item under Habits and Chores. The seven cells are read-only spans, so a
  * parent reading a kid's week cannot tick for them by accident; back-filling
@@ -18,9 +18,9 @@ export function ReportWeek({ sections, today }: { sections: HabitReport["section
       <div className="grid grid-cols-1 gap-2 @min-[50rem]:grid-cols-2">
         {[false, true].map((second) => (
           <div key={String(second)} aria-hidden="true" className={`grid-cols-7 gap-0.5 px-[7px] ${second ? "hidden @min-[50rem]:grid" : "grid"}`}>
-            {WEEKDAY_LETTERS.map((letter, index) => (
+            {TRACKING_WEEKDAYS.map((weekday, index) => (
               <span key={index} className="text-center text-xs font-semibold text-muted">
-                {letter}
+                {WEEKDAY_LETTERS[weekday]}
               </span>
             ))}
           </div>

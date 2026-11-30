@@ -92,7 +92,7 @@ export function toHabit(row: HabitRow, ctx: StreakContext) {
 
 export type EntryRow = { id: string; userId: string; day: Date; minutes: number };
 
-/** One person's week on an hours habit (this week's entries, Sunday to Saturday), or null for a checks habit. */
+/** One person's week on an hours habit (this week's entries, Monday to Sunday), or null for a checks habit. */
 export function toHoursWeeks(row: HabitRow, entries: readonly EntryRow[], madeByAssistant: ReadonlySet<string>, ctx: StreakContext) {
   const spec = hoursFromRow(row);
   if (!spec) return null;

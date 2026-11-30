@@ -2,20 +2,15 @@
 
 import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
-import { BookOpen, ChevronLeft, Search, Sparkles } from "lucide-react";
+import { BookOpen, ChevronLeft, Sparkles } from "lucide-react";
 import type { MealSlot } from "@/lib/constants";
-import { searchRecipes } from "@/lib/match";
-import type { RecipeListItem } from "./RecipeList";
+import { MEAL_PRESETS } from "@/lib/mealPresets";
+import { openCookbookTitle, type RecipePickerData } from "@/lib/recipePicker";
+import { RecipePicker } from "./RecipePicker";
 import { suggestMealsForSlot } from "@/app/actions/mealPlans";
 import type { MealSuggestion } from "@/lib/mealSuggest";
 import { AiAllowanceNotice } from "./AiAllowanceNotice";
 import type { AiBlocked } from "@/lib/aiBlocked";
-
-// Real-life frequent answers, one tap each — the whole point of these is
-// that a preset tap *is* the save, no second confirmation needed. Free text
-// still needs a deliberate Save tap, since "review before it lands" applies
-// to anything not explicitly chosen from a fixed list.
-const PRESETS = ["Leftovers", "Takeout", "Eating out"] as const;
 
 /**
  * Fill (or clear) one meal slot. Three ways in, per the Meal Plan plan:
@@ -29,7 +24,7 @@ export function SlotEditSheet({
   slot,
   currentTitle,
   currentRecipeId,
-  recipes,
+  picker,
   onClose,
   onSave,
   onClear,
@@ -38,14 +33,14 @@ export function SlotEditSheet({
   slot: MealSlot;
   currentTitle: string;
   currentRecipeId: string | null;
-  recipes: RecipeListItem[];
+  picker: RecipePickerData;
   onClose: () => void;
   onSave: (title: string, recipeId?: string | null) => void;
   onClear: () => void;
 }) {
   const [customTitle, setCustomTitle] = useState(currentTitle);
   const [view, setView] = useState<"main" | "pickRecipe" | "askAi">("main");
-  const [recipeQuery, setRecipeQuery] = useState("");
+  const [openCookbookId, setOpenCookbookId] = useState<string | null>(null);
 
   const [suggestions, setSuggestions] = useState<MealSuggestion[]>([]);
   const [suggestError, setSuggestError] = useState<string | null>(null);
@@ -56,12 +51,13 @@ export function SlotEditSheet({
     function handleKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") {
         if (view === "main") onClose();
+        else if (view === "pickRecipe" && openCookbookId !== null) setOpenCookbookId(null);
         else setView("main");
       }
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose, view]);
+  }, [onClose, view, openCookbookId]);
 
   function askAi() {
     setView("askAi");
@@ -85,9 +81,12 @@ export function SlotEditSheet({
     onSave(trimmed, null);
   }
 
-  const rankedRecipes = recipeQuery.trim()
-    ? searchRecipes(recipeQuery, recipes)
-    : [...recipes].sort((a, b) => a.title.localeCompare(b.title));
+  // Back from an open cookbook goes to the cookbook list; from there, to the main view.
+  const cookbookTitle = view === "pickRecipe" ? openCookbookTitle(openCookbookId, picker.cookbooks) : null;
+  function goBack() {
+    if (view === "pickRecipe" && openCookbookId !== null) setOpenCookbookId(null);
+    else setView("main");
+  }
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center md:items-center">
@@ -102,7 +101,7 @@ export function SlotEditSheet({
         role="dialog"
         aria-modal="true"
         aria-label={`${slot}, ${dayLabel}`}
-        className="relative flex max-h-[85vh] w-full flex-col overflow-y-auto rounded-t-2xl bg-surface p-4 shadow-lg md:max-w-md md:rounded-2xl"
+        className={`relative flex max-h-[85vh] w-full flex-col overflow-y-auto rounded-t-2xl bg-surface p-4 shadow-lg ${view === "pickRecipe" ? "md:max-w-2xl" : "md:max-w-md"} md:rounded-2xl`}
         style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}
       >
         <div className="mb-2 flex items-center justify-between">
@@ -110,11 +109,11 @@ export function SlotEditSheet({
             {view !== "main" ? (
               <button
                 type="button"
-                onClick={() => setView("main")}
+                onClick={goBack}
                 className="flex min-h-11 items-center gap-1 -ml-1 text-lg font-semibold"
               >
                 <ChevronLeft aria-hidden="true" size={20} />
-                {view === "pickRecipe" ? "Pick a recipe" : "What can I make?"}
+                {view === "pickRecipe" ? (cookbookTitle ?? "Pick a recipe") : "What can I make?"}
               </button>
             ) : (
               <>
@@ -134,45 +133,13 @@ export function SlotEditSheet({
         </div>
 
         {view === "pickRecipe" ? (
-          <div className="flex flex-col gap-3">
-            <label className="relative block">
-              <Search
-                aria-hidden="true"
-                size={18}
-                className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
-              />
-              <input
-                type="text"
-                value={recipeQuery}
-                onChange={(event) => setRecipeQuery(event.target.value)}
-                placeholder="Search your recipes…"
-                autoComplete="off"
-                className="min-h-12 w-full rounded-xl bg-surface-2 pl-10 pr-4 text-base outline-none placeholder:text-muted"
-              />
-            </label>
-
-            <div className="flex flex-col gap-1">
-              {rankedRecipes.length === 0 ? (
-                <p className="px-1 py-6 text-center text-sm text-muted">
-                  {recipes.length === 0
-                    ? "No recipes saved yet."
-                    : "No recipes match that search."}
-                </p>
-              ) : (
-                rankedRecipes.map((recipe) => (
-                  <button
-                    key={recipe.id}
-                    type="button"
-                    onClick={() => onSave(recipe.title, recipe.id)}
-                    className="flex min-h-12 items-center gap-2 rounded-xl px-3 text-left text-sm font-medium text-fg transition-colors active:bg-surface-2"
-                  >
-                    <BookOpen aria-hidden="true" size={16} className="shrink-0 text-accent" />
-                    <span className="truncate">{recipe.title}</span>
-                  </button>
-                ))
-              )}
-            </div>
-          </div>
+          <RecipePicker
+            picker={picker}
+            slot={slot}
+            openCookbookId={openCookbookId}
+            onOpenCookbook={setOpenCookbookId}
+            onPick={onSave}
+          />
         ) : view === "askAi" ? (
           <div className="flex flex-col gap-3">
             <p className="text-sm text-muted">
@@ -249,7 +216,7 @@ export function SlotEditSheet({
               <div>
                 <span className="mb-2 block text-sm text-muted">Quick pick</span>
                 <div className="grid grid-cols-3 gap-2">
-                  {PRESETS.map((preset) => (
+                  {MEAL_PRESETS.map((preset) => (
                     <button
                       key={preset}
                       type="button"

@@ -1,4 +1,4 @@
-import { addCalendarDays, startOfWeek, type CalendarDate } from "../householdDate";
+import { addCalendarDays, startOfTrackingWeek, type CalendarDate } from "../householdDate";
 import { compareDays, dayInVacation, isOpenKind, isSameDay } from "./schedule";
 import type { StreakCache, StreakResult } from "./streaks";
 import type { HabitLogDay, ScheduleSpec, Vacation, WeekOverride } from "./types";
@@ -100,7 +100,7 @@ export function choreStreakAfter(
 }
 
 /**
- * Decision 122: last week (Sunday to Saturday, the week before the one holding
+ * Decision 122: last week (Monday to Sunday, the week before the one holding
  * `today`) had at least one chore done and no broken day. Excused days do not
  * count against it; a week of only skips or vacation is not "every chore".
  */
@@ -110,7 +110,7 @@ export function finishedAllChoresLastWeek(
   today: CalendarDate,
 ): boolean {
   const mine = dated(chores);
-  const start = addCalendarDays(startOfWeek(today), -7);
+  const start = addCalendarDays(startOfTrackingWeek(today), -7);
   const verdicts = Array.from({ length: 7 }, (_, i) => dayVerdict(mine, vacations, addCalendarDays(start, i), today));
   return verdicts.includes("done") && !verdicts.includes("broken");
 }

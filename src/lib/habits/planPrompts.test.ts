@@ -19,17 +19,17 @@ test("weekly: Friday only", () => {
   }
 });
 
-test("weekly: nothing when done, or when a planned day is still ahead in the week (Friday, Saturday)", () => {
+test("weekly: nothing when done, or when a planned day is still ahead in the week (Friday, Saturday, Sunday)", () => {
   const friday = d(2026, 11, 6);
   assert.equal(isPromptDay(weekly, friday, [], true), false);
-  for (const planned of [d(2026, 11, 6), d(2026, 11, 7)]) {
+  for (const planned of [d(2026, 11, 6), d(2026, 11, 7), d(2026, 11, 8)]) {
     assert.equal(isPromptDay(weekly, friday, [planned], false), false);
   }
 });
 
 test("a weekly item planned next week no longer silences this week's Friday prompt (decision 143)", () => {
   const friday = d(2026, 11, 6);
-  for (const planned of [d(2026, 11, 8), d(2026, 11, 10), d(2026, 11, 20)]) {
+  for (const planned of [d(2026, 11, 9), d(2026, 11, 10), d(2026, 11, 20)]) {
     assert.equal(isPromptDay(weekly, friday, [planned], false), true, `${planned.month}/${planned.day}`);
   }
 });
@@ -61,7 +61,7 @@ test("monthly: day 15 to the end gets Sundays and Thursdays", () => {
 });
 
 test("biweekly with no days prompts on Friday of a due week only; scheduled kinds never prompt", () => {
-  const noDays: ScheduleSpec = { schedule: "biweekly", days: [], anchorWeek: d(2026, 11, 1) };
+  const noDays: ScheduleSpec = { schedule: "biweekly", days: [], anchorWeek: d(2026, 11, 2) };
   assert.equal(isPromptDay(noDays, d(2026, 11, 6), [], false), true);
   assert.equal(isPromptDay(noDays, d(2026, 11, 13), [], false), false);
   assert.equal(isPromptDay({ schedule: "daily" }, d(2026, 11, 6), [], false), false);
@@ -70,11 +70,11 @@ test("biweekly with no days prompts on Friday of a due week only; scheduled kind
 
 const labels = (chips: { day: CalendarDate; isToday: boolean }[]) => chips.map((c) => (c.isToday ? "Today" : `${c.day.month}/${c.day.day}`));
 
-test("chips: weekly Friday offers Today and Saturday, no Other day", () => {
+test("chips: weekly Friday offers Today, Saturday and Sunday (the week ends on Sunday), no Other day", () => {
   const { chips, showOther, lastDay } = promptChips(weekly, d(2026, 11, 6));
-  assert.deepEqual(labels(chips), ["Today", "11/7"]);
+  assert.deepEqual(labels(chips), ["Today", "11/7", "11/8"]);
   assert.equal(showOther, false);
-  assert.deepEqual(lastDay, d(2026, 11, 7));
+  assert.deepEqual(lastDay, d(2026, 11, 8));
 });
 
 test("chips: monthly Thursday day 19 offers three days and Other day up to Nov 30", () => {
@@ -106,12 +106,13 @@ test("isPlannableDay: today or later, inside the period, open kinds in a due wee
   assert.equal(isPlannableDay(weekly, friday, d(2026, 11, 6)), true);
   assert.equal(isPlannableDay(weekly, friday, d(2026, 11, 7)), true);
   assert.equal(isPlannableDay(weekly, friday, d(2026, 11, 5)), false);
-  assert.equal(isPlannableDay(weekly, friday, d(2026, 11, 8)), false);
+  assert.equal(isPlannableDay(weekly, friday, d(2026, 11, 8)), true); // the Sunday ends this week
+  assert.equal(isPlannableDay(weekly, friday, d(2026, 11, 9)), false);
   assert.equal(isPlannableDay(monthly, friday, d(2026, 11, 30)), true);
   assert.equal(isPlannableDay(monthly, friday, d(2026, 12, 1)), false);
   assert.equal(isPlannableDay({ schedule: "daily" }, friday, friday), false);
   assert.equal(isPlannableDay({ schedule: "weekdays", days: [5] }, friday, friday), false);
-  const offWeek: ScheduleSpec = { schedule: "biweekly", days: [], anchorWeek: d(2026, 11, 1) };
+  const offWeek: ScheduleSpec = { schedule: "biweekly", days: [], anchorWeek: d(2026, 11, 2) };
   assert.equal(isPlannableDay(offWeek, d(2026, 11, 13), d(2026, 11, 14)), false);
   assert.equal(isPlannableDay(offWeek, friday, d(2026, 11, 7)), true);
 });
@@ -139,6 +140,7 @@ test("plannedLaterLabel: the nearest later day wins; today, past days and other 
   assert.deepEqual(laterPlannedDay(weekly, d(2026, 11, 5), [d(2026, 11, 7), d(2026, 11, 6)]), d(2026, 11, 6));
   assert.equal(plannedLaterLabel(weekly, d(2026, 11, 5), [d(2026, 11, 7), d(2026, 11, 6)], NAMES), "Planned for Fri");
   assert.equal(plannedLaterLabel(weekly, d(2026, 11, 5), [d(2026, 11, 5), d(2026, 11, 3)], NAMES), null);
-  assert.equal(plannedLaterLabel(weekly, d(2026, 11, 5), [d(2026, 11, 8)], NAMES), null); // next week
+  assert.equal(plannedLaterLabel(weekly, d(2026, 11, 5), [d(2026, 11, 8)], NAMES), "Planned for Sun"); // the Sunday ends this week
+  assert.equal(plannedLaterLabel(weekly, d(2026, 11, 5), [d(2026, 11, 9)], NAMES), null); // next week
   assert.equal(plannedLaterLabel(weekly, d(2026, 11, 5), [], NAMES), null);
 });
