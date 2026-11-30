@@ -13,7 +13,8 @@ type Choice = { id: string; title: string; area: LifeArea | null; detail: string
  * The "Add a goal" / "Add a plan" sheet (mission 97): the viewer's own choices,
  * the topic's area first, then "Other areas". A tap links or unlinks at once and
  * the tick follows; Done (or a tap outside) closes. It only calls `onToggle`;
- * the session's links hook does the saving.
+ * the session's links hook does the saving. "+ New goal" / "+ New plan" stays
+ * pinned at the bottom of the scroll (mission 100).
  */
 export function WeeklyPlanLinkPicker({
   kind,
@@ -21,6 +22,7 @@ export function WeeklyPlanLinkPicker({
   choices,
   linkedIds,
   onToggle,
+  onNew,
   onClose,
 }: {
   kind: "goal" | "plan";
@@ -29,6 +31,8 @@ export function WeeklyPlanLinkPicker({
   /** The goal or habit ids already linked on this topic. */
   linkedIds: ReadonlySet<string>;
   onToggle: (target: LinkTarget, draft: LinkDraft) => void;
+  /** "+ New goal" / "+ New plan": the step swaps this sheet for the form (never two overlays). */
+  onNew: () => void;
   onClose: () => void;
 }) {
   useEffect(() => {
@@ -71,8 +75,7 @@ export function WeeklyPlanLinkPicker({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative flex max-h-[85vh] w-full flex-col overflow-y-auto rounded-t-2xl bg-surface p-4 shadow-lg md:max-w-md md:rounded-2xl"
-        style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}
+        className="relative flex max-h-[85vh] w-full flex-col overflow-y-auto rounded-t-2xl bg-surface px-4 pt-4 shadow-lg md:max-w-md md:rounded-2xl"
       >
         <div className="mb-2 flex items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">{title}</h2>
@@ -99,6 +102,16 @@ export function WeeklyPlanLinkPicker({
             )}
           </div>
         )}
+
+        <div className="sticky bottom-0 -mx-4 mt-2 border-t border-line bg-surface px-4 pt-3" style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}>
+          <button
+            type="button"
+            onClick={onNew}
+            className="flex min-h-12 w-full items-center justify-center rounded-xl border-2 border-dashed border-line-strong text-base font-semibold text-accent transition-colors active:bg-surface-2"
+          >
+            {kind === "goal" ? WORDS.newGoal : WORDS.newPlan}
+          </button>
+        </div>
       </div>
     </div>
   );

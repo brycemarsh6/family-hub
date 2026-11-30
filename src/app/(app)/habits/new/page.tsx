@@ -2,11 +2,8 @@ import { redirect } from "next/navigation";
 import { BackLink } from "@/components/BackLink";
 import { HabitForm } from "@/components/HabitForm";
 import { requireVerifiedUser } from "@/lib/dal";
-import { canSetStars } from "@/lib/rewards/access";
-import { householdToday } from "@/lib/assistant/today";
-import { loadHabitRoster } from "@/lib/habitsRead";
+import { buildHabitFormData } from "@/lib/habitFormData";
 import { manageHref, personParam, resolveManagePerson } from "@/lib/habitsManage";
-import { addCalendarDays, formatCalendarDate, startOfWeek } from "@/lib/householdDate";
 
 // Reads the session, so it can never be cached.
 export const dynamic = "force-dynamic";
@@ -16,9 +13,9 @@ export default async function NewHabitPage({ searchParams }: { searchParams: Pro
   // A shared device (the wall tablet) can tick things off but never edit.
   if (user.isDevice) redirect("/habits");
   const { person } = await searchParams;
-  const thisSunday = startOfWeek(householdToday(new Date())!);
-  // Everyone the picker can offer: active people, not the shared tablet login.
-  const people = await loadHabitRoster();
+  // Everyone the picker can offer (active people, not the shared tablet login), the viewer and the Sundays.
+  const form = (await buildHabitFormData({ userId: user.userId, role: user.role }))!;
+  const { people } = form;
   // Started from someone's Manage list: that person is picked, and saving returns there (mission 89).
   const subjectId = resolveManagePerson({ userId: user.userId, role: user.role }, person, people);
   const returnHref = manageHref(personParam(subjectId, user.userId));
@@ -29,12 +26,12 @@ export default async function NewHabitPage({ searchParams }: { searchParams: Pro
       <h1 className="mb-4 text-2xl font-bold tracking-tight md:text-3xl">New habit or chore</h1>
       <HabitForm
         people={people}
-        viewerId={user.userId}
-        canSetStars={canSetStars(user.role)}
+        viewerId={form.viewerId}
+        canSetStars={form.canSetStars}
         returnHref={returnHref}
         forPersonId={subjectId}
-        thisSunday={formatCalendarDate(thisSunday)}
-        nextSunday={formatCalendarDate(addCalendarDays(thisSunday, 7))}
+        thisSunday={form.thisSunday}
+        nextSunday={form.nextSunday}
       />
     </div>
   );

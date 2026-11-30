@@ -9,7 +9,8 @@ import { WeeklyPlanSessionAreas } from "./WeeklyPlanSessionAreas";
 import { WeeklyPlanSessionFinish } from "./WeeklyPlanSessionFinish";
 import { WeeklyPlanStepLinks } from "./WeeklyPlanStepLinks";
 import { WeeklyPlanSessionStep, type WeeklyPlanMealsStepData, type WeeklyPlanNoteField } from "./WeeklyPlanSessionStep";
-import { finishWeeklyPlanWeek, linkWeeklyPlanItem, saveWeeklyPlanNote, saveWeeklyPlanStep, setWeeklyPlanRecommitAction, unlinkWeeklyPlanItem } from "@/app/actions/weeklyPlan";
+import { finishWeeklyPlanWeek, saveWeeklyPlanNote, saveWeeklyPlanStep, setWeeklyPlanRecommitAction } from "@/app/actions/weeklyPlan";
+import { linkWeeklyPlanItem, refreshWeeklyPlanLinks, unlinkWeeklyPlanItem } from "@/app/actions/weeklyPlanLinks";
 import type { LifeArea } from "@/lib/goalVocabulary";
 import type { WeeklyPlanStep } from "@/lib/weeklyPlanSessionRead";
 import type { Pickables, WeeklyPlanTopicLinks } from "@/lib/weeklyPlanLinkRead";
@@ -82,7 +83,7 @@ export function WeeklyPlanSession({
   const [tickError, setTickError] = useState<string | null>(null);
   const [finishing, setFinishing] = useState(false);
   // Links live here (not in the step) so moving between steps keeps them; the hook shows a change at once and the server's answer replaces that topic's links.
-  const linkState = useWeeklyPlanLinks(initialLinks, weekKey, { link: linkWeeklyPlanItem, unlink: unlinkWeeklyPlanItem });
+  const linkState = useWeeklyPlanLinks(initialLinks, weekKey, { link: linkWeeklyPlanItem, unlink: unlinkWeeklyPlanItem, refresh: refreshWeeklyPlanLinks });
 
   // The latest text, the last text the server confirmed, and each box's save queue (saves of one box run in order).
   const textsRef = useRef<Texts>(texts);
@@ -278,11 +279,15 @@ export function WeeklyPlanSession({
               }
               links={
                 <WeeklyPlanStepLinks
+                  together={step.sharing === "together"}
+                  togetherWith={step.sharing === "together" ? step.others.map((other) => other.id) : []}
                   area={step.area}
                   links={linkState.links[step.topicId]}
                   pickables={step.sharing === "together" ? pickables.together : pickables.each}
                   onToggle={(target, draft) => linkState.toggle(step.topicId, target, draft)}
                   onRemove={(target) => linkState.unlink(step.topicId, target)}
+                  onMade={(target) => linkState.made(step.topicId, target)}
+                  onReload={() => linkState.reload(step.topicId)}
                 />
               }
             />

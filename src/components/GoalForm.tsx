@@ -3,11 +3,11 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { IdeaChips } from "./IdeaChips";
+import { Field, GoalFormNumber, INPUT_CLASSES } from "./GoalFormNumber";
 import { ToggleSwitch } from "./ToggleSwitch";
 import {
   GOAL_TITLE_MAX,
   GOAL_WHY_MAX,
-  MEASURE_UNIT_MAX,
   earlierDate,
   isPrivateGoal,
 } from "@/lib/goals";
@@ -20,26 +20,12 @@ import {
   ONGOING_LABEL,
   lifeAreaInfo,
   type GoalOwnership,
-  type GoalVisibility,
   type LifeArea,
 } from "@/lib/goalVocabulary";
 import { formatCalendarDate, parseDateParam, type CalendarDate } from "@/lib/householdDate";
 import { createGoal, updateGoal } from "@/app/actions/goals";
+import type { GoalFormValues } from "@/lib/goalFormValues";
 import { FORM_COLUMN_CLASSES, FORM_EYEBROW_CLASSES, FORM_GRID_CLASSES, FORM_SAVE_WIDE_CLASSES } from "@/lib/gridClasses";
-
-/** The form's fields as the inputs hold them: text, not numbers, until submit. */
-export type GoalFormValues = {
-  title: string;
-  area: LifeArea | null;
-  ownership: GoalOwnership;
-  visibility: GoalVisibility;
-  why: string;
-  /** "YYYY-MM-DD", or "" when none is picked. */
-  targetDate: string;
-  /** True when the goal has no end date; the date is then ignored. */
-  ongoing: boolean;
-  measure: { unit: string; start: string; target: string } | null;
-};
 
 const EMPTY_VALUES: GoalFormValues = {
   title: "",
@@ -55,7 +41,6 @@ const EMPTY_VALUES: GoalFormValues = {
 const CHIP_CLASSES = "flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-medium transition-colors";
 const CHIP_ON = "border-accent bg-accent text-accent-fg";
 const CHIP_OFF = "border-line bg-surface text-muted";
-const INPUT_CLASSES = "min-h-12 w-full rounded-xl bg-surface-2 px-4 text-base text-fg outline-none placeholder:text-muted";
 
 /**
  * One form for both New and Edit goal. Sends the server a plain object (with
@@ -71,8 +56,26 @@ const INPUT_CLASSES = "min-h-12 w-full rounded-xl bg-surface-2 px-4 text-base te
  */
 export function GoalForm(
   props:
-    | { mode: "create"; today: CalendarDate }
-    | { mode: "edit"; goalId: string; initial: GoalFormValues; today: CalendarDate },
+    | {
+        mode: "create";
+        today: CalendarDate;
+        /** Called with the new goal's id instead of going to its page (a sheet that uses the form). */
+        onSaved?: (goalId: string) => void;
+        /** Where the life area starts; none picked when left out. */
+        defaultArea?: LifeArea;
+        /** Which "For" chip starts picked; Mine when left out. */
+        defaultOwnership?: GoalOwnership;
+        /** Hides "Keep private" and keeps the goal shared (a Together topic cannot hold a private goal). */
+        privateHidden?: boolean;
+      }
+    | {
+        mode: "edit";
+        goalId: string;
+        initial: GoalFormValues;
+        today: CalendarDate;
+        /** Called instead of going back to the goal's page. */
+        onSaved?: (goalId: string) => void;
+      },
 ) {
   const router = useRouter();
   const { today } = props;
@@ -80,8 +83,14 @@ export function GoalForm(
   const [values, setValues] = useState<GoalFormValues>(
     props.mode === "edit"
       ? props.initial
-      : { ...EMPTY_VALUES, targetDate: formatCalendarDate(targetDateChips(props.today)[0].date) },
+      : {
+          ...EMPTY_VALUES,
+          area: props.defaultArea ?? null,
+          ownership: props.defaultOwnership ?? "mine",
+          targetDate: formatCalendarDate(targetDateChips(props.today)[0].date),
+        },
   );
+  const privateHidden = props.mode === "create" && props.privateHidden === true;
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -98,13 +107,6 @@ export function GoalForm(
     }));
   }
 
-  function setMeasureField(field: "unit" | "start" | "target", text: string) {
-    setValues((current) => ({
-      ...current,
-      measure: current.measure && { ...current.measure, [field]: text },
-    }));
-  }
-
   function handleSubmit(formEvent: React.FormEvent) {
     formEvent.preventDefault();
     const { measure } = values;
@@ -112,7 +114,7 @@ export function GoalForm(
       title: values.title,
       area: values.area,
       ownership: values.ownership,
-      visibility: values.visibility,
+      visibility: privateHidden ? "shared" : values.visibility,
       why: values.why,
       targetDate: values.ongoing ? "" : values.targetDate,
       ongoing: values.ongoing,
@@ -125,11 +127,13 @@ export function GoalForm(
       if (props.mode === "edit") {
         const result = await updateGoal(props.goalId, raw);
         if (result.error) return setError(result.error);
+        if (props.onSaved) return props.onSaved(props.goalId);
         router.replace("/plans/goals/" + props.goalId);
         return;
       }
       const result = await createGoal(raw);
       if (result.error || !result.id) return setError(result.error ?? "That goal didn't save. Try again.");
+      if (props.onSaved) return props.onSaved(result.id);
       router.push("/plans/goals/" + result.id);
     });
   }
@@ -201,7 +205,7 @@ export function GoalForm(
             )}
           </Field>
 
-          {values.ownership === "mine" && (!isEdit || props.initial.ownership === "mine") && (
+          {!privateHidden && values.ownership === "mine" && (!isEdit || props.initial.ownership === "mine") && (
             <div className="flex min-h-14 items-center justify-between gap-3 rounded-xl bg-surface-2 pl-4 pr-1">
               <div>
                 <p className="text-base font-medium text-fg">Keep private</p>
@@ -264,52 +268,7 @@ export function GoalForm(
             />
           </Field>
 
-          <div className="flex min-h-14 items-center justify-between gap-3 rounded-xl bg-surface-2 pl-4 pr-1">
-            <p className="text-base font-medium text-fg">Track a number</p>
-            <ToggleSwitch
-              checked={values.measure !== null}
-              onChange={(next) => set("measure", next ? { unit: "", start: "", target: "" } : null)}
-              label="Track a number"
-            />
-          </div>
-
-          {values.measure && (
-            <div className="flex flex-col gap-4">
-              <Field label="Unit">
-                <input
-                  type="text"
-                  value={values.measure.unit}
-                  onChange={(event) => setMeasureField("unit", event.target.value)}
-                  maxLength={MEASURE_UNIT_MAX}
-                  placeholder="lb, $, pages"
-                  autoComplete="off"
-                  className={INPUT_CLASSES}
-                />
-              </Field>
-              <div className="grid grid-cols-2 gap-3">
-                <Field label="Starting at">
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={values.measure.start}
-                    onChange={(event) => setMeasureField("start", event.target.value)}
-                    autoComplete="off"
-                    className={INPUT_CLASSES}
-                  />
-                </Field>
-                <Field label="Target">
-                  <input
-                    type="text"
-                    inputMode="decimal"
-                    value={values.measure.target}
-                    onChange={(event) => setMeasureField("target", event.target.value)}
-                    autoComplete="off"
-                    className={INPUT_CLASSES}
-                  />
-                </Field>
-              </div>
-            </div>
-          )}
+          <GoalFormNumber measure={values.measure} onChange={(measure) => set("measure", measure)} />
 
           {error && (
             <p role="alert" className="rounded-xl bg-warn-soft px-4 py-3 text-sm font-medium text-warn">
@@ -327,23 +286,5 @@ export function GoalForm(
         </div>
       </div>
     </form>
-  );
-}
-
-/** A labelled field. `group` is for chips and other buttons, where a wrapping <label> would forward taps to the first button. */
-function Field({ label, group = false, children }: { label: string; group?: boolean; children: React.ReactNode }) {
-  if (group) {
-    return (
-      <div role="group" aria-label={label} className="text-sm text-muted">
-        <span className="mb-2 block">{label}</span>
-        {children}
-      </div>
-    );
-  }
-  return (
-    <label className="block text-sm text-muted">
-      <span className="mb-1 block">{label}</span>
-      {children}
-    </label>
   );
 }

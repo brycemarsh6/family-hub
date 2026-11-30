@@ -1,11 +1,10 @@
 import { notFound, redirect } from "next/navigation";
 import { BackLink } from "@/components/BackLink";
-import { GoalForm, type GoalFormValues } from "@/components/GoalForm";
+import { GoalForm } from "@/components/GoalForm";
 import { requireVerifiedUser } from "@/lib/dal";
 import { householdToday } from "@/lib/assistant/today";
-import { goalOwnership, isOngoingGoal } from "@/lib/goals";
+import { goalFormValuesOf } from "@/lib/goalFormValues";
 import { loadGoal } from "@/lib/goalsRead";
-import { calendarDateFromUtcMidnight, formatCalendarDate } from "@/lib/householdDate";
 
 export const dynamic = "force-dynamic";
 
@@ -20,20 +19,7 @@ export default async function EditGoalPage({ params }: { params: Promise<{ id: s
   if (!goal) notFound();
   if (!goal.canEdit) redirect("/plans/goals/" + id);
 
-  const { measureUnit: unit, startValue: start, targetValue: target } = goal;
-  const initial: GoalFormValues = {
-    title: goal.title,
-    area: goal.area,
-    ownership: goalOwnership(goal),
-    visibility: goal.visibility,
-    why: goal.why ?? "",
-    targetDate: goal.targetDate ? formatCalendarDate(calendarDateFromUtcMidnight(goal.targetDate)) : "",
-    ongoing: isOngoingGoal(goal),
-    measure:
-      unit !== null && start !== null && target !== null
-        ? { unit, start: String(start), target: String(target) }
-        : null,
-  };
+  const initial = goalFormValuesOf(goal);
   const label =
     goal.title.length > TITLE_LINK_MAX ? goal.title.slice(0, TITLE_LINK_MAX) + "…" : goal.title;
 
