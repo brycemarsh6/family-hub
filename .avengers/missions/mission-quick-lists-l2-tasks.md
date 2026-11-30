@@ -1,7 +1,7 @@
 # Mission: Quick Lists L2, tasks with optional days
 
 **Project:** family-hub (Marshee)
-**Status:** CONTRACTED
+**Status:** AT-THE-GATES: all gates PASS, delivering
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 **Branch:** `claude/quick-lists-l2-tasks-deb656` (from the planning branch, plan commit 6478612)
 **Plan:** `.avengers/plans/quick-lists-v1.md`, PR L2. The plan's "Decisions Bryce
@@ -484,6 +484,8 @@ that one constant (and its test) to "Hard deadline".
 |---|---|---|---|---|
 | 1 | Strange | BLOCKED (at 5e17c4a) | Small "Tasks only" calendar widget draws the task title itself (`CalendarWidgetTile.tsx:194`) without the Due mark (found in source; this login's dashboard has no calendar widget); fix F1 | Passed on screen at 375 light/dark and 1180x820: form (rows 60/92px, switch 56x44, inputs 48px, Lucide CalendarDays/Flag), sheet lines, Due mark on Month, all-day strip, Schedule, search, Anytime section, completed states; control tasks unchanged. NOTES: at 375 the Month pill shows only "☐ Due …" (title hidden; question sent to the planning chat: flag icon on Month only?); TaskCard's mark uses a margin not a space (taken into F1); sheet reads "Hard deadline Wednesday, Dec 2" (long weekday, the sheet's existing `formatDayLabel`); a no-day task saved from Calendar leaves no trace until L3 (expected; a "Saved to Anytime" message is an L3 idea); a both-days task shows only on its Do it on day (decision 9); nothing stops a deadline before the Do it on day (no rule in the plan); dark-mode date picker glyph faint (existing, iOS unaffected); pre-hydration paint shows an empty date with Add disabled (existing). Four "L2 test" tasks created through the form and deleted; search confirmed none left. |
 | 1 | Vision | BLOCKED (at 5e17c4a) | Schedule loses a task edited onto a deadline-only day more than 7 days away (CalendarTaskSheet places by `updated.dueDate` only; `onChanged` and Schedule's re-seat drop `deadline`); fix F1 | Month pill's spoken name is "Due {title}" not "Due: {title}" (reads the same); a POST leaving out `deadline` is refused, keep it so; search's Anytime is uncapped, revisit in L3; deadline-only tasks inherit the existing UTC-midnight bounds exactly (Denver, UTC, LA correct; the documented east-of-UTC gap unchanged); existing tasks unchanged on every surface; briefing cases all as contracted and nothing from a no-day task reaches Winnie; boundaries clean; gauntlet re-run green (2677) |
+| 2 | Vision | PASS (at 65d1d05) | none | Pass 1 probe re-run in Denver, UTC, LA: an edit onto deadline-only Dec 20 refreshes Dec 2 and Dec 20, a second edit reads Dec 20; probe tells old and new code apart. F1/F2 boundaries clean. F2: `taskDue` only for deadline-only tasks; readable text "Due: {title}" at both widths; events, habit days and "Do it on" tasks unchanged. NOTES: dev drift check exits 2 only for other branches' objects on the shared dev DB (QuickList, WinnieApiAnnouncement, main's WeeklyPlanTopic columns this branch had not synced); CI's fresh-database step is the authority; a done deadline-only pill on a phone shows an unstruck muted flag (text strike does not reach an SVG; the ✓ still says done); flag is a fixed 9px icon beside rem text (icon px exception); stale comment at `TaskDetailSheet.tsx` ~:80. |
+| 2 | Strange | PASS (at 65d1d05) | none | On screen: Month 375 light/dark shows ☐, a 9px outline Flag (currentColor, aria-hidden), then the title for a deadline-only task; a "Do it on" task and real events unchanged (0 flags on an events-only month); done pill muted with the struck title (the SVG flag is not struck; ✓ says done). Month 1180 light/dark shows the word "Due", no flag. Accessible names "Due: {title}". Small "Tasks only" widget reads "Due {title} / Thu" and links to the deadline's day (added to Bryce's dev dashboard through Customize, then removed with "Remove widget"; the seven widgets restored in the same order and sizes). TaskCard gap 4.03px vs the old 4px; copies as "Due title". NOTES (existing, not this mission): a just-added default calendar tile briefly reads "Nothing in the next 7 days"; Schedule shows the split week twice across a month boundary; the form's pre-hydration paint. Three "L2 test" tasks created and deleted; search returns none. |
 
 ## Handoff log
 
@@ -505,6 +507,9 @@ that one constant (and its test) to "Hard deadline".
 - 2026-11-30 — Pass 1: Vision BLOCKED (Schedule after a deadline edit),
   Strange BLOCKED (Small widget). F1 fixed both (e412ce0). Bryce chose the
   flag for the phone Month pill; F2 built it. Next: pass 2 of both gates.
+- 2026-11-30 — Pass 2 at 65d1d05: Vision PASS, Strange PASS. Next: sync
+  with main, CLAUDE.md line, phone test in status.md, PR, merge, production
+  check.
 
 ## Delivery
 
