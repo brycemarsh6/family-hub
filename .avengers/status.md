@@ -20,6 +20,11 @@ it is done. The pre-cleanup text is in
   "← Back to Weekly Planning": same step. Send feedback from a scrolled
   step: Back/Next sits at the bottom of the picture. Check the overview
   shows your notes and History says "Notes: …".
+- **Recipe stars are Rewards gold (mission recipe-stars-polish)**, about 1
+  minute, on your iPhone in light mode. Open a recipe: its filled rating
+  stars are the same gold as a Rewards star, not the darker amber. Open a
+  cookbook and tap a rating star in the filter row: same gold. Tap "A to Z"
+  beside it: the sort sheet opens easily.
 - **Recipe picker browses like Recipes (mission recipe-picker-browse)**,
   about 5 minutes, on Emily's phone, then the iPad. Meal Plan: tap a Dinner
   slot, "Pick from your recipes". It opens on Cookbooks: each cookbook with
