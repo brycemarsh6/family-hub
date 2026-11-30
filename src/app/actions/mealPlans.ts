@@ -66,8 +66,9 @@ export async function createMealPlan(
  * confirmation. Stored weeks are Sunday rows, so a week touches two: every
  * meal on its Monday to Saturday is cleared from the row before it, its Sunday
  * from the row after, and the week's own row (the Sunday before it) is deleted
- * only if nothing else is left in it. The row holding its Sunday stays (it is
- * the next week's own row). `mondayKey` is "YYYY-MM-DD" and must be a Monday.
+ * only if nothing else is left in it. The rule for the row holding its Sunday
+ * lives in `deleteMealWeekRows` (`mealPlanWrites.ts`). `mondayKey` is
+ * "YYYY-MM-DD" and must be a Monday.
  */
 export async function deleteMealWeek(mondayKey: string): Promise<void> {
   // Admin/parent only. Deleting a week is management; filling/clearing

@@ -12,7 +12,8 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
 `schedule.ts`, `carryOver.ts`, `streaks.ts`,
   `progress.ts`, `perfectDays.ts`, `planPrompts.ts`, `access.ts`,
   `habitRows.ts`, `weekOverrides.ts`, `choreStreak.ts`, `hours.ts` (the
-  weekly-hours rules, mission-37) and `types.ts` are
+  weekly-hours rules, mission-37), `mondayWeekMove.ts` (mission-99's
+  Sunday-to-Monday move) and `types.ts` are
   pure: no Prisma client, no `db`, and
   callers pass `today`. `habitWrites.ts`, `participantWrites.ts`, `streakWrites.ts` and
   `planWrites.ts` (all `server-only`) are the only writers of the `Habit`,

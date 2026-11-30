@@ -191,16 +191,20 @@ Mission 98. The Meals step shows the Meal Plan's real week and plans prep.
   stored meal ever moves.** Since mission 99 the Meal Plan page is the same
   Monday to Sunday view: `src/lib/mealPlanMondayWeeks.ts` (pure) builds the
   page's weeks and its optimistic updates on `mealWeekDays` and
-  `stitchMealWeek`. Every page, Add to meal plan and Plan a week write goes
-  through `setMealPlanEntryOnDay` / `clearMealPlanEntryOnDay` (the old
-  by-plan-id actions are gone). Deleting a week clears a Monday week across
+  `stitchMealWeek`. Every meal slot write (the page, Add to meal plan, the
+  Meals step) goes through `setMealPlanEntryOnDay` /
+  `clearMealPlanEntryOnDay` (the old by-plan-id actions are gone); Plan a
+  week makes an empty row with `createMealPlan`. Deleting a week clears a Monday week across
   its two stored rows through `mealPlanWrites.ts`. Storage stays
   Sunday-keyed, and `storedMealSunday` finds a row.
 - **Writes go by calendar day**, never by stored week: `setMealPlanEntryOnDay` and
   `clearMealPlanEntryOnDay` (`src/app/actions/mealPlans.ts`) take "YYYY-MM-DD",
   turn it into the stored week with `weekForDate`, and write through
-  `setMealPlanEntryInWeekRow` / `clearMealPlanEntryRow`, the Assistant API's
-  path (finds the plan by distance, creates a missing one).
+  `setMealPlanEntryInWeekRow` (shared with the Assistant API; finds the plan
+  by distance, creates a missing one) and `clearMealOnDayAndPrune` (the
+  family's clear: a row emptied by clearing its Sunday is deleted). Winnie's
+  day route clears with `clearMealPlanEntryRow` and keeps the row, because
+  its undo restores entries, not rows.
 - **`WeeklyPlanAdd`** records what a person scheduled from a step (today a prep's
   calendar event, `kind` "event"; a plain event or a task from build 5): topic, planning
   Monday, user, `refId` (the event or task id, no foreign key; a deleted one drops

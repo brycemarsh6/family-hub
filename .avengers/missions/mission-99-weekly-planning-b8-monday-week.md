@@ -1,7 +1,7 @@
 # Mission 99: Weekly Planning build 8, Monday starts the week
 
 **Project:** family-hub (Marshee)
-**Status:** AT-THE-GATES
+**Status:** GATES-PASSED, delivering
 **Started:** 2026-11-29 · **Updated:** 2026-11-29
 **Branch:** `claude/weekly-planning-b8-monday-week-576b36` (from origin/main 5a903c8)
 **Plan:** `.avengers/plans/weekly-planning-v1.md` (decision 12: the week runs Monday to Sunday)
@@ -627,6 +627,9 @@ where a date or day order changes (Bryce's pick 7).
 |---|---|---|---|---|
 | 1 | Captain | BLOCKED | 2: `mondayWeekMove.ts:9` private `isSunday` copies `dayOfWeek`; `deleteMealWeek` rule inline in the action, belongs in `mealPlanWrites.ts` | inline Monday offset `habitsStats.ts:251`; letter arrays in `ReportWeek`/`HabitMonthCalendar`; local Date helpers in `mealPlanMondayWeeks.ts`; distinct-Sundays step in 3 readers; dormant comment on `mondayWeekMove.ts`; stale comments `habits/types.ts:40`, `habitsToday.ts:134`; DESIGN.md Sunday cards wording; docs false: STRUCTURE.md `householdDate.ts` entry, `weekly-planning.md` Last week and Meals, `habits.md:161,164` (amendments A to E drafted) |
 | 1 | Vision | BLOCKED | 1: an emptied Sunday row (clear the only Sunday meal, or delete a week) makes an unplanned empty next week appear | stray Sunday anchor via 30-day undo or old deployment flips Mon to Sat (harden); streak caches self-heal on next check, recommend admin Recompute after deploy (status line); stale comments; Friday plan prompt now leaves 3 days; gauntlet green, build green, 10 UTC skips pre-existing in 4 Calendar test files; migration model faithful line for line to 7f3722d |
+| 2 | Captain | PASS | none | doc wording: `weekly-planning.md` Meals writes, STRUCTURE.md `storedMealSunday`/`sundayOf` sentence, `mondayWeekMove.ts` in the habits.md pure list (all applied at delivery) |
+| 2 | Vision | PASS | none | `weekly-planning.md` "Plan a week" write claim false (fixed); stale `deleteMealWeek` comment (fixed); prune and week delete do not lock the row, a millisecond race could lose a meal (status.md follow-up); pruned rows make Winnie's undo refuse cleanly (accepted); stray Sunday anchor shows as "Keep its weeks" and saving unchanged is refused (pre-existing, rare); gauntlet green Denver 2648, UTC 2638 + 10 known skips, build green |
+| 1 | Strange | PASS | none | real date was Sun Nov 29, every label true against it; Sunday night "This week" is the week ending tonight (in Bryce's phone test); Add to meal plan "Planned" tag misses a Sunday-only week (follow-up); delete-week trash 36px pre-existing (follow-up); one empty dev row Nov 29 from an earlier probe left as is; test data added and removed through the app |
 
 ## Handoff log
 
@@ -643,16 +646,19 @@ where a date or day order changes (Bryce's pick 7).
   (it becomes `mondayOf(today)`). Known until then: on Sundays the Next week
   tab's result lines say "this week". Also re-point `weeklyPlanLinkRead.ts`
   and `weeklyPlanLinkResults.ts` (they call `startOfWeek` / `previousWeek`).
+- 2026-11-29: resumed (Bryce: "start build 8 when 4 and 6 merge"). Merged
+  main (builds 3, 4, 5) as f74c99f, re-checked the map, counted dev rows,
+  published the mock and sent it to the planning chat. Next: Bryce's picks,
+  build 6 on main, sync, contracts.
 - 2026-11-29: build 6 merged (PR #158); main merged here as 7f3722d. Bryce
   approved the mock ("yes to both", then directly "I agree with all your
   recommendations"). Contracts C1a, C1b, C2, C3, C4 written; preflight C1a
   0 hard failures, REVIEW items settled (`periodWindow` in `calendarPaging.ts`
   is only a comment; the Sunday `=== 0` checks are exactly the six known).
   Dispatching Stark on C1a.
-- 2026-11-29: resumed (Bryce: "start build 8 when 4 and 6 merge"). Merged
-  main (builds 3, 4, 5) as f74c99f, re-checked the map, counted dev rows,
-  published the mock and sent it to the planning chat. Next: Bryce's picks,
-  build 6 on main, sync, contracts.
+- 2026-11-29: pass 2 Captain and Vision PASS, Strange pass 1 PASS. Gate
+  notes applied to docs and one comment; phone test and follow-ups in
+  status.md. Next: commit, record check, sync main, PR, merge, deploy check.
 
 ## Delivery
 

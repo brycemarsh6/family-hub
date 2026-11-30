@@ -693,10 +693,11 @@ amendment id.
   `ChoreWeekOverride.fromWeekday`/`toWeekday`). `mondayOf` in
   `weeklyPlanWeek.ts` is an alias, never a second body; `mondayOf(Date)` in
   `mealPlanDates.ts` is the browser-local twin (two homes because the date
-  types differ, the `formatWeekRange` precedent). `storedMealSunday` (and
-  `sundayOf` in the browser) only find a stored Sunday-keyed `MealPlan` row
-  and its `dayOffset`, never a week. The Calendar's display keeps Sunday
-  first (`sundayOf` in `calendarViewConfig.ts` and `monthLayout.ts`). A new
+  types differ, the `formatWeekRange` precedent). `storedMealSunday` only
+  finds a stored Sunday-keyed `MealPlan` row and its `dayOffset`, never a
+  week. Browser `sundayOf` in `mealPlanDates.ts` does the same job, and its
+  only other use is the Calendar's Sunday-first grid (`calendarViewConfig.ts`,
+  `monthLayout.ts`). A new
   inline Monday offset (`(dayOfWeek(x) + 6) % 7`, `(getDay() + 6) % 7`)
   outside those functions is a BLOCKER. (Added mission-99, on Captain's
   ruling; Bryce has not reviewed this rule yet.)
