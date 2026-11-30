@@ -1,7 +1,7 @@
 # Mission 99: Weekly Planning build 8, Monday starts the week
 
 **Project:** family-hub (Marshee)
-**Status:** MOCK OUT, waiting on Bryce (and build 6 on main before code)
+**Status:** APPROVED, contracts being written (code waits for build 6 on main)
 **Started:** 2026-11-29 · **Updated:** 2026-11-29
 **Branch:** `claude/weekly-planning-b8-monday-week-576b36` (from origin/main 5a903c8)
 **Plan:** `.avengers/plans/weekly-planning-v1.md` (decision 12: the week runs Monday to Sunday)
@@ -39,6 +39,14 @@
   mock question.
 - Said yes (build 7 mock) to the Meal Plan page and the Settings choice
   being in a follow-up PR; that follow-up is this build.
+- 2026-11-29, on mock version 1 (relayed by the planning chat, which asked
+  "yes to picks 1 to 6, with no changes for 7?"): "yes to both". So:
+  1. an every-other-week habit's Sunday joins the week before (Mon to Sat
+     unchanged); 2. a one-week chore move to or from Sunday keeps its change,
+     Sunday = the new week's last day; 3. Meal Plan is a Monday view, no saved
+     meal moves; 4. the goals recap and chore shout-out move to Monday; 5. no
+     Settings week-order choice; 6. Winnie's habit and meal weeks move to
+     Monday; 7. no wording or layout changes.
 
 ## Danger register
 
