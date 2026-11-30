@@ -148,7 +148,7 @@ export function WeeklyPlanTopicSheet({
               options={WEEKLY_PLAN_SHARINGS.map((key) => ({ key, label: WEEKLY_PLAN_SHARING_LABELS[key] }))}
               onChange={setSharing}
             />
-            <p className="text-[0.8125rem] text-muted">{WEEKLY_PLAN_SHARING_HINTS[sharing]}</p>
+            {WEEKLY_PLAN_SHARING_HINTS[sharing] && <p className="text-[0.8125rem] text-muted">{WEEKLY_PLAN_SHARING_HINTS[sharing]}</p>}
           </Field>
 
           <div className="flex min-h-12 items-center justify-between gap-3">

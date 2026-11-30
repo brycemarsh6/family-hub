@@ -6,6 +6,17 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Weekly Planning goals and plans (build 3, mission 97)**, about 5
+  minutes, on your iPhone, then the iPad. Start a session, go to a notes
+  topic such as Goals & Habits. Tap "Add goal": your goals list with this
+  topic's area first. Pick one: its card shows its date (or "Ongoing"), its
+  number and its habits with "Last week" and this week. Tap "Add plan" and
+  pick a habit: it shows its weekly target and last week's result. Swipe a
+  card left and tap Remove: it goes, and the goal or habit is still in Plans
+  & Goals. On a Together topic, a private goal is not in the list. Back on
+  the main page, the week that holds today shows a progress line under each
+  plan. A goal that goes down (a weight) reads like its Plans & Goals card,
+  "180 lb · now 190 lb". On Emily's phone: your Separate links never show.
 - **Weekly Planning meals step (build 7, mission 98)**, about 5 minutes, on
   your iPhone, then the iPad. Your Meal Plan topic stays a notes topic until
   you switch it: Weekly Planning, Edit topics, Meal Plan, turn on "Meal

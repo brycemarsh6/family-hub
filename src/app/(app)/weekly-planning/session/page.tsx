@@ -7,6 +7,7 @@ import { householdToday } from "@/lib/assistant/today";
 import { isOwnerCopy } from "@/lib/copyConfig";
 import { requireVerifiedUser } from "@/lib/dal";
 import { formatWeekTitle } from "@/lib/householdDate";
+import { loadWeeklyPlanLinks, loadWeeklyPlanPickables } from "@/lib/weeklyPlanLinkRead";
 import { loadSyncTargets } from "@/lib/linkedCalendarsRead";
 import { canUseWeeklyPlanning } from "@/lib/weeklyPlanAccess";
 import { loadWeeklyPlanMeals } from "@/lib/weeklyPlanMealsRead";
@@ -26,10 +27,12 @@ export default async function WeeklyPlanSessionPage({
   const params = await searchParams;
   const today = householdToday(new Date())!;
   const week = parseSessionWeek(params.week, today) ?? weekForChoice(today, defaultWeekChoice(today));
-  const session = await loadWeeklyPlanSession(user.userId, week);
+  const [session, pickables] = await Promise.all([loadWeeklyPlanSession(user.userId, week), loadWeeklyPlanPickables(user, today)]);
   if (session.steps.length === 0) redirect(`/weekly-planning?week=${weekKey(week)}`);
 
   const topicIndex = typeof params.topic === "string" ? session.steps.findIndex((step) => step.topicId === params.topic) : -1;
+  // The links need the step ids, so they follow the session read (their queries run together inside).
+  const links = await loadWeeklyPlanLinks(user, session.steps.map((step) => step.topicId), week, today);
   const startIndex = params.again === "1" ? 0 : topicIndex >= 0 ? topicIndex : session.resumeIndex;
 
   // A meals step brings the week's meals, the household roster and the sync targets (the prep's event form); nothing extra loads otherwise.
@@ -60,6 +63,8 @@ export default async function WeeklyPlanSessionPage({
         weekTitle={formatWeekTitle(week, today.year)}
         startIndex={startIndex}
         mealsByTopic={mealsByTopic}
+        links={links}
+        pickables={pickables}
       />
     </div>
   );
