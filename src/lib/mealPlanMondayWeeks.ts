@@ -27,8 +27,10 @@ export function localMidnight(date: CalendarDate): Date {
 
 /**
  * The page's weeks, oldest first, one view per Monday. A week shows when the
- * stored row for the Sunday before it exists, or any saved meal falls on its
- * seven days (a row's own Sunday meals belong to the week before). A view's `id`
+ * stored row for the Sunday before it has no meals at all (a planned, empty
+ * week) or has a meal on its Monday to Saturday, or any saved meal falls on its
+ * seven days. A row whose only meals are on its own Sunday shows just the week
+ * before (a Sunday meal belongs to the week before). A view's `id`
  * is its Monday ("YYYY-MM-DD"), its `weekStart` that Monday's local midnight,
  * and its entries are numbered 0 = Monday to 6 = Sunday.
  */
@@ -36,8 +38,10 @@ export function mondayWeekViews(plans: readonly MealPlanView[]): MealPlanView[] 
   const rows = plans.map((plan) => ({ sunday: localCalendarDate(plan.weekStart), entries: plan.entries }));
   const mondays = new Map<string, CalendarDate>();
   for (const row of rows) {
-    const next = addCalendarDays(row.sunday, 1);
-    mondays.set(formatCalendarDate(next), next);
+    if (row.entries.length === 0 || row.entries.some((entry) => entry.dayOffset >= 1)) {
+      const next = addCalendarDays(row.sunday, 1);
+      mondays.set(formatCalendarDate(next), next);
+    }
     if (row.entries.some((entry) => entry.dayOffset === 0)) {
       const before = addCalendarDays(row.sunday, -6);
       mondays.set(formatCalendarDate(before), before);

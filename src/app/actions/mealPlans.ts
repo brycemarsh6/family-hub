@@ -17,7 +17,6 @@ import {
   findWeekPlan,
   getOrCreateMealPlanRow,
   setMealPlanEntryInWeekRow,
-  setMealPlanEntryRow,
   clearMealPlanEntryRow,
 } from "@/lib/mealPlanWrites";
 import { weekForDate } from "@/lib/assistant/serializeMealPlan";
@@ -64,21 +63,6 @@ export async function createMealPlan(
 }
 
 /**
- * Single tap, no confirmation dialog — same delete rule as every other item
- * in the app. Entries cascade-delete with their plan (schema-level).
- */
-export async function deleteMealPlan(mealPlanId: string): Promise<void> {
-  // Gated to admin/parent — deleting a whole week's plan is management,
-  // not participation; filling/clearing individual slots stays open to
-  // any signed-in user (setMealPlanEntry, clearMealPlanEntry).
-  const user = await getVerifiedUser();
-  if (!user || !MANAGER_ROLES.includes(user.role)) return;
-
-  await db.mealPlan.deleteMany({ where: { id: mealPlanId } });
-  refreshMealPlanViews();
-}
-
-/**
  * Delete a Monday to Sunday week from the Meal Plan page: one tap, no
  * confirmation. Stored weeks are Sunday rows, so a week touches two: every
  * meal on its Monday to Saturday is cleared from the row before it, its Sunday
@@ -87,8 +71,8 @@ export async function deleteMealPlan(mealPlanId: string): Promise<void> {
  * the next week's own row). `mondayKey` is "YYYY-MM-DD" and must be a Monday.
  */
 export async function deleteMealWeek(mondayKey: string): Promise<void> {
-  // Same gate as deleteMealPlan: admin/parent only. Deleting a week is
-  // management; filling/clearing slots stays open to any signed-in user.
+  // Admin/parent only. Deleting a week is management; filling/clearing
+  // slots stays open to any signed-in user.
   const user = await getVerifiedUser();
   if (!user || !MANAGER_ROLES.includes(user.role)) return;
 
@@ -109,27 +93,6 @@ export async function deleteMealWeek(mondayKey: string): Promise<void> {
   refreshMealPlanViews();
 }
 
-/**
- * Fill (or overwrite) one slot. `mealPlanWrites.ts` locks the slot's row and
- * updates or creates it, so a double-tap or a slow network retry lands on
- * the same row instead of a duplicate.
- */
-export async function setMealPlanEntry(input: {
-  mealPlanId: string;
-  dayOffset: number;
-  slot: string;
-  title: string;
-  recipeId?: string | null;
-}): Promise<MealPlanActionResult> {
-  if (!(await getVerifiedSession())) return { error: "Not signed in." };
-
-  const result = await setMealPlanEntryRow(input);
-  if (result.error) return { error: result.error };
-
-  refreshMealPlanViews();
-  return {};
-}
-
 /** How soon an item has to be going bad to be worth building a meal around.
  * Wider than the Kitchen tile's 3-day badge — the point here is "plan around
  * it before it's urgent", not "this is urgent now". */
@@ -146,8 +109,8 @@ export type SuggestMealsResult = {
  * "What can I make?" — asks Claude for meal ideas grounded in the real
  * inventory. Guarded like every other action here, and deliberately
  * READ-ONLY: it hands suggestions back to the client and writes nothing.
- * A suggestion only becomes a meal when the user taps it, which routes
- * through setMealPlanEntry like any other way of filling a slot.
+ * A suggestion only becomes a meal when the user taps it, which goes
+ * through setMealPlanEntryOnDay like any other way of filling a slot.
  */
 export async function suggestMealsForSlot(
   slot: string,
@@ -236,20 +199,6 @@ export async function suggestMealsForSlot(
     console.error("suggestMealsForSlot failed:", error);
     return { error: "Couldn't reach the AI just now. Try again in a moment." };
   }
-}
-
-/** Empties a slot. A no-op (not an error) if it was already empty — the
- * same idempotent shape as every other clear/skip action in the app. */
-export async function clearMealPlanEntry(input: {
-  mealPlanId: string;
-  dayOffset: number;
-  slot: string;
-}): Promise<void> {
-  if (!(await getVerifiedSession())) return;
-
-  await clearMealPlanEntryRow(input);
-
-  refreshMealPlanViews();
 }
 
 const DAY_INVALID = "That's not a real day.";

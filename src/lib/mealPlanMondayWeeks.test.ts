@@ -41,8 +41,19 @@ test("a week split across two stored rows reads Monday first, Sunday from the ne
 
 test("a meal saved on Sunday Dec 6 shows at the bottom of the Nov 30 week", () => {
   const weeks = mondayWeekViews([row("s", 2026, 12, 6, [[0, "Dinner", "Roast"]])]);
-  assert.deepEqual(keys(weeks), ["2026-11-30", "2026-12-07"]);
+  assert.deepEqual(keys(weeks), ["2026-11-30"]);
   assert.deepEqual(weeks[0].entries.map((e) => [e.title, e.dayOffset]), [["Roast", 6]]);
+});
+
+test("a meal saved only on Sunday Dec 6 does not make an empty Dec 7 week", () => {
+  const weeks = mondayWeekViews([row("s", 2026, 12, 6, [[0, "Dinner", "Roast"], [0, "Lunch", "Soup"]])]);
+  assert.ok(!keys(weeks).includes("2026-12-07"));
+});
+
+test("a row with a Sunday meal and a Monday to Saturday meal shows both weeks, and clearing the last weekday meal drops the next week", () => {
+  const plans = [row("s", 2026, 12, 6, [[0, "Dinner", "Roast"], [3, "Dinner", "Tacos"]])];
+  assert.deepEqual(keys(mondayWeekViews(plans)), ["2026-11-30", "2026-12-07"]);
+  assert.deepEqual(keys(mondayWeekViews(withoutMealOnDay(plans, "2026-12-09", "Dinner"))), ["2026-11-30"]);
 });
 
 test("an empty planned week still shows, a row with no meals gives just its own week", () => {
