@@ -1,7 +1,7 @@
 # Mission 99: Weekly Planning build 8, Monday starts the week
 
 **Project:** family-hub (Marshee)
-**Status:** PAUSED (Bryce: build 8 goes after builds 4, 5, 6; research done)
+**Status:** MOCK OUT, waiting on Bryce (and build 6 on main before code)
 **Started:** 2026-11-29 · **Updated:** 2026-11-29
 **Branch:** `claude/weekly-planning-b8-monday-week-576b36` (from origin/main 5a903c8)
 **Plan:** `.avengers/plans/weekly-planning-v1.md` (decision 12: the week runs Monday to Sunday)
@@ -74,6 +74,29 @@
   until it does, then sync with main.
 - Build 5 runs beside this one (event and task forms only).
 - Build 4 (`HabitForm`) waits until this merges.
+
+## Mock
+
+https://claude.ai/artifact/Az6ogLqdFcQnvebEyoNqYM (version 1; source in the
+side-session notes `mocks/weekly-planning-build8.html`). Sent to the
+planning chat 2026-11-29 with six picks plus wording (recommendations in
+brackets): 1 every-other-week Sunday joins the week before (Mon to Sat
+unchanged); 2 a chore move to or from Sunday keeps the change, Sunday = the
+new week's last day; 3 Meal Plan is a view, no meal moves; 4 goals recap and
+chore shout-out move to Monday; 5 no Settings week-order choice; 6 Winnie's
+habit and meal weeks move to Monday.
+
+**Dev copy counts (read-only, 2026-11-29, host checked `ep-hidden-pine-`):**
+0 biweekly habits; 3 `ChoreWeekOverride` rows, all Sunday-keyed, none since
+Nov 15, none from or to Sunday; 3 live "monsat" hours habits; 7 meal plans;
+10 live times-a-week habits. Re-count on production data via the migration's
+own dry-run SELECTs before merge (Fury cannot query production).
+
+**Builds 3 to 5 re-check (merged at f74c99f):** new week spots are
+`habitFormData.ts:32-38` (`thisSunday`/`nextSunday`, used by `HabitForm`,
+`HabitFormWhenWho`, `PlanItemSheet`, `WeeklyPlanStepFormSheet`),
+`weeklyPlanWeek.ts:68` (`liveHabitsWeek`), `weeklyPlanLinkRead.ts:116, 199`,
+`weeklyPlanLinkResults.ts:89`. Build 5's `weeklyPlanSchedule.ts` has no week math.
 
 ## Banner's map (2026-11-29, read at main 5a903c8; re-check after syncing)
 
@@ -225,6 +248,10 @@ Data-UPDATE precedents: `20260904144140_add_tasks_and_fix_allday_storage`
   (it becomes `mondayOf(today)`). Known until then: on Sundays the Next week
   tab's result lines say "this week". Also re-point `weeklyPlanLinkRead.ts`
   and `weeklyPlanLinkResults.ts` (they call `startOfWeek` / `previousWeek`).
+- 2026-11-29: resumed (Bryce: "start build 8 when 4 and 6 merge"). Merged
+  main (builds 3, 4, 5) as f74c99f, re-checked the map, counted dev rows,
+  published the mock and sent it to the planning chat. Next: Bryce's picks,
+  build 6 on main, sync, contracts.
 
 ## Delivery
 
