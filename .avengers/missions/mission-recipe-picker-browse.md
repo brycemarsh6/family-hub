@@ -1,7 +1,7 @@
 # Mission: Recipe picker browses like the Recipes page
 
 **Project:** family-hub (Marshee)
-**Status:** BUILDING
+**Status:** DELIVERED (merge pending at time of writing; see Delivery)
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 **Branch:** `claude/recipe-picker-browse-bdf6aa` (from origin/main 0ee58c5)
 **Why:** Emily's feedback report, 2026-11-29 10:20 PM: picking a recipe for a
@@ -118,21 +118,55 @@ no direct push to `main`; secrets never in git or chat.
 - **Evidence required:** command tails, the grep, the diff.
 - **Done criteria:** Fury reads the diff; Vision re-gates.
 
+### F2 — Strange pass 1 fix: the preselected slot tag must be visible
+
+- **Status:** DONE at 3382f80 (Stark: tsc, npm test 2659/2659, TZ=UTC 2649 pass 10 skipped, build ok; Fury: full eslint clean, diff read)
+- **Boundaries:** may touch: `src/lib/recipePicker.ts`,
+  `src/lib/recipePicker.test.ts`, `src/components/RecipePicker.tsx` · must
+  not touch: everything else (`RecipeFilterBar.tsx`, `TagFilterChips.tsx`
+  stay as they are).
+- **Objective:** the tag chip row in the picker shows the slot's tag right
+  after "All", as the approved mock's screens 2 and 3 do ("All (18)",
+  "Dinner (15)" lit). Add a pure, tested helper `tagsWithSlotFirst(slot,
+  tags)` in `recipePicker.ts` that returns a new array with the tag matching
+  `tagIdForSlot(slot, tags)` moved to the front and the rest in their
+  existing order (same array contents when no tag matches). `RecipePicker`
+  passes that ordered list to `RecipeFilterBar` and uses it nowhere else.
+- **Verification:** the Gauntlet; new tests: match moves to front, order of
+  the rest kept, no match returns same order, case-insensitive.
+- **Evidence required:** command tails, test names, the diff.
+- **Done criteria:** Fury reads the diff; Strange re-gates.
+
 ## Gate ledger
 
 | Pass | Gate | Verdict | Blockers | Notes |
 |---|---|---|---|---|
 | 1 | Vision | BLOCKED | lib imports a components type (STRUCTURE.md dependency direction) | misleading empty text with a preselected tag (taken in F1); "Snacks" slot won't match a "Snack" tag (per call 3); a second meals step would load the library twice (harmless today); serialization, drill-down state, callers, sizes all checked fine |
-| 1 | Strange | — | — | — |
+| 2 | Vision | PASS (at 0b71f21) | none | F1 verified: no `@/components` import in src/lib; empty text correct; Gauntlet re-run green |
+| 1 | Strange | BLOCKED (at 0b71f21) | preselected slot tag chip is off screen (x=623 at 375px), so the list looks unfiltered while a Dinner filter hides most recipes; fix F2 | Weekly Planning Meals step not pixel-checked (dev data has no meals topic; same `SlotEditSheet` and `picker` prop, code read only, goes in Emily's phone test); rating star is filled `--warn` like `RecipeStars` (DESIGN.md exception or `--star`, app-wide follow-up); A to Z button 46x36 in `RecipeFilterBar` (older, follow-up); long list scrolls the header away (polish); drill-down keeps the tabs (works, accepted); iPad cookbook rows 640px wide (optional); "All recipes" vs "All Recipes" (mock wording) |
+| 2 | Strange | PASS (at 3382f80) | none | lit slot chip measured right after All in a big cookbook, a 0-Dinner cookbook, All recipes (375) and an iPad drill-down (1180); no duplicate chip, counts right |
 
 ## Handoff log
 
 - 2026-11-30: mock published, Bryce answered all six as recommended. C1
   written and dispatched to Stark.
+- 2026-11-30: C1 done (74cb25c). Vision pass 1 blocked; F1 (0b71f21);
+  Vision pass 2 PASS. Strange pass 1 blocked on the hidden slot chip; F2
+  (3382f80); Strange pass 2 PASS. Phone test added to `.avengers/status.md`.
 
 ## Delivery
 
-- **Shipped:** pending.
-- **Shipped check:** pending.
+- **Shipped:** branch `claude/recipe-picker-browse-bdf6aa`, commits 74cb25c
+  (C1), 0b71f21 (F1), 3382f80 (F2) plus this record commit, via a PR to
+  `main`.
+- **Shipped check:** `git log origin/main..HEAD` after the merge; production
+  deploy checked on Vercel.
+- **Not pixel-checked before merge:** Weekly Planning's Meal plan step (dev
+  data has no meals topic). Same component and prop as Meal Plan; Emily's
+  phone test covers it.
+- **Follow-ups from the gates:** recipe rating stars are filled `--warn`
+  app-wide (DESIGN.md says only stars use `--star`, nothing else filled):
+  reconcile the rule; the A to Z sort button in `RecipeFilterBar` is 46x36,
+  under the 44px floor.
 - **Deliberate leftovers:** source line on the Recipes page (Q6); telling
   typed, photo and pasted recipes apart needs a database field (Q2).
