@@ -49,11 +49,8 @@ describe("calendar sync vocabulary", () => {
     assert.equal("syncNotOn" in SYNCED_CALENDARS_EXTRA_WORDS, false);
   });
 
-  it("words the Google warning hint and the read only label", () => {
-    assert.equal(
-      SYNCED_CALENDARS_EXTRA_WORDS.unverifiedHint,
-      'Google may say it hasn\'t verified this app. That\'s expected for a private family app. Tap Advanced, then "Go to themarshandco.com (unsafe)".',
-    );
+  it("words the read only label", () => {
+    assert.equal("unverifiedHint" in SYNCED_CALENDARS_EXTRA_WORDS, false);
     assert.equal(SYNCED_CALENDARS_EXTRA_WORDS.readOnly, "Read only");
     assert.equal(isReadOnlyRole("reader"), true);
     assert.equal(isReadOnlyRole("writer"), true);
