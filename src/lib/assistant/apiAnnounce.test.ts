@@ -115,15 +115,17 @@ test("a 12-endpoint list prints all 12", () => {
   assert.deepEqual(lines.slice(2), added);
 });
 
-test("first run against today's registry names exactly the 7 Rewards endpoints", () => {
+// At merge (mission 104) today's registry was the baseline plus exactly the 7
+// Rewards endpoints; the live test proved the first message. These checks stay
+// true when a later PR adds endpoints, so adding one never needs a test edit.
+test("the registry still has every baseline endpoint and all 7 Rewards ones, in order", () => {
   const diff = diffEndpoints(FIRST_RUN_BASELINE, endpointList(operations));
-  assert.deepEqual(diff.added, REWARDS);
   assert.deepEqual(diff.removed, []);
+  assert.deepEqual(diff.added.filter((line) => REWARDS.includes(line)), REWARDS);
 });
 
 test("the first message matches Bryce's approved words character for character", () => {
-  const diff = diffEndpoints(FIRST_RUN_BASELINE, endpointList(operations));
-  const built = buildApiAnnouncement(diff);
+  const built = buildApiAnnouncement({ added: REWARDS, removed: [] });
   assert.ok(built);
   assert.equal(`${built.title}\n---\n${built.body}`, FIRST_MESSAGE);
 });

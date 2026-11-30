@@ -1,7 +1,7 @@
 # Mission 104: Winnie hears about new API endpoints
 
 **Project:** family-hub (Marshee)
-**Status:** BUILDING (plan and wording approved by Bryce 2026-11-30)
+**Status:** AT-THE-GATES done (Vision PASS, Captain PASS); delivering
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 **Branch:** `claude/winnie-api-notifications-8e0d89` (worktree, cut from main 0d9c44e)
 
@@ -295,6 +295,41 @@ branch (host checked first).
   after equal.
 - **Evidence required:** each call's status and JSON, the listener's
   recorded body for check 2, row counts before and after, the ids deleted.
+
+## Progress
+
+- C1 committed `bb28df8` (13 tests; gauntlet green both timezones).
+- C2 committed `2571749`; migration applied to the dev branch by Fury
+  2026-11-30 (`prisma migrate deploy`, only this one pending; host checked).
+- C3 live test (dev branch, throwaway env, local listener), all 5 checks
+  passed: no auth 401 and no row; first call `{ sent: 1, added: 7,
+  removed: 0 }` with title and body equal to "First message, exactly";
+  second call `no-change`; webhook unset `not-configured` and no row;
+  listener 400 `rejected` and no row. Rows before 0, after 0 (created row
+  deleted by id). No repo file touched.
+- Gates:
+  - **Captain: PASS** (pass 1). NOTEs: STRUCTURE.md public-route, cronAuth
+    and Winnie caller lists were stale (fixed by Fury with Captain's text,
+    plus a new "Winnie's API announcements (mission-104)" entry);
+    STRUCTURE.md is at 1,261 lines, 3 under the 1,264 housekeeping trigger;
+    `OPENAPI_PATH` is the third hard-coded `/api/assistant/v1` base (later:
+    one `ASSISTANT_API_BASE`); `ApiAnnouncementStatus` could be unexported.
+  - **Vision pass 1: PASS** (gauntlet re-run: npm test 2702/2702, TZ=UTC
+    2692 pass 10 skipped 0 fail, build lists the route). NOTE acted on: two
+    tests compared the frozen baseline with the live registry, so the next
+    PR adding any endpoint would turn CI red. Fury changed them: nothing
+    removed and the 7 Rewards endpoints present in order; the first-message
+    words test builds from a fixed list. Positive control: a fake extra
+    endpoint gives 8 added, 0 removed, tests still green. Other NOTEs kept
+    as accepted trade-offs of F6: a failed release leaves "sending" and that
+    change is never announced; a send that reached Winnie but timed out
+    three times repeats the next day with a new eventId; a thrown
+    `buildWinnieEvent` would be labelled "unreachable"; removing an endpoint
+    later needs the "removed: []" test edited.
+  - **Vision pass 2: BLOCKER** on a false sentence in `.avengers/status.md`
+    (no-change runs write no log line). Fixed with Vision's wording.
+  - **Vision pass 3: PASS.** NOTE: a 401 also leaves no log line; Vercel's
+    cron and Run button always send the secret.
 
 ## Delivery
 
