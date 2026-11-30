@@ -4,6 +4,8 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { mergeNotesText } from "./weeklyPlanNotesText";
+import { WEEKLY_PLAN_NOTE_MAX } from "./weeklyPlanVocabulary";
 import {
   canPickGoal,
   canPickHabit,
@@ -34,6 +36,7 @@ import {
 } from "./weeklyPlanAccess";
 
 const ADULTS = ["bryce", "emily"];
+const ON = { showGoal: true, showPlan: true, showLastWeek: true, showRecommit: true };
 const good = { title: "Follow ups", area: "financial", sharing: "each", reviewPlan: true, personIds: ["bryce"] };
 
 test("an adult on the owner copy may use it", () => {
@@ -57,13 +60,13 @@ test("isTopicPerson", () => {
 test("a good topic passes, trimmed, with people deduped", () => {
   const result = validateTopicInput({ ...good, title: "  Follow ups  ", personIds: ["bryce", "bryce", "emily"] }, ADULTS);
   assert.deepEqual(result, {
-    value: { title: "Follow ups", area: "financial", sharing: "each", reviewPlan: true, kind: "notes", personIds: ["bryce", "emily"] },
+    value: { title: "Follow ups", area: "financial", sharing: "each", reviewPlan: true, ...ON, kind: "notes", personIds: ["bryce", "emily"] },
   });
 });
 
 test("the kind is checked: missing is notes, meals passes, anything else is refused", () => {
   assert.deepEqual(validateTopicInput({ ...good, kind: "meals" }, ADULTS), {
-    value: { title: "Follow ups", area: "financial", sharing: "each", reviewPlan: true, kind: "meals", personIds: ["bryce"] },
+    value: { title: "Follow ups", area: "financial", sharing: "each", reviewPlan: true, ...ON, kind: "meals", personIds: ["bryce"] },
   });
   assert.ok("value" in validateTopicInput({ ...good, kind: "notes" }, ADULTS));
   assert.ok("error" in validateTopicInput({ ...good, kind: "habits" }, ADULTS));
@@ -168,13 +171,15 @@ test("the note key must match the topic's setting now", () => {
   assert.equal(canWriteNote(separate, "emily", "bryce"), false);
 });
 
-test("note text is kept as typed, only the boxes sent come back, and 2000 is the limit", () => {
+test("note text is kept as typed, only the boxes sent come back, and the Notes limit is 4002", () => {
   assert.deepEqual(validateNoteText({ review: "  hi \n", plan: "x" }), { review: "  hi \n", plan: "x" });
   assert.deepEqual(validateNoteText({ plan: "x" }), { plan: "x" });
   assert.deepEqual(validateNoteText({ review: "" }), { review: "" });
   assert.deepEqual(validateNoteText({ review: "a".repeat(2000), plan: "b".repeat(2000) }), { review: "a".repeat(2000), plan: "b".repeat(2000) });
-  assert.deepEqual(validateNoteText({ review: "a".repeat(2001) }), { error: NOTE_TEXT_TOO_LONG });
-  assert.deepEqual(validateNoteText({ plan: "b".repeat(2001) }), { error: NOTE_TEXT_TOO_LONG });
+  assert.deepEqual(validateNoteText({ review: "a".repeat(WEEKLY_PLAN_NOTE_MAX + 1) }), { error: NOTE_TEXT_TOO_LONG });
+  assert.deepEqual(validateNoteText({ plan: "b".repeat(WEEKLY_PLAN_NOTE_MAX + 1) }), { error: NOTE_TEXT_TOO_LONG });
+  const merged = mergeNotesText("a".repeat(2000), "b".repeat(2000)); // the longest old pair, as one box
+  assert.deepEqual(validateNoteText({ review: merged }), { review: merged });
 });
 
 test("a save with neither box is refused", () => {
@@ -323,4 +328,22 @@ test("an add: the author reads their own; others only on a Together topic they a
   assert.equal(canReadAdd({ sharing: "together", personIds: ["bryce"] }, "bryce", "emily"), false);
   assert.equal(canReadAdd({ sharing: "together", personIds: [] }, "bryce", "bryce"), true);
   assert.equal(canReadAdd({ sharing: "each", personIds: [] }, "bryce", "bryce"), true);
+});
+
+test("the four part switches default to on when missing", () => {
+  assert.deepEqual(validateTopicInput(good, ADULTS), {
+    value: { title: "Follow ups", area: "financial", sharing: "each", reviewPlan: true, ...ON, kind: "notes", personIds: ["bryce"] },
+  });
+});
+
+test("the four part switches are kept when booleans and refused when not", () => {
+  const off = { showGoal: false, showPlan: false, showLastWeek: false, showRecommit: false };
+  const result = validateTopicInput({ ...good, ...off }, ADULTS);
+  assert.ok("value" in result);
+  if ("value" in result) assert.deepEqual({ ...result.value }, { title: "Follow ups", area: "financial", sharing: "each", reviewPlan: true, ...off, kind: "notes", personIds: ["bryce"] });
+  for (const key of Object.keys(off)) {
+    assert.ok("error" in validateTopicInput({ ...good, [key]: "no" }, ADULTS), key);
+    assert.ok("error" in validateTopicInput({ ...good, [key]: null }, ADULTS), key);
+    assert.ok("error" in validateTopicInput({ ...good, [key]: 0 }, ADULTS), key);
+  }
 });

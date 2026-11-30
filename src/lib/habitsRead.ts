@@ -20,7 +20,7 @@ import { hoursSpecOf, type PlanHours } from "./habitsHours";
 import type { TodayPrompt } from "./habitsPrompts";
 import { buildManageLists, buildTodayPage, managerItem, todayLogsFrom, type HabitManagerItem, type HabitRowView, type TodayNudge, type TodayPage } from "./habitsToday";
 import { loadHouseholdPeople, type HouseholdPerson } from "./householdPeople";
-import { toHabitSharing, type HabitSharing } from "./habitVocabulary";
+import { toHabitKind, toHabitSharing, type HabitKind, type HabitSharing } from "./habitVocabulary";
 import { toHabitTrack, type HabitTrack } from "./habitHoursVocabulary";
 
 // The reader for habit rows, so pages never query the habit tables directly.
@@ -34,6 +34,8 @@ export type HabitForPlan = {
   title: string;
   sharing: string;
   isPrivate: boolean;
+  /** "habit" or "chore". */
+  kind: HabitKind;
   carryOver: boolean;
   archivedAt: Date | null;
   /** The household day the habit was made (decision 85: its first week's target). */
@@ -97,6 +99,7 @@ export async function loadHabitsForPlan(
       title: habit.title,
       sharing: habit.sharing,
       isPrivate: habit.isPrivate,
+      kind: toHabitKind(habit.kind),
       carryOver: habit.carryOver,
       archivedAt: habit.archivedAt,
       startDay: habitStartDay(habit.createdAt),

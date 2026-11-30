@@ -14,10 +14,7 @@ import { WEEKLY_PLAN_AREA_ORDER } from "./weeklyPlanVocabulary";
 
 /** Plain words. The "+" on the add buttons is a Lucide Plus icon beside the word, not part of it (DESIGN.md: icons are Lucide only). */
 export const WEEKLY_PLAN_LINK_WORDS = {
-  goalsHeading: "Goals",
-  plansHeading: "Plans",
-  addGoal: "Add goal",
-  addPlan: "Add plan",
+  addGoal: "Link a goal",
   pickGoalTitle: "Add a goal",
   pickPlanTitle: "Add a plan",
   done: "Done",
@@ -30,13 +27,10 @@ export const WEEKLY_PLAN_LINK_WORDS = {
   newGoal: "+ New goal",
   newPlan: "+ New plan",
   newGoalTitle: "New goal",
-  newPlanTitle: "New plan",
+  newPlanTitle: "New habit or chore",
   editGoalTitle: "Edit goal",
   cancel: "Cancel",
-  forLabel: "For",
-  onItsOwn: "On its own",
   log: "Log",
-  planForGoal: "+ Plan for this goal",
   newThisWeek: "New this week",
   editEverything: "Edit everything",
   save: "Save",

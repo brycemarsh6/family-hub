@@ -3,7 +3,8 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { SCHEDULE_START_HOUR, eventWhenLabel, isPrepAdd, parseAddKind, scheduleSeed, scheduleSeedPeople, summaryScheduled } from "./weeklyPlanSchedule";
+import { calendarBackHref } from "./calendarBackLink";
+import { SCHEDULE_START_HOUR, eventWhenLabel, isPrepAdd, parseAddKind, scheduleSeed, scheduleSeedPeople, stepCalendarHref, summaryScheduled } from "./weeklyPlanSchedule";
 
 test("kinds parse and refuse", () => {
   assert.equal(parseAddKind("event"), "event");
@@ -60,4 +61,12 @@ test("the summary shows up to three and counts the rest", () => {
   assert.deepEqual(summaryScheduled([]), { shown: [], more: 0 });
   assert.deepEqual(summaryScheduled([1, 2, 3]), { shown: [1, 2, 3], more: 0 });
   assert.deepEqual(summaryScheduled([1, 2, 3, 4, 5]), { shown: [1, 2, 3], more: 2 });
+});
+
+test("the View calendar link opens the planning week and its back value is one Calendar accepts", () => {
+  const href = stepCalendarHref("2026-11-30", "topic_1");
+  assert.equal(href, "/calendar?date=2026-11-30&back=%2Fweekly-planning%2Fsession%3Fweek%3D2026-11-30%26topic%3Dtopic_1");
+  const params = new URL(href, "https://example.test").searchParams;
+  assert.equal(params.get("date"), "2026-11-30");
+  assert.equal(calendarBackHref(params.get("back")), "/weekly-planning/session?week=2026-11-30&topic=topic_1");
 });

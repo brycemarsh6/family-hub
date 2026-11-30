@@ -281,6 +281,12 @@ export function habitInputFromPlan(
   };
 }
 
+/** A plan item's repeat for an existing habit, the inverse of `habitInputFromPlan`: daily is "day", monthly "month", anything else "week"; no count is 1. */
+export function planRepeatForHabit(schedule: string, times: number | null): { timesPerPeriod: number; period: "day" | "week" | "month" } {
+  const period = schedule === "daily" ? "day" : schedule === "monthly" ? "month" : "week";
+  return { timesPerPeriod: period === "day" ? 1 : (times ?? 1), period };
+}
+
 /**
  * Whose row a tap writes. A Mine goal's habit is its owner's. A Together
  * habit checks for everyone, so any participant will do: the tapper when they

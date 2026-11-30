@@ -1639,6 +1639,13 @@ model WeeklyPlanTopic {
   sharing    String  @default("each")
   kind       String  @default("notes")
   reviewPlan Boolean @default(true)
+  /// Which parts the session step shows (build 9). `reviewPlan` is the Notes
+  /// switch; these four are Goal, Plan, Last week's check-in and Recommit.
+  /// Turning a part off only hides it: nothing is deleted.
+  showGoal     Boolean @default(true)
+  showPlan     Boolean @default(true)
+  showLastWeek Boolean @default(true)
+  showRecommit Boolean @default(true)
 
   sortOrder  Int       @default(0)
   archivedAt DateTime?

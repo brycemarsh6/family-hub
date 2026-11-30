@@ -7,6 +7,8 @@ import { householdToday } from "@/lib/assistant/today";
 import { isOwnerCopy } from "@/lib/copyConfig";
 import { requireVerifiedUser } from "@/lib/dal";
 import { formatWeekTitle } from "@/lib/householdDate";
+import { loadHouseholdAdults } from "@/lib/householdPeople";
+import { loadWeeklyPlanTopics, type WeeklyPlanTopicView } from "@/lib/weeklyPlanRead";
 import { loadWeeklyPlanLinks, loadWeeklyPlanPickables } from "@/lib/weeklyPlanLinkRead";
 import { loadSyncTargets } from "@/lib/linkedCalendarsRead";
 import { canUseWeeklyPlanning } from "@/lib/weeklyPlanAccess";
@@ -39,12 +41,17 @@ export default async function WeeklyPlanSessionPage({
 
   // The links and what the steps scheduled need the step ids, so they follow the session read (their queries run together here).
   // Every step brings the household roster (kids included, an event can be for a kid; the New event page's narrow select) and the sync targets: the schedule sheet's forms.
-  const [links, scheduled, people, syncTargets] = await Promise.all([
+  const [links, scheduled, people, syncTargets, topicList, adults] = await Promise.all([
     loadWeeklyPlanLinks(user, topicIds, week, today),
     loadWeeklyPlanScheduled(user.userId, topicIds, week),
     db.user.findMany({ where: { deactivatedAt: null }, select: { id: true, displayName: true, avatarColor: true }, orderBy: { createdAt: "asc" } }),
     loadSyncTargets(user.userId),
+    loadWeeklyPlanTopics(),
+    loadHouseholdAdults(),
   ]);
+  // The pencil's settings sheet edits the topic as the Topics list does: every person on it and every switch.
+  const topicViews: Record<string, WeeklyPlanTopicView> = {};
+  for (const topic of topicList.areas.flatMap((entry) => entry.topics)) topicViews[topic.id] = topic;
   const eventForm = {
     syncTargets,
     people: people.map((person) => ({ userId: person.id, displayName: person.displayName, avatarColor: person.avatarColor })),
@@ -76,6 +83,8 @@ export default async function WeeklyPlanSessionPage({
         scheduled={scheduled}
         eventForm={eventForm}
         seed={scheduleSeed(week, today)}
+        topicViews={topicViews}
+        adults={adults.map((adult) => ({ id: adult.id, displayName: adult.displayName }))}
       />
     </div>
   );

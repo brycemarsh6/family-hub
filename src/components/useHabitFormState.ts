@@ -93,6 +93,9 @@ export function useHabitFormState({
   const canCarry = !hours && canCarryOver(schedule.schedule, schedule.days);
   const canBePrivate = !privateHidden && (who === "me" ? soloId === viewerId : selectedIds[0] === viewerId) && canBePrivateWith(peopleCount); // only the viewer's own item (mission 89, D6)
 
+  // What a save sends for Private: only a person's own item can be private.
+  const savesPrivate = canBePrivate && isPrivate;
+
   function pickWho(next: HabitWho) {
     setWho(next);
     if (next !== "me" && selectedIds.length === 0) setSelectedIds([soloId]);
@@ -140,7 +143,7 @@ export function useHabitFormState({
       anchorWeek: s === "biweekly" ? schedule.anchorWeek : null,
       carryOver: canCarry && carryOver,
       sharing: who === "together" && !hours ? "together" : "each",
-      isPrivate: canBePrivate && isPrivate,
+      isPrivate: savesPrivate,
       participantIds: who === "me" ? [soloId] : selectedIds,
       everyone: who !== "me" && everyone,
       track,
@@ -154,7 +157,7 @@ export function useHabitFormState({
     kind, title, setTitle, icon, setIcon, mode, setMode, who, whoChoices, selectedIds, setSelectedIds,
     everyone, setEveryone, timeOfDay, setTimeOfDay, lifeArea, setLifeArea, carryOver, setCarryOver,
     isPrivate, setIsPrivate, stars, setStars, track, weeklyHours, setWeeklyHours, paceDays, setPaceDays,
-    schedule, setSchedule, ideaArea, peopleCount, hours, canCarry, canBePrivate,
+    schedule, setSchedule, ideaArea, peopleCount, hours, canCarry, canBePrivate, savesPrivate,
     pickWho, pickTrack, pickKind, pickIdea, toInput,
   };
 }
