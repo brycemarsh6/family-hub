@@ -7,11 +7,9 @@ import { db } from "./db";
 import { getTodoTasks } from "./calendarTaskQuery";
 import { HOUSEHOLD_TIME_ZONE } from "./constants";
 import { calendarDateInZone, type CalendarDate } from "./householdDate";
-import { TODO_DONE_WINDOW_DAYS, groupTodos, recentlyDone, todoCounts } from "./lists/todoGroups";
+import { groupTodos, recentlyDone, todoCounts, todoDoneSince } from "./lists/todoGroups";
 import type { CalendarPersonView, CalendarTaskView } from "./types";
 import type { TodoGroupKey } from "./lists/todoGroups";
-
-const MS_PER_DAY = 24 * 60 * 60 * 1000;
 
 export type TodoScreen = {
   today: CalendarDate;
@@ -25,7 +23,7 @@ export async function loadTodoForViewer(viewer: { userId: string }): Promise<Tod
   const now = new Date();
   const today = calendarDateInZone(now, HOUSEHOLD_TIME_ZONE);
   const [tasks, roster] = await Promise.all([
-    getTodoTasks(new Date(now.getTime() - TODO_DONE_WINDOW_DAYS * MS_PER_DAY), viewer.userId),
+    getTodoTasks(todoDoneSince(now), viewer.userId),
     // The Calendar's roster: active people plus anyone on a task, so an avatar resolves after a deactivation.
     db.user.findMany({
       where: { OR: [{ deactivatedAt: null }, { taskPeople: { some: {} } }] },

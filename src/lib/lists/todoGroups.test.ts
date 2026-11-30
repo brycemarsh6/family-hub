@@ -12,6 +12,7 @@ import {
   TODO_DONE_WINDOW_DAYS,
   TODO_GROUP_ORDER,
   todoCounts,
+  todoDoneSince,
   todoDayLabel,
   todoDueTag,
   todoGroupOf,
@@ -195,7 +196,8 @@ test("todoRowParts: names joined, no days gives nulls", () => {
     names: "Bryce, Sam",
     doItOn: null,
     due: null,
-    late: false,
+    doItOnLate: false,
+    dueLate: false,
   });
   assert.equal(todoRowParts({ dueDate: null, deadline: null, people: [] }, today).names, "");
 });
@@ -206,15 +208,38 @@ test("todoRowParts: Do it on today is left out, another day is worded", () => {
   assert.equal(todoRowParts({ ...doItOn(-2), people }, today).doItOn, "Mon, Nov 23");
 });
 
-test("todoRowParts: a deadline gives the Due tag and late follows the overdue rule", () => {
+test("todoRowParts: a deadline gives the Due tag; each part is late on its own", () => {
   const dueFri = todoRowParts({ ...deadline(2), people }, today);
   assert.equal(dueFri.due, "Due Fri");
-  assert.equal(dueFri.late, false);
+  assert.equal(dueFri.dueLate, false);
+  assert.equal(dueFri.doItOnLate, false);
   const late = todoRowParts({ ...both(-3, -1), people }, today);
-  assert.equal(late.late, true);
+  assert.equal(late.doItOnLate, true);
+  assert.equal(late.dueLate, true);
   assert.equal(late.due, "Due Tue, Nov 24");
-  assert.equal(todoRowParts({ ...doItOn(-1), people }, today).late, true);
-  assert.equal(todoRowParts({ ...deadline(0), people }, today).late, false);
+  const onlyDoItOn = todoRowParts({ ...doItOn(-1), people }, today);
+  assert.equal(onlyDoItOn.doItOnLate, true);
+  assert.equal(onlyDoItOn.dueLate, false);
+  const deadlineToday = todoRowParts({ ...deadline(0), people }, today);
+  assert.equal(deadlineToday.doItOnLate, false);
+  assert.equal(deadlineToday.dueLate, false);
+});
+
+test("todoRowParts: a passed Do it on with a deadline still ahead is not late", () => {
+  const parts = todoRowParts({ ...both(-1, 3), people }, today);
+  assert.equal(parts.doItOnLate, false);
+  assert.equal(parts.dueLate, false);
+});
+
+test("todoRowParts: a deadline that passed, Do it on still ahead, only the deadline is late", () => {
+  const parts = todoRowParts({ ...both(5, -2), people }, today);
+  assert.equal(parts.doItOnLate, false);
+  assert.equal(parts.dueLate, true);
+});
+
+test("todoDoneSince is 7 x 24 hours before now", () => {
+  const now = new Date(Date.UTC(2026, 10, 25, 18, 0, 0));
+  assert.equal(todoDoneSince(now).getTime(), now.getTime() - 7 * 24 * 60 * 60 * 1000);
 });
 
 test("the group labels use the app's words", () => {

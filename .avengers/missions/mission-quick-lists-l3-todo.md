@@ -307,7 +307,7 @@ From AGENTS.md (absolute for every agent):
 - **Done criteria:** Fury re-runs the Gauntlet and reads the docs diff.
 
 ### C4 - pass 1 fix batch: ticks through the wrapper, optimistic un-check, truthful colors, tidy rules
-- **Status:** PENDING
+- **Status:** DONE. Stark: tsc, eslint, build green; tests 2809 in Denver, UTC (10 old skips) and LA; `useTaskDone` gains only `markNotDone`.
 - **Objective:** clear every pass 1 BLOCKER (Vision 2, Captain 1 code, Strange 2) and take the cheap NOTEs, inside the To-do files.
 - **Boundaries:** may touch: `src/components/TodoView.tsx`, `src/components/TodoRow.tsx`, `src/components/TodoCards.tsx`, `src/lib/useTaskDone.ts` (return one more function, nothing else changes), `src/lib/lists/todoGroups.ts`, `src/lib/lists/todoGroups.test.ts`, `src/lib/listVocabulary.ts`, `src/lib/todoRead.ts`, `src/app/(app)/lists/todo/loading.tsx`. Must not touch: `src/app/actions/tasks.ts`, `src/lib/useOptimisticRun.ts`, `src/lib/useUndoBar.ts`, `src/lib/taskDoneOverrides.ts`, `src/components/CalendarTaskSheet.tsx`, `src/components/TaskDetailSheet.tsx`, `src/lib/calendarTaskQuery.ts`, docs, DESIGN.md, STRUCTURE.md, CLAUDE.md (Fury wrote the record amendments).
 - **Spec:**
@@ -338,6 +338,7 @@ From AGENTS.md (absolute for every agent):
 - 2026-11-30: C2 DONE and committed. Next: C3.
 - 2026-11-30: C3 DONE and committed. Next: Vision, Strange, Captain pass 1.
 - 2026-11-30: pass 1 all BLOCKED (ledger). Fury wrote Captain's A1 to A6, the lists.md wording fixes and Strange's DESIGN.md amendment. Next: C4 (one fix batch), then pass 2.
+- 2026-11-30: C4 DONE and committed. Next: pass 2, all three gates.
 
 ## Delivery
 

@@ -118,6 +118,13 @@ export const TODO_GROUP_LABELS: Record<TodoGroupKey, string> = {
   later: "Later",
   anytime: TASK_ANYTIME_LABEL,
 };
+/** The day words on a To-do row: the day itself and its "Due" tag. */
+export const TODO_DAY_WORDS = {
+  today: "Today",
+  tomorrow: "Tomorrow",
+  dueToday: "Due today",
+  dueTomorrow: "Due tomorrow",
+} as const;
 export const NEW_TASK = "New task";
 export const EMPTY_TODO_TITLE = "Nothing to do";
 export const EMPTY_TODO_BODY = "Tasks from the Calendar show up here.";

@@ -18,7 +18,7 @@ function TodoCard({
   active: boolean;
 }) {
   return (
-    <li>
+    <li className="h-full">
       <Link
         href="/lists/todo"
         aria-label={todoCardLabel(label, count)}
@@ -28,7 +28,7 @@ function TodoCard({
             ? ({ "--row-tint": `color-mix(in srgb, ${listColorVar(color)} 14%, var(--surface))` } as CSSProperties)
             : undefined
         }
-        className={`flex min-h-24 flex-col justify-between gap-2 rounded-2xl border border-line bg-surface p-3 transition-colors active:bg-surface-2 ${active ? "@min-[52rem]:bg-[var(--row-tint)]" : ""}`}
+        className={`flex h-full min-h-24 flex-col justify-between gap-2 rounded-2xl border border-line bg-surface p-3 transition-colors active:bg-surface-2 ${active ? "@min-[52rem]:bg-[var(--row-tint)]" : ""}`}
       >
         <span className="flex items-start justify-between gap-2">
           <span

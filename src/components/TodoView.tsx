@@ -27,6 +27,7 @@ import {
 import { mayCompleteTask } from "@/lib/taskUndoRules";
 import type { CalendarPersonView, CalendarTaskView } from "@/lib/types";
 import { useTaskDone } from "@/lib/useTaskDone";
+import { useOptimisticRun } from "@/lib/useOptimisticRun";
 import { useUndoBar } from "@/lib/useUndoBar";
 
 /**
@@ -55,7 +56,7 @@ export function TodoView({
   const router = useRouter();
   const { bar, showBar, closeBar } = useUndoBar();
   const serverTasks = useMemo(() => [...groups.flatMap((group) => group.tasks), ...done], [groups, done]);
-  const { applyDone, clearTaskDone, onTaskCompleted } = useTaskDone(serverTasks, {
+  const { applyDone, clearTaskDone, onTaskCompleted, markNotDone } = useTaskDone(serverTasks, {
     showBar,
     closeBar,
     uncomplete: uncompleteTask,
@@ -72,25 +73,24 @@ export function TodoView({
     showBar({ message, tone: "warn" });
   }
 
-  async function check(task: CalendarTaskView) {
+  // The tick is drawn first (useTaskDone), outside run's transition; run only saves, and on any
+  // failure (the server's reason or a dropped connection) drops the tick and puts the line on the bar.
+  const { run } = useOptimisticRun<never>(() => {});
+
+  function check(task: CalendarTaskView) {
     onTaskCompleted(task.id, refresh);
-    const result = await completeTask(task.id);
-    if (result.error) {
+    run(null, () => completeTask(task.id), refresh, (message) => {
       clearTaskDone(task.id);
-      fail(result.error);
-      return;
-    }
-    refresh();
+      fail(message);
+    });
   }
 
-  async function uncheck(task: CalendarTaskView) {
-    clearTaskDone(task.id);
-    const result = await uncompleteTask(task.id);
-    if (result.error) {
-      fail(result.error);
-      return;
-    }
-    refresh();
+  function uncheck(task: CalendarTaskView) {
+    markNotDone(task.id);
+    run(null, () => uncompleteTask(task.id), refresh, (message) => {
+      clearTaskDone(task.id);
+      fail(message);
+    });
   }
 
   // A checked task is un-checked only by whoever the sheet lets (parents); everyone else has the Undo bar.
@@ -107,7 +107,7 @@ export function TodoView({
         today={today}
         checked={checked}
         canCheck={canCheck}
-        onToggle={() => (checked ? void uncheck(task) : void check(task))}
+        onToggle={() => (checked ? uncheck(task) : check(task))}
         onOpen={() => setSelectedTask(task)}
       />
     );

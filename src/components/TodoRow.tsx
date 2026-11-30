@@ -29,7 +29,9 @@ export function TodoRow({
   onOpen: () => void;
 }) {
   const parts = todoRowParts(task, today);
-  const warn = parts.late ? "text-warn" : "";
+  // A checked task is finished, so nothing on it reads as late.
+  const doItOnWarn = !checked && parts.doItOnLate ? "text-warn" : "";
+  const dueWarn = !checked && parts.dueLate ? "text-warn" : "";
   const hasLine = parts.names !== "" || parts.doItOn !== null || parts.due !== null;
 
   return (
@@ -64,13 +66,13 @@ export function TodoRow({
             {parts.doItOn && (
               <>
                 {parts.names && " · "}
-                <span className={warn}>{parts.doItOn}</span>
+                <span className={doItOnWarn}>{parts.doItOn}</span>
               </>
             )}
             {parts.due && (
               <>
                 {(parts.names || parts.doItOn) && " · "}
-                <span className={`font-semibold ${warn}`}>{parts.due}</span>
+                <span className={`font-semibold ${dueWarn}`}>{parts.due}</span>
               </>
             )}
           </span>
