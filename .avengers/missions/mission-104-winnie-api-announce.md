@@ -1,7 +1,7 @@
 # Mission 104: Winnie hears about new API endpoints
 
 **Project:** family-hub (Marshee)
-**Status:** AT-THE-GATES done (Vision PASS, Captain PASS); delivering
+**Status:** DELIVERED (PR #169 merged `81a5414`, production READY)
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 **Branch:** `claude/winnie-api-notifications-8e0d89` (worktree, cut from main 0d9c44e)
 
@@ -333,4 +333,22 @@ branch (host checked first).
 
 ## Delivery
 
-(not yet)
+- **PR #169** merged 2026-11-30 20:06 UTC as `81a5414` (merge-when-green
+  after the Gauntlet passed; main merged in twice before it, no conflicts).
+- **Production:** deployment `dpl_6MFXg19482WNXsWRq2dRa8xEHYqN` for
+  `81a5414` is READY; its build log shows `Applying migration
+  20261130200000_winnie_api_announcement`. The next production deploy
+  (`1f8054e`, PR #168) is READY and includes it. `git log
+  origin/main..HEAD` was empty on the mission branch after the merge.
+- **Not ours:** the production deploy for PR #171 (`99aa57b`, mission 105,
+  whose PR title says "Mission 104") failed with Prisma P1002, a migration
+  advisory lock timeout, because it built at the same moment as PR #168.
+  Nothing in mission 104 is involved; reported to Bryce.
+- **First real run:** 2026-12-01, 18:00 to 18:59 UTC (11 AM to noon
+  Denver). Bryce's check is in `.avengers/status.md`.
+- **Deliberate leftovers (NOTEs):** one `ASSISTANT_API_BASE` for the three
+  hard-coded `/api/assistant/v1` strings (Captain); `ApiAnnouncementStatus`
+  could be unexported (Captain); skipped runs and 401s write no log line
+  (Vision); removing an endpoint later needs the test's "removed: []"
+  check edited (Vision); STRUCTURE.md is 3 lines under its housekeeping
+  trigger (Captain).
