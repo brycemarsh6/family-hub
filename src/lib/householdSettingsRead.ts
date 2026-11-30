@@ -68,3 +68,12 @@ export async function storesSaved(): Promise<boolean> {
   });
   return (row?.stores?.trim() ?? "") !== "";
 }
+
+/** When first-run setup finished, or null when it has not (or no row). Errors propagate. */
+export async function setupFinishedAt(): Promise<Date | null> {
+  const row = await db.householdSettings.findUnique({
+    where: { id: "household" },
+    select: { setupFinishedAt: true },
+  });
+  return row?.setupFinishedAt ?? null;
+}
