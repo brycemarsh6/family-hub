@@ -36,7 +36,7 @@ import { useEffect, useRef, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useToday } from "./useToday";
 import { useCalendarPeriod, periodAnchor, stepPeriod, withView } from "./useCalendarPeriod";
-import { buildCalendarSearch, parseDateParam, parseViewParam } from "./calendarPaging";
+import { buildCalendarSearch, parseDateParam, parseViewParam, withCalendarBack } from "./calendarPaging";
 import type { CalendarPeriodView } from "./calendarViewVocabulary";
 import { useLastCalendarView, writeLastCalendarView } from "./lastCalendarView";
 import { useCanonicalCalendarUrl } from "./useCanonicalCalendarUrl";
@@ -238,7 +238,7 @@ export function useCalendarNavigation(defaultView: CalendarPeriodView): Calendar
       // `scroll: false` only when a caller opts in (see goToToday's own
       // comment) — every other push keeps Next's default top-of-page scroll.
       router.push(
-        `/calendar?${search}`,
+        `/calendar?${withCalendarBack(search, searchParams.get("back"))}`, // keeps the Weekly Planning back link
         options?.preserveScroll ? { scroll: false } : undefined,
       );
     });
