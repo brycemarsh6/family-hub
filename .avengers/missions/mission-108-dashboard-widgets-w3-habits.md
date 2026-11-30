@@ -1,7 +1,7 @@
 # Mission 108: Dashboard widgets v2, step W3 (Habits and chores styles)
 
 **Project:** family-hub (Marshee)
-**Status:** EXECUTE (C1 dispatched)
+**Status:** EXECUTE (C1 done; C2 and C3 dispatched)
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 **Branch:** `claude/relaxed-edison-eb7777` (from `origin/main` at `42420bc`)
 **Plan:** `.avengers/plans/dashboard-widgets-v2.md`, step W3
@@ -109,7 +109,7 @@ From AGENTS.md, absolute for every agent:
 ## Contracts
 
 ### C1 - the pure engine (styles in registry and layout, row names, fill rules)
-- **Status:** PENDING
+- **Status:** DONE (2816 tests, Fury re-ran; tsc 0 errors after `npx prisma generate` refreshed a stale local client. `HABIT_WIDGET_WORDS` lives in `habitVocabulary.ts` by the spec's own fallback: `habitsDashboard.ts` may import only that file. NOTE: `habitVocabulary.ts` was 462 lines before, 479 now, over the 350 soft cap)
 - **Boundaries:** may touch: `src/lib/dashboardWidgets.ts`,
   `src/lib/dashboardLayout.ts`, `src/lib/dashboardWidgetOptions.ts`,
   `src/lib/habitsDashboard.ts`, `src/lib/habitVocabulary.ts` (new words
@@ -190,7 +190,7 @@ From AGENTS.md, absolute for every agent:
   `widgetRowNames` diffs.
 
 ### C2 - the habit style tiles (page wiring, hook, rings, bars, week, report)
-- **Status:** PENDING (after C1)
+- **Status:** DISPATCHED (with C3)
 - **Boundaries:** may touch: `src/app/(app)/(home)/page.tsx`,
   `src/components/HabitsTile.tsx`, new `src/components/useHabitTileState.ts`,
   new `src/components/HabitRingsTile.tsx`, new `src/components/HabitRing.tsx`,
@@ -269,7 +269,7 @@ From AGENTS.md, absolute for every agent:
   Habits widget in each style.
 
 ### C3 - Customize: style previews, look picking, row names
-- **Status:** PENDING (after C1; parallel with C2, disjoint files)
+- **Status:** DISPATCHED (with C2, disjoint files)
 - **Boundaries:** may touch: `src/components/DashboardWidgetGallery.tsx`,
   `src/components/DashboardWidgetPreview.tsx`,
   `src/components/DashboardWidgetEditor.tsx`,
