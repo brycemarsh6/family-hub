@@ -128,7 +128,7 @@ topic kind yet (the kind ships with its screen in C2b).
 **Boundaries:** May touch:
 - `prisma/schema.prisma` (one model plus back-relations on `User` and
   `WeeklyPlanTopic`)
-- `prisma/migrations/20261129400000_weekly_plan_adds/migration.sql` (new)
+- `prisma/migrations/20261129500000_weekly_plan_adds/migration.sql` (new)
 - `src/lib/mealPresets.ts` (new)
 - `src/lib/weeklyPlanMeals.ts`, `src/lib/weeklyPlanMeals.test.ts` (new)
 - `src/lib/weeklyPlanMealsRead.ts` (new, `server-only`)
