@@ -4,6 +4,8 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Field, LifeAreaField, Segmented } from "./HabitFormFields";
 import { HabitEditActions } from "./HabitEditActions";
+import { HabitGoalField } from "./HabitGoalField";
+import { HABIT_GOAL_WORDS } from "@/lib/habitGoalFiling";
 import { HabitFormWhenWho } from "./HabitFormWhenWho";
 import { HabitIconPicker } from "./HabitIconPicker";
 import { HabitStarsField } from "./HabitStarsField";
@@ -12,6 +14,7 @@ import { IdeaChips } from "./IdeaChips";
 import type { Person } from "./ParticipantPicker";
 import { useHabitFormState, type HabitFormInitial } from "./useHabitFormState";
 import { createHabit, updateHabit, type HabitActionResult } from "@/app/actions/habits";
+import { attachHabitToGoal } from "@/app/actions/planItems";
 import { FORM_COLUMN_CLASSES, FORM_EYEBROW_CLASSES, FORM_GRID_CLASSES, FORM_SAVE_WIDE_CLASSES } from "@/lib/gridClasses";
 import { HABIT_TITLE_MAX, SHARED_NEEDS_TWO_MESSAGE } from "@/lib/habitVocabulary";
 import {
@@ -54,6 +57,8 @@ export function HabitForm({
   defaultLifeArea,
   privateHidden,
   startTogetherWith,
+  goalChoices,
+  defaultGoalId,
   onSaved,
 }: {
   people: Person[];
@@ -74,24 +79,36 @@ export function HabitForm({
   privateHidden?: boolean;
   /** New only (ignored with `initial`): other people's ids, those not on `people` dropped (a topic keeps a deactivated person's id); Who starts on Together with them picked (the Weekly Planning step passes a Together topic's other people). */
   startTogetherWith?: string[];
-  /** Called with the habit's id after a save, instead of going to `returnHref` (a sheet that uses the form). Archive and Delete are left out then. */
-  onSaved?: (habitId: string) => void;
+  /** New only: goals to offer in an optional "Goal" row (the Weekly Planning step passes its linked goals). Empty or missing: no row. A goal picked files the new habit under it after it is saved. */
+  goalChoices?: { id: string; title: string }[];
+  /** The goal that starts picked; none (or one not in `goalChoices`) starts on None. */
+  defaultGoalId?: string | null;
+  /** Called with the habit's id after a save, instead of going to `returnHref` (a sheet that uses the form). Archive and Delete are left out then. `notice` is set when the habit saved but filing it under the goal failed. */
+  onSaved?: (habitId: string, notice?: string) => void;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const goals = initial ? [] : (goalChoices ?? []);
+  const [goalId, setGoalId] = useState<string | null>(goals.some((goal) => goal.id === defaultGoalId) ? (defaultGoalId ?? null) : null);
 
   const f = useHabitFormState({ people, viewerId, thisWeekStart, initial, canSetStars, forPersonId, defaultLifeArea, privateHidden, startTogetherWith });
   const { kind, hours } = f;
+  // A private habit never goes under a goal others can see (the plan item carries its title), so the row is gone while Private is on.
+  const showGoalRow = goals.length > 0 && !f.savesPrivate;
 
   function run(action: () => Promise<HabitActionResult>) {
     setError(null);
     startTransition(async () => {
       try {
         const result = await action();
+        // Filing under the goal comes after the habit exists. If it fails the habit stays and still goes to `onSaved` (the step links it); the notice goes to `onSaved` so the step can show it after the sheet closes.
+        const filed = !result.error && result.id && goalId && showGoalRow ? await attachHabitToGoal(goalId, result.id) : null;
+        const notice = filed?.error ? `${HABIT_GOAL_WORDS.notFiled} ${filed.error}` : undefined;
+        if (notice) setError(notice);
         if (result.error) setError(result.error);
         else if (!onSaved) router.push(returnHref);
-        else if (result.id ?? initial?.id) onSaved((result.id ?? initial?.id)!);
+        else if (result.id ?? initial?.id) onSaved((result.id ?? initial?.id)!, notice);
         else setError("Couldn't save it. Try again.");
       } catch {
         setError("Couldn't save it. Try again.");
@@ -141,6 +158,8 @@ export function HabitForm({
               className="min-h-12 rounded-xl border border-line bg-surface px-3.5 text-base text-fg"
             />
           </label>
+
+          {showGoalRow && <HabitGoalField goals={goals} value={goalId} onChange={setGoalId} />}
 
           {!initial && kind === "chore" && (
             <IdeaChips label={CHORE_IDEAS_LABEL} ideas={CHORE_IDEAS.map((idea) => idea.title)} onPick={f.pickIdea} />

@@ -38,6 +38,15 @@ export function showsOnFamilyView(habit: { isPrivate: boolean }): boolean {
 }
 
 /**
+ * Whether a habit may sit in a place others can see: a private habit only in a
+ * private place (a private goal; the plan item there carries the habit's
+ * title), a shared habit anywhere.
+ */
+export function fitsPrivacyOf(habit: { isPrivate: boolean }, placeIsPrivate: boolean): boolean {
+  return !habit.isPrivate || placeIsPrivate;
+}
+
+/**
  * Never the tablet; a participant or a manager who can see the habit.
  */
 export function canEditHabit(actor: HabitActor, habit: HabitAccess): boolean {

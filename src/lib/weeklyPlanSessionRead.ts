@@ -5,6 +5,8 @@ import { HOUSEHOLD_TIME_ZONE } from "./constants";
 import { calendarDateInZone, type CalendarDate } from "./householdDate";
 import type { LifeArea } from "./goalVocabulary";
 import { WEEKLY_PLAN_TOGETHER_KEY, canReadNote, noteKeyFor, sessionTopicIds } from "./weeklyPlanAccess";
+import { cappedTicks, countsForHistory, recommitProgress, recommitTopicCount } from "./weeklyPlanStepSwitches";
+import { mergeNotesText } from "./weeklyPlanNotesText";
 import { loadWeeklyPlanSessionTopics, type WeeklyPlanSessionTopic } from "./weeklyPlanRead";
 import { WEEKLY_PLAN_AREA_ORDER, toWeeklyPlanTopicKind, weeklyPlanAreaLabel, type WeeklyPlanSharing, type WeeklyPlanTopicKind } from "./weeklyPlanVocabulary";
 import { mondayOf, previousWeek, weekFromStored, weekKey, weekStartInstant } from "./weeklyPlanWeek";
@@ -25,13 +27,17 @@ export type WeeklyPlanStep = {
   kind: WeeklyPlanTopicKind;
   sharing: WeeklyPlanSharing;
   reviewPlan: boolean;
+  showGoal: boolean;
+  showPlan: boolean;
+  showLastWeek: boolean;
+  showRecommit: boolean;
   /** The other people on the topic (everyone but the viewer). */
   others: { id: string; displayName: string }[];
   note: { review: string; plan: string };
   /** The viewer's own Recommit tick this week. */
   recommitted: boolean;
-  /** Last week's plan and the viewer's tick then; null when both are empty. */
-  lastWeek: { plan: string; recommitted: boolean } | null;
+  /** Last week's notes (review and plan, as the Notes box merges them) and the viewer's tick then; null when both are empty. */
+  lastWeek: { notes: string; recommitted: boolean } | null;
 };
 
 export type WeeklyPlanSessionView = {
@@ -43,7 +49,10 @@ export type WeeklyPlanSessionView = {
   finishedDay: string | null;
   /** The week has begun for this person: a session row, any tick, or a note with text. */
   started: boolean;
+  /** Ticked topics among those with Recommit on (the "N" of "N of M recommitted"). */
   recommittedCount: number;
+  /** Topics with Recommit on (the "M"); a topic with Recommit off is left out. */
+  recommitTotal: number;
 };
 
 /** `topicCount` is how many topics were the person's that week; null when it was never stored. */
@@ -78,9 +87,9 @@ async function loadViewerStepTopics(viewerId: string): Promise<{ topic: WeeklyPl
     });
 }
 
-/** How many steps the viewer's session has right now (written as `topicCount` by the step and Finish saves). */
+/** How many of the viewer's steps count toward "N of M recommitted" (Recommit on), written as `topicCount` by the step and Finish saves, so History agrees with the session. */
 export async function countWeeklyPlanSteps(viewerId: string): Promise<number> {
-  return (await loadViewerStepTopics(viewerId)).length;
+  return recommitTopicCount((await loadViewerStepTopics(viewerId)).map((entry) => entry.topic));
 }
 
 /** The viewer's session for one week: a step per topic they are on, each with their note and tick. */
@@ -113,6 +122,7 @@ export async function loadWeeklyPlanSession(viewerId: string, week: CalendarDate
   const steps: WeeklyPlanStep[] = known.map(({ topic, kind }) => {
     const before = noteFor(topic, lastWeek);
     const beforeTick = ticked(topic.id, lastWeek);
+    const lastWeekNotes = before ? mergeNotesText(before.review, before.plan) : "";
     return {
       topicId: topic.id,
       title: topic.title,
@@ -123,22 +133,28 @@ export async function loadWeeklyPlanSession(viewerId: string, week: CalendarDate
       kind,
       sharing: topic.sharing,
       reviewPlan: topic.reviewPlan,
+      showGoal: topic.showGoal,
+      showPlan: topic.showPlan,
+      showLastWeek: topic.showLastWeek,
+      showRecommit: topic.showRecommit,
       others: topic.people.filter((person) => person.id !== viewerId),
       note: noteFor(topic, thisWeek) ?? EMPTY,
       recommitted: ticked(topic.id, thisWeek),
-      lastWeek: (before && before.plan.trim().length > 0) || beforeTick ? { plan: before?.plan ?? "", recommitted: beforeTick } : null,
+      lastWeek: lastWeekNotes.trim().length > 0 || beforeTick ? { notes: lastWeekNotes, recommitted: beforeTick } : null,
     };
   });
 
-  const recommittedCount = steps.filter((step) => step.recommitted).length;
+  const anyTick = steps.some((step) => step.recommitted);
+  const { done: recommittedCount, total: recommitTotal } = recommitProgress(steps);
   const resume = session?.lastTopicId ? topicIds.indexOf(session.lastTopicId) : -1;
   return {
     weekKey: weekKey(week),
     steps,
     resumeIndex: resume < 0 ? 0 : resume,
     finishedDay: session?.finishedAt ? weekKey(calendarDateInZone(session.finishedAt, HOUSEHOLD_TIME_ZONE)) : null,
-    started: session !== null || recommittedCount > 0 || steps.some((step) => hasText(step.note)),
+    started: session !== null || anyTick || steps.some((step) => hasText(step.note)),
     recommittedCount,
+    recommitTotal,
   };
 }
 
@@ -170,7 +186,7 @@ export async function loadWeeklyPlanHistory(viewerId: string, today: CalendarDat
       where: { weekStart: { lt: before }, noteKey: { in: [viewerId, WEEKLY_PLAN_TOGETHER_KEY] } },
       select: { topicId: true, weekStart: true, noteKey: true, review: true, plan: true },
     }),
-    db.weeklyPlanRecommit.findMany({ where: { userId: viewerId, weekStart: { lt: before } }, select: { weekStart: true } }),
+    db.weeklyPlanRecommit.findMany({ where: { userId: viewerId, weekStart: { lt: before } }, select: { topicId: true, weekStart: true } }),
     db.weeklyPlanSession.findMany({ where: { userId: viewerId, weekStart: { lt: before } }, select: { weekStart: true, finishedAt: true, topicCount: true } }),
   ]);
 
@@ -178,6 +194,7 @@ export async function loadWeeklyPlanHistory(viewerId: string, today: CalendarDat
   const weeks = new Map<number, { recommittedCount: number }>();
   for (const note of readableNotes(notes, byTopic, viewerId).values()) weeks.set(note.weekStart.getTime(), { recommittedCount: 0 });
   for (const tick of ticks) {
+    if (!countsForHistory(byTopic.get(tick.topicId))) continue;
     const held = weeks.get(tick.weekStart.getTime()) ?? { recommittedCount: 0 };
     held.recommittedCount += 1;
     weeks.set(tick.weekStart.getTime(), held);
@@ -185,12 +202,15 @@ export async function loadWeeklyPlanHistory(viewerId: string, today: CalendarDat
 
   return [...weeks.entries()]
     .sort((a, b) => b[0] - a[0])
-    .map(([time, held]) => ({
-      weekKey: weekKey(weekFromStored(new Date(time))),
-      recommittedCount: held.recommittedCount,
-      topicCount: sessions.find((session) => session.weekStart.getTime() === time)?.topicCount ?? null,
-      finished: sessions.some((session) => session.weekStart.getTime() === time && session.finishedAt !== null),
-    }));
+    .map(([time, held]) => {
+      const topicCount = sessions.find((session) => session.weekStart.getTime() === time)?.topicCount ?? null;
+      return {
+        weekKey: weekKey(weekFromStored(new Date(time))),
+        recommittedCount: cappedTicks(held.recommittedCount, topicCount),
+        topicCount,
+        finished: sessions.some((session) => session.weekStart.getTime() === time && session.finishedAt !== null),
+      };
+    });
 }
 
 /** One past week's readable notes and the viewer's ticks, by area then topic order (archived topics included). */

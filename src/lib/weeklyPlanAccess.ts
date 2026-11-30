@@ -38,9 +38,15 @@ export type WeeklyPlanTopicInput = {
   area: LifeArea;
   sharing: WeeklyPlanSharing;
   reviewPlan: boolean;
+  showGoal: boolean;
+  showPlan: boolean;
+  showLastWeek: boolean;
+  showRecommit: boolean;
   kind: WeeklyPlanTopicKind;
   personIds: string[];
 };
+
+const TOPIC_PART_KEYS = ["showGoal", "showPlan", "showLastWeek", "showRecommit"] as const;
 
 export const TOPIC_TITLE_REQUIRED = "Give the topic a name.";
 export const TOPIC_TITLE_TOO_LONG = `Keep the topic name to ${WEEKLY_PLAN_TITLE_MAX} characters or fewer.`;
@@ -88,6 +94,15 @@ export function validateTopicInput(raw: unknown, adultIds: readonly string[], al
 
   if (typeof input.reviewPlan !== "boolean") return { error: TOPIC_INVALID };
 
+  // The four newer part switches: a missing one is on (an old client never sent them); a present but non-boolean one is refused.
+  const parts: Record<(typeof TOPIC_PART_KEYS)[number], boolean> = { showGoal: true, showPlan: true, showLastWeek: true, showRecommit: true };
+  for (const key of TOPIC_PART_KEYS) {
+    const given = input[key];
+    if (given === undefined) continue;
+    if (typeof given !== "boolean") return { error: TOPIC_INVALID };
+    parts[key] = given;
+  }
+
   // A missing kind is "notes" (an old client never sent one); a present but unknown one is refused.
   const kind = input.kind === undefined ? "notes" : toWeeklyPlanTopicKind(input.kind);
   if (!kind) return { error: TOPIC_KIND_INVALID };
@@ -95,7 +110,7 @@ export function validateTopicInput(raw: unknown, adultIds: readonly string[], al
   const people = validateTopicPeople(input.personIds, adultIds, alreadyOnTopicIds);
   if ("error" in people) return { error: people.error };
 
-  return { value: { title, area, sharing, reviewPlan: input.reviewPlan, kind, personIds: people.personIds } };
+  return { value: { title, area, sharing, reviewPlan: input.reviewPlan, ...parts, kind, personIds: people.personIds } };
 }
 
 /** The `noteKey` of a Together topic's one shared set of notes. */

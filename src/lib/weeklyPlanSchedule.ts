@@ -1,4 +1,5 @@
 import { calendarDateFromUtcMidnight, calendarDaysBetween, formatWeekdayShortDate, type CalendarDate } from "./householdDate";
+import { SESSION_PATH } from "./calendarBackLink";
 import { feedbackTimeLabel } from "./feedbackTime";
 import { readStoredMealKeys } from "./weeklyPlanMeals";
 import { weekKey } from "./weeklyPlanWeek";
@@ -54,4 +55,10 @@ export function eventWhenLabel(event: { startAt: Date; allDay: boolean }): strin
 /** The first few items for the summary and how many are left. */
 export function summaryScheduled<T>(items: readonly T[], limit = 3): { shown: T[]; more: number } {
   return { shown: items.slice(0, limit), more: Math.max(0, items.length - limit) };
+}
+
+/** Calendar on the planning week, with its "Back to Weekly Planning" link returning to this step (the Calendar page checks the path itself). */
+export function stepCalendarHref(weekISO: string, topicId: string): string {
+  const back = `${SESSION_PATH}?week=${weekISO}&topic=${topicId}`;
+  return `/calendar?date=${weekISO}&back=${encodeURIComponent(back)}`;
 }

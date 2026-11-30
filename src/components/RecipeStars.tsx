@@ -45,7 +45,7 @@ export function RecipeStars({
             <Star
               aria-hidden="true"
               size={22}
-              className={filled ? "fill-warn text-warn" : "text-line"}
+              className={filled ? "fill-star text-star" : "text-line"}
             />
           </button>
         );

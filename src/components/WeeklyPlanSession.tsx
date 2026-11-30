@@ -1,18 +1,21 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { BackLink } from "./BackLink";
-import { WeeklyPlanSchedule } from "./WeeklyPlanSchedule";
 import type { PrepEventForm } from "./WeeklyPlanPrepSheet";
+import { WeeklyPlanSessionBar } from "./WeeklyPlanSessionBar";
 import { WeeklyPlanSessionAreas } from "./WeeklyPlanSessionAreas";
 import { WeeklyPlanSessionFinish } from "./WeeklyPlanSessionFinish";
-import { WeeklyPlanStepLinks } from "./WeeklyPlanStepLinks";
+import { WeeklyPlanLinksSlot, WeeklyPlanScheduleSlot } from "./WeeklyPlanSessionSlots";
+import { WeeklyPlanTopicSheet } from "./WeeklyPlanTopicSheet";
 import { WeeklyPlanSessionStep, type WeeklyPlanMealsStepData } from "./WeeklyPlanSessionStep";
 import { saveWeeklyPlanFeedback } from "@/app/actions/weeklyPlanFeedback";
-import { finishWeeklyPlanWeek, saveWeeklyPlanNote, saveWeeklyPlanStep, setWeeklyPlanRecommitAction } from "@/app/actions/weeklyPlan";
+import { archiveWeeklyPlanTopicAction, finishWeeklyPlanWeek, saveWeeklyPlanNote, saveWeeklyPlanStep, setWeeklyPlanRecommitAction } from "@/app/actions/weeklyPlan";
 import { linkWeeklyPlanItem, refreshWeeklyPlanLinks, unlinkWeeklyPlanItem } from "@/app/actions/weeklyPlanLinks";
 import type { LifeArea } from "@/lib/goalVocabulary";
+import type { WeeklyPlanTopicInput } from "@/lib/weeklyPlanAccess";
+import type { WeeklyPlanTopicView } from "@/lib/weeklyPlanRead";
 import type { WeeklyPlanStepFeedback } from "@/lib/weeklyPlanFeedbackRead";
 import type { WeeklyPlanStep } from "@/lib/weeklyPlanSessionRead";
 import type { Pickables, WeeklyPlanTopicLinks } from "@/lib/weeklyPlanLinkRead";
@@ -20,7 +23,8 @@ import { useWeeklyPlanFeedback } from "@/lib/useWeeklyPlanFeedback";
 import { useWeeklyPlanLinks } from "@/lib/useWeeklyPlanLinks";
 import { useWeeklyPlanNotes } from "@/lib/useWeeklyPlanNotes";
 import type { WeeklyPlanScheduledItem } from "@/lib/weeklyPlanAddsRead";
-import { scheduleSeedPeople, type ScheduleSeed } from "@/lib/weeklyPlanSchedule";
+import type { ScheduleSeed } from "@/lib/weeklyPlanSchedule";
+import { applyTopicEditToStep, openRecommitSteps, mayEditTopicNow, recommitProgress, topicEditNeedsReload } from "@/lib/weeklyPlanStepSwitches";
 import { WEEKLY_PLAN_WORDS } from "@/lib/weeklyPlanVocabulary";
 import {
   WEEKLY_PLAN_SESSION_WORDS as WORDS,
@@ -37,7 +41,7 @@ type Button = WeeklyPlanSaveButton | null;
 /**
  * The whole weekly session in one client component: every step lives in
  * state, so moving between steps is instant and never waits on the network.
- * A box saves on blur, and `flushAll` sends every box whose text differs from
+ * The Notes box saves on blur, and `flushAll` sends every box whose text differs from
  * its last good save (on every step, failed ones included) on every move, when
  * the screen unmounts, and when the page is hidden or closed. The boxes and
  * their saves live in `useWeeklyPlanNotes`. A failed save keeps the words and
@@ -57,6 +61,8 @@ export function WeeklyPlanSession({
   scheduled,
   eventForm,
   seed,
+  topicViews: initialTopicViews,
+  adults,
 }: {
   steps: WeeklyPlanStep[];
   weekKey: string;
@@ -76,27 +82,40 @@ export function WeeklyPlanSession({
   eventForm: PrepEventForm;
   /** Where the schedule sheet's forms start. */
   seed: ScheduleSeed;
+  /** Each step's topic as the settings sheet edits it (everyone on it, every switch), by topic id. */
+  topicViews: Record<string, WeeklyPlanTopicView>;
+  /** Who may be on a topic: the sheet's Who chips. */
+  adults: { id: string; displayName: string }[];
 }) {
   const [steps, setSteps] = useState(initialSteps);
   const [index, setIndex] = useState(startIndex);
   const [view, setView] = useState<"step" | "finish">("step");
   const [tickError, setTickError] = useState<string | null>(null);
   const [finishing, setFinishing] = useState(false);
+  // The pencil's sheet: the topic being edited, over the step. A save updates the step in `steps` (and the sheet's copy) at once, so unsaved notes stay.
+  const [topicViews, setTopicViews] = useState(initialTopicViews);
+  const [editing, setEditing] = useState(false);
+  const router = useRouter();
   // Links live here (not in the step) so moving between steps keeps them; the hook shows a change at once and the server's answer replaces that topic's links.
   const linkState = useWeeklyPlanLinks(initialLinks, weekKey, { link: linkWeeklyPlanItem, unlink: unlinkWeeklyPlanItem, refresh: refreshWeeklyPlanLinks });
 
   // Spouse feedback saves like the notes; its flush joins flushAll.
   const feedbackState = useWeeklyPlanFeedback(feedbackByTopic, weekKey, saveWeeklyPlanFeedback);
-  // The Review and Plan boxes: their text, saves and errors.
+  // The Notes box: its text, saves and errors.
   const notes = useWeeklyPlanNotes(initialSteps, weekKey, saveWeeklyPlanNote);
 
   const step = steps[index];
   const topicNames = weeklyPlanTopicNames(steps.map((entry) => ({ id: entry.topicId, title: entry.title, area: entry.area })));
-  const done = steps.filter((entry) => entry.recommitted).length;
+  // Only topics with Recommit on count (and Finish lists only those).
+  const { done, total } = recommitProgress(steps);
   const nextIndex = steps.findIndex((entry, at) => at > index && !entry.recommitted);
+
+  const reloading = useRef(false);
 
   /** Save every box and the feedback (on any step) whose text differs from its last good save. Never throws. */
   function flushAll(button: Button): Promise<void> {
+    // After a sharing change the page is reloading: a late flush would file words under the wrong row.
+    if (reloading.current) return Promise.resolve();
     return Promise.all([notes.flush(button), feedbackState.flush()]).then(() => undefined);
   }
 
@@ -120,6 +139,45 @@ export function WeeklyPlanSession({
       void flushRef.current(null);
     };
   }, []);
+
+  // A change of sharing, people or kind changes which rows and data the step reads (the notes row, the feedback boxes, the meal plan), and those come from the server with the page. The sheet already sent the notes (and refused to go on if any stayed unsaved), so the page reloads on the same step at once and no later flush runs; a plain refresh would not re-seed the state held here.
+  function reloadOnSameStep(topicId: string) {
+    reloading.current = true;
+    window.location.assign(`/weekly-planning/session?week=${weekKey}&topic=${topicId}`);
+  }
+
+  /** Sends everything unsaved before a topic edit; true when nothing is left unsaved. */
+  async function flushBeforeTopicEdit(): Promise<boolean> {
+    await flushAll(null);
+    return mayEditTopicNow({ notes: notes.hasUnsaved(), feedback: feedbackState.hasUnsaved() });
+  }
+
+  function topicSaved(value: WeeklyPlanTopicInput) {
+    const topicId = step.topicId;
+    const before = topicViews[topicId];
+    if (before && topicEditNeedsReload(before, value)) {
+      reloadOnSameStep(topicId);
+      return;
+    }
+    setSteps((all) => all.map((entry) => (entry.topicId === topicId ? applyTopicEditToStep(entry, value, adults, eventForm.currentUserId) : entry)));
+    setTopicViews((all) => {
+      const current = all[topicId];
+      if (!current) return all;
+      const people = adults.filter((adult) => value.personIds.includes(adult.id));
+      return { ...all, [topicId]: { ...current, ...value, title: value.title.trim(), group: value.area === current.area ? current.group : null, people } };
+    });
+  }
+
+  // Archiving from the step leaves the session: the topic is gone from it, so go back to the week's page (the notes flush on the way out).
+  async function archiveTopic(id: string) {
+    try {
+      const result = await archiveWeeklyPlanTopicAction(id);
+      if (result.error) setTickError(result.error);
+      else router.push(`/weekly-planning?week=${weekKey}`);
+    } catch {
+      setTickError(WEEKLY_PLAN_WORDS.offlineError);
+    }
+  }
 
   function saveStepPosition(topicId: string) {
     saveWeeklyPlanStep({ week: weekKey, topicId }).catch(() => {});
@@ -191,7 +249,7 @@ export function WeeklyPlanSession({
   const errors = [notes.error, tickError, linkState.error, feedbackState.error].filter((message): message is string => message !== null);
   const areaIndex = steps.filter((entry) => entry.area === step.area).indexOf(step) + 1;
   const areaTotal = steps.filter((entry) => entry.area === step.area).length;
-  const spouse = feedbackByTopic[step.topicId]?.spouse;
+  const spouse = step.kind === "feedback" ? feedbackByTopic[step.topicId]?.spouse : undefined;
 
   return (
     <>
@@ -199,20 +257,20 @@ export function WeeklyPlanSession({
       <div className={`mx-auto ${view === "step" && (step.kind === "meals" || spouse) ? "" : "max-w-2xl"}`}>
         <div className="flex items-start justify-between gap-3">
           <BackLink href={`/weekly-planning?week=${weekKey}`} label={WEEKLY_PLAN_WORDS.pageTitle} />
-          <p className="flex min-h-11 items-center text-sm font-medium text-muted">{weeklyPlanRecommittedLine(done, steps.length)}</p>
+          {total > 0 && <p className="flex min-h-11 items-center text-sm font-medium text-muted">{weeklyPlanRecommittedLine(done, total)}</p>}
         </div>
         {view === "finish" ? (
           <WeeklyPlanSessionFinish
             weekTitle={weekTitle}
             weekKey={weekKey}
             done={done}
-            total={steps.length}
-            open={steps.filter((entry) => !entry.recommitted).map((entry) => ({ topicId: entry.topicId, title: topicNames[entry.topicId] }))}
+            total={total}
+            open={openRecommitSteps(steps).map((entry) => ({ topicId: entry.topicId, title: topicNames[entry.topicId] }))}
             onOpen={(topicId) => moveTo(steps.findIndex((entry) => entry.topicId === topicId), null)}
           />
         ) : (
           <>
-            <WeeklyPlanSessionAreas steps={steps} currentArea={step.area} onJump={jumpToArea} />
+            <WeeklyPlanSessionAreas steps={steps.map((entry) => ({ area: entry.area, recommitted: entry.recommitted || !entry.showRecommit }))} currentArea={step.area} onJump={jumpToArea} />
             <p className="mt-2 mb-5 text-sm text-muted">{weeklyPlanStepLine(weeklyPlanAreaShortLabel(step.area), areaIndex, areaTotal)}</p>
             <WeeklyPlanSessionStep
               key={step.topicId}
@@ -221,82 +279,39 @@ export function WeeklyPlanSession({
               mealsData={mealsByTopic[step.topicId]}
               text={notes.texts[step.topicId]}
               unsaved={notes.unsavedFor(step.topicId)}
-              onText={(field, value) => notes.changeText(step.topicId, field, value)}
-              onLeaveBox={(field) => void notes.saveBox(step.topicId, field, null)}
+              onText={(value) => notes.changeText(step.topicId, value)}
+              onLeaveBox={() => void notes.saveBox(step.topicId, null)}
               onToggleRecommit={toggleRecommit}
+              onEdit={topicViews[step.topicId] ? () => setEditing(true) : undefined}
               feedback={spouse && feedbackState.stepData(step.topicId, spouse.displayName)}
-              schedule={
-                <WeeklyPlanSchedule
-                  topicId={step.topicId}
-                  weekKey={weekKey}
-                  area={step.area}
-                  seedPeople={scheduleSeedPeople(step, eventForm.currentUserId, eventForm.people.map((person) => person.userId))}
-                  seed={seed}
-                  eventForm={eventForm}
-                  items={scheduled[step.topicId] ?? []}
-                />
-              }
-              links={
-                <WeeklyPlanStepLinks
-                  together={step.sharing === "together"}
-                  togetherWith={step.sharing === "together" ? step.others.map((other) => other.id) : []}
-                  area={step.area}
-                  links={linkState.links[step.topicId]}
-                  pickables={step.sharing === "together" ? pickables.together : pickables.each}
-                  onToggle={(target, draft) => linkState.toggle(step.topicId, target, draft)}
-                  onRemove={(target) => linkState.unlink(step.topicId, target)}
-                  onMade={(target) => linkState.made(step.topicId, target)}
-                  onReload={() => linkState.reload(step.topicId)}
-                />
-              }
+              schedule={step.kind === "meals" ? <WeeklyPlanScheduleSlot step={step} weekKey={weekKey} eventForm={eventForm} seed={seed} scheduled={scheduled} /> : undefined}
+              links={<WeeklyPlanLinksSlot step={step} weekKey={weekKey} eventForm={eventForm} seed={seed} scheduled={scheduled} linkState={linkState} pickables={pickables} />}
             />
 
-            {/* Sticky so it stays above the home bar; the error sits over Back and Next. */}
-            <div
-              className="sticky bottom-0 z-20 mt-6 -mx-4 border-t border-line bg-bg px-4 pt-3"
-              style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
-            >
-              {errors.length > 0 && (
-                <div role="alert" className="mb-3 flex flex-col gap-1 rounded-xl bg-warn-soft px-4 py-3 text-sm font-medium text-warn">
-                  {[...new Set(errors)].map((message, at) => (
-                    <p key={at}>{message}</p>
-                  ))}
-                </div>
-              )}
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => moveTo(index - 1, "back")}
-                  disabled={index === 0}
-                  className="flex min-h-12 flex-1 items-center justify-center gap-1 rounded-xl border border-line bg-surface text-base font-semibold transition-colors active:bg-surface-2 disabled:opacity-40"
-                >
-                  <ChevronLeft aria-hidden="true" size={18} />
-                  {WORDS.backButton}
-                </button>
-                {nextIndex >= 0 ? (
-                  <button
-                    type="button"
-                    onClick={() => moveTo(nextIndex, "next")}
-                    className="flex min-h-12 flex-1 items-center justify-center gap-1 rounded-xl bg-accent text-base font-semibold text-accent-fg transition-opacity active:opacity-80"
-                  >
-                    {WORDS.nextButton}
-                    <ChevronRight aria-hidden="true" size={18} />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => void finish()}
-                    disabled={finishing}
-                    className="flex min-h-12 flex-1 items-center justify-center rounded-xl bg-accent text-base font-semibold text-accent-fg transition-opacity active:opacity-80 disabled:opacity-60"
-                  >
-                    {WORDS.finishButton}
-                  </button>
-                )}
-              </div>
-            </div>
+            <WeeklyPlanSessionBar
+              errors={errors}
+              canGoBack={index > 0}
+              hasNext={nextIndex >= 0}
+              finishing={finishing}
+              onBack={() => moveTo(index - 1, "back")}
+              onNext={() => moveTo(nextIndex, "next")}
+              onFinish={() => void finish()}
+            />
           </>
         )}
       </div>
+      {editing && topicViews[step.topicId] && (
+        <WeeklyPlanTopicSheet
+          key={step.topicId}
+          initial={topicViews[step.topicId]}
+          viewerId={eventForm.currentUserId}
+          adults={adults}
+          onArchive={(id) => void archiveTopic(id)}
+          onSaved={topicSaved}
+          beforeSave={flushBeforeTopicEdit}
+          onClose={() => setEditing(false)}
+        />
+      )}
     </>
   );
 }

@@ -219,7 +219,7 @@ function detailParts(recipe: PickerRecipe): ReactNode[] {
   if (recipe.rating) {
     parts.push(
       <span key="rating" className="inline-flex items-center gap-0.5">
-        <Star aria-hidden="true" size={12} className="fill-warn text-warn" />
+        <Star aria-hidden="true" size={12} className="fill-star text-star" />
         {recipe.rating}
       </span>,
     );

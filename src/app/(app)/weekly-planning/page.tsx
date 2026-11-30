@@ -15,6 +15,7 @@ import { canUseWeeklyPlanning } from "@/lib/weeklyPlanAccess";
 import { loadWeeklyPlanScheduled } from "@/lib/weeklyPlanAddsRead";
 import { loadWeeklyPlanLinks } from "@/lib/weeklyPlanLinkRead";
 import { loadWeeklyPlanTopics } from "@/lib/weeklyPlanRead";
+import { mergeNotesText } from "@/lib/weeklyPlanNotesText";
 import { loadWeeklyPlanSession } from "@/lib/weeklyPlanSessionRead";
 import { liveProgressLines } from "@/lib/weeklyPlanLinkResults";
 import { WEEKLY_PLAN_SESSION_WORDS, weeklyPlanTopicNames } from "@/lib/weeklyPlanSessionVocabulary";
@@ -77,6 +78,7 @@ export default async function WeeklyPlanningPage({ searchParams }: { searchParam
               choice={choice}
               done={session.recommittedCount}
               total={total}
+              recommitTotal={session.recommitTotal}
               plannedDay={finishedDay ? formatWeekdayShortDate(finishedDay) : null}
               resumeTitle={resumeStep ? topicNames[resumeStep.topicId] : null}
             />
@@ -89,7 +91,7 @@ export default async function WeeklyPlanningPage({ searchParams }: { searchParam
                 topicId: step.topicId,
                 title: step.title,
                 group: step.group,
-                plan: step.note.plan,
+                notes: mergeNotesText(step.note.review, step.note.plan),
                 recommitted: step.recommitted,
                 reviewPlan: step.reviewPlan,
                 area: step.area,

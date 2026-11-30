@@ -87,8 +87,8 @@ test("the kind narrower knows notes, meals and feedback and returns null for any
   assert.equal(toWeeklyPlanTopicKind(undefined), null);
 });
 
-test("a note box holds 2000 characters", () => {
-  assert.equal(WEEKLY_PLAN_NOTE_MAX, 2000);
+test("the Notes box holds both old 2000 limits and the blank line between them", () => {
+  assert.equal(WEEKLY_PLAN_NOTE_MAX, 4002);
 });
 
 test("only the Meal Plan template topic is a meals topic", () => {

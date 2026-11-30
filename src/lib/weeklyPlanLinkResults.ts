@@ -138,12 +138,10 @@ export function directLinkResult(habit: DirectLinkHabit, viewerId: string, week:
 /** The part of a linked plan the progress lines read (structural, so this file never imports the reader). */
 type LiveProgressPlan = { title: string; thisWeek: ResultLine | null; thisMonth: ResultLine | null };
 
-/** One line per linked plan, a goal's plans first as on the step: its live result this week (or this month), none when it has neither. */
-export function liveProgressLines(
-  links: { goals: { plans: LiveProgressPlan[] }[]; plans: LiveProgressPlan[] } | undefined,
-): string[] {
+/** One line per linked plan, as on the step: its live result this week (or this month), none when it has neither. */
+export function liveProgressLines(links: { plans: LiveProgressPlan[] } | undefined): string[] {
   if (!links) return [];
-  return [...links.goals.flatMap((goal) => goal.plans), ...links.plans].flatMap((plan) => {
+  return links.plans.flatMap((plan) => {
     const live = plan.thisWeek ?? plan.thisMonth;
     return live ? [summaryLine(plan.title, live.line)] : [];
   });

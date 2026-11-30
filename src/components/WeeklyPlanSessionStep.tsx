@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, type ReactNode } from "react";
-import { Check } from "lucide-react";
+import { Check, Pencil } from "lucide-react";
 import { WeeklyPlanFeedback } from "./WeeklyPlanFeedback";
 import { WeeklyPlanMeals } from "./WeeklyPlanMeals";
 import type { PrepEventForm } from "./WeeklyPlanPrepSheet";
@@ -13,54 +13,68 @@ import type { WeeklyPlanMeals as WeeklyPlanMealsData } from "@/lib/weeklyPlanMea
 import type { WeeklyPlanStep } from "@/lib/weeklyPlanSessionRead";
 import {
   WEEKLY_PLAN_SESSION_WORDS as WORDS,
-  weeklyPlanPlanHint,
   weeklyPlanRecommitHint,
   weeklyPlanWithTag,
 } from "@/lib/weeklyPlanSessionVocabulary";
-
-export type WeeklyPlanNoteField = "review" | "plan";
+import { WEEKLY_PLAN_WORDS } from "@/lib/weeklyPlanVocabulary";
 
 /** What a meals step needs beyond the step: its week's meals and preps, and the prep event form's three inputs. */
 export type WeeklyPlanMealsStepData = { meals: WeeklyPlanMealsData; eventForm: PrepEventForm };
 
 type StepProps = {
   step: WeeklyPlanStep;
-  text: { review: string; plan: string };
-  /** Which of this step's boxes failed their last save. */
-  unsaved: { review: boolean; plan: boolean };
-  onText: (field: WeeklyPlanNoteField, value: string) => void;
-  onLeaveBox: (field: WeeklyPlanNoteField) => void;
+  /** The Notes box's text (the old Review and Plan merged). */
+  text: string;
+  /** The Notes box failed its last save. */
+  unsaved: boolean;
+  onText: (value: string) => void;
+  onLeaveBox: () => void;
   onToggleRecommit: () => void;
+  /** Opens the topic settings sheet over the step; no pencil is drawn without it. */
+  onEdit?: () => void;
   /** The meals step's data; only a meals step reads it. */
   mealsData?: WeeklyPlanMealsStepData;
   /** The session week, sent back when a prep is recorded. */
   weekKey: string;
-  /** The step's linked goals and plans (mission 97); the notes layout draws them under the header. */
+  /** The step's Goal and Plan sections (missions 97, 103); the notes layouts draw them under the header, before Notes. */
   links?: ReactNode;
   /** The feedback step's data; only a feedback step reads it. */
   feedback?: WeeklyPlanFeedbackStepData;
-  /** The "+ Event" / "+ Task" block and what the step scheduled (mission 101); drawn after the boxes, before Recommit. */
+  /** The meals step's "+ Event" / "+ Task" block and what it scheduled (mission 101); other steps schedule from the Plan section. */
   schedule?: ReactNode;
 };
 
 /** The pieces every kind shares, built once so the kinds only choose their order. */
-function stepParts({ step, text, unsaved, onText, onLeaveBox, onToggleRecommit }: StepProps) {
+function stepParts({ step, text, unsaved, onText, onLeaveBox, onToggleRecommit, onEdit }: StepProps) {
   const together = step.sharing === "together";
   const otherNames = step.others.map((other) => other.displayName);
 
   const header = (
-    <div>
-      <p className="text-xs font-semibold tracking-wider text-muted uppercase">{step.areaLabel}</p>
-      <h2 id="weekly-plan-step-title" className="text-2xl font-bold tracking-tight">
-        {step.title}
-      </h2>
-      {together && otherNames.length > 0 && (
-        <p className="mt-2 inline-block rounded-full bg-accent-soft px-3 py-1 text-[0.8125rem] font-semibold text-accent">{weeklyPlanWithTag(otherNames)}</p>
+    <div className="flex items-start justify-between gap-3">
+      <div>
+        <p className="text-xs font-semibold tracking-wider text-muted uppercase">{step.areaLabel}</p>
+        <h2 id="weekly-plan-step-title" className="text-2xl font-bold tracking-tight">
+          {step.title}
+        </h2>
+        {together && otherNames.length > 0 && (
+          <p className="mt-2 inline-block rounded-full bg-accent-soft px-3 py-1 text-[0.8125rem] font-semibold text-accent">{weeklyPlanWithTag(otherNames)}</p>
+        )}
+      </div>
+      {onEdit && (
+        <button
+          type="button"
+          onClick={onEdit}
+          aria-label={WEEKLY_PLAN_WORDS.editTopicLabel}
+          className="-mt-1 -mr-2 flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-muted transition-colors active:bg-surface-2"
+        >
+          <Pencil aria-hidden="true" size={20} />
+        </button>
       )}
     </div>
   );
 
-  const lastWeek = (
+  // Each part is null when its switch is off; the layouts below leave a null part out.
+  const lastWeek = !step.showLastWeek ? null : (
     <div className="rounded-2xl border border-line bg-surface p-4">
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-sm font-semibold">{WORDS.lastWeekHeading}</h3>
@@ -71,34 +85,24 @@ function stepParts({ step, text, unsaved, onText, onLeaveBox, onToggleRecommit }
           </span>
         )}
       </div>
-      <p className={`mt-1.5 text-base whitespace-pre-wrap ${step.lastWeek?.plan.trim() ? "" : "text-muted"}`}>
-        {step.lastWeek?.plan.trim() ? step.lastWeek.plan : WORDS.noPlanLastWeek}
+      <p className={`mt-1.5 text-base whitespace-pre-wrap ${step.lastWeek?.notes.trim() ? "" : "text-muted"}`}>
+        {step.lastWeek?.notes.trim() ? step.lastWeek.notes : WORDS.noNotesLastWeek}
       </p>
     </div>
   );
 
   const boxes = step.reviewPlan ? (
-    <>
-      <WeeklyPlanSessionBox
-        label={WORDS.reviewLabel}
-        placeholder={WORDS.reviewHint}
-        value={text.review}
-        unsaved={unsaved.review}
-        onChange={(value) => onText("review", value)}
-        onBlur={() => onLeaveBox("review")}
-      />
-      <WeeklyPlanSessionBox
-        label={WORDS.planLabel}
-        placeholder={weeklyPlanPlanHint(together)}
-        value={text.plan}
-        unsaved={unsaved.plan}
-        onChange={(value) => onText("plan", value)}
-        onBlur={() => onLeaveBox("plan")}
-      />
-    </>
+    <WeeklyPlanSessionBox
+      label={WORDS.notesHeading}
+      placeholder={WORDS.notesHint}
+      value={text}
+      unsaved={unsaved}
+      onChange={onText}
+      onBlur={onLeaveBox}
+    />
   ) : null;
 
-  const recommit = (
+  const recommit = !step.showRecommit ? null : (
     <button
       type="button"
       role="checkbox"
@@ -126,6 +130,9 @@ function stepParts({ step, text, unsaved, onText, onLeaveBox, onToggleRecommit }
   return { header, lastWeek, boxes, recommit };
 }
 
+const ROW_START: Record<number, string> = { 3: "row-start-3", 4: "row-start-4", 5: "row-start-5" };
+const ROW_SPAN: Record<number, string> = { 1: "row-span-1", 2: "row-span-2", 3: "row-span-3" };
+
 /**
  * The meals step, ONE element tree whose classes change with the step's own
  * measured width (so the week, the tools and an open prep sheet are never
@@ -140,22 +147,24 @@ function MealsStep(props: StepProps & { mealsData: WeeklyPlanMealsStepData }) {
   const wide = useContainerWidth(ref) >= COLUMN_MIN_WIDTH_PX[3];
   const { header, lastWeek, boxes, recommit } = stepParts(props);
   const { meals, eventForm } = props.mealsData;
-  const hasBoxes = boxes !== null;
-
   const place = (wideClasses: string) => (wide ? wideClasses : undefined);
+
+  // The right column holds whichever of last week, the boxes and Recommit are on, each on the next row from row 3; the tools on the left span as many rows. (Static class names, so Tailwind sees them.)
+  const rightParts = [lastWeek, boxes, recommit].filter((part) => part !== null).length;
+  const rowStart = (before: ReactNode[]) => ROW_START[3 + before.filter((part) => part !== null).length];
 
   const layout = ({ week, tools }: { week: ReactNode; tools: ReactNode }) => (
     <>
-      <div className={place("col-start-2 row-start-3")}>{lastWeek}</div>
+      {lastWeek && <div className={place(`col-start-2 ${rowStart([])}`)}>{lastWeek}</div>}
       <div className={place("col-span-2 row-start-2")}>{week}</div>
-      <div className={place(hasBoxes ? "col-start-1 row-span-3 row-start-3" : "col-start-1 row-span-2 row-start-3")}>
+      <div className={place(`col-start-1 row-start-3 ${ROW_SPAN[Math.max(1, rightParts)]}`)}>
         <div className="flex flex-col gap-4">
           {tools}
           {props.schedule}
         </div>
       </div>
-      {boxes && <div className={`flex flex-col gap-4 ${wide ? "col-start-2 row-start-4" : ""}`}>{boxes}</div>}
-      <div className={place(hasBoxes ? "col-start-2 row-start-5" : "col-start-2 row-start-4")}>{recommit}</div>
+      {boxes && <div className={`flex flex-col gap-4 ${wide ? `col-start-2 ${rowStart([lastWeek])}` : ""}`}>{boxes}</div>}
+      {recommit && <div className={place(`col-start-2 ${rowStart([lastWeek, boxes])}`)}>{recommit}</div>}
     </>
   );
 
@@ -195,8 +204,8 @@ export function WeeklyPlanSessionStep(props: StepProps) {
       return <NotesStep {...props} />;
     }
     case "feedback": {
-      if (feedback) return <FeedbackStep {...props} feedback={feedback} />;
-      // A feedback topic without exactly two people has no spouse to write about: draw it as notes.
+      if (feedback?.draft) return <FeedbackStep {...props} feedback={feedback} />;
+      // A feedback topic without exactly two people (or without its boxes yet, right after the kind was switched) has no spouse to write about: draw it as notes.
       return <NotesStep {...props} />;
     }
     case "notes":
@@ -214,20 +223,18 @@ function NotesStep(props: StepProps) {
     <section className="flex flex-col gap-4" aria-labelledby="weekly-plan-step-title">
       {header}
       {props.links}
-      {lastWeek}
       {boxes}
-      {props.schedule}
+      {lastWeek}
       {recommit}
     </section>
   );
 }
 
 /**
- * The notes step with the schedule row, then the spouse feedback section,
- * between the boxes and Recommit. Like MealsStep it measures its own width: at least two columns
- * wide, Review and Plan sit side by side, and last week's plan, the schedule row and Recommit
- * take the first column of a matching two-column grid (above "your" feedback
- * column); narrower, everything is one column in the notes order.
+ * The notes step with the spouse feedback section after Notes: header, Goal, Plan,
+ * Notes, feedback, last week's check-in, Recommit. Like MealsStep it measures its own width: at least
+ * two columns wide, Notes, last week and Recommit take the first column of a matching two-column grid
+ * (above "your" feedback column); narrower, everything is one column.
  */
 function FeedbackStep(props: StepProps & { feedback: WeeklyPlanFeedbackStepData }) {
   const ref = useRef<HTMLElement>(null);
@@ -238,11 +245,10 @@ function FeedbackStep(props: StepProps & { feedback: WeeklyPlanFeedbackStepData 
     <section ref={ref} className="flex flex-col gap-4" aria-labelledby="weekly-plan-step-title">
       {header}
       {props.links}
-      {wide ? <div className={pair}>{lastWeek}</div> : lastWeek}
-      {boxes && <div className={wide ? pair : "flex flex-col gap-4"}>{boxes}</div>}
-      {props.schedule && (wide ? <div className={pair}>{props.schedule}</div> : props.schedule)}
+      {boxes && (wide ? <div className={pair}>{boxes}</div> : boxes)}
       <WeeklyPlanFeedback {...props.feedback} />
-      {wide ? <div className={pair}>{recommit}</div> : recommit}
+      {lastWeek && (wide ? <div className={pair}>{lastWeek}</div> : lastWeek)}
+      {recommit && (wide ? <div className={pair}>{recommit}</div> : recommit)}
     </section>
   );
 }

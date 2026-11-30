@@ -5,14 +5,12 @@ import { useState } from "react";
 import { CheckInSheet } from "./CheckInSheet";
 import { GoalForm } from "./GoalForm";
 import { HabitForm } from "./HabitForm";
-import { PlanItemSheet } from "./PlanItemSheet";
 import { WeeklyPlanLinkPicker } from "./WeeklyPlanLinkPicker";
 import { WeeklyPlanNewPlanSheet } from "./WeeklyPlanNewPlanSheet";
 import { StepFormSheet, StepSheetLoader } from "./WeeklyPlanStepFormSheet";
 import { WeeklyPlanTargetSheet } from "./WeeklyPlanTargetSheet";
 import { loadHabitFormData } from "@/app/actions/habits";
 import { loadGoalFormValues } from "@/app/actions/goals";
-import { loadPlanItemForEdit } from "@/app/actions/planItems";
 import { HOUSEHOLD_TIME_ZONE } from "@/lib/constants";
 import type { LifeArea } from "@/lib/goalVocabulary";
 import { calendarDateInZone } from "@/lib/householdDate";
@@ -28,7 +26,6 @@ export type StepSheet =
   | { kind: "target"; plan: PlanLinkView }
   | { kind: "editGoal"; goalId: string }
   | { kind: "checkIn"; goalId: string }
-  | { kind: "editItem"; planItemId: string }
   | { kind: "editHabit"; habitId: string };
 
 /**
@@ -52,6 +49,7 @@ export function WeeklyPlanStepSheets({
   onToggle,
   onMade,
   onReload,
+  onNotice,
 }: {
   sheet: StepSheet | null;
   onSheet: (next: StepSheet | null) => void;
@@ -67,6 +65,8 @@ export function WeeklyPlanStepSheets({
   onMade: (target: { goalId: string } | { habitId: string }) => void;
   /** Read the topic's links again. */
   onReload: () => void;
+  /** A plan was made but something after it failed (filing it under the goal): the step shows this line. */
+  onNotice: (text: string) => void;
 }) {
   const router = useRouter();
   const [today] = useState(() => calendarDateInZone(new Date(), HOUSEHOLD_TIME_ZONE));
@@ -122,15 +122,15 @@ export function WeeklyPlanStepSheets({
   if (sheet.kind === "newPlan") {
     return (
       <WeeklyPlanNewPlanSheet
-        goals={links.goals.filter((goal) => goal.editable).map((goal) => ({ goalId: goal.goalId, title: goal.title }))}
-        startGoalId={sheet.goalId}
+        goalId={sheet.goalId}
+        goals={links.goals.filter((goal) => goal.editable).map((goal) => ({ id: goal.goalId, title: goal.title }))}
         area={area}
         together={together}
         togetherWith={togetherWith}
         onClose={close}
-        onItemSaved={() => refresh()}
-        onHabitMade={(habitId) => {
+        onHabitMade={(habitId, notice) => {
           close();
+          if (notice) onNotice(notice);
           linkMade({ habitId });
         }}
       />
@@ -150,7 +150,7 @@ export function WeeklyPlanStepSheets({
           close();
           refresh();
         }}
-        onEditEverything={() => onSheet(plan.planItemId ? { kind: "editItem", planItemId: plan.planItemId } : { kind: "editHabit", habitId: plan.habitId })}
+        onEditEverything={() => onSheet({ kind: "editHabit", habitId: plan.habitId })}
       />
     );
   }
@@ -181,14 +181,6 @@ export function WeeklyPlanStepSheets({
     if (!goal?.checkIn) return null;
     const { unit, start, target, current } = goal.checkIn;
     return <CheckInSheet goal={{ id: goal.goalId, measureUnit: unit, startValue: start, targetValue: target, currentValue: current }} onClose={close} onSaved={onReload} />;
-  }
-
-  if (sheet.kind === "editItem") {
-    return (
-      <StepSheetLoader key={sheet.planItemId} title={WORDS.editEverything} load={() => loadPlanItemForEdit(sheet.planItemId)} onClose={close}>
-        {(data) => <PlanItemSheet goalId={data.goalId} goalTitle={data.goalTitle} goalArea={data.goalArea} initial={data.item} habitOnly onClose={close} onSaved={() => refresh()} />}
-      </StepSheetLoader>
-    );
   }
 
   return (
