@@ -141,11 +141,11 @@ durable limit can ride on PR C's `OwnerSupportLog` table.
 - **Report:** Stark, 2026-11-30: DONE. Door uses `loadHouseholdPersonInfos()` (counts) and `PERSON_SELECT` + `toPersonInfo` (adults, turned-off last); `dayInZone` uses `calendarDateInZone` + `formatCalendarDate`; `MICRO_USD_PER_CENT` imported; `rateLimited` reuses `pruneStamps`; docs and AGENTS.md wording fixed. Gauntlet green (tsc, eslint 0 errors, npm test 2753/2753, TZ=UTC 0 fail, build). Live recheck: 200 with allowed keys on both routes, 401 wrong key, 404 owner copy, status adults/kids 2/3 equal accounts active adults/kids.
 
 ### C3: Captain pass 2 fix (household order not restated)
-- **Status:** DISPATCHED
+- **Status:** DONE
 - **Boundaries:** may touch: `src/lib/ownerSupport/door.ts`, `answers.ts`, `answers.test.ts`, this mission file's C3 Report line. Must not touch anything else.
 - **Fix:** active adults come from `loadHouseholdPersonInfos()` (already in household order) filtered by `MANAGER_ROLES`; one extra query for turned-off adults only (`deactivatedAt: { not: null }`, `orderBy: { createdAt: "asc" }`, `PERSON_SELECT`, `toPersonInfo`); the active-then-off join is a pure helper in `answers.ts` with a test (Vision pass 2 NOTE).
 - **Verification:** full Gauntlet green; short live recheck (200 keys, active counts equal).
-- **Report:** (pending)
+- **Report:** Stark, 2026-11-30: DONE. Active adults come from `loadHouseholdPersonInfos()` filtered by `MANAGER_ROLES`; one query for turned-off adults only (`createdAt` asc); join is `activeThenTurnedOff` in answers.ts with an order test. Gauntlet green with real exit codes (tsc 0, eslint 0, npm test 2754/2754, TZ=UTC 0 fail, build 0). Live: 200 same keys on both routes, 401 wrong key, status adults/kids 2/3 equal accounts active 2/3.
 
 ## Gate ledger
 

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  activeThenTurnedOff,
   ACCOUNTS_FIELDS,
   ACCOUNT_ADULT_FIELDS,
   STATUS_AI_FIELDS,
@@ -74,4 +75,10 @@ test("shortVersion and microUsdToCents", () => {
   assert.equal(microUsdToCents(0), 0);
   assert.equal(microUsdToCents(14_999), 1);
   assert.equal(microUsdToCents(15_000), 2);
+});
+
+test("the adults list keeps the active order, then the turned-off after", () => {
+  assert.deepEqual(activeThenTurnedOff(["b", "a", "c"], ["z", "y"]), ["b", "a", "c", "z", "y"]);
+  assert.deepEqual(activeThenTurnedOff([], ["z"]), ["z"]);
+  assert.deepEqual(activeThenTurnedOff(["a"], []), ["a"]);
 });

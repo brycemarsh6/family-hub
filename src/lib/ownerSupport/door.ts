@@ -13,6 +13,7 @@ import { newestSuccessfulSignIns } from "@/lib/loginRateLimit";
 import { PERSON_SELECT, toPersonInfo } from "@/lib/personInfo";
 import {
   buildAccountsAnswer,
+  activeThenTurnedOff,
   buildStatusAnswer,
   microUsdToCents,
   shortVersion,
@@ -84,22 +85,20 @@ export async function loadStatusAnswer(now: Date = new Date()): Promise<StatusAn
   });
 }
 
-/** Adults (turned-off included, last) in the household order, then the active kids as a count. */
+/** Active adults in the household order, then turned-off adults (oldest first), and the active kids as a count. */
 export async function loadAccountsAnswer(): Promise<AccountsAnswer> {
-  const [signIns, rows, family] = await Promise.all([
+  const [signIns, family, turnedOffRows] = await Promise.all([
     newestSuccessfulSignIns(),
+    loadHouseholdPersonInfos(),
     db.user.findMany({
-      where: { role: { in: [...MANAGER_ROLES] } },
-      orderBy: [{ familyOrder: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }],
+      where: { role: { in: [...MANAGER_ROLES] }, deactivatedAt: { not: null } },
+      orderBy: { createdAt: "asc" },
       select: PERSON_SELECT,
     }),
-    loadHouseholdPersonInfos(),
   ]);
-  const people = rows.map(toPersonInfo);
-  const adults: AccountAdult[] = [
-    ...people.filter((person) => person.deactivatedAt === null),
-    ...people.filter((person) => person.deactivatedAt !== null),
-  ].map((person) => ({
+  const active = family.filter((person) => MANAGER_ROLES.includes(person.role));
+  const turnedOff = turnedOffRows.map(toPersonInfo);
+  const adults: AccountAdult[] = activeThenTurnedOff(active, turnedOff).map((person) => ({
     name: person.displayName,
     role: person.role as "admin" | "parent",
     hasPassword: person.hasAccount,

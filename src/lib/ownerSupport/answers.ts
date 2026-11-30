@@ -42,6 +42,11 @@ export type AccountAdult = {
 
 export type AccountsAnswer = { adults: AccountAdult[]; kids: number };
 
+/** The adults as listed: the active ones in the order given, then the turned-off ones in theirs. */
+export function activeThenTurnedOff<T>(active: readonly T[], turnedOff: readonly T[]): T[] {
+  return [...active, ...turnedOff];
+}
+
 /** The first 7 characters of the deployed commit, or null. */
 export function shortVersion(sha: string | undefined): string | null {
   const text = sha?.trim() ?? "";
