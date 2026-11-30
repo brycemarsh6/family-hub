@@ -11,7 +11,7 @@ import { windowProgress } from "./habits/progress";
 import type { HabitLogDay, ScheduleSpec, TimeEntry } from "./habits/types";
 import { formatHours } from "./habitsHours";
 import type { CalendarDate } from "./householdDate";
-import { directLinkHabit, directLinkResult, habitPlanItem, planResult, type DirectLinkHabit } from "./weeklyPlanLinkResults";
+import { directLinkHabit, directLinkResult, habitPlanItem, liveProgressLines, planResult, type DirectLinkHabit } from "./weeklyPlanLinkResults";
 
 const d = (year: number, month: number, day: number): CalendarDate => ({ year, month, day });
 const WEEK = d(2026, 11, 30); // the planning Monday; Habits' last week is Sun Nov 22 to Sat Nov 28
@@ -184,4 +184,17 @@ test("a linked hours habit is read for the viewer when on it, else nobody", () =
   assert.equal(directLinkHabit(habit, "bryce").hours?.forUserId, null);
   assert.equal(directLinkResult(habit, "bryce", WEEK, WEEK).lastWeek, null);
   assert.equal(directLinkResult(habit, "emily", WEEK, WEEK).lastWeek?.line, `Last week (Nov 22 to 28): ${formatHours(300)} of 10 hours`);
+});
+
+test("progress lines list a goal's plans first, then direct plans, and skip a plan with no live result", () => {
+  const live = (line: string) => ({ line, fraction: 0.5, met: false });
+  const plan = (title: string, thisWeek: ReturnType<typeof live> | null, thisMonth: ReturnType<typeof live> | null = null) => ({
+    linkId: null, habitId: title, title, targetText: "", lastWeek: null, thisMonth, thisWeek,
+  });
+  const links = {
+    goals: [{ linkId: "g", goalId: "g", title: "Goal", dateLabel: "Ongoing", number: null, plans: [plan("Calls", live("2 of 10 hours this week")), plan("Idle", null)] }],
+    plans: [plan("Visits", null, live("1 of 4 this month"))],
+  };
+  assert.deepEqual(liveProgressLines(links), ["Calls: 2 of 10 hours this week", "Visits: 1 of 4 this month"]);
+  assert.deepEqual(liveProgressLines(undefined), []);
 });

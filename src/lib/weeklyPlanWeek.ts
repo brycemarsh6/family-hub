@@ -5,6 +5,7 @@ import {
   dayOfWeek,
   formatCalendarDate,
   parseDateParam,
+  startOfWeek,
   utcMidnightInstant,
   type CalendarDate,
 } from "./householdDate";
@@ -57,6 +58,15 @@ export function parseSessionWeek(raw: unknown, today: CalendarDate): CalendarDat
 export function parseHistoryWeek(raw: unknown, today: CalendarDate): CalendarDate | null {
   const monday = parseMonday(raw);
   return monday && calendarDaysBetween(monday, mondayOf(today)) > 0 ? monday : null;
+}
+
+/**
+ * The planning week whose Monday holds the live Habits & Chores week (Sunday to
+ * Saturday) of `today`: the Monday after that week's Sunday. Live progress reads
+ * today's habits, so it belongs to this planning week only.
+ */
+export function liveHabitsWeek(today: CalendarDate): CalendarDate {
+  return mondayOf(addCalendarDays(startOfWeek(today), 1));
 }
 
 /** The Monday a week earlier. */

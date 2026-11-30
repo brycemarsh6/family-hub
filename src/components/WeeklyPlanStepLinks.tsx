@@ -1,14 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { Check, Plus, Trash2 } from "lucide-react";
+import { Check, Plus, CircleMinus } from "lucide-react";
 import { ProgressBar } from "./ProgressBar";
 import { SwipeActions } from "./SwipeActions";
 import { WeeklyPlanLinkPicker } from "./WeeklyPlanLinkPicker";
 import type { LifeArea } from "@/lib/goalVocabulary";
 import type { Pickables, PlanLinkView, WeeklyPlanTopicLinks } from "@/lib/weeklyPlanLinkRead";
 import type { LinkDraft, LinkTarget } from "@/lib/useWeeklyPlanLinks";
-import { WEEKLY_PLAN_LINK_WORDS as WORDS } from "@/lib/weeklyPlanLinkVocabulary";
+import { WEEKLY_PLAN_LINK_WORDS as WORDS, linkProgressLabel, linkRemoveLabel } from "@/lib/weeklyPlanLinkVocabulary";
 
 const EMPTY: WeeklyPlanTopicLinks = { goals: [], plans: [] };
 
@@ -34,14 +34,14 @@ function PlanBlock({ plan }: { plan: PlanLinkView }) {
         <span className="min-w-0 flex-1 text-base font-semibold">{plan.title}</span>
         {plan.targetText && <span className="shrink-0 text-[0.8125rem] text-muted">{plan.targetText}</span>}
       </div>
-      {result && <Result {...result} label={`${plan.title} progress`} />}
+      {result && <Result {...result} label={linkProgressLabel(plan.title)} />}
     </div>
   );
 }
 
 function Removable({ title, onRemove, children }: { title: string; onRemove: () => void; children: React.ReactNode }) {
   return (
-    <SwipeActions actions={[{ label: WORDS.remove, accessibleLabel: `${WORDS.remove} ${title}`, icon: <Trash2 aria-hidden="true" size={18} />, onAction: onRemove, tone: "danger" }]}>
+    <SwipeActions actions={[{ label: WORDS.remove, accessibleLabel: linkRemoveLabel(title), icon: <CircleMinus aria-hidden="true" size={18} />, onAction: onRemove, tone: "neutral" }]}>
       <div className="rounded-xl border border-line bg-surface p-3">{children}</div>
     </SwipeActions>
   );
@@ -93,7 +93,7 @@ export function WeeklyPlanStepLinks({
               <span className="min-w-0 flex-1 text-base font-semibold">{goal.title}</span>
               <span className="shrink-0 rounded-full bg-surface-2 px-2.5 py-0.5 text-xs text-muted">{goal.dateLabel}</span>
             </div>
-            {goal.number && <Result {...goal.number} met={false} label={`${goal.title} progress`} />}
+            {goal.number && <Result {...goal.number} met={false} label={linkProgressLabel(goal.title)} />}
             {goal.plans.length > 0 && (
               <div className="mt-3 flex flex-col gap-3 border-t border-line pt-3">
                 {goal.plans.map((plan) => (

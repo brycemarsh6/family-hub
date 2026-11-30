@@ -216,7 +216,7 @@ export function WeeklyPlanSession({
     setFinishing(false);
   }
 
-  const error = noteError ?? tickError ?? linkState.error;
+  const errors = [noteError, tickError, linkState.error].filter((message): message is string => message !== null);
   const areaIndex = steps.filter((entry) => entry.area === step.area).indexOf(step) + 1;
   const areaTotal = steps.filter((entry) => entry.area === step.area).length;
   const boxUnsaved = { review: unsaved.has(`${step.topicId}:review`), plan: unsaved.has(`${step.topicId}:plan`) };
@@ -268,10 +268,12 @@ export function WeeklyPlanSession({
               className="sticky bottom-0 z-20 mt-6 -mx-4 border-t border-line bg-bg px-4 pt-3"
               style={{ paddingBottom: "calc(0.75rem + env(safe-area-inset-bottom))" }}
             >
-              {error && (
-                <p role="alert" className="mb-3 rounded-xl bg-warn-soft px-4 py-3 text-sm font-medium text-warn">
-                  {error}
-                </p>
+              {errors.length > 0 && (
+                <div role="alert" className="mb-3 flex flex-col gap-1 rounded-xl bg-warn-soft px-4 py-3 text-sm font-medium text-warn">
+                  {errors.map((message) => (
+                    <p key={message}>{message}</p>
+                  ))}
+                </div>
               )}
               <div className="flex gap-2">
                 <button

@@ -34,8 +34,19 @@ export function goalDateLabel(targetDate: CalendarDate | null): string {
   return targetDate === null ? ONGOING_LABEL : `By ${formatShortCalendarDate(targetDate)}`;
 }
 
-/** A goal's number: "1 of 3 sales", "$500 of $3K". `formatMeasure` writes the target with its unit; the current value drops a trailing unit. */
-export function goalNumberLine(current: number, target: number, unit: string): string {
+/** The accessible name of a card's progress bar: "Follow up calls progress". */
+export function linkProgressLabel(title: string): string {
+  return `${title} progress`;
+}
+
+/** The accessible name of a card's Remove action: "Remove Follow up calls". */
+export function linkRemoveLabel(title: string): string {
+  return `${WEEKLY_PLAN_LINK_WORDS.remove} ${title}`;
+}
+
+/** A goal's number: "1 of 3 sales", "$500 of $3K". A falling goal (start above target) reads like its Plans & Goals card: "180 lb · now 190 lb". `formatMeasure` writes the target with its unit; the current value drops a trailing unit. */
+export function goalNumberLine(start: number, current: number, target: number, unit: string): string {
+  if (start > target) return `${formatMeasure(target, unit)} · now ${formatMeasure(current, unit)}`;
   const now = formatMeasure(current, unit);
   const bare = unit === "$" ? now : now.slice(0, now.length - unit.length - 1);
   return `${bare} of ${formatMeasure(target, unit)}`;

@@ -1,14 +1,14 @@
 import "server-only";
 
 import { db } from "@/lib/db";
-import { HOUSEHOLD_TIME_ZONE, type Role } from "./constants";
+import type { Role } from "./constants";
 import { earlierDate, planHabitFor } from "./goals";
 import { toGoalVisibility, toHabitPeriod, toLifeArea, toPlanKind, LIFE_AREAS, type LifeArea } from "./goalVocabulary";
 import { progressFraction, type PlanHabit, type PlanItemRow } from "./goalsProgress";
 import { specFromRow } from "./habits/habitRows";
 import { hoursSpecOf } from "./habitsHours";
 import { loadHabitsForPlan } from "./habitsRead";
-import { calendarDateFromUtcMidnight, calendarDateInZone, startOfMonth, startOfWeek, type CalendarDate } from "./householdDate";
+import { calendarDateFromUtcMidnight, startOfMonth, startOfWeek, type CalendarDate } from "./householdDate";
 import {
   WEEKLY_PLAN_TOGETHER_KEY,
   canPickGoal,
@@ -111,7 +111,7 @@ export async function loadWeeklyPlanLinks(viewer: LinkViewer, topicIds: string[]
       }
       const { measureUnit: unit, startValue, targetValue, currentValue } = goal;
       const number = unit !== null && startValue !== null && targetValue !== null && currentValue !== null
-        ? { line: goalNumberLine(currentValue, targetValue, unit), fraction: progressFraction(goal) }
+        ? { line: goalNumberLine(startValue, currentValue, targetValue, unit), fraction: progressFraction(goal) }
         : null;
       links.goals.push({ linkId: row.id, goalId: goal.id, title: goal.title, dateLabel: goalDateLabel(goal.targetDate ? calendarDateFromUtcMidnight(goal.targetDate) : null), number, plans });
     } else if (row.habitId) {
@@ -130,8 +130,7 @@ export async function loadWeeklyPlanLinks(viewer: LinkViewer, topicIds: string[]
  * and have not finished, habits and chores they are on and that are not
  * archived; Together leaves out private ones. `detail` is the small line under a title.
  */
-export async function loadWeeklyPlanPickables(viewer: LinkViewer): Promise<{ together: Pickables; each: Pickables }> {
-  const today = calendarDateInZone(new Date(), HOUSEHOLD_TIME_ZONE);
+export async function loadWeeklyPlanPickables(viewer: LinkViewer, today: CalendarDate): Promise<{ together: Pickables; each: Pickables }> {
   const [goalRows, habitRows] = await Promise.all([
     db.goal.findMany({
       orderBy: [{ targetDate: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }],

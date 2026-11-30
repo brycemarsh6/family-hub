@@ -27,7 +27,7 @@ export default async function WeeklyPlanSessionPage({
   const params = await searchParams;
   const today = householdToday(new Date())!;
   const week = parseSessionWeek(params.week, today) ?? weekForChoice(today, defaultWeekChoice(today));
-  const [session, pickables] = await Promise.all([loadWeeklyPlanSession(user.userId, week), loadWeeklyPlanPickables(user)]);
+  const [session, pickables] = await Promise.all([loadWeeklyPlanSession(user.userId, week), loadWeeklyPlanPickables(user, today)]);
   if (session.steps.length === 0) redirect(`/weekly-planning?week=${weekKey(week)}`);
 
   const topicIndex = typeof params.topic === "string" ? session.steps.findIndex((step) => step.topicId === params.topic) : -1;

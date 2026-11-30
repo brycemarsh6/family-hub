@@ -249,9 +249,12 @@ test("a private goal is pickable on a Separate topic by its owner only, never on
   assert.equal(canPickGoal(goal, emilyViewer, "together"), true);
 });
 
-test("a completed goal is never pickable, and the device never picks", () => {
+test("a completed goal is never pickable", () => {
   assert.equal(canPickGoal({ ...goal, completedAt: new Date() }, bryceViewer, "each"), false);
-  assert.equal(canPickGoal({ ...goal, ownerId: null }, { userId: "bryce", isDevice: true }, "each"), false);
+});
+
+test("the device never reaches the pickers: the guard refuses it", () => {
+  assert.equal(canUseWeeklyPlanning({ role: "admin", isDevice: true }, true), false);
 });
 
 const habit = { isPrivate: false, participantIds: ["bryce"], archived: false };
@@ -264,10 +267,9 @@ test("a habit is pickable only by someone on it, and never archived", () => {
   assert.equal(canPickHabit({ ...habit, archived: true }, bryceActor, "each"), false);
 });
 
-test("a private habit is never pickable on a Together topic, and the device never picks", () => {
+test("a private habit is never pickable on a Together topic", () => {
   assert.equal(canPickHabit({ ...habit, isPrivate: true }, bryceActor, "each"), true);
   assert.equal(canPickHabit({ ...habit, isPrivate: true }, bryceActor, "together"), false);
-  assert.equal(canPickHabit(habit, { userId: "bryce", role: "device" }, "each"), false);
 });
 
 test("a linked goal or habit shows only to someone who can see it", () => {

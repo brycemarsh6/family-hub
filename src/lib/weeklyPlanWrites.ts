@@ -19,10 +19,12 @@ import { invalid, missing, type WriteError } from "./writeError";
 import type { WeeklyPlanTopicInput } from "./weeklyPlanAccess";
 import { WEEKLY_PLAN_TEMPLATE } from "./weeklyPlanVocabulary";
 import { storeMealKeys } from "./weeklyPlanMeals";
+import { GOAL_GONE } from "./goalWrites";
+
+export { GOAL_GONE };
 
 export const TOPIC_GONE = "That topic no longer exists.";
 export const SETUP_ALREADY_DONE = "The topics are already set up. Open Topics to change them.";
-export const GOAL_GONE = "That goal no longer exists.";
 export const HABIT_GONE = "That habit no longer exists.";
 export const REORDER_MISMATCH = "The topics changed while you were dragging. Reload and try again.";
 

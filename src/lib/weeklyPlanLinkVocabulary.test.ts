@@ -9,6 +9,8 @@ import {
   checksResultText,
   goalDateLabel,
   goalNumberLine,
+  linkProgressLabel,
+  linkRemoveLabel,
   habitTargetText,
   hoursResultText,
   lastWeekLine,
@@ -45,10 +47,19 @@ test("a goal's date reads By Dec 31, or Ongoing", () => {
 });
 
 test("a goal's number reads 1 of 3 sales, and keeps the dollar rule", () => {
-  assert.equal(goalNumberLine(1, 3, "sales"), "1 of 3 sales");
-  assert.equal(goalNumberLine(0, 3, "sales"), "0 of 3 sales");
-  assert.equal(goalNumberLine(2.5, 10, "miles"), "2.5 of 10 miles");
-  assert.equal(goalNumberLine(500, 3000, "$"), "$500 of $3K");
+  assert.equal(goalNumberLine(0, 1, 3, "sales"), "1 of 3 sales");
+  assert.equal(goalNumberLine(0, 0, 3, "sales"), "0 of 3 sales");
+  assert.equal(goalNumberLine(0, 2.5, 10, "miles"), "2.5 of 10 miles");
+  assert.equal(goalNumberLine(0, 500, 3000, "$"), "$500 of $3K");
+});
+
+test("a falling goal's number reads like its Plans & Goals card", () => {
+  assert.equal(goalNumberLine(200, 190, 180, "lb"), "180 lb · now 190 lb");
+});
+
+test("the progress and remove names carry the card's title", () => {
+  assert.equal(linkProgressLabel("Follow up calls"), "Follow up calls progress");
+  assert.equal(linkRemoveLabel("Follow up calls"), "Remove Follow up calls");
 });
 
 test("a habit's target reuses the hours and period words", () => {

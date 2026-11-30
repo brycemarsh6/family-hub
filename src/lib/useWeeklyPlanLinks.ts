@@ -7,7 +7,7 @@ import { WEEKLY_PLAN_LINK_WORDS } from "./weeklyPlanLinkVocabulary";
 // The links each step shows (mission 97), kept in the session so moving between
 // steps never waits. A change shows at once (the card appears or goes), then the
 // server's answer replaces that topic's links. The Server Actions come in as
-// parameters (STRUCTURE.md: a hook in `src/lib/` never imports `@/app`).
+// parameters (STRUCTURE.md: a hook in `src/lib/` never imports from the app folder).
 
 /** What a link or unlink names: a goal or a habit. A link row is found by this, never by a remembered row id, so a tap made before the server answered still works. */
 export type LinkTarget = { goalId: string } | { habitId: string };
@@ -63,8 +63,8 @@ export function useWeeklyPlanLinks(initial: Record<string, WeeklyPlanTopicLinks>
       waiting.current.set(topicId, left);
       if (result?.links) server.current = { ...server.current, [topicId]: result.links };
       if (result?.error) setError(result.error);
-      // Only the last answer redraws: an earlier one would flash over a tap still on its way. A failure puts the card back.
-      if (left === 0 && (result?.links || result?.error)) setLinks((all) => ({ ...all, [topicId]: server.current[topicId] ?? { goals: [], plans: [] } }));
+      // Only the last answer redraws: an earlier one would flash over a tap still on its way. The topic always redraws from the server copy, so a failure or a skipped change puts the card back.
+      if (left === 0) setLinks((all) => ({ ...all, [topicId]: server.current[topicId] ?? { goals: [], plans: [] } }));
     });
     chains.current.set(topicId, next);
   }

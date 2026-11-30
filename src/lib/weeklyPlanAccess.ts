@@ -187,23 +187,23 @@ export function canWriteLink(topic: NoteTopic & { archived: boolean }, linkKey: 
   return canWriteNote(topic, linkKey, viewerId);
 }
 
-/** Whether a goal may be picked for a topic: one the viewer can see, not completed, and not private on a Together topic. Never the shared device. */
+/** Whether a goal may be picked for a topic: one the viewer can see, not completed, and not private on a Together topic. The shared device never gets here (`canUseWeeklyPlanning` refuses it first). */
 export function canPickGoal(
   goal: Pick<GoalRow, "ownerId" | "visibility"> & { completedAt: Date | null },
   viewer: Viewer,
   sharing: WeeklyPlanSharing,
 ): boolean {
-  if (viewer.isDevice || goal.completedAt !== null || !canSee(goal, viewer)) return false;
+  if (goal.completedAt !== null || !canSee(goal, viewer)) return false;
   return !(sharing === "together" && isPrivateGoal(goal));
 }
 
-/** Whether a habit (or chore) may be picked for a topic: the viewer is on it and can see it, it is not archived, and it is not private on a Together topic. Never the shared device. */
+/** Whether a habit (or chore) may be picked for a topic: the viewer is on it and can see it, it is not archived, and it is not private on a Together topic. The shared device never gets here (`canUseWeeklyPlanning` refuses it first). */
 export function canPickHabit(
   habit: { isPrivate: boolean; participantIds: readonly string[]; archived: boolean },
   actor: HabitActor,
   sharing: WeeklyPlanSharing,
 ): boolean {
-  if (actor.role === "device" || habit.archived || !habit.participantIds.includes(actor.userId) || !canSeeHabit(actor, habit)) return false;
+  if (habit.archived || !habit.participantIds.includes(actor.userId) || !canSeeHabit(actor, habit)) return false;
   return !(sharing === "together" && habit.isPrivate);
 }
 

@@ -41,8 +41,8 @@ export function WeeklyPlanWeekPlan({ week, topics }: { week: string; topics: rea
                             {(topic.plan.trim() || topic.reviewPlan) && (
                               <span className="whitespace-pre-wrap break-words text-sm text-muted">{topic.plan.trim() || WEEKLY_PLAN_SESSION_WORDS.noPlanWritten}</span>
                             )}
-                            {topic.progress.map((line) => (
-                              <span key={line} className="break-words text-sm text-muted">
+                            {topic.progress.map((line, at) => (
+                              <span key={at} className="break-words text-sm text-muted">
                                 {line}
                               </span>
                             ))}
