@@ -9,6 +9,7 @@ import {
   recipesInCookbook,
   recipesInNoCookbook,
   tagIdForSlot,
+  tagsWithSlotFirst,
   totalTimeLabel,
   type PickerCookbook,
   type PickerRecipe,
@@ -81,4 +82,35 @@ test("totalTimeLabel: sums prep and cook, null when unreadable", () => {
   assert.equal(totalTimeLabel("1 hour", null), "1 hr");
   assert.equal(totalTimeLabel("a while", null), null);
   assert.equal(totalTimeLabel(null, null), null);
+});
+
+const ROW_TAGS = [
+  { id: "t1", name: "Breakfast" },
+  { id: "t2", name: "Lunch" },
+  { id: "t3", name: " dinner " },
+  { id: "t4", name: "Soup" },
+];
+
+test("tagsWithSlotFirst: the slot's tag moves to the front", () => {
+  assert.equal(tagsWithSlotFirst("Dinner", ROW_TAGS)[0].id, "t3");
+});
+
+test("tagsWithSlotFirst: the rest keep their order", () => {
+  assert.deepEqual(
+    tagsWithSlotFirst("Dinner", ROW_TAGS).map((tag) => tag.id),
+    ["t3", "t1", "t2", "t4"],
+  );
+});
+
+test("tagsWithSlotFirst: no match gives the same order, as a new array", () => {
+  const result = tagsWithSlotFirst("Snack", ROW_TAGS);
+  assert.deepEqual(result, ROW_TAGS);
+  assert.notEqual(result, ROW_TAGS);
+});
+
+test("tagsWithSlotFirst: matches ignoring case", () => {
+  assert.deepEqual(
+    tagsWithSlotFirst("LUNCH", ROW_TAGS).map((tag) => tag.id),
+    ["t2", "t1", "t3", "t4"],
+  );
 });

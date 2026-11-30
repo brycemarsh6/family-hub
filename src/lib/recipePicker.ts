@@ -50,6 +50,17 @@ export function tagIdForSlot(slot: string, tags: PickerTag[]): string | null {
   return tags.find((tag) => tag.name.trim().toLowerCase() === wanted)?.id ?? null;
 }
 
+/**
+ * The tags for the chip row with the slot's tag first (so it sits right after
+ * "All" and its lit chip is on screen). The rest keep their order; a new array
+ * either way.
+ */
+export function tagsWithSlotFirst(slot: string, tags: PickerTag[]): PickerTag[] {
+  const slotTagId = tagIdForSlot(slot, tags);
+  if (slotTagId === null) return [...tags];
+  return [...tags.filter((tag) => tag.id === slotTagId), ...tags.filter((tag) => tag.id !== slotTagId)];
+}
+
 /** Cookbooks with at least one recipe, A to Z. Empty ones have nothing to pick. */
 export function pickableCookbooks(cookbooks: PickerCookbook[]): PickerCookbook[] {
   return cookbooks

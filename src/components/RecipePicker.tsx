@@ -16,6 +16,7 @@ import {
   recipesInCookbook,
   recipesInNoCookbook,
   tagIdForSlot,
+  tagsWithSlotFirst,
   totalTimeLabel,
   type PickerRecipe,
   type RecipePickerData,
@@ -99,7 +100,7 @@ export function RecipePicker({
           <RecipeFilterBar
             filters={filters}
             onFiltersChange={setFilters}
-            tags={tags}
+            tags={tagsWithSlotFirst(slot, tags)}
             totalCount={browsing.length}
             tagCountFor={(tagId) => browsing.filter((recipe) => recipe.tagIds.includes(tagId)).length}
           />
