@@ -196,7 +196,7 @@ test("fitsPrivacyOf: a private habit only in a private place, a shared habit any
   assert.equal(fitsPrivacyOf(shared, true), true);
 });
 
-// mission 105: a habit under a goal others can see is not turned private.
+// mission 106: a habit under a goal others can see is not turned private.
 test("turning Private on under a shared goal is refused", () => {
   assert.equal(savesPrivateUnderSharedGoal(false, true, [false]), true);
 });

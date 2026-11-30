@@ -18,7 +18,7 @@ export type HabitFormData = {
   thisWeekStart: string;
   nextWeekStart: string;
   initial?: HabitFormInitialData;
-  /** The habit sits under a goal that is not private and is not private itself, so the form hides Private (mission 105). */
+  /** The habit sits under a goal that is not private and is not private itself, so the form hides Private (mission 106). */
   privateHidden: boolean;
 };
 

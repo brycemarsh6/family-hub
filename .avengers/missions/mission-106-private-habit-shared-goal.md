@@ -156,6 +156,8 @@ treat it as private.
 - Renumbered from 104 to 105 while merging main: PR #169 (Winnie API
   announcements) merged first as `mission-104-winnie-api-announce.md`.
   Commits on this branch before the renumber say "Mission 104".
+- Renumbered again, 105 to 106: PR #171 (security fixes) merged first as
+  `mission-105-security-fixes.md`.
 
 ## Deliberate leftovers and follow-ups
 

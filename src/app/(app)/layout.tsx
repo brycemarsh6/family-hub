@@ -74,11 +74,16 @@ export default async function RootLayout({
   // Only to decide whether/what to show in the chrome (the hamburger, and the
   // drawer's identity row with the right name/color/role) — this is not a
   // security check itself.
-  // The real protection lives in the DAL's per-action guard, next to the
-  // data (see src/lib/dal.ts). getVerifiedUser() is the same cached lookup
+  // The real protection lives in the DAL's per-action and per-page guards,
+  // next to the data (see src/lib/dal.ts). getVerifiedUser() is the same cached lookup
   // a page calling requireVerifiedUser()/getVerifiedSession() elsewhere in
   // this same request already triggers, so this doesn't add an extra
   // database round trip on top of what the page itself needs.
+  // This layout does not redirect a signed-out visitor, on purpose: /login
+  // lives under it too (a redirect here would loop for a phone with an old
+  // cookie), and layouts do not re-run on client navigation. Every page
+  // guards itself instead; src/lib/pageGuards.test.ts fails a page that
+  // forgets requireVerifiedUser()/requireRole().
   const user = await getVerifiedUser();
   // The wall tablet's screensaver is for a device login only; every other
   // login gets null, so no screensaver is mounted and no settings are read.

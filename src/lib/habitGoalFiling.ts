@@ -17,7 +17,7 @@ export const HABIT_GOAL_WORDS = {
 export const HABIT_GOAL_HABIT_GONE = "That habit isn't available.";
 export const HABIT_ALREADY_UNDER_GOAL = "That habit is already under this goal.";
 export const HABIT_PRIVATE_GOAL_SHARED = "A private habit can only go under a private goal.";
-/** The other direction (mission 105): a habit under a goal others can see is not turned private. */
+/** The other direction (mission 106): a habit under a goal others can see is not turned private. */
 export const HABIT_SHARED_GOAL_PRIVATE = "This habit is under a goal others can see, so it can't be private.";
 
 /** What the write found, as plain facts; `habitFound` false means the habit is gone. */

@@ -43,3 +43,17 @@ export function isTokenValid(provided: string, expectedHashHex: string): boolean
   const b = Buffer.from(expectedHashHex, "hex");
   return timingSafeEqual(a, b);
 }
+
+/**
+ * Is the Assistant API switched on at all? Only on the owner's copy of Marshee
+ * (MARSHEE_OWNER_COPY=1) AND with a token hash configured. Anything else means
+ * the API doesn't exist (404). Pure: the route wrapper reads the flag and the
+ * env var and passes them in. The type guard narrows `tokenHash` to a string
+ * for the caller, so no cast is needed before isTokenValid.
+ */
+export function assistantApiOpen(gate: {
+  ownerCopy: boolean;
+  tokenHash: string | undefined;
+}): gate is { ownerCopy: true; tokenHash: string } {
+  return gate.ownerCopy && typeof gate.tokenHash === "string" && gate.tokenHash !== "";
+}

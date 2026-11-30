@@ -121,7 +121,9 @@ rate-limited) are deliberately not logged.
   `ASSISTANT_API_TOKEN_HASH` (Production); paste the **token** into Home
   Hub's secure input. Never commit either.
 - **Turn it off:** remove `ASSISTANT_API_TOKEN_HASH`. With it unset every
-  assistant route answers 404, as if the API didn't exist.
+  assistant route answers 404, as if the API didn't exist. It also answers
+  404 on any copy without `MARSHEE_OWNER_COPY=1` (relatives' copies, and
+  Vercel Preview), whatever the token setting.
 - **Rotate:** run the script again and swap both values.
 - **The spec:** `GET /api/assistant/v1/openapi.json` (needs the bearer too),
   generated from the same schemas the routes validate with.
