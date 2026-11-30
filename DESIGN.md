@@ -164,6 +164,11 @@ tell when a rule's reason has expired.
   optimistic: the row leaves at once, and a failed undo brings it back with
   the warn alert, which reads as a correction. The bank and the redemption,
   bonus or take-away behind it are exactly as they were.
+  **Named exception (mission 97):** Remove on a Weekly Planning step's
+  linked goal or plan is optimistic, with the neutral `CircleMinus` (as in
+  the store list). It removes only the link: the goal or habit and all its
+  history are untouched, Add goal or Add plan puts it back, and a failed
+  save returns the card with the error, which reads as a correction.
 - **Delete is a single tap, no confirmation** — everywhere, for consistency.
   Exactly two sanctioned exceptions, both because they silently touch many
   rows' relationships: deleting a **cookbook** and deleting a **tag**, each

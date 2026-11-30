@@ -144,20 +144,27 @@ The table is `WeeklyPlanLink` (a topic, a `linkKey`, and exactly one of
 - **What the picker offers:** `canPickGoal` (visible, not completed) and
   `canPickHabit` (visible, a participant, not archived). A private goal or
   habit is never pickable on a Together topic. The actions check the target
-  again on the server.
+  again on the server. The shared device never gets this far:
+  `canUseWeeklyPlanning` refuses it at the page and in every action, so the
+  pick rules do not test it again.
 - **One reader:** `weeklyPlanLinkRead.ts` (topics still come from
   `loadWeeklyPlanSessionTopics`). **One place for the numbers:**
   `weeklyPlanLinkResults.ts` only calls the Plans & Goals and Habits & Chores
-  engine (`buildPlanItemView`, `planHoursView`, `periodWindow`); it counts
-  nothing itself. A Side by side habit linked directly reads the viewer's own
+  engine (`buildPlanItemView`, which reads hours through `planHoursView`, and
+  `periodWindow`); it counts nothing itself. A Side by side habit linked directly reads the viewer's own
   checks (`logsForUser`). A goal's habits follow `planHabitFor`.
 - **"Last week"** is the habit's own Habits & Chores week, read at
   `previousWeek(week)`. It is Sunday to Saturday today and becomes Monday to
   Sunday by itself if Habits & Chores moves its week. Monthly habits show
   "this month" instead. This week's plan (main page) shows the live line from
-  the same results, text only.
+  the same results, text only (`liveProgressLines`), and only on the planning
+  week that holds the live Habits week (`liveHabitsWeek`); the other tab shows
+  none, since its numbers would be this week's.
+- **A goal's number** reads "190 of 200 lb" when it rises and the Plans &
+  Goals card's "180 lb · now 190 lb" when it falls (`goalNumberLine`).
 - **Unlinking deletes only the link row.** Deleting a goal or habit cascades
-  its links away. Every word is in `weeklyPlanLinkVocabulary.ts`. Link actions
+  its links away. Every word, including the screen-reader labels, is in
+  `weeklyPlanLinkVocabulary.ts`. Link actions
   skip `revalidatePath` for the same reason as notes: they return the topic's
   fresh links and the step redraws from them.
 
