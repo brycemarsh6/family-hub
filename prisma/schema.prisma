@@ -613,6 +613,10 @@ model User {
   /// What this person scheduled from a Weekly Planning step (mission 98).
   weeklyPlanAdds WeeklyPlanAdd[]
 
+  /// Spouse feedback this person wrote, and what was written about them (mission 102).
+  weeklyPlanFeedbackWritten WeeklyPlanFeedback[] @relation("weeklyPlanFeedbackWritten")
+  weeklyPlanFeedbackAbout   WeeklyPlanFeedback[] @relation("weeklyPlanFeedbackAbout")
+
   /// Bonus or taken-away stars (mission 83): the ones given to this person
   /// (Cascade) and the ones they gave or took for someone else (SetNull).
   starAdjustments     StarAdjustment[] @relation("starAdjustments")
@@ -1612,7 +1616,7 @@ model HouseholdSettings {
 /// (src/lib/goalVocabulary.ts); `group` ("Work" | "Money") only labels the two
 /// kinds of `financial` topic. `sharing` uses the `Habit.sharing` words:
 /// "together" (one set of notes both see) | "each" (each person's own, private).
-/// `kind` is "notes" for now; later builds add kinds with their screens.
+/// `kind` picks the step's screen: "notes", "meals" or "feedback".
 /// `templateKey` marks a row made from the suggested list, so setup can never
 /// make one twice. Archived topics keep their rows (`archivedAt`), never deleted.
 model WeeklyPlanTopic {
@@ -1643,6 +1647,7 @@ model WeeklyPlanTopic {
   recommits WeeklyPlanRecommit[]
   links     WeeklyPlanLink[]
   adds      WeeklyPlanAdd[]
+  feedback  WeeklyPlanFeedback[]
 
   @@index([area, sortOrder])
   @@index([archivedAt])
@@ -1791,4 +1796,34 @@ model WeeklyPlanAdd {
   createdAt DateTime @default(now())
 
   @@index([topicId, weekStart, userId])
+}
+
+/// One person's spouse feedback on a "feedback" Weekly Planning topic for one
+/// week (mission 102): five things done well (`wins`, JSON text of five
+/// strings) and one to improve. `authorId` wrote it, `aboutId` is who it is
+/// about. **Private to the author until both people have filled in all six
+/// boxes**: the other's words only ever leave through `spouseFeedbackView`
+/// (src/lib/weeklyPlanAccess.ts). `weekStart` is the planning Monday at UTC midnight.
+model WeeklyPlanFeedback {
+  id String @id @default(cuid())
+
+  topic   WeeklyPlanTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  topicId String
+
+  weekStart DateTime
+
+  author   User   @relation("weeklyPlanFeedbackWritten", fields: [authorId], references: [id], onDelete: Cascade)
+  authorId String
+
+  about   User   @relation("weeklyPlanFeedbackAbout", fields: [aboutId], references: [id], onDelete: Cascade)
+  aboutId String
+
+  wins    String @default("[]")
+  improve String @default("")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([topicId, weekStart, authorId])
+  @@index([aboutId, weekStart])
 }
