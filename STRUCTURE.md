@@ -23,7 +23,7 @@ a one-line pointer.
 | `src/app/actions/` | Server Actions — **every exported action opens with a DAL guard, except `auth.ts`'s `login`/`logout`/`resetPasswordWithRecoveryCode` and `setup.ts`'s `checkSetupLink`/`createFamily`** (`logout` reads the session only to send a device login back to `/settings`; the tablet signs out through `logoutWithAdminPassword`, which is guard form (a) and not part of the exception) — a login action can't require the session it exists to create. The recovery and setup actions are reachable with no session by design: the recovery code and the setup code are their gates, each rechecked, rate limited and refused before any write (`src/lib/recoveryFlow.ts`, `src/lib/setupFlow.ts`); `prisma/setup-attack-smoke.ts` proves it in CI. Two forms, chosen by who can reach the trigger, never by taste (see the guard-form rule below) | Unguarded exports outside those named exceptions; pure logic (goes in lib); hiding a control instead of guarding its action; **type re-exports** (mission-53, A-L3-10: a component takes a type from its lib home, never through a `"use server"` file, because Turbopack dev threw `HabitInput is not defined` on `export type { HabitInput };`. A new one is a BLOCKER; existing debt to fix on the next touch: `groceriesRecipes.ts:35`, `groceriesPutAway.ts:28-33`) |
 | `src/proxy.ts` | The Next 16 proxy — redirect-to-login UX, plus the narrow public routes (`/login`, `/privacy`, `/api/voice`, `/api/alexa`, `/api/cron/briefing`, `/api/cron/calendar-pull`, `/api/cron/api-announce`, `/api/google/callback`, `/api/feedback-inbox`, `/api/owner/v1/status`, `/api/owner/v1/accounts`, `/setup` — exact matches) and prefixes (`/share/recipe/`, `/share/cookbook/`, `/api/assistant/v1/`) | A second `middleware.ts` file (won't run under Next 16); treating this as the real auth gate — that's the in-action `getVerifiedSession()` guard, this is only UX |
 | `src/lib/` | Pure helpers, `server-only` AI/external-call wrappers (no auth checks of their own — the wrapping Server Action guards), and the auth/db infrastructure itself (`dal.ts`, `session.ts`, `db.ts`) | Anything importing from `app/` or `components/` |
-| `src/components/` | Shared client components, flat directory, PascalCase | Server-only logic |
+| `src/components/` | Shared client components, flat directory, PascalCase. A client helper (a store or hook, camelCase) lives here only when it must import a component or an action; one that imports only `lib` lives in `src/lib/` (Quick Lists L1 moved `listUndo.ts` there, beside `useUndoBar.ts`) | Server-only logic |
 | `src/generated/` | Generated Prisma client — never hand-edited, exempt from all caps | Everything else |
 | `prisma/` | Schema, **additive-only** migrations, the Vercel build hook (`migrate-on-production.mjs` — applies migrations to production at release time, and nowhere else, after first refusing a bad `NEXT_PUBLIC_HOUSEHOLD_TIME_ZONE` on every build), the CI-only empty-database checks (`fresh-db-smoke.ts`, and `setup-attack-smoke.ts`, which also refuses a non-empty `User` table and deletes only `LoginAttempt` rows; both refuse any host but localhost), scoped seed/clean scripts, and `bootstrap-*` scripts — interactive, prompt-driven, idempotent (upsert-keyed) creators of *real* household data, which deliberately have **no** clean counterpart | Blanket `deleteMany` seed scripts; any clean/reset script targeting a table that holds real hand-entered household data — the `User` table above all |
 | `brand/` | Master brand vectors (`marshee-mark.svg`, `marshee-wordmark.svg`, `marshee-app-icon.svg`) — the source every other brand asset is generated from. Committed so the artwork and the generated files can't silently drift; **never imported by app code** (the components in `src/components/` carry their own copy of the path data, generated from these) | Generated output — the icon PNG/ICO files live in `src/app/` as Next's file conventions require; anything the app imports at build or runtime |
@@ -336,7 +336,7 @@ amendment id.
   `ThisWeekList`, `VisionBoard`, `HabitManager`, `GoalDetail`, `ChoreChart`,
   `VacationCard`, `HabitTileRows` (in `HabitsTile.tsx`, used by both dashboard habit
   tiles) `DashboardWidgetList` (moved over in mission-34), `PlanDayCard` and
-  `PlannedTodayCard` (mission-35), `HoursEntryList` (mission-37), `FeedbackList` (mission-38), `TextSizeSetting` (mission-58), `useEventMoves` (mission-70, through `onError`), `RewardActivityList` and `StarAdjustForm` (mission-83);
+  `PlannedTodayCard` (mission-35), `HoursEntryList` (mission-37), `FeedbackList` (mission-38), `TextSizeSetting` (mission-58), `useEventMoves` (mission-70, through `onError`), `RewardActivityList` and `StarAdjustForm` (mission-83), `ListsHome` and `QuickListView` (Quick Lists L1, the warn bar and Undo through `onError` / `onSuccess`);
   `HoursLogSheet` takes its caller's `run` (typed `RunChange`) and never
   wraps a save itself)
   calls it with the action as a closure, so lib never imports `app/`. A second
@@ -774,6 +774,11 @@ amendment id.
   only when the layout's one `canUseWeeklyPlanning` boolean is true and is
   never a start page. (Rules: docs/structure/weekly-planning.md; making and
   changing from a step in docs/structure/weekly-planning-make.md.)
+- **Quick Lists** (mission-quick-lists-l1-lists): who sees a list and who
+  may make it private only in `src/lib/lists/access.ts`, one reader
+  `listsRead.ts`, one writer `listWrites.ts` (every write checks the list
+  first; hidden and unknown answer the same words). (Rules:
+  docs/structure/lists.md.)
 - **The `validatedPeople` decision** — which `User` ids may be **written**
   onto an item. `personInfo.ts` below is the read-side twin of this rule;
   this is the write side, and it is security-relevant for the same reason.
@@ -1052,7 +1057,7 @@ amendment id.
   `calendar.md` 87, `plans-goals.md` 68; 2026-11-24 (mission-79)
   `rewards.md` 113 (new), `habits.md` 309; 2026-11-25 (mission-81)
   `rewards.md` 193 (was 113; R2 and R3 together), `layout.md` 332, `habits.md` 309; 2026-11-25 (mission-83) `rewards.md` 240 (was 193), `habits.md` 312, `layout.md` 334;
-  2026-11-25 (mission-82, after syncing with R5) `rewards.md` 296 (was 240); 2026-11-26 (mission-85) `rewards.md` 300 (was 312 after mission-84; Winnie's rules moved to the new `rewards-winnie.md`), `rewards-winnie.md` 78 (new); 2026-11-26 (mission-90) `feedback.md` 57 (new); 2026-11-26 (mission-94) `family-copies.md` 50 (new), `dashboard.md` 91 (was 89); 2026-11-29 (mission-95) `weekly-planning.md` 64 (new); 2026-11-29 (mission-96) `weekly-planning.md` 125 (was 64); 2026-11-29 (mission-97, after syncing with mission-98) `weekly-planning.md` 213 (was 125); 2026-11-29 (mission-100, after syncing with mission-101) `weekly-planning.md` 350 (was 213); 2026-11-29 (mission-102, after syncing with missions 100 and 101) `weekly-planning.md` 310 (was 350 on main, 401 after the merge; "Making and changing" moved out), `weekly-planning-make.md` 105 (new). (Added
+  2026-11-25 (mission-82, after syncing with R5) `rewards.md` 296 (was 240); 2026-11-26 (mission-85) `rewards.md` 300 (was 312 after mission-84; Winnie's rules moved to the new `rewards-winnie.md`), `rewards-winnie.md` 78 (new); 2026-11-26 (mission-90) `feedback.md` 57 (new); 2026-11-26 (mission-94) `family-copies.md` 50 (new), `dashboard.md` 91 (was 89); 2026-11-29 (mission-95) `weekly-planning.md` 64 (new); 2026-11-29 (mission-96) `weekly-planning.md` 125 (was 64); 2026-11-29 (mission-97, after syncing with mission-98) `weekly-planning.md` 213 (was 125); 2026-11-29 (mission-100, after syncing with mission-101) `weekly-planning.md` 350 (was 213); 2026-11-29 (mission-102, after syncing with missions 100 and 101) `weekly-planning.md` 310 (was 350 on main, 401 after the merge; "Making and changing" moved out), `weekly-planning-make.md` 105 (new); 2026-11-30 (mission-quick-lists-l1-lists) `lists.md` 87 (new), `layout.md` 339. (Added
   2026-11-04, mission-27, on Captain's ruling; Bryce approved. Reworded
   2026-11-08, mission-54, Bryce approved. Widened 2026-11-09, mission-59,
   Bryce approved. Widened again 2026-11-09, Captain's mission-59 NOTEs,
@@ -1089,6 +1094,13 @@ amendment id.
   code (was 322 before the rail moved to `RecipeLetterRail.tsx`).
   `groceryWrites.ts` 381 / about 262 code (family copies PR 4, was 367; not
   a split candidate while its code stays under the cap).
+  Quick Lists trend (mission-quick-lists-l1-lists): `QuickListView.tsx`
+  reached 381 / 345 code in C3; C5 moved the item reducer to
+  `src/lib/lists/listItemChanges.ts` and the saves onto `useOptimisticRun`.
+  `listWrites.ts` reached 362 / 304 code; C4 moved the snapshot parser to
+  `src/lib/lists/listSnapshot.ts`. Now `QuickListView.tsx` 341 / 309 code
+  (next split: the done bar and done pile) and `listWrites.ts` 326 / 269
+  code (preflight `lineCounts`).
   `actions/weeklyPlan.ts` 274 total (mission-100 after syncing with mission-101: the link actions moved to `actions/weeklyPlanLinks.ts`, 119, which shares mission-101's `weeklyPlanGuard`; was 355). `WeeklyPlanSession.tsx` 302 (mission-102 after syncing with missions 100 and 101: the Review and Plan boxes' state and saves moved to `src/lib/useWeeklyPlanNotes.ts`, 95; was 354 after the merge, 342 on main), `weekly-planning.md` 310 (mission-102: "Making and changing" moved to the new `weekly-planning-make.md`, 105; was 401 after the merge).
   Forms trend (mission-54, A-L6-13): `GoalForm.tsx` 290 total (mission-100: the Track a number block moved to `GoalFormNumber.tsx`, 93; was 349 / about 308 code), `HabitForm.tsx` 186 (mission-100: its state and `toInput` moved to `useHabitFormState.ts`, 157, and When and who to `HabitFormWhenWho.tsx`, 97; was 350 / 296 code), `PlanItemSheet.tsx` 275 (mission-100, was 262), `FeedbackList.tsx`
   119 (holds both layouts; no action).

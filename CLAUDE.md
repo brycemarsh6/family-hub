@@ -127,14 +127,16 @@ files named beside it.
   one of six life areas, a target date or "Ongoing", Mine or Together,
   optionally private, optionally a number tracked with check-ins. Plan items
   under a goal are habits, steps or reminders. The Vision tab holds one
-  statement per life area at 5, 10 or 15 years. Plan:
-  `.avengers/plans/plans-goals-v1.md`.
+  statement per life area at 5, 10 or 15 years. Plan: `.avengers/plans/plans-goals-v1.md`.
+- **Lists** (`/lists`, Quick Lists L1): shared family lists with colors,
+  icons, notes and Clear; a parent's or admin's list can be Private (its
+  maker only, not even admins or the Tablet). Rules `docs/structure/lists.md`,
+  plan `.avengers/plans/quick-lists-v1.md` (L3, L4 still to come).
 - **Habits & Chores** (`/habits`): Today, Manage, Whole family, chore chart,
-  streaks, nudges, vacation mode, plan the day, Report and stats per habit,
-  and hours habits (a weekly time target). The rules (schedules, streaks,
-  carry-over, who can see or log) are pure code in `src/lib/habits/`, words
-  in `src/lib/habitVocabulary.ts`. Settings has a Show streaks switch and, for
-  admins, Recompute streaks. Plan: `.avengers/plans/habits-chores-v1.md`.
+  streaks, nudges, vacation mode, plan the day, Report, stats, hours habits.
+  Rules are pure code in `src/lib/habits/`, words in `habitVocabulary.ts`.
+  Settings: Show streaks, and Recompute streaks for admins. Plan:
+  `.avengers/plans/habits-chores-v1.md`.
 - **Rewards** (all 5 PRs, plan finished): checks pay stars into a star bank, flying there (Celebrations switch). `/rewards`: parents add and
   redeem rewards; kids and the Tablet redeem and add wishes behind a parent PIN (Settings); `/rewards/manage` gives or takes stars, wishes, recent redeems; history opens from a bank. Rules `docs/structure/rewards.md`, plan `.avengers/plans/rewards-v1.md`.
 - **Calendar**: Month, Year, Schedule and hour-timeline views, tasks (days
@@ -143,19 +145,17 @@ files named beside it.
   (65), drag (70) and its This one or All of them (71), task Undo (74),
   Search (75), a Filter by person and calendar (78), no Refresh. Read `.avengers/plans/calendar-fullscreen-v1.md` and `docs/structure/calendar.md` (plus `calendar-tasks-search.md`) before any calendar work.
 - **Google Calendar link** (`/settings/calendars`, parents and admins): link
-  Google accounts, choose each calendar's sync direction. Refresh tokens are
-  encrypted. **Marshee to Google works** (PR 2): the event form's "Sync to"
-  copies an event to chosen calendars and keeps the copies updated and
-  deleted. **Google to Marshee works** (PR 3): "Both ways" calendars pull on
-  opening Calendar, on return to the app, every 5 minutes on screen, a
-  daily cron and Settings' "Sync calendars now"; one link per Google
-  calendar. Any new code that writes a `CalendarEvent` must call the push.
-  Plan: `.avengers/plans/calendar-sync-v1.md`.
+  Google accounts, choose each calendar's sync direction; refresh tokens
+  encrypted. Marshee to Google: the event form's "Sync to" copies an event
+  and keeps the copies updated and deleted. Google to Marshee: "Both ways"
+  calendars pull on opening Calendar, on return, every 5 minutes, a daily
+  cron and "Sync calendars now". Any new code that writes a `CalendarEvent`
+  must call the push. Plan: `.avengers/plans/calendar-sync-v1.md`.
 - **iPad landscape**: wide pages use a per-page opt-in rule (a container that
   sizes columns against its own space). Done for the dashboard, Calendar,
   Habits & Chores, Kitchen lists, Plans, Goal page, recipe page, forms,
-  Settings, Manage family and Feedback. The plan is finished. Not wide on
-  purpose: `/lists` (coming soon), `/login` and the recipe print page. Plan:
+  Settings, Manage family, Feedback and Lists. Not wide on purpose:
+  `/login` and the recipe print page. Plan:
   `.avengers/plans/ipad-landscape-v1.md`; the rule is in STRUCTURE.md.
 - **Family accounts**: per-person logins, role gates, account management, kid
   profiles without a password. A new copy's first admin comes from its

@@ -33,7 +33,12 @@ Wide pages: the
   768 screen (or 1024 with the Sidebar pinned) leaves a 736px container.
   Stats goes to two columns from a 50rem container only when its right
   column has something (nudges, Side by side, or an hours habit's
-  `HabitHoursDetail`); otherwise it is one column capped at `max-w-3xl`. A page that should
+  `HabitHoursDetail`); otherwise it is one column capped at `max-w-3xl`.
+  Lists is wide too (Quick Lists L1): `/lists` and `/lists/[id]` render
+  `ListsSplit`, whose one `@container` holds the two panes (the lists
+  24rem on the left, the open list on the right) from a 52rem container,
+  so an upright iPad keeps one screen at a time; every list sheet and the
+  Undo bar are portaled (`ListsPortal`). A page that should
   use the whole width of a landscape iPad puts `data-page-width="wide"` on
   its root element (and on its `loading.tsx` root, so it is wide from the
   first paint). From `md` up, `<main>`, the wordmark header's row and the
