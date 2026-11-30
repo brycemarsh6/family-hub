@@ -86,3 +86,29 @@ export const ITEM_NOTE_TOO_LONG = `A note can be up to ${ITEM_NOTE_MAX} characte
 export const TOO_MANY_LISTS = `You can have up to ${MAX_LISTS} lists.`;
 export const TOO_MANY_ITEMS = `A list can hold up to ${MAX_ITEMS_PER_LIST} items.`;
 export const NOTHING_TO_RESTORE = "There is nothing to restore.";
+
+// Added in C2 (the phone screens).
+export const LIST_OPTIONS_LABEL = "List options";
+export const NEW_ITEM_PLACEHOLDER = "New item";
+export const SAVING = "Saving…";
+export const CLOSE = "Close";
+export const PRIVATE_ICON_LABEL = "Private";
+export const LEFT_SUFFIX = "left";
+export const SAVE_FAILED = "Couldn't save. Try again.";
+export const UNDO_FAILED = "Couldn't undo. Try again.";
+
+export function editListLabel(name: string): string {
+  return `Edit ${name}`;
+}
+
+export function deleteListLabel(name: string): string {
+  return `Delete ${name}`;
+}
+
+export function deleteItemLabel(text: string): string {
+  return `Delete ${text}`;
+}
+
+export function editItemLabel(text: string): string {
+  return `Edit ${text}`;
+}

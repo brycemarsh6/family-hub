@@ -232,7 +232,7 @@ Access rules (structure, Fury's call within the plan's defaults):
 - **Report:** see handoff log
 
 ### C2 - the phone screens: Lists home, one list, the sheets, the colors
-- **Status:** PENDING (after C1)
+- **Status:** DONE (gating with C1 and C3)
 - **Objective:** build the phone layout of screens A, B and C of the
   approved mock with Marshee's components and rules, and add the six list
   colors as a measured token family.
@@ -316,10 +316,72 @@ Access rules (structure, Fury's call within the plan's defaults):
   and that no screen shows a control the server would refuse.
 - **Report:** see handoff log
 
-### C3 - iPad landscape: lists left, open list right
-- **Status:** WAITING on Bryce's yes to the mock
-  (https://claude.ai/artifact/33whYAeTHEFCPshQyMn1YP). Written once he
-  answers.
+### C3 - iPad landscape: lists left, open list right; Lists as a start page
+- **Status:** PENDING (after C2; Bryce said yes 2026-11-30, relayed by the
+  planning chat, his words: "I'm good with all those recommendations.")
+- **Objective:** on a wide container, show the lists on the left and the
+  open list on the right (the first list when none is chosen), exactly as
+  https://claude.ai/artifact/33whYAeTHEFCPshQyMn1YP; and offer Lists in
+  Settings' "Open Marshee on".
+- **Boundaries:** may touch: `src/app/(app)/lists/page.tsx`,
+  `src/app/(app)/lists/loading.tsx`, `src/app/(app)/lists/[id]/page.tsx`,
+  `src/app/(app)/lists/[id]/loading.tsx`, `src/components/ListsHome.tsx`,
+  `src/components/QuickListRow.tsx`, `src/components/QuickListView.tsx`,
+  `src/components/QuickListSheet.tsx`, `src/components/QuickListItemSheet.tsx`,
+  `src/components/QuickListItemRow.tsx`, `src/components/listUndo.ts`,
+  new `src/components/ListsSplit.tsx` (only if a shared two-pane wrapper
+  is cleaner than repeating it in both pages), `src/lib/listVocabulary.ts`
+  (words only), `src/lib/startPage.ts`, `src/lib/startPage.test.ts`.
+  Must not touch: `src/lib/listWrites.ts`, `src/lib/listsRead.ts`,
+  `src/app/actions/lists.ts`, `src/lib/lists/`, `prisma/`, shared
+  components, `src/app/globals.css` (C2's tokens are final unless Strange
+  blocks), `nav.ts`, any doc.
+- **Spec:**
+  - Both `/lists` and `/lists/[id]` put `data-page-width="wide"` on their
+    root and on their `loading.tsx` root (docs/structure/layout.md, "Wide
+    pages"). One `@container` wraps the two panes only; every sheet and
+    the Undo bar sit outside it or are portaled (that file's rule 1).
+  - The switch is a container variant, `@min-[52rem]:` (832px at Normal
+    text size): below it, one screen at a time exactly as C2 built it;
+    from it, two panes. Never `md:`/`lg:`, never `window.innerWidth` or
+    `matchMedia` (rule 2). 52rem keeps an upright 11-inch iPad (820 wide)
+    on one screen and gives a landscape iPad two panes even with the
+    pinned Sidebar.
+  - Left pane (about 24rem, fixed): the Lists home content (title, the
+    L3 card slot comment, My lists, Add list). The open list's row carries
+    `aria-current="page"` and a soft tint of its list color (Strange
+    measures the row text on it). Right pane (the rest): the open list as
+    C2 built it, on `bg-surface`, its title an `h2` there; on wide the
+    `BackLink` hides (the left pane is the way back) and on a phone it
+    shows.
+  - `/lists` on wide opens the first list (by the reader's order) in the
+    right pane without changing the URL; with no lists the right pane
+    shows nothing but the page background (the empty state stays on the
+    left). On a phone `/lists` shows only the home.
+  - Tapping another list on wide goes to `/lists/[id]` as today; the left
+    pane keeps its scroll position if Next's layout allows it simply, and
+    otherwise that is a NOTE, not a hack.
+  - Deleting the open list on wide goes back to `/lists` with the Undo
+    bar, as on a phone.
+  - Two fixes carried from C2's report: (a) the section title reads
+    "My lists" (the approved mock's words; C1's `LISTS_SECTION_TITLE` said
+    "Your lists"); (b) deleting a list from its own page must never flash
+    the 404: hand the pending delete (the list id) to `listUndo.ts`, route
+    to `/lists`, and let Lists home run `deleteList`, hide the row and
+    raise the Undo bar, so the open page is gone before the list is.
+  - Start page: drop the `/lists` exclusion in `START_PAGE_OPTIONS` (and
+    its "coming soon" comment); update `startPage.test.ts` so it asserts
+    Lists IS offered and `startPageLabel("/lists")` is "Lists".
+- **Verification:** `npx tsc --noEmit`, `npx eslint .`, `npm test`, `npm
+  run build` pass; `grep -n "md:\|lg:\|innerWidth\|matchMedia" ` over the
+  touched list files shows no layout switch by screen size; `wc -l` per
+  touched file.
+- **Evidence required:** command outputs; where the container is and what
+  is outside it (file:line); the start-page test diff; `wc -l`.
+- **Done criteria:** Strange screenshots 390, 820 (portrait) and 1180
+  (landscape, and landscape with the pinned Sidebar) and checks the mock;
+  Vision checks the layout rules and the start-page change.
+- **Report:** (pending)
 
 ## Gate ledger
 
@@ -344,6 +406,37 @@ Access rules (structure, Fury's call within the plan's defaults):
   checked the `ep-hidden-pine-` host and applied it with `npx prisma migrate
   deploy` (dev also holds another chat's `20261130185031_weekly_plan_topic_parts`,
   not ours). C1 committed; C2 dispatched.
+- 2026-11-30: private-list proof (Fury, before the gates; Vision re-runs
+  it). Script: `scratchpad/proof/private-list-proof.ts` in this session's
+  scratchpad, run as `node --env-file=.env --import tsx <script>` from the
+  repo (it stubs `server-only` in the require cache; the files under test are
+  unchanged). It checks the `ep-hidden-pine-` host, reads User ids and roles
+  only, makes one private list as an admin (owner) and one shared list, both
+  named with a sentinel, and deletes both by id at the end (0 left). Result
+  49/49: the owner adds, checks, sees, opens, renames and deletes; the
+  second parent, the Tablet and a kid each get the list hidden from their
+  lists, `loadListForViewer` null, and all 8 writes refused with the same
+  words as an unknown id; the private list is unchanged afterwards; the
+  Tablet and the kid may not create a private list; on the shared list
+  every one of them sees it, adds and checks off (positive control), and
+  the second parent clears done. First run was hollow for item writes (the
+  script passed a string where `addItem` takes `{ text }`, so the owner's
+  add failed and the item id was empty); caught by the owner-add positive
+  control and fixed before the counted run. The Server Actions themselves
+  cannot be called with a second login here (no test logins exist), so the
+  action layer is proved by audit: each action builds the viewer from
+  `getVerifiedUser()` and passes it to these same functions.
+- 2026-11-30: Bryce said yes to the iPad mock and to Lists in "Open Marshee
+  on" (relayed by the planning chat, quoted in C3). C3 written.
+- 2026-11-30: C2 reported DONE: tsc, eslint clean, Denver 2683 pass, build
+  ok, every new file under 350 (`QuickListView.tsx` 349). Contrast numbers
+  in `globals.css` comments (script in this session's scratchpad,
+  `contrast.mjs`). Stark's judgment calls for Strange: shared row card with
+  SwipeActions' own rounding; a heavier `border-muted` check circle (passes
+  3:1); a `--fg` ring plus a tick for the selected color and icon; icons in
+  a 4-column grid; `EmptyState` takes an emoji (📝), which the shared
+  component's API forces; Add list right-aligned under the card, not
+  pinned. Two go to C3 (title wording, the 404 flash). C2 committed.
 
 ## Delivery
 
