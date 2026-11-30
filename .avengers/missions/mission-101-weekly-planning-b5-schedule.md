@@ -1,7 +1,7 @@
 # Mission 101: Weekly Planning build 5, schedule from any step
 
 **Project:** family-hub (Marshee)
-**Status:** BUILDING (contracts written; build 3 merged, branch synced at ae32e51)
+**Status:** GATES PASSED, delivering
 **Started:** 2026-11-29 · **Updated:** 2026-11-29
 **Branch:** `claude/weekly-planning-b5-schedule-000028` (from origin/main 5a903c8)
 **Plan:** `.avengers/plans/weekly-planning-v1.md` ("The builds", item 5; decision 9)
@@ -468,3 +468,14 @@ page loads `loadSyncTargets(user.userId)` for every session
 Notes (left): the header Close works while recording (harmless, in spec);
 the doc comment placement (Captain's note). The companion's `refId`
 wording was fixed by Fury.
+
+### Strange pass 2: PASS
+
+F1's sheet (visible Cancel, Quick add above the switch, Escape and backdrop
+ignored while saving) and done styling (muted struck title with an accent
+check; summary strikes the title only) checked at 390 and 1180, light and
+dark. Notes (left): the header Close still closes while recording, so a
+failed record's error would not be seen; Escape during the form's own
+saving still closes (the item still records); header not sticky. Dev data
+left: archived topic "zz Strange b5 meals" and 8 `WeeklyPlanAdd` rows for
+deleted test items (the reader skips them).
