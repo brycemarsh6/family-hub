@@ -320,7 +320,7 @@ where a date or day order changes (Bryce's pick 7).
   in both zones.
 
 ### C1b - the tracking week everywhere else, and delete `startOfWeek`
-- **Status:** DISPATCHED
+- **Status:** DONE (see C1b report)
 - **Added after C1a:** may also touch comments in `src/lib/habits/types.ts:14`
   and `src/lib/habits/planPrompts.ts:74`; C1a already moved the fixtures in
   `goalsProgress.test.ts`, `goalsRecap.test.ts`, `weeklyPlanLinkResults.test.ts`
@@ -365,7 +365,7 @@ where a date or day order changes (Bryce's pick 7).
   in `git diff --stat` for this commit.
 
 ### C2 - the data move for every-other-week habits and one-week chore changes
-- **Status:** PENDING (after C1b)
+- **Status:** DISPATCHED
 - **Objective:** a reviewed, additive-only migration that re-keys
   `Habit.anchorWeek` and `ChoreWeekOverride.weekStart` from Sundays to the
   Monday weeks Bryce chose, with a pure model of the move proven by tests.
@@ -448,7 +448,9 @@ where a date or day order changes (Bryce's pick 7).
   `src/app/actions/mealPlans.ts`, `src/lib/mealPlanWrites.ts`, `src/lib/types.ts`
   (meal view types only), `src/lib/assistant/serializeMealPlan.ts`,
   `src/lib/assistant/mealPlanReads.ts`, `src/lib/assistant/openapiMealPlanPaths.ts`,
-  `src/lib/assistant/schemasMealPlan.ts`, the three
+  `src/lib/assistant/schemasMealPlan.ts`, `src/lib/assistant/openapiHabitPaths.ts`
+  and `src/lib/assistant/openapiGoalPaths.ts` (text only: any Sunday-first or
+  Sunday-week wording becomes Monday, added after C1b), the three
   `src/app/api/assistant/v1/meal-plan/**/route.ts`, matching
   `src/lib/assistant/*.test.ts`, `src/lib/mealPlanDates.test.ts`,
   `src/lib/dashboard.ts`/test only if needed. Must not touch: `prisma/`,
@@ -496,6 +498,11 @@ where a date or day order changes (Bryce's pick 7).
   Known until C3: Report cells are Monday first while their letters are Sunday
   first. Until C2 runs, Sunday anchors snap to the Monday before
   (they ship together, so production never sees that).
+- **C1b report (Stark):** 21 files, +51/-79. `startOfWeek` deleted (grep empty);
+  `mondayOf = startOfTrackingWeek`; `liveHabitsWeek` removed; goals recap on
+  Monday; stored-meal lookups on `storedMealSunday`. New test "on Sunday Nov 29
+  2026 the Next week tab's last week is Nov 23 to 29, not this week". Gauntlet:
+  tsc 0, eslint 0, 2623 pass Denver, 2623 (10 Calendar DST skips) UTC.
 
 ## Gate ledger
 
