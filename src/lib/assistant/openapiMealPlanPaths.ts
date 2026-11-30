@@ -10,11 +10,11 @@ export const mealPlanOperations: Operation[] = [
     path: "/meal-plan",
     action: "mealPlan.week",
     summary:
-      "One week of the meal plan. weekOf is any day (YYYY-MM-DD); its Sunday (Denver) is the week. Omitted = this week. " +
+      "One week of the meal plan. weekOf is any day (YYYY-MM-DD); its Monday is the week (Monday to Sunday). Omitted = this week. " +
       "A week nobody has planned yet answers planId: null with every meal null.",
     query: mealPlanWeekQuery,
     response:
-      "{ weekOf (the Sunday), planId | null, days: [7 x { date, meals: { Breakfast, Lunch, Dinner, Snacks } }] } " +
+      "{ weekOf (the Monday), planId (the stored plan holding Monday) | null, planIds (every stored plan the week reads from), days: [7 x { date (Monday first), meals: { Breakfast, Lunch, Dinner, Snacks } }] } " +
       "where each meal is { title, recipeId, recipeTitle } or null.",
   },
   {
@@ -39,11 +39,11 @@ export const mealPlanOperations: Operation[] = [
     path: "/meal-plan/grocery-needs",
     action: "mealPlan.groceryNeeds",
     summary:
-      "What the week's linked recipes need that the house lacks. All ingredient lines are read together (one AI call), " +
+      "What the Monday to Sunday week's linked recipes need that the house lacks. All ingredient lines are read together (one AI call), " +
       "then checked against the inventory and the shopping list. A week with no linked recipes answers empty lists without the AI.",
     query: mealPlanWeekQuery,
     response:
-      "{ weekOf, readable, recipes: [{id,title}], missing: [{ name, from: [{recipeId, line}] }], onList: [name], have: [name] }. " +
+      "{ weekOf (the Monday), readable, recipes: [{id,title}], missing: [{ name, from: [{recipeId, line}] }], onList: [name], have: [name] }. " +
       "readable is false when the week had ingredient lines but the AI read none of them (the lists are then empty and mean " +
       "\"unknown\", not \"nothing needed\"); true otherwise, including a week with no lines. " +
       "503 ai_unavailable (retry-after 5) when the AI can't be reached (nothing is guessed; try again).",

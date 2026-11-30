@@ -164,6 +164,11 @@ tell when a rule's reason has expired.
   optimistic: the row leaves at once, and a failed undo brings it back with
   the warn alert, which reads as a correction. The bank and the redemption,
   bonus or take-away behind it are exactly as they were.
+  **Named exception (mission 97):** Remove on a Weekly Planning step's
+  linked goal or plan is optimistic, with the neutral `CircleMinus` (as in
+  the store list). It removes only the link: the goal or habit and all its
+  history are untouched, Add goal or Add plan puts it back, and a failed
+  save returns the card with the error, which reads as a correction.
 - **Delete is a single tap, no confirmation** — everywhere, for consistency.
   Exactly two sanctioned exceptions, both because they silently touch many
   rows' relationships: deleting a **cookbook** and deleting a **tag**, each
@@ -188,11 +193,14 @@ tell when a rule's reason has expired.
   outlines either. (Decorative one-off emoji in empty states are outside the
   icon system and tolerated.)
   A third exception (mission 79, Bryce 2026-11-24): the **star** is one
-  filled Lucide `Star` (`fill="currentColor"`) in `--star`, used only for
+  filled Lucide `Star` (`fill="currentColor"` or the `fill-star` class) in `--star`, used only for
   stars: the row chip (`StarChip`), the star bank (`StarBank`), the
   star flight's ring (`StarFlightLayer`, mission 80) and the small star
-  beside the word Earned on an earned reward card (mission 81). No other
-  icon is filled.
+  beside the word Earned on an earned reward card (mission 81). Recipe
+  ratings use the same gold star (Bryce, 2026-11-30, mission
+  recipe-stars-polish): the rating on a recipe page (`RecipeStars`), the
+  Recipes filter's rating stars (`RecipeFilterBar`) and the small star in a
+  recipe picker row (`RecipePicker`). No other icon is filled.
   A fourth exception (mission 81, Bryce 2026-11-24): **colour emoji**, chosen
   from `REWARD_EMOJI_GROUPS` or the device's emoji keyboard ("Any emoji"),
   shown only on reward cards, the redeem sheet and the reward picture picker,
@@ -352,7 +360,8 @@ Inter / Cormorant Garamond). Two rules govern how it enters the codebase:
   `#a87500` is 4.03:1 on `--surface`, 3.56:1 on `--bg`, 3.25:1 on
   `--surface-2`; dark `#f4d26b` (brand Butter) is 10.53:1 on `--surface`,
   11.72:1 on `--bg`, 9.33:1 on `--surface-2` (measured). Never use it for
-  text, and never for anything but stars.
+  text, and never for anything but stars (Rewards stars and recipe
+  ratings). A star is never `--warn`: amber means a warning.
 - **`--star-soft` is an earned reward's background** (mission-81/C3): a pale
   Butter (light `#fbf0d0`, dark `#382e12`) inside a 2px `--star` ring and used
   for nothing else. The card's text is `--fg`: 6.93:1 light, 11.83:1 dark
@@ -508,7 +517,7 @@ A new one-off that duplicates one of these jobs is a design violation:
   `--streak` flame and "N days" in Mine's subtitle and next to each
   person's count (2 or more, the Show streaks switch, always on the tablet); a person
   on vacation reads "On vacation" under their name and their rows are
-  excused (sorted with finished rows); on a Sunday after a clean chore week
+  excused (sorted with finished rows); on a Monday after a clean chore week (Sunday until mission 99)
   Today and the card carry a `--streak-soft` line. `VacationCard` (Settings):
   From and Through date inputs, "Turn on vacation mode", and a list with a
   one-tap Delete
@@ -556,7 +565,7 @@ A new one-off that duplicates one of these jobs is a design violation:
   Rating + Cooked, Nutrition, Cookbooks, Tags. No cookbook names or tags
   are repeated in the header line (they have live sections with Add).
 - `DashboardWidgetList` (the dashboard's widget grid and Customize button,
-  and the nudge and Sunday cards above the grid) /
+  and the nudge and Monday cards above the grid) /
   `DashboardCustomizeSheet`: the only way to add, size, reorder, pick or
   remove dashboard widgets (mission-43). The dashboard has no page title
   or subtitle on any size: the wordmark header already says where you are,
@@ -690,7 +699,7 @@ A new one-off that duplicates one of these jobs is a design violation:
   (its icon box, title on up to two lines, its own day chips and "Other
   day"). Each chip plans at once and the block leaves; the card leaves with
   the last. Never one card per habit. Order on both screens (159): nudges,
-  vacation and Sunday cards, Planned today (dashboard only), then Pick a day
+  vacation and Monday cards, Planned today (dashboard only), then Pick a day
 - `PlannedTodayCard` (decision 145): the dashboard's live habit rows planned
   for today; those rows leave the Habits tile. Today shows no such card;
   the row's meta says "Planned for today" (or "Planned for Sat" for a later
@@ -701,7 +710,7 @@ A new one-off that duplicates one of these jobs is a design violation:
   (`HabitDayPill`) and the Schedule row (`HabitDayCard`) show the habit's
   icon and link to `/habits/[id]`. Done means a check that day or the
   period's target met. Shown only to the habit's own people
-- `WeekRecapCard`: the Sunday recap at the top of This week, a
+- `WeekRecapCard`: the Monday recap (of the Monday to Sunday week just ended; Sunday until mission 99) at the top of This week, a
   `bg-accent-soft` card with a small uppercase label. The label uses
   `text-muted-strong`, because `text-muted` on `bg-accent-soft` is 4.35:1,
   under the 4.5:1 floor. It has no dismiss button by Bryce's call, so it
@@ -712,7 +721,7 @@ A new one-off that duplicates one of these jobs is a design violation:
   server** instead of being optimistic, like the other destructive verbs.
   The Delete label names the value ("Delete 183 lb check-in from Nov 4"),
   because two rows can share a date
-- `ProgressBar` — the only way to show a fraction
+- `ProgressBar` — the only way to show a fraction; `size="thick"` (h-3) is only for the Weekly Planning session's area sections (a sectioned progress row), everything else uses the default thin bar
 - `ToggleSwitch`: the only on/off switch (`DashboardItemPicker`, `HabitForm`, `GoalForm` and `HabitsChoresSettings` use it)
 - `LogButton` — the round log/undo control for habits (a 30px circle in a 44px tap target, Bryce 2026-11-24); `CheckMarker` is its read-only twin
 - The sheet family: `RadioSheet` (pick one), `ActionSheet` (⋯ menus),

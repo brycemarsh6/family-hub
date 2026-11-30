@@ -1,9 +1,11 @@
 import {
   addCalendarDays,
   calendarDateFromUtcMidnight,
+  dateInTrackingWeek,
   dayOfWeek,
   formatCalendarDate,
-  startOfWeek,
+  startOfTrackingWeek,
+  TRACKING_WEEKDAYS,
   type CalendarDate,
 } from "./householdDate";
 import { canChangeChore, canEditChart, canEditHabit, canSeeHabit } from "./habits/access";
@@ -19,7 +21,7 @@ import { FULL_DAY_NAMES, SHORT_DAY_NAMES } from "./mealPlanDates";
 
 // The chore pages' pure builders, with no database: `habitsRead.ts` and
 // `habitsStatsRead.ts` fetch the rows and call these. Four jobs: the chore
-// header on Today and the family view (the streak, the Sunday shout-out, the
+// header on Today and the family view (the streak, the Monday shout-out, the
 // vacation line: decisions 115, 120, 122), the chart page (116, 117, 119) and
 // the Settings vacation list (123), and the shared person chips (`personChipsFor`,
 // `firstNameOf`) the chart, the Report and Manage all use. Callers pass `today`; days leave this file
@@ -70,22 +72,22 @@ export function choreCacheFromRow(row: { choreStreakCurrent: number; choreStreak
 }
 
 /**
- * The Sunday that starts the window of this-week changes a page fetches. Today's
- * rows and the Sunday line read two weeks back, but aging a cached chore streak
+ * The Monday that starts the window of this-week changes a page fetches. Today's
+ * rows and the Monday line read two weeks back, but aging a cached chore streak
  * (`choreStreakAfter`) reads every day after its `asOf`, so the window reaches
  * back to the oldest cache too.
  */
 export function overrideWindowStart(today: CalendarDate, cacheAsOfs: readonly (CalendarDate | null)[]): CalendarDate {
   let earliest = addCalendarDays(today, -CARRY_LOOKBACK_DAYS);
   for (const asOf of cacheAsOfs) if (asOf && compareDays(asOf, earliest) < 0) earliest = asOf;
-  return startOfWeek(earliest);
+  return startOfTrackingWeek(earliest);
 }
 
 /** What Today's and a family card's Chores header need about one person. */
 export type ChoreHeader = {
   /** The chore streak aged to today (decision 33); the page decides whether to show it (decision 120). */
   choreStreak: number;
-  /** Sundays only, when every chore due last week was done on time (decision 122). */
+  /** Mondays only, when every chore due last week was done on time (decision 122). */
   shoutOut: boolean;
   /** The last day of the vacation that covers today, "YYYY-MM-DD", else null (decision 115). */
   vacationThrough: string | null;
@@ -103,7 +105,7 @@ export function choreHeader(
   const current = vacations.find((vacation) => isDayInRange(today, vacation));
   return {
     choreStreak: choreStreakAfter(chores, cache, vacations, today).current,
-    shoutOut: dayOfWeek(today) === 0 && finishedAllChoresLastWeek(chores, vacations, today),
+    shoutOut: dayOfWeek(today) === 1 && finishedAllChoresLastWeek(chores, vacations, today),
     vacationThrough: current ? formatCalendarDate(current.end) : null,
   };
 }
@@ -193,23 +195,22 @@ export function buildChoreChart(
     const overrides = (habit.weekOverrides ?? []).flatMap((row) => overrideFromRow(row) ?? []);
     return [{ habit, spec, overrides, askParent: !canChangeChore(viewer, access, personId), canEditHabit: canEditHabit(viewer, access), base: { id: habit.id, title: habit.title, icon: habit.icon, who } }];
   });
-  const weekStart = startOfWeek(today);
-  const weekdays = Array.from({ length: 7 }, (_, i) => i as Weekday);
-  const defaultWeek = weekdays.map((weekday): ChartDay => ({
+  const weekStart = startOfTrackingWeek(today);
+  const defaultWeek = TRACKING_WEEKDAYS.map((weekday): ChartDay => ({
     weekday,
     name: FULL_DAY_NAMES[weekday],
     short: SHORT_DAY_NAMES[weekday],
     chores: chores.filter((c) => c.spec.schedule === "weekdays" && c.spec.days.includes(weekday)).map((c) => c.base),
   }));
-  const days = weekdays.map((weekday): ChartWeekDay => {
-    const day = addCalendarDays(weekStart, weekday);
+  const days = TRACKING_WEEKDAYS.map((weekday): ChartWeekDay => {
+    const day = dateInTrackingWeek(weekStart, weekday);
     const entries = chores.flatMap((c): ChartWeekChore[] => {
       const state = choreDayState(c.spec, c.overrides, day);
       const tag = choreTag(c.spec, c.overrides, day);
       if (state === "none" && tag?.kind !== "moved-away") return [];
       const mover = tag?.kind === "moved-here" ? c.overrides.find((o) => o.action === "moved" && o.toWeekday === weekday && isSameDay(o.weekStart, weekStart)) : undefined;
       const fromWeekday = mover?.fromWeekday ?? weekday;
-      const fromDay = addCalendarDays(weekStart, fromWeekday);
+      const fromDay = dateInTrackingWeek(weekStart, fromWeekday);
       const originalDayPast = compareDays(fromDay, today) < 0;
       return [{
         ...c.base,
@@ -220,14 +221,14 @@ export function buildChoreChart(
         canChange: changeAllowed({
           fromPast: originalDayPast,
           // The day the turn sits on: its moved-to day while moved, else this column's own day.
-          sitsPast: compareDays(addCalendarDays(weekStart, tag?.kind === "moved-away" ? tag.toWeekday : weekday), today) < 0,
+          sitsPast: compareDays(dateInTrackingWeek(weekStart, tag?.kind === "moved-away" ? tag.toWeekday : weekday), today) < 0,
           skipped: tag?.kind === "skipped",
           clearing: false,
         }),
         askParent: c.askParent,
         canEdit: c.canEditHabit && !c.askParent,
         originalDayPast,
-        moveTargets: weekdays.filter((w) => w !== fromWeekday && compareDays(addCalendarDays(weekStart, w), today) >= 0),
+        moveTargets: TRACKING_WEEKDAYS.filter((w) => w !== fromWeekday && compareDays(dateInTrackingWeek(weekStart, w), today) >= 0),
       }];
     });
     return { weekday, name: FULL_DAY_NAMES[weekday], short: SHORT_DAY_NAMES[weekday], date: formatCalendarDate(day), isToday: isSameDay(day, today), chores: entries };

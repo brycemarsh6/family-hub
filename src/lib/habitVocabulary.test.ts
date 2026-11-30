@@ -6,6 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import * as lucide from "lucide-react";
 import { GOAL_TITLE_MAX } from "./goals";
+import { TRACKING_WEEKDAYS } from "./householdDate";
 import { FULL_DAY_NAMES, SHORT_DAY_NAMES } from "./mealPlanDates";
 import {
   soloWhoChoice,
@@ -89,6 +90,18 @@ test("icons: every allow-listed name is a real Lucide icon, no repeats", () => {
   assert.equal(toHabitIcon("Dumbbell"), "Dumbbell");
   assert.equal(toHabitIcon("NotAnIcon"), null);
   assert.equal(toHabitIcon(null), null);
+});
+
+test("weekday mask: a Monday-first picker (M T W T F S S) saves the same Sunday-first mask", () => {
+  // The picker lists TRACKING_WEEKDAYS; picking Mon, Wed and Sun (its 1st, 3rd and 7th buttons) must store the Sunday-first mask.
+  const picked = [0, 2, 6].map((button) => TRACKING_WEEKDAYS[button]);
+  assert.deepEqual(picked, [1, 3, 0]);
+  assert.equal(printWeekdayMask(picked), "1101000");
+  assert.deepEqual(parseWeekdayMask("1101000"), [0, 1, 3]);
+  for (let bits = 0; bits < 128; bits++) {
+    const days = TRACKING_WEEKDAYS.filter((_, button) => bits & (1 << button));
+    assert.deepEqual(parseWeekdayMask(printWeekdayMask(days))?.sort(), [...days].sort());
+  }
 });
 
 test("weekday mask: Sunday first, round-trips, invalid is null", () => {

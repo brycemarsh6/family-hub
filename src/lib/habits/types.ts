@@ -11,7 +11,7 @@ export type { Weekday };
 /**
  * A habit's schedule as the engine reads it, a union by schedule. `days` is
  * the set of weekdays (Sunday = 0); biweekly with no days means "any day of a
- * due week", and `anchorWeek` is the Sunday of its first due week.
+ * due week", and `anchorWeek` is the Monday of its first due week.
  */
 export type ScheduleSpec =
   | { schedule: "daily" }
@@ -38,7 +38,7 @@ export type DayRange = { start: CalendarDate; end: CalendarDate };
 
 /**
  * One change to a weekdays chore for one week (decisions 117, 33): the week's
- * Sunday, the weekday it normally falls on, and what happened to it. `toWeekday`
+ * Monday, the weekday it normally falls on, and what happened to it. `toWeekday`
  * is set only for "moved".
  */
 export type WeekOverride = {

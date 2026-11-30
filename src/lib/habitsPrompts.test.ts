@@ -25,11 +25,11 @@ const logsFor = (id: string, logs: HabitLogDay[]) => new Map([[id, logs]]);
 const noPlans = new Map<string, CalendarDate[]>();
 const plannedOn = (id: string, ...days: CalendarDate[]) => new Map([[id, days]]);
 
-test("prompts: a weekly habit with no plan prompts on Friday with Today and Sat, no Other day", () => {
+test("prompts: a weekly habit with no plan prompts on Friday with Today, Sat and Sun, no Other day", () => {
   const prompts = buildTodayPrompts(me, [weeklyTwice("w")], noLogs, noPlans, friday);
   assert.equal(prompts.length, 1);
   assert.equal(prompts[0].habitId, "w");
-  assert.deepEqual(prompts[0].chips, [{ day: "2026-11-06", label: "Today" }, { day: "2026-11-07", label: "Sat" }]);
+  assert.deepEqual(prompts[0].chips, [{ day: "2026-11-06", label: "Today" }, { day: "2026-11-07", label: "Sat" }, { day: "2026-11-08", label: "Sun" }]);
   assert.equal(prompts[0].showOther, false);
 });
 

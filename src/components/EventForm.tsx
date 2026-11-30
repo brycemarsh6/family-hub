@@ -64,6 +64,10 @@ export function EventForm({
   defaultValues,
   initialDateISO, // "YYYY-MM-DD" day in view when "+" was tapped, ignored
   // once editing — a string, built into a Date only here (see new/page.tsx).
+  initialTitle,
+  initialStartHour,
+  initialUserIds,
+  onSaved,
 }: {
   /** Calendars the "Sync to" field may offer; empty hides the field. */
   syncTargets: SyncTarget[];
@@ -71,18 +75,26 @@ export function EventForm({
   currentUserId: string;
   defaultValues?: EventFormDefaults;
   initialDateISO?: string;
+  /** Seeds the title of a new event (Weekly Planning's prep). */
+  initialTitle?: string;
+  /** A new event starts at this hour (0 to 23) on the seed day, one hour long, instead of the next whole hour. */
+  initialStartHour?: number;
+  /** Who a new event starts ticked for, instead of just the current user (Weekly Planning's schedule sheet). */
+  initialUserIds?: string[];
+  /** Called with the new event's id after a create, instead of going to /calendar. Edit still goes to /calendar. */
+  onSaved?: (eventId: string) => void;
 }) {
   const router = useRouter();
   const isEdit = defaultValues !== undefined;
 
-  const [title, setTitle] = useState(defaultValues?.title ?? "");
+  const [title, setTitle] = useState(defaultValues?.title ?? initialTitle ?? "");
   const [allDay, setAllDay] = useState(defaultValues?.allDay ?? false);
   const [start, setStart] = useState<Date | null>(defaultValues?.startAt ?? null);
   const [end, setEnd] = useState<Date | null>(defaultValues?.endAt ?? null);
   const [location, setLocation] = useState(defaultValues?.location ?? "");
   const [notes, setNotes] = useState(defaultValues?.notes ?? "");
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>(
-    defaultValues?.userIds ?? [currentUserId],
+    defaultValues?.userIds ?? initialUserIds ?? [currentUserId],
   );
   const [syncIds, setSyncIds] = useState<string[]>(() =>
     isEdit
@@ -99,7 +111,7 @@ export function EventForm({
   if (!isEdit && start === null && browserMinute !== null) {
     const now = new Date(browserMinute);
     const seedDay = initialDateISO ? parseLocalDateString(initialDateISO) : startOfDay(now);
-    const nextHour = (now.getMinutes() === 0 ? now.getHours() : now.getHours() + 1) % 24;
+    const nextHour = initialStartHour ?? (now.getMinutes() === 0 ? now.getHours() : now.getHours() + 1) % 24;
     const seededStart = new Date(seedDay.getFullYear(), seedDay.getMonth(), seedDay.getDate(), nextHour);
     setStart(seededStart);
     setEnd(new Date(seededStart.getTime() + 60 * 60 * 1000));
@@ -164,10 +176,15 @@ export function EventForm({
 
     setError(null);
     startTransition(async () => {
-      const result = isEdit
-        ? await updateCalendarEvent(defaultValues.id, input)
-        : await createCalendarEvent(input);
+      if (isEdit) {
+        const result = await updateCalendarEvent(defaultValues.id, input);
+        if (result.error) return setError(result.error);
+        router.push("/calendar");
+        return;
+      }
+      const result = await createCalendarEvent(input);
       if (result.error) return setError(result.error);
+      if (onSaved && result.id) return onSaved(result.id);
       router.push("/calendar");
     });
   }
@@ -185,6 +202,7 @@ export function EventForm({
               onChange={(e) => setTitle(e.target.value)}
               autoComplete="off"
               autoFocus
+              onFocus={initialTitle ? (e) => e.currentTarget.setSelectionRange(e.currentTarget.value.length, e.currentTarget.value.length) : undefined}
               className="min-h-12 w-full rounded-xl bg-surface-2 px-4 text-base outline-none"
             />
           </Field>

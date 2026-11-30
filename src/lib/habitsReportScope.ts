@@ -3,7 +3,7 @@ import {
   formatCalendarDate,
   parseDateParam,
   startOfMonth,
-  startOfWeek,
+  startOfTrackingWeek,
   type CalendarDate,
 } from "./householdDate";
 import { canSeeHabitReport, canSeeHabitStats } from "./habits/access";
@@ -26,7 +26,7 @@ export type ReportView = (typeof REPORT_VIEWS)[number];
 
 export const REPORT_FILTER_ALL = "all";
 
-/** The page's URL params, read: `week` is a Sunday, `month` the 1st. Nothing here is checked against the items yet (`reportScope` clamps). */
+/** The page's URL params, read: `week` is a Monday, `month` the 1st. Nothing here is checked against the items yet (`reportScope` clamps). */
 export type ReportParams = {
   view: ReportView;
   week: CalendarDate;
@@ -52,7 +52,7 @@ export function parseReportParams(raw: RawReportParams, today: CalendarDate): Re
   const year = /^\d{4}$/.test(one(raw.year)) ? Number(one(raw.year)) : today.year;
   return {
     view,
-    week: startOfWeek(week ?? today),
+    week: startOfTrackingWeek(week ?? today),
     month: startOfMonth(month ?? today),
     year,
     person: one(raw.person) || null,
@@ -75,7 +75,7 @@ export function reportHref(parts: { view: ReportView; week?: string; month?: str
   return text ? `/habits/report?${text}` : "/habits/report";
 }
 
-/** The URL value of each period: a Sunday "YYYY-MM-DD", "YYYY-MM", and the year. */
+/** The URL value of each period: a Monday "YYYY-MM-DD", "YYYY-MM", and the year. */
 export const weekParam = (week: CalendarDate): string => formatCalendarDate(week);
 export const monthParam = (month: CalendarDate): string => formatCalendarDate(month).slice(0, 7);
 
@@ -195,7 +195,7 @@ export type ReportScope = {
   items: ScopedItem[];
   /** Year view only: every filtered item, for the "Which item?" chooser. */
   choices: ReportItem[];
-  /** The period shown, after clamping: a Sunday, the 1st, or a January 1st. */
+  /** The period shown, after clamping: a Monday, the 1st, or a January 1st. */
   period: CalendarDate;
   from: CalendarDate;
   to: CalendarDate;
@@ -240,8 +240,8 @@ export function reportScope(
   let last: CalendarDate;
   let to: CalendarDate;
   if (params.view === "week") {
-    first = startOfWeek(earliest);
-    last = startOfWeek(today);
+    first = startOfTrackingWeek(earliest);
+    last = startOfTrackingWeek(today);
     period = clampDay(params.week, first, last);
     to = addCalendarDays(period, 6);
   } else if (params.view === "month") {

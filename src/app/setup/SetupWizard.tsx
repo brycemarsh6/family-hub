@@ -98,6 +98,7 @@ export function SetupWizard() {
               const form = new FormData();
               form.set("userId", created.userId);
               form.set("password", password);
+              form.set("after", "/welcome");
               // On success `login` redirects, so nothing after it runs.
               const result = await login({}, form);
               if (result.error) setError(result.error);
@@ -140,7 +141,7 @@ export function SetupWizard() {
         result = await createFamily({ code: setupCode, familyName, displayName, password, passwordAgain });
       } catch {
         // A dropped connection: keep what was typed and say what to do.
-        setError(SETUP_WORDS.linkCheckFailed);
+        setError(SETUP_WORDS.createFailed);
         return;
       }
       if ("error" in result) {

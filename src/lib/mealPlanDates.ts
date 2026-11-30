@@ -10,7 +10,7 @@
 //    components (year/month/day) instead, the same discipline the
 //    leftovers days-good picker already established for `expiresAt`.
 //
-// 2. NEVER decide "what day is today" or "which Sunday is this" on the
+// 2. NEVER decide "what day is today" or "which Sunday or Monday is this" on the
 //    server. This project's dev machine runs America/Denver (Mountain);
 //    Vercel's production runtime runs UTC. Mountain is *behind* UTC, so a
 //    Date built from calendar components on a UTC server represents an
@@ -24,6 +24,18 @@
 //    call from either side (they're pure arithmetic on whatever Date
 //    they're given), but the *decision* of which real-world day a Date
 //    represents belongs to client code only.
+
+import type { CalendarDate } from "./householdDate";
+
+/** The local calendar day a browser `Date` falls on. */
+export function localCalendarDate(date: Date): CalendarDate {
+  return { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };
+}
+
+/** Local midnight of a calendar day: the shape a stored week's `weekStart` has in the browser. */
+export function localMidnight(date: CalendarDate): Date {
+  return new Date(date.year, date.month - 1, date.day);
+}
 
 /** Midnight, local time, on the same calendar day as `date`. */
 export function startOfDay(date: Date): Date {
@@ -41,6 +53,11 @@ export function addDays(date: Date, days: number): Date {
 /** Midnight, local time, on the Sunday of the week containing `date`. */
 export function sundayOf(date: Date): Date {
   return addDays(startOfDay(date), -date.getDay());
+}
+
+/** Midnight, local time, on the Monday of the week containing `date`: the week the Meal Plan page shows (a Sunday belongs to the week before it). */
+export function mondayOf(date: Date): Date {
+  return addDays(startOfDay(date), -((date.getDay() + 6) % 7));
 }
 
 /** True when `a` and `b` fall on the same calendar day. */
@@ -67,6 +84,9 @@ export const FULL_DAY_NAMES = [
  * private copy of this exact list, which K2's Month header would otherwise
  * have copied a third time. */
 export const SHORT_DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+
+/** One letter per weekday, Sunday first, indexed by weekday number (0 = Sunday). Weeks read Monday first outside the Calendar: map `TRACKING_WEEKDAYS` through it. */
+export const WEEKDAY_LETTERS = ["S", "M", "T", "W", "T", "F", "S"] as const;
 
 /** "Aug 9 to 15" for a week that stays in one month, "Jul 27 to Aug 2" for
  * one that crosses a month boundary. Words, not a dash (Bryce's standing

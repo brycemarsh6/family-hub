@@ -5,7 +5,7 @@ import { AVATAR_COLORS } from "@/lib/constants";
 import {
   addCalendarDays,
   calendarDateFromUtcMidnight,
-  startOfWeek,
+  startOfTrackingWeek,
   utcMidnightInstant,
   type CalendarDate,
 } from "./householdDate";
@@ -179,11 +179,11 @@ export async function loadTodayPage(viewer: HabitActor, today: CalendarDate): Pr
           where: { userId: viewer.userId, habitId: { in: liveIds }, day: { gte: utcMidnightInstant(today) } },
           select: { habitId: true, day: true },
         }),
-    // Everyone's hours entries since last week's Sunday (this week's bar, last week's total for the log sheet) on the viewer's live hours habits.
+    // Everyone's hours entries since last week's Monday (this week's bar, last week's total for the log sheet) on the viewer's live hours habits.
     liveIds.length === 0
       ? []
       : db.habitTimeEntry.findMany({
-          where: { habitId: { in: liveIds }, habit: { track: "hours" }, day: { gte: utcMidnightInstant(addCalendarDays(startOfWeek(today), -7)), lte: utcMidnightInstant(today) } },
+          where: { habitId: { in: liveIds }, habit: { track: "hours" }, day: { gte: utcMidnightInstant(addCalendarDays(startOfTrackingWeek(today), -7)), lte: utcMidnightInstant(today) } },
           select: { habitId: true, userId: true, day: true, minutes: true },
         }),
   ]);
@@ -295,7 +295,7 @@ export async function loadChoreChart(viewer: HabitActor, personId: string, today
       where: { kind: "chore", archivedAt: null, participants: { some: { userId: personId } } },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       include: {
-        weekOverrides: { where: { weekStart: utcMidnightInstant(startOfWeek(today)) } },
+        weekOverrides: { where: { weekStart: utcMidnightInstant(startOfTrackingWeek(today)) } },
         participants: { select: { userId: true, joinedAt: true } },
       },
     }),

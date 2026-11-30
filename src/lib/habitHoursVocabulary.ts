@@ -48,18 +48,30 @@ export function unitFor(minutes: number): "hour" | "hours" {
   return minutes > 0 && minutes <= 60 ? "hour" : "hours";
 }
 
+/** `hours` held inside the smallest and largest weekly target. The one clamp for the habit form's stepper and the Weekly Planning target sheet. */
+export function clampWeeklyHours(hours: number): number {
+  return Math.min(Math.max(hours, HOURS_LIMITS.targetMinHours), HOURS_LIMITS.targetMaxHours);
+}
+
+/** The weekly hours alone: whole hours from the smallest to the largest target. Answers the stored minutes, or the words to show. */
+export function checkWeeklyHours(hoursRaw: unknown): { weeklyMinutes: number } | { error: string } {
+  const { targetMinHours, targetMaxHours } = HOURS_LIMITS;
+  if (typeof hoursRaw !== "number" || !Number.isInteger(hoursRaw) || hoursRaw < targetMinHours || hoursRaw > targetMaxHours) {
+    return { error: `Pick ${targetMinHours} to ${targetMaxHours} hours a week.` };
+  }
+  return { weeklyMinutes: hoursRaw * 60 };
+}
+
 /**
  * The one check of a weekly goal and pace choice, for the habit form and the
  * plan sheet alike: whole hours from the smallest to the largest target, and a
  * known pace. Answers the stored minutes, or the words to show.
  */
 export function checkHoursTarget(hoursRaw: unknown, paceRaw: unknown): { weeklyMinutes: number; paceDays: PaceDays } | { error: string } {
-  const { targetMinHours, targetMaxHours } = HOURS_LIMITS;
-  if (typeof hoursRaw !== "number" || !Number.isInteger(hoursRaw) || hoursRaw < targetMinHours || hoursRaw > targetMaxHours) {
-    return { error: `Pick ${targetMinHours} to ${targetMaxHours} hours a week.` };
-  }
+  const hours = checkWeeklyHours(hoursRaw);
+  if ("error" in hours) return hours;
   if (toPaceDays(paceRaw) !== paceRaw) return { error: "Pick which days to count." };
-  return { weeklyMinutes: hoursRaw * 60, paceDays: toPaceDays(paceRaw) };
+  return { weeklyMinutes: hours.weeklyMinutes, paceDays: toPaceDays(paceRaw) };
 }
 
 /** The phrases that join the numbers on a row (decisions 187 to 190), with their separators. */

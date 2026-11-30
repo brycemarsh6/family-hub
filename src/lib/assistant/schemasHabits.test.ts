@@ -99,10 +99,10 @@ test("newHabitInput: weekly and monthly take times 1; a chore defaults to weekda
   assert.ok(!("error" in withDays.checked));
 });
 
-test("newHabitInput: biweekly needs a Sunday anchor week, in the app's words", () => {
+test("newHabitInput: biweekly needs a Monday anchor week, in the app's words", () => {
   assert.deepEqual(create({ title: "Car", participantIds: ["bryce"], schedule: "biweekly" }).checked, { error: "Pick which week it starts." });
-  assert.ok(!("error" in create({ title: "Car", participantIds: ["bryce"], schedule: "biweekly", anchorWeek: "2026-11-01" }).checked));
-  assert.deepEqual(create({ title: "Car", participantIds: ["bryce"], schedule: "biweekly", anchorWeek: "2026-11-02" }).checked, { error: "Pick which week it starts." });
+  assert.ok(!("error" in create({ title: "Car", participantIds: ["bryce"], schedule: "biweekly", anchorWeek: "2026-11-02" }).checked));
+  assert.deepEqual(create({ title: "Car", participantIds: ["bryce"], schedule: "biweekly", anchorWeek: "2026-11-03" }).checked, { error: "Pick which week it starts." });
 });
 
 test("newHabitInput: hours needs weeklyHours, counts monsat, and only the owner's one-person one is private", () => {

@@ -20,7 +20,7 @@ import { canSeeHabit } from "@/lib/habits/access";
 import { choreStreakAfter } from "@/lib/habits/choreStreak";
 import { vacationFromRow } from "@/lib/habits/habitRows";
 import type { Vacation } from "@/lib/habits/types";
-import { addCalendarDays, formatCalendarDate, startOfWeek, utcMidnightInstant, type CalendarDate } from "@/lib/householdDate";
+import { addCalendarDays, formatCalendarDate, startOfTrackingWeek, utcMidnightInstant, type CalendarDate } from "@/lib/householdDate";
 import { assistantCreatedIds, didAssistantCreate } from "./audit";
 import { notFound } from "./errors";
 import { assistantHabitActor } from "./habitActorEnv";
@@ -151,7 +151,7 @@ export async function getHabitDetail(id: string, today: CalendarDate, gated = tr
   const [ctx, entries, logs, createdByAssistant] = await Promise.all([
     streakContext([row], today),
     db.habitTimeEntry.findMany({
-      where: { habitId: id, day: { gte: utcMidnightInstant(startOfWeek(today)) } },
+      where: { habitId: id, day: { gte: utcMidnightInstant(startOfTrackingWeek(today)) } },
       orderBy: [{ day: "asc" }, { createdAt: "asc" }],
       select: { id: true, userId: true, day: true, minutes: true },
     }),

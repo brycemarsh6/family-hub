@@ -10,8 +10,8 @@ import {
   type CalendarDate,
 } from "./householdDate";
 
-// The Sunday recap's pure logic: whether today is recap day, and how the week
-// that just ended (Sunday to Saturday) sums up. No db, no React. Habit checks
+// The Monday recap's pure logic: whether today is recap day, and how the week
+// that just ended (Monday to Sunday) sums up. No db, no React. Habit checks
 // are counted by the habit engine, one per day; check-ins and finished steps are
 // real instants, compared against household midnights. Monthly habits are
 // left out, the same as the This week header (`weekSummary`).
@@ -34,9 +34,9 @@ export type WeekRecap = {
   stepsDone: string[];
 };
 
-/** The recap card shows on Sundays only. */
+/** The recap card shows on Mondays only. */
 export function isRecapDay(today: CalendarDate): boolean {
-  return dayOfWeek(today) === 0;
+  return dayOfWeek(today) === 1;
 }
 
 /** "Nov 1 to 7"; the month repeats only when it changes ("Oct 25 to Nov 1"). */
@@ -46,7 +46,7 @@ export function recapRangeLabel(start: CalendarDate, end: CalendarDate): string 
 }
 
 /**
- * The week starting `weekStart` (a Sunday), or null when there is nothing to
+ * The week starting `weekStart` (a Monday), or null when there is nothing to
  * show: no day or week habits, no measured check-ins and no finished steps.
  * A goal counts if it was active that week (created before the week ended,
  * and not completed before it began).
@@ -95,10 +95,10 @@ export function weekRecap(input: RecapGoalInput[], weekStart: CalendarDate): Wee
     if (inWeek.length === 0) continue;
     const newest = (list: typeof checkIns) => list.reduce((a, b) => (ms(b) > ms(a) ? b : a));
     const before = checkIns.filter((c) => ms(c) < from);
-    const startOfWeekValue = before.length > 0 ? newest(before).value : startValue;
+    const weekOpeningValue = before.length > 0 ? newest(before).value : startValue;
     measures.push({
       goalTitle: goal.title,
-      from: formatMeasure(startOfWeekValue, unit),
+      from: formatMeasure(weekOpeningValue, unit),
       to: formatMeasure(newest(inWeek).value, unit),
     });
   }

@@ -49,7 +49,7 @@ function habit(id: string, overrides: Partial<TodayHabitInput> = {}): TodayHabit
 }
 
 function params(overrides: Partial<ReportParams> = {}): ReportParams {
-  return { view: "week", week: d(2026, 11, 1), month: d(2026, 11, 1), year: 2026, person: null, filter: "all", item: null, ...overrides };
+  return { view: "week", week: d(2026, 11, 2), month: d(2026, 11, 1), year: 2026, person: null, filter: "all", item: null, ...overrides };
 }
 
 const scopeOf = (habits: TodayHabitInput[], p: Partial<ReportParams> = {}) => reportScope(parent, params(p), habits, people, today);
@@ -59,16 +59,16 @@ const ids = (scope: ReturnType<typeof reportScope>) => scope.items.map((item) =>
 
 test("parseReportParams: defaults, valid values, week and month snapped, arrays take the first", () => {
   const empty = parseReportParams({}, today);
-  assert.deepEqual(empty, { view: "week", week: d(2026, 11, 1), month: d(2026, 11, 1), year: 2026, person: null, filter: "all", item: null });
+  assert.deepEqual(empty, { view: "week", week: d(2026, 11, 2), month: d(2026, 11, 1), year: 2026, person: null, filter: "all", item: null });
   const full = parseReportParams({ view: "month", week: "2026-10-14", month: "2025-12", year: "2024", person: "bob", filter: "kind:chore", item: "h1" }, today);
-  assert.deepEqual(full, { view: "month", week: d(2026, 10, 11), month: d(2025, 12, 1), year: 2024, person: "bob", filter: "kind:chore", item: "h1" });
+  assert.deepEqual(full, { view: "month", week: d(2026, 10, 12), month: d(2025, 12, 1), year: 2024, person: "bob", filter: "kind:chore", item: "h1" });
   assert.equal(parseReportParams({ view: ["year", "week"] }, today).view, "year");
 });
 
 test("parseReportParams: garbage falls back to today's period", () => {
   const bad = parseReportParams({ view: "decade", week: "soon", month: "2026-13", year: "26" }, today);
   assert.equal(bad.view, "week");
-  assert.deepEqual(bad.week, d(2026, 11, 1));
+  assert.deepEqual(bad.week, d(2026, 11, 2));
   assert.deepEqual(bad.month, d(2026, 11, 1));
   assert.equal(bad.year, 2026);
 });
@@ -125,8 +125,8 @@ test("filter: matching, and a filter that matches nothing falls back to All", ()
 
 test("scope: reads only the range shown, for the items drawn", () => {
   const habits = [habit("a"), habit("b", { kind: "chore" })];
-  const week = reportScope(parent, params({ week: d(2026, 10, 25) }), habits, people, today);
-  assert.deepEqual([week.from, week.to, week.items.map((item) => item.id)], [d(2026, 10, 25), d(2026, 10, 31), ["a", "b"]]);
+  const week = reportScope(parent, params({ week: d(2026, 10, 26) }), habits, people, today);
+  assert.deepEqual([week.from, week.to, week.items.map((item) => item.id)], [d(2026, 10, 26), d(2026, 11, 1), ["a", "b"]]);
   const month = reportScope(parent, params({ view: "month", month: d(2026, 10, 1) }), habits, people, today);
   assert.deepEqual([month.from, month.to], [d(2026, 10, 1), d(2026, 10, 31)]);
   const year = reportScope(parent, params({ view: "year", item: "b" }), habits, people, today);
@@ -140,7 +140,7 @@ test("reportHref: leaves out the defaults, keeps the rest, and reads back throug
   const href = reportHref({ view: "month", month: "2026-10", person: "bob", filter: "kind:chore", item: "h1" });
   assert.equal(href, "/habits/report?view=month&month=2026-10&person=bob&filter=kind%3Achore&item=h1");
   const query = Object.fromEntries(new URL(href, "http://x").searchParams);
-  assert.deepEqual(parseReportParams(query, today), { view: "month", week: d(2026, 11, 1), month: d(2026, 10, 1), year: 2026, person: "bob", filter: "kind:chore", item: "h1" });
+  assert.deepEqual(parseReportParams(query, today), { view: "month", week: d(2026, 11, 2), month: d(2026, 10, 1), year: 2026, person: "bob", filter: "kind:chore", item: "h1" });
   assert.equal(reportHref({ view: "year", year: "2025" }), "/habits/report?view=year&year=2025");
 });
 

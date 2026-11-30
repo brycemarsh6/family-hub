@@ -7,10 +7,10 @@
 import { NAV_SECTIONS, navLabelForPath } from "./nav";
 
 // Every drawer destination in the drawer's order, minus Lists (still "coming
-// soon"). Settings is not offered.
+// soon") and any adults-only row. Settings is not offered.
 export const START_PAGE_OPTIONS: readonly { href: string; label: string }[] = NAV_SECTIONS.flatMap((section) =>
   section.items
-    .filter((item) => item.href !== "/lists")
+    .filter((item) => item.href !== "/lists" && !item.adultsOnly)
     .map((item) => ({ href: item.href, label: item.label })),
 );
 
@@ -19,6 +19,12 @@ export const DEFAULT_START_PAGE = "/";
 /** Narrows a stored value to a start page href. Never throws: anything not in the list is the Dashboard. */
 export function toStartPage(raw: unknown): string {
   return START_PAGE_OPTIONS.find((option) => option.href === raw)?.href ?? DEFAULT_START_PAGE;
+}
+
+/** Where `login` sends someone: `/welcome` only when `after` is exactly that
+ * (the setup page's Continue), otherwise their start page. Never an open redirect. */
+export function postLoginPath(after: unknown, startPage: unknown): string {
+  return after === "/welcome" ? "/welcome" : toStartPage(startPage);
 }
 
 /** True when `raw` is exactly one of START_PAGE_OPTIONS' hrefs (the save actions' check). */
