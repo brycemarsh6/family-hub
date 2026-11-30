@@ -6,6 +6,19 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Weekly Planning schedule from a step (build 5, mission 101)**, about 5
+  minutes, on your iPhone, then the iPad. Start a session and go to any
+  notes topic. Under "Plan to do better" tap "+ Task": the sheet says "Add
+  to this week", starts on Task, due Monday when you plan next week. Save:
+  you stay on the step and it shows under "Scheduled this week". Tap "+
+  Event", type a title, Save: it shows there too, and tapping it opens the
+  event in Calendar. On a Fun or Relationships topic, tap "Text someone": the
+  title reads "Text " ready for a name. On a Together topic both of you start
+  ticked. Back on the main page, This week's plan lists what you scheduled
+  under each topic. Add an event from a step with a Google calendar ticked
+  under Sync to, then check it shows up in Google Calendar (delete it after).
+  On Emily's phone: what you scheduled on a Together topic shows with "Added
+  by Bryce"; a Separate topic's never shows.
 - **Weekly Planning goals and plans (build 3, mission 97)**, about 5
   minutes, on your iPhone, then the iPad. Start a session, go to a notes
   topic such as Goals & Habits. Tap "Add goal": your goals list with this

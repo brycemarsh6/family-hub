@@ -2,38 +2,27 @@
 
 // Server Actions for what a Weekly Planning topic links (mission 97), moved out
 // of weeklyPlan.ts in mission 100 so that file stays under its size cap. Each
-// export is a real public POST endpoint and opens with the same guard as the
-// topic actions: signed in, then `canUseWeeklyPlanning` (an adult, never the
-// Tablet, owner copy only). The links never need the household's adults, so the
-// guard here skips that read. Link actions skip `revalidatePath` (the pages are
-// `force-dynamic` and the browser already holds the state): they return the
+// export is a real public POST endpoint and opens with the shared guard
+// (`weeklyPlanGuard`, src/lib/weeklyPlanGuard.ts, mission 101): signed in, then
+// `canUseWeeklyPlanning` (an adult, never the Tablet, owner copy only). Link
+// actions skip `revalidatePath` (the pages are `force-dynamic` and the browser
+// already holds the state): they return the
 // topic's fresh links and the step redraws itself.
 
-import { getVerifiedUser, type VerifiedUser } from "@/lib/dal";
-import { isOwnerCopy } from "@/lib/copyConfig";
+import type { VerifiedUser } from "@/lib/dal";
 import { householdToday } from "@/lib/assistant/today";
 import type { CalendarDate } from "@/lib/householdDate";
-import { canPickGoal, canPickHabit, canReadLink, canUseWeeklyPlanning, canWriteLink, linkKeyFor, validateLinkTarget, TOPIC_INVALID } from "@/lib/weeklyPlanAccess";
+import { canPickGoal, canPickHabit, canReadLink, canWriteLink, linkKeyFor, validateLinkTarget, TOPIC_INVALID } from "@/lib/weeklyPlanAccess";
+import { WEEK_REFUSED, weeklyPlanGuard as guard } from "@/lib/weeklyPlanGuard";
 import { parseSessionWeek } from "@/lib/weeklyPlanWeek";
 import { GOAL_GONE, HABIT_GONE, TOPIC_GONE, addWeeklyPlanLink, removeWeeklyPlanLink } from "@/lib/weeklyPlanWrites";
 import { loadWeeklyPlanGoalToPick, loadWeeklyPlanHabitToPick, loadWeeklyPlanLinkOwner, loadWeeklyPlanLinks, type WeeklyPlanTopicLinks } from "@/lib/weeklyPlanLinkRead";
 import { loadWeeklyPlanTopicAccess } from "@/lib/weeklyPlanRead";
 
-const NOT_SIGNED_IN = "Not signed in.";
-const NOT_ALLOWED = "Weekly Planning isn't available to you.";
-const WEEK_REFUSED = "That week can't be changed here.";
 const LINK_NOT_ALLOWED = "You can't change that topic's links.";
 const TARGET_NOT_ALLOWED = "You can't add that to this topic.";
 
 type ActionResult = { error?: string };
-
-/** The guard for the link actions: a signed-in person who may use Weekly Planning. */
-async function guard(): Promise<{ user: VerifiedUser } | { error: string }> {
-  const user = await getVerifiedUser();
-  if (!user) return { error: NOT_SIGNED_IN };
-  if (!canUseWeeklyPlanning(user, isOwnerCopy())) return { error: NOT_ALLOWED };
-  return { user };
-}
 
 /** The submitted object's field, or undefined when the submission is not an object. */
 function field(raw: unknown, name: string): unknown {

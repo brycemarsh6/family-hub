@@ -6,7 +6,15 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { WEEKLY_PLAN_AREA_ORDER } from "./weeklyPlanVocabulary";
 import {
+  WEEKLY_PLAN_QUICK_PICKS,
   WEEKLY_PLAN_SESSION_WORDS,
+  openScheduledLabel,
+  quickPicksFor,
+  scheduleRecordError,
+  scheduledByLine,
+  scheduledMore,
+  scheduledSummaryLine,
+  taskDueLabel,
   weeklyPlanAreaButtonLabel,
   weeklyPlanAreaShortLabel,
   weeklyPlanFinishSummary,
@@ -126,4 +134,25 @@ test("topic names stay plain unless a title repeats, then the area is added", ()
   assert.equal(names.b, " goals & habits  (Health)");
   assert.equal(names.c, "Prayers");
   assert.equal(names.d, "Goals & Habits (Work)");
+});
+
+test("the schedule words are all non-empty", () => {
+  const keys = ["addEventButton", "addTaskButton", "addEventLabel", "addTaskLabel", "scheduleSheetTitle", "scheduleCancel", "scheduleEventTab", "scheduleTaskTab", "scheduledHeading", "taskDone", "quickAddHeading", "scheduleSaving", "scheduleClose", "scheduleRecordFailed"] as const;
+  for (const key of keys) assert.ok(WEEKLY_PLAN_SESSION_WORDS[key].length > 0, key);
+});
+
+test("the schedule word functions put the name or number in", () => {
+  assert.equal(taskDueLabel("Mon, Nov 30"), "Due Mon, Nov 30");
+  assert.equal(scheduledByLine("Emily"), "Added by Emily");
+  assert.equal(scheduledMore(2), "+ 2 more");
+  assert.equal(scheduledSummaryLine("Call Mom", "Due Mon, Nov 30"), "Call Mom \u00b7 Due Mon, Nov 30");
+  assert.equal(scheduleRecordError("Check your connection."), "It's in Calendar, but it was not added to this step. Check your connection.");
+  assert.equal(openScheduledLabel("Hangout with Sam"), "Open Hangout with Sam");
+});
+
+test("quick picks show on Fun and Relationships only, with unique keys", () => {
+  for (const area of ["fun", "relationships"] as const) assert.deepEqual(quickPicksFor(area), WEEKLY_PLAN_QUICK_PICKS);
+  for (const area of WEEKLY_PLAN_AREA_ORDER.filter((a) => a !== "fun" && a !== "relationships")) assert.deepEqual(quickPicksFor(area), []);
+  assert.equal(new Set(WEEKLY_PLAN_QUICK_PICKS.map((pick) => pick.key)).size, WEEKLY_PLAN_QUICK_PICKS.length);
+  assert.deepEqual(WEEKLY_PLAN_QUICK_PICKS.map((pick) => pick.kind), ["task", "task", "event"]);
 });

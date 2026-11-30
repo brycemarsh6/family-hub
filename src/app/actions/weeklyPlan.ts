@@ -12,15 +12,11 @@
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
-import { getVerifiedUser, type VerifiedUser } from "@/lib/dal";
-import { isOwnerCopy } from "@/lib/copyConfig";
-import { loadHouseholdAdults } from "@/lib/householdPeople";
 import { toLifeArea } from "@/lib/goalVocabulary";
 import { householdToday } from "@/lib/assistant/today";
 import {
   canRecommit,
   canRecordPrep,
-  canUseWeeklyPlanning,
   canWriteNote,
   isTopicPerson,
   noteKeyFor,
@@ -30,6 +26,7 @@ import {
   TOPIC_AREA_INVALID,
   TOPIC_INVALID,
 } from "@/lib/weeklyPlanAccess";
+import { WEEK_REFUSED, weeklyPlanGuard as guard } from "@/lib/weeklyPlanGuard";
 import { parseSessionWeek, weekStartInstant } from "@/lib/weeklyPlanWeek";
 import { parseMealKeys } from "@/lib/weeklyPlanMeals";
 import {
@@ -50,24 +47,12 @@ import {
 import { countWeeklyPlanSteps } from "@/lib/weeklyPlanSessionRead";
 import { loadWeeklyPlanTopicAccess, loadWeeklyPlanTopicPersonIds } from "@/lib/weeklyPlanRead";
 
-const NOT_SIGNED_IN = "Not signed in.";
-const NOT_ALLOWED = "Weekly Planning isn't available to you.";
-const WEEK_REFUSED = "That week can't be changed here.";
 const NOTE_NOT_ALLOWED = "You can't change that topic's notes.";
 const PREP_NOT_ALLOWED = "You can't plan prep on that topic.";
 const PREP_EVENT_INVALID = "That prep event couldn't be found. Try again.";
 const PREP_MEALS_INVALID = "Pick at least one meal from this week to prep.";
 
 type ActionResult = { error?: string };
-
-/** The one guard: a signed-in person who may use Weekly Planning, with the active adults. */
-async function guard(): Promise<{ user: VerifiedUser; adultIds: string[] } | { error: string }> {
-  const user = await getVerifiedUser();
-  if (!user) return { error: NOT_SIGNED_IN };
-  if (!canUseWeeklyPlanning(user, isOwnerCopy())) return { error: NOT_ALLOWED };
-  const adults = await loadHouseholdAdults();
-  return { user, adultIds: adults.map((adult) => adult.id) };
-}
 
 function refreshWeeklyPlanViews() {
   revalidatePath("/weekly-planning", "layout");
