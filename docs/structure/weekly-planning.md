@@ -12,11 +12,22 @@ exactly like STRUCTURE.md; a second definition is a BLOCKER. Plan:
 `src/lib/weeklyPlanVocabulary.ts` holds every word the Weekly Planning pages show (error messages stay beside the rule or write that raises them), the
 area order (`WEEKLY_PLAN_AREA_ORDER`: Bryce's agenda order, which is not
 `LIFE_AREAS` order), the Together and Separate labels and hints, the topic
-kinds, the title limit, the narrowers, and `WEEKLY_PLAN_TEMPLATE` (the
+kinds, the title limit, the topic groups (`WEEKLY_PLAN_TOPIC_GROUPS`: "Work"
+and "Money", the sub-headings inside Work & Money), the narrowers, and
+`WEEKLY_PLAN_TEMPLATE` (the
 suggested list, in Bryce's order and wording, one unique `key` per topic).
 Area names come from `lifeAreaInfo()` in `goalVocabulary.ts`; a page or
 component that types an area name or a Weekly Planning word itself is a
 BLOCKER. It reads no database, so client components may import it.
+
+The session screens' words (the week switch and card, the step, Finish, the
+plan list, History) are in the second file,
+`src/lib/weeklyPlanSessionVocabulary.ts`: `WEEKLY_PLAN_SESSION_WORDS`, the
+functions where a number or a name goes in, the short area names
+(`lifeAreaInfo().short`, with one override: financial shows "Work") and the
+Work and Money grouping rule (`weeklyPlanGroupRuns`). A component never types
+a word, a button name or the grouping itself; no word function uses a
+gendered pronoun (a name stands in). Both files are pure and tested.
 
 `sharing` uses the `Habit.sharing` words: `"together"` (one set of notes)
 and `"each"` (shown as "Separate": each person's notes are private).
@@ -59,6 +70,56 @@ gets it in a session.
   area.
 - Reordering is per area: the ids sent must be exactly that area's active
   topics.
+
+### Notes and the session
+
+Mission 96. The tables: `WeeklyPlanNote` (review and plan, by topic, week and
+`noteKey`), `WeeklyPlanRecommit` (one row per person tick) and
+`WeeklyPlanSession` (where a person stopped and when they finished).
+
+- **Who reads a note** (`canReadNote`): a person always reads their own
+  Separate note (history survives being taken off a topic); a Together note
+  only people on the topic; nobody ever reads another person's Separate note.
+- **Who writes a note** (`canWriteNote`): on the topic, topic not archived,
+  and the key matching the topic's setting now. History weeks are read only:
+  the actions refuse any week but this week or next (`parseSessionWeek`).
+- **The key rule:** `noteKey` is "together" for a Together topic, else the
+  writer's user id (`noteKeyFor`). It has no foreign key. A topic switched
+  between Together and Separate keeps its old rows; the step shows the key
+  that matches the topic now.
+- **Recommit is per person on every topic**, even a Together one: a
+  `WeeklyPlanRecommit` row means ticked, unticking deletes it, and a person
+  only reads their own ticks (`canRecommit` decides who may tick).
+- **Weeks:** stored as the Monday at UTC midnight. `weeklyPlanWeek.ts` is the
+  only week rule; a week crosses to the browser only as `YYYY-MM-DD`
+  (`weekKey`), never a `Date`. Callers pass `today` from `householdToday`.
+- **Readers:** `src/lib/weeklyPlanSessionRead.ts` is the only reader of the
+  note, Recommit and session tables (every note it returns has passed
+  `canReadNote`); topics still come from `weeklyPlanRead.ts`. Writes are in
+  `weeklyPlanWrites.ts`, no auth, no `revalidatePath`.
+- **A week is "started"** (the main page's card) when a session row exists, any
+  tick exists, or a note has text: one boolean, `started`, from
+  `loadWeeklyPlanSession`.
+- **Saves never drop text.** The session's `flushAll` sends every box (on any
+  step) whose text differs from its last good save, on every move, on unmount
+  and on the page being hidden or closed; a failed box is retried by the next
+  one. Every fraction is a `ProgressBar` (`size="thick"` on the area sections).
+- **Saves are partial.** A note save sends only the box that changed
+  (`validateNoteText` returns just the boxes sent, at least one), and
+  `upsertWeeklyPlanNote` writes only those, so two people typing in different
+  boxes of a Together note never overwrite each other.
+- **`WeeklyPlanSession.topicCount`** is how many topics were the person's that
+  week, written by the step save and Finish (`countWeeklyPlanSteps`, the same
+  definition of a step the session uses). Null on older rows. The step save
+  refuses an archived topic.
+- **History is past weeks only** (`parseHistoryWeek` stops before this
+  week's Monday) and read only; rows are never deleted (only an unticked
+  Recommit row goes). A History row shows "N of M recommitted" when
+  `topicCount` is stored, else "N recommitted". Every word the session
+  screens show is in `weeklyPlanSessionVocabulary.ts`.
+- **Why note, Recommit and step saves skip `revalidatePath`:** the pages are
+  `force-dynamic`, the browser already holds the state, and a refresh while
+  someone is typing would fight the boxes. Finish does refresh.
 
 Weekly Planning is not part of the Assistant API, so these writes have no
 audit or undo.

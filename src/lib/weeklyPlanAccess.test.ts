@@ -3,7 +3,21 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canUseWeeklyPlanning, isTopicPerson, validateTopicInput, validateTopicPeople, TOPIC_PERSON_INVALID } from "./weeklyPlanAccess";
+import {
+  canReadNote,
+  canRecommit,
+  canUseWeeklyPlanning,
+  canWriteNote,
+  isTopicPerson,
+  noteKeyFor,
+  sessionTopicIds,
+  validateNoteText,
+  validateTopicInput,
+  validateTopicPeople,
+  NOTE_TEXT_TOO_LONG,
+  TOPIC_PERSON_INVALID,
+  WEEKLY_PLAN_TOGETHER_KEY,
+} from "./weeklyPlanAccess";
 
 const ADULTS = ["bryce", "emily"];
 const good = { title: "Follow ups", area: "financial", sharing: "each", reviewPlan: true, personIds: ["bryce"] };
@@ -84,4 +98,93 @@ test("validateTopicPeople keeps someone already on the topic who is no longer an
 test("validateTopicInput passes already-on ids through to the people check", () => {
   assert.deepEqual("value" in validateTopicInput({ ...good, personIds: ["gone"] }, ADULTS, ["gone"]), true);
   assert.deepEqual("error" in validateTopicInput({ ...good, personIds: ["gone"] }, ADULTS), true);
+});
+
+const separate = { sharing: "each", personIds: ["bryce", "emily"], archived: false } as const;
+const together = { sharing: "together", personIds: ["bryce", "emily"], archived: false } as const;
+
+test("noteKeyFor is the shared key for Together and the viewer's id for Separate", () => {
+  assert.equal(noteKeyFor("together", "bryce"), WEEKLY_PLAN_TOGETHER_KEY);
+  assert.equal(noteKeyFor("each", "bryce"), "bryce");
+});
+
+test("Emily never reads Bryce's Separate note, and the reverse", () => {
+  assert.equal(canReadNote(separate, "bryce", "emily"), false);
+  assert.equal(canReadNote(separate, "emily", "bryce"), false);
+  assert.equal(canReadNote(separate, "bryce", "bryce"), true);
+  assert.equal(canReadNote(separate, "emily", "emily"), true);
+});
+
+test("both read and write a Together note when both are on it", () => {
+  for (const id of ["bryce", "emily"]) {
+    assert.equal(canReadNote(together, "together", id), true);
+    assert.equal(canWriteNote(together, "together", id), true);
+  }
+});
+
+test("someone not on a Together topic can neither read nor write it", () => {
+  assert.equal(canReadNote(together, "together", "kid"), false);
+  assert.equal(canWriteNote(together, "together", "kid"), false);
+});
+
+test("a person taken off a Separate topic still reads their own note but cannot write", () => {
+  const off = { sharing: "each", personIds: ["emily"], archived: false } as const;
+  assert.equal(canReadNote(off, "bryce", "bryce"), true);
+  assert.equal(canWriteNote(off, "bryce", "bryce"), false);
+});
+
+test("an archived topic refuses writes but not reads", () => {
+  const archived = { ...separate, archived: true };
+  assert.equal(canWriteNote(archived, "bryce", "bryce"), false);
+  assert.equal(canReadNote(archived, "bryce", "bryce"), true);
+});
+
+test("the note key must match the topic's setting now", () => {
+  assert.equal(canWriteNote(separate, WEEKLY_PLAN_TOGETHER_KEY, "bryce"), false);
+  assert.equal(canWriteNote(together, "bryce", "bryce"), false);
+  assert.equal(canWriteNote(separate, "emily", "bryce"), false);
+});
+
+test("note text is kept as typed, only the boxes sent come back, and 2000 is the limit", () => {
+  assert.deepEqual(validateNoteText({ review: "  hi \n", plan: "x" }), { review: "  hi \n", plan: "x" });
+  assert.deepEqual(validateNoteText({ plan: "x" }), { plan: "x" });
+  assert.deepEqual(validateNoteText({ review: "" }), { review: "" });
+  assert.deepEqual(validateNoteText({ review: "a".repeat(2000), plan: "b".repeat(2000) }), { review: "a".repeat(2000), plan: "b".repeat(2000) });
+  assert.deepEqual(validateNoteText({ review: "a".repeat(2001) }), { error: NOTE_TEXT_TOO_LONG });
+  assert.deepEqual(validateNoteText({ plan: "b".repeat(2001) }), { error: NOTE_TEXT_TOO_LONG });
+});
+
+test("a save with neither box is refused", () => {
+  assert.ok("error" in validateNoteText({}));
+  assert.ok("error" in validateNoteText({ review: undefined, plan: undefined }));
+});
+
+test("note text that is not strings is refused", () => {
+  assert.ok("error" in validateNoteText({ review: 5 }));
+  assert.ok("error" in validateNoteText({ plan: ["a"] }));
+  assert.ok("error" in validateNoteText({ review: null }));
+  assert.ok("error" in validateNoteText(null));
+  assert.ok("error" in validateNoteText("text"));
+});
+
+test("sessionTopicIds keeps the topics the viewer is on, in the order given", () => {
+  const topics = [
+    { id: "a", personIds: ["bryce"] },
+    { id: "b", personIds: ["emily"] },
+    { id: "c", personIds: ["emily", "bryce"] },
+  ];
+  assert.deepEqual(sessionTopicIds("bryce", topics), ["a", "c"]);
+  assert.deepEqual(sessionTopicIds("kid", topics), []);
+});
+
+test("Recommit needs the person on the topic and the topic not archived", () => {
+  assert.equal(canRecommit({ personIds: ["bryce"], archived: false }, "bryce"), true);
+  assert.equal(canRecommit({ personIds: ["bryce"], archived: false }, "emily"), false);
+  assert.equal(canRecommit({ personIds: ["bryce"], archived: true }, "bryce"), false);
+});
+
+test("on a Together topic each person has their own Recommit tick (keyed by userId)", () => {
+  assert.equal(canRecommit(together, "bryce"), true);
+  assert.equal(canRecommit(together, "emily"), true);
+  assert.notEqual(noteKeyFor("together", "bryce"), "bryce");
 });

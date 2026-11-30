@@ -722,6 +722,11 @@ amendment id.
   (`actions/tasks.ts`, `actions/calendar.ts`) are grandfathered debt to
   migrate in one contract; a third copy is a BLOCKER.**
   (Added 2026-09-05, mission-16, on Captain's ruling; Bryce approved.) (Story: docs/history/structure-rationale.md, "validatedPeople: what changed its class".)
+  A feature's own eligibility check (who may be on this kind of item, such
+  as `participantsAllowed` in habits and `validateTopicPeople` in Weekly
+  Planning) is a separate rule, not a copy, provided it is pure in
+  `src/lib/`, tested, and gets its eligible set from `householdPeople.ts`.
+  (Added 2026-11-29, mission 96, on Captain's mission 95 ruling; Bryce approved.)
   **"Code lines" means one thing, and the tool is the definition.**
   `preflight.mjs`'s `lineCounts` is the canonical counter; a report quoting a
   code count states which counter produced it. Its original heuristic did
@@ -981,7 +986,7 @@ amendment id.
   `calendar.md` 87, `plans-goals.md` 68; 2026-11-24 (mission-79)
   `rewards.md` 113 (new), `habits.md` 309; 2026-11-25 (mission-81)
   `rewards.md` 193 (was 113; R2 and R3 together), `layout.md` 332, `habits.md` 309; 2026-11-25 (mission-83) `rewards.md` 240 (was 193), `habits.md` 312, `layout.md` 334;
-  2026-11-25 (mission-82, after syncing with R5) `rewards.md` 296 (was 240); 2026-11-26 (mission-85) `rewards.md` 300 (was 312 after mission-84; Winnie's rules moved to the new `rewards-winnie.md`), `rewards-winnie.md` 78 (new); 2026-11-26 (mission-90) `feedback.md` 57 (new); 2026-11-26 (mission-94) `family-copies.md` 50 (new), `dashboard.md` 91 (was 89); 2026-11-29 (mission-95) `weekly-planning.md` 64 (new). (Added
+  2026-11-25 (mission-82, after syncing with R5) `rewards.md` 296 (was 240); 2026-11-26 (mission-85) `rewards.md` 300 (was 312 after mission-84; Winnie's rules moved to the new `rewards-winnie.md`), `rewards-winnie.md` 78 (new); 2026-11-26 (mission-90) `feedback.md` 57 (new); 2026-11-26 (mission-94) `family-copies.md` 50 (new), `dashboard.md` 91 (was 89); 2026-11-29 (mission-95) `weekly-planning.md` 64 (new); 2026-11-29 (mission-96) `weekly-planning.md` 125 (was 64). (Added
   2026-11-04, mission-27, on Captain's ruling; Bryce approved. Reworded
   2026-11-08, mission-54, Bryce approved. Widened 2026-11-09, mission-59,
   Bryce approved. Widened again 2026-11-09, Captain's mission-59 NOTEs,

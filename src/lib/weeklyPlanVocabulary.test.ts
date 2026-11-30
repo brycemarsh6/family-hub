@@ -9,7 +9,10 @@ import {
   WEEKLY_PLAN_SHARING_HINTS,
   WEEKLY_PLAN_SHARING_LABELS,
   WEEKLY_PLAN_TEMPLATE,
+  WEEKLY_PLAN_NOTE_MAX,
+  WEEKLY_PLAN_TOPIC_GROUPS,
   toWeeklyPlanSharing,
+  toWeeklyPlanTopicKind,
   weeklyPlanArchivedHeading,
   weeklyPlanRestoreLabel,
   weeklyPlanSetupCount,
@@ -47,6 +50,11 @@ test("only Work & Money topics carry a group, Work before Money", () => {
   assert.equal(grouped.findIndex((topic) => topic.group === "Money"), 10);
 });
 
+test("the topic groups are Work then Money, and the template uses only those", () => {
+  assert.deepEqual([...WEEKLY_PLAN_TOPIC_GROUPS], ["Work", "Money"]);
+  for (const topic of WEEKLY_PLAN_TEMPLATE) assert.ok(!topic.group || WEEKLY_PLAN_TOPIC_GROUPS.includes(topic.group), topic.key);
+});
+
 test("the sharing narrower repairs anything unknown to the private reading", () => {
   assert.equal(toWeeklyPlanSharing("together"), "together");
   assert.equal(toWeeklyPlanSharing("each"), "each");
@@ -67,4 +75,14 @@ test("the setup line and archived heading are computed", () => {
 
 test("the restore button names its topic", () => {
   assert.equal(weeklyPlanRestoreLabel("Prayers"), "Restore Prayers");
+});
+
+test("the kind narrower knows notes and returns null for anything else", () => {
+  assert.equal(toWeeklyPlanTopicKind("notes"), "notes");
+  assert.equal(toWeeklyPlanTopicKind("habits"), null);
+  assert.equal(toWeeklyPlanTopicKind(undefined), null);
+});
+
+test("a note box holds 2000 characters", () => {
+  assert.equal(WEEKLY_PLAN_NOTE_MAX, 2000);
 });

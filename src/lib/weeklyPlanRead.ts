@@ -69,3 +69,55 @@ export async function loadWeeklyPlanTopicPersonIds(id: string): Promise<string[]
   const rows = await db.weeklyPlanTopicPerson.findMany({ where: { topicId: id }, select: { userId: true } });
   return rows.map((row) => row.userId);
 }
+
+/** The part of a topic the note rules need (`canWriteNote`, `canRecommit`), read fresh. Null for a missing topic. */
+export async function loadWeeklyPlanTopicAccess(id: string): Promise<{ sharing: WeeklyPlanSharing; personIds: string[]; archived: boolean } | null> {
+  const row = await db.weeklyPlanTopic.findUnique({
+    where: { id },
+    select: { sharing: true, archivedAt: true, people: { select: { userId: true } } },
+  });
+  if (!row) return null;
+  return { sharing: toWeeklyPlanSharing(row.sharing), personIds: row.people.map((person) => person.userId), archived: row.archivedAt !== null };
+}
+
+/** A topic as the session screens read it: archived ones included, with the fields the topic lists don't carry. */
+export type WeeklyPlanSessionTopic = {
+  id: string;
+  title: string;
+  area: LifeArea;
+  group: string | null;
+  hint: string | null;
+  kind: string;
+  sharing: WeeklyPlanSharing;
+  reviewPlan: boolean;
+  archived: boolean;
+  sortOrder: number;
+  people: { id: string; displayName: string }[];
+};
+
+/** Every topic with a known area, in `sortOrder`, for the session reader and History (which still show an archived topic's old notes). */
+export async function loadWeeklyPlanSessionTopics(): Promise<WeeklyPlanSessionTopic[]> {
+  const rows = await db.weeklyPlanTopic.findMany({
+    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    include: { people: { include: { user: { select: { id: true, displayName: true } } }, orderBy: { createdAt: "asc" } } },
+  });
+  const topics: WeeklyPlanSessionTopic[] = [];
+  for (const row of rows) {
+    const area = toLifeArea(row.area);
+    if (!area) continue;
+    topics.push({
+      id: row.id,
+      title: row.title,
+      area,
+      group: row.group,
+      hint: row.hint,
+      kind: row.kind,
+      sharing: toWeeklyPlanSharing(row.sharing),
+      reviewPlan: row.reviewPlan,
+      archived: row.archivedAt !== null,
+      sortOrder: row.sortOrder,
+      people: row.people.map((person) => ({ id: person.user.id, displayName: person.user.displayName })),
+    });
+  }
+  return topics;
+}

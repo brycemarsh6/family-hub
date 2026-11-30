@@ -2,7 +2,8 @@ import { lifeAreaInfo, type LifeArea } from "./goalVocabulary";
 
 // Weekly Planning's one vocabulary (mission 95): the area order, the
 // Together/Separate words, the suggested topic list in Bryce's order and
-// wording, and every string the topic pages show. Pure: no db, no React, so
+// wording, and every string the topic pages show (the session's words are in
+// weeklyPlanSessionVocabulary.ts). Pure: no db, no React, so
 // an action, a page and a test can all import it. Area labels come from
 // `lifeAreaInfo()`, never typed here. No Prisma enums: the database stores
 // these as plain strings and the narrowers below repair anything unexpected.
@@ -30,24 +31,39 @@ export function toWeeklyPlanSharing(raw: unknown): WeeklyPlanSharing {
   return WEEKLY_PLAN_SHARINGS.find((sharing) => sharing === raw) ?? "each";
 }
 
-/** Only "notes" for now. Dormant: builds 6 and 7 add the kinds that have their own screens. */
+/** Only "notes" for now. The session step switches on it; builds 6 and 7 add the kinds that have their own screens. */
 export const WEEKLY_PLAN_TOPIC_KINDS = ["notes"] as const;
 
+export type WeeklyPlanTopicKind = (typeof WEEKLY_PLAN_TOPIC_KINDS)[number];
+
+/** The stored kind as a known one; null for anything unknown (the step skips a kind it can't draw). */
+export function toWeeklyPlanTopicKind(raw: unknown): WeeklyPlanTopicKind | null {
+  return WEEKLY_PLAN_TOPIC_KINDS.find((kind) => kind === raw) ?? null;
+}
+
 export const WEEKLY_PLAN_TITLE_MAX = 60;
+
+/** The most characters one note box (review or plan) holds, the feedback limit. */
+export const WEEKLY_PLAN_NOTE_MAX = 2000;
+
+/** The sub-headings inside Work & Money: `group` on a topic is one of these (or null). */
+export const WEEKLY_PLAN_TOPIC_GROUPS = ["Work", "Money"] as const;
+
+export type WeeklyPlanTopicGroup = (typeof WEEKLY_PLAN_TOPIC_GROUPS)[number];
 
 /** One suggested topic. `who`: "everyone" goes to every active adult at setup; "one" starts with nobody. */
 export type WeeklyPlanTemplateTopic = {
   key: string;
   title: string;
   area: LifeArea;
-  group?: "Work" | "Money";
+  group?: WeeklyPlanTopicGroup;
   sharing: WeeklyPlanSharing;
   who: "everyone" | "one";
 };
 
 type Entry = [key: string, title: string, sharing: WeeklyPlanSharing, who: "everyone" | "one"];
 
-function inArea(areaKey: LifeArea, entries: Entry[], group?: "Work" | "Money"): WeeklyPlanTemplateTopic[] {
+function inArea(areaKey: LifeArea, entries: Entry[], group?: WeeklyPlanTopicGroup): WeeklyPlanTemplateTopic[] {
   return entries.map(([key, title, sharing, who]) => ({ key, title, area: areaKey, ...(group ? { group } : {}), sharing, who }));
 }
 
@@ -80,7 +96,7 @@ export const WEEKLY_PLAN_TEMPLATE: readonly WeeklyPlanTemplateTopic[] = [
       ["referrals", "Referrals", "each", "one"],
       ["meta-project-hours", "Meta project hours", "each", "one"],
     ],
-    "Work",
+    WEEKLY_PLAN_TOPIC_GROUPS[0],
   ),
   ...inArea(
     "financial",
@@ -90,7 +106,7 @@ export const WEEKLY_PLAN_TEMPLATE: readonly WeeklyPlanTemplateTopic[] = [
       ["returns", "Returns", "each", "one"],
       ["alternative-income-sources", "Alternative income sources", "each", "everyone"],
     ],
-    "Money",
+    WEEKLY_PLAN_TOPIC_GROUPS[1],
   ),
   ...inArea("growth", [
     ["self-help-book-or-podcast", "Self help book or podcast", "each", "everyone"],

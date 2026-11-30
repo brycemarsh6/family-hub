@@ -605,6 +605,11 @@ model User {
   weeklyPlanTopicsCreated WeeklyPlanTopic[]       @relation("weeklyPlanTopicsCreated")
   weeklyPlanTopicPeople   WeeklyPlanTopicPerson[]
 
+  /// Weekly Planning sessions and Recommit ticks (mission 96): one session row
+  /// per week this person started, one tick row per topic they recommitted to.
+  weeklyPlanSessions  WeeklyPlanSession[]
+  weeklyPlanRecommits WeeklyPlanRecommit[]
+
   /// Bonus or taken-away stars (mission 83): the ones given to this person
   /// (Cascade) and the ones they gave or took for someone else (SetNull).
   starAdjustments     StarAdjustment[] @relation("starAdjustments")
@@ -1628,7 +1633,9 @@ model WeeklyPlanTopic {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  people WeeklyPlanTopicPerson[]
+  people    WeeklyPlanTopicPerson[]
+  notes     WeeklyPlanNote[]
+  recommits WeeklyPlanRecommit[]
 
   @@index([area, sortOrder])
   @@index([archivedAt])
@@ -1649,4 +1656,75 @@ model WeeklyPlanTopicPerson {
 
   @@unique([topicId, userId])
   @@index([userId])
+}
+
+/// One box of notes on a Weekly Planning topic for one week (mission 96): what
+/// happened last week (`review`) and the plan (`plan`). Recommit ticks live in
+/// `WeeklyPlanRecommit`, never here. `weekStart` is the week's Monday at UTC
+/// midnight (the all-day convention). `noteKey` is "together" for a Together
+/// topic, else the writer's user id; **deliberately no foreign key** (the
+/// `VisionStatement.boardKey` pattern), so a topic switched between Together
+/// and Separate keeps its old rows. Rows are never pruned: they are history.
+model WeeklyPlanNote {
+  id String @id @default(cuid())
+
+  topic   WeeklyPlanTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  topicId String
+
+  weekStart DateTime
+  noteKey   String
+
+  review String @default("")
+  plan   String @default("")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([topicId, weekStart, noteKey])
+  @@index([noteKey, weekStart])
+}
+
+/// One person's Weekly Planning session for one week (mission 96): where they
+/// stopped (`lastTopicId`) and when they finished. **No foreign key on
+/// `lastTopicId`**: a topic is only ever archived, and the reader ignores an id
+/// it doesn't know. `topicCount` is how many topics were the person's that
+/// week, written by the step and Finish saves (null on older rows). A deleted
+/// person's sessions go with them.
+model WeeklyPlanSession {
+  id String @id @default(cuid())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  weekStart   DateTime
+  lastTopicId String?
+  finishedAt  DateTime?
+  topicCount  Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, weekStart])
+}
+
+/// A person's Recommit tick on a Weekly Planning topic for one week (mission
+/// 96). A row means "this person recommitted to this topic this week";
+/// unticking deletes the row. Per person even on a Together topic, and a
+/// person only ever reads their own rows. `weekStart` is the week's Monday at
+/// UTC midnight.
+model WeeklyPlanRecommit {
+  id String @id @default(cuid())
+
+  topic   WeeklyPlanTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  topicId String
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  weekStart DateTime
+
+  createdAt DateTime @default(now())
+
+  @@unique([topicId, weekStart, userId])
+  @@index([userId, weekStart])
 }
