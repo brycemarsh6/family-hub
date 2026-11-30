@@ -325,3 +325,42 @@ database before the gates.
   (shown when the viewer is the only participant), which a Together topic's
   link refuses: C3 adds a `privateHidden` prop to HabitForm /
   `HabitFormWhenWho` (added to C3's may-touch list).
+- **C1 reported (Stark, 2026-11-29):** done, committed. Link actions in
+  `actions/weeklyPlanLinks.ts` (own small `guard()`; an action file cannot
+  export a helper), `refreshWeeklyPlanLinks`, `setHabitTarget` (one
+  transaction in `planItemWrites.ts`, rule in `src/lib/habitTarget.ts`:
+  weekly 1 to 7, monthly 1 to 31, hours 1 to 80 whole hours; daily, set
+  weekdays and biweekly refused with "Change that one with Edit
+  everything."), `loadGoalFormValues`, `loadHabitFormData`,
+  `loadPlanItemForEdit`, the new link fields (no new queries), `isNew`, the
+  words. Out of bounds but needed to compile: drafts in
+  `useWeeklyPlanLinks.ts` got the new fields (accepted). Left open: the
+  goal edit values and habit form data are second copies of the pages'
+  inline builders: contract C1b.
+- Fury: `npm ci` in the worktree (it had borrowed the main checkout's old
+  `node_modules`), `prisma generate`; `tsc` clean.
+
+### C1b: one builder for the form data (parallel with C3, disjoint files)
+
+**Objective:** the edit-goal values and the habit form data are built once,
+in `src/lib`, used by the pages and the actions.
+
+**May touch:** new `src/lib/goalFormValues.ts` (+ test if it has a rule),
+new `src/lib/habitFormData.ts` (`server-only` if it reads), `src/app/actions/goals.ts`,
+`src/app/actions/habits.ts`, `src/app/(app)/plans/goals/[id]/edit/page.tsx`,
+`src/app/(app)/habits/new/page.tsx`, `src/app/(app)/habits/[id]/edit/page.tsx`,
+`src/components/GoalForm.tsx` (only to import `GoalFormValues` from the lib
+file if you move the type there, which you should: lib never imports
+components).
+**Must not touch:** `HabitForm.tsx`, `HabitFormWhenWho.tsx`,
+`useHabitFormState.ts`, every Weekly Planning file, `prisma/`.
+**Spec:** move the `GoalFormValues` type and the mapping (goal row to
+values) into `goalFormValues.ts`; the edit page and `loadGoalFormValues`
+call it. Move the Sundays, roster, `canSetStars` and the edit page's
+`initial` building into `habitFormData.ts`; both habit pages and
+`loadHabitFormData` call it. Behaviour of every page unchanged. If the habit
+`initial` type is `HabitFormInitial` from `useHabitFormState.ts`, return a
+structurally equal type from lib without importing the component (say how).
+**Verification:** the gauntlet including `npm run build` (packages are
+installed now). **Evidence:** tails, `wc -l`, the before/after of each page.
+**Done:** no second copy; gauntlet green.
