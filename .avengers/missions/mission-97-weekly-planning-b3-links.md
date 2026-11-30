@@ -339,3 +339,56 @@ unexported `planShape`), so no new copy of that shape rule. "Add goal" /
   week; no "0 of 0" in an off week; a goal habit item without a Habit row
   is skipped; a goal's habit shows the plan item's title. Re-ran tsc and
   `npm test` (2528 pass). Committed.
+- 2026-11-29 Vision pass 1 (data layer): BLOCKED, two blockers, gauntlet
+  green (2528). (1) A directly linked Side by side (`each`) habit counted
+  every participant's checks; Habits & Chores counts only the viewer's
+  (`habitsToday.ts` `logsForUser`). (2) After a topic's sharing changes,
+  links under the old key still show and Remove refuses them; the note
+  reader keeps only the current key. NOTEs: chore week overrides and
+  vacations are not applied (the same as Plans & Goals); an archived direct
+  habit still gets a live this-week line; `sortOrder` max+1 not atomic
+  (harmless); `pickerAreaLine` parameter name misleading. F1 written.
+
+### F1 — Vision pass 1 fixes
+
+**Objective:** close Vision's two blockers in the link reader, with tests.
+
+**Boundaries:** May touch:
+- `src/lib/weeklyPlanLinkRead.ts` (edit)
+- `src/lib/weeklyPlanLinkResults.ts`, `src/lib/weeklyPlanLinkResults.test.ts` (edit)
+- `src/lib/weeklyPlanAccess.ts`, `src/lib/weeklyPlanAccess.test.ts` (edit)
+- `src/lib/weeklyPlanLinkVocabulary.ts`, `src/lib/weeklyPlanLinkVocabulary.test.ts` (edit: the parameter rename only)
+
+Must not touch: everything else, including `src/lib/habits/`,
+`src/lib/goalsProgress.ts`, `src/lib/habitsRead.ts`, any database.
+
+**Spec.**
+1. Directly linked habits read the viewer's own checks, the Habits & Chores
+   rule: a checks habit passes `logsForUser(habit.logs, viewerId)` (import
+   it from where `habitsToday.ts` gets it; no new filter) to the engine
+   when the viewer is a participant; not a participant gives the target
+   only (as hours already do). Put the choice in a pure, tested helper (for
+   example `directLinkHabit(habit, viewerId)` in `weeklyPlanLinkResults.ts`)
+   so it is covered by tests. A Together habit still reads the same (its
+   log fans out to every participant; test it). Goal habit items stay on
+   the Plans & Goals rule (`planHabitFor`), unchanged.
+   Test: Side by side "Read", 3 a week, Emily checked Sun Mon Tue last
+   week, Bryce nothing: Bryce's line is 0 of 3, Emily's 3 of 3.
+2. Only the current key shows: a link row is shown when `canReadLink`
+   passes AND its key is the topic's current key for the viewer
+   (`linkKeyFor(topic.sharing, viewerId)`). Add a pure
+   `isCurrentLinkKey(topic, linkKey, viewerId)` in `weeklyPlanAccess.ts`
+   built on `linkKeyFor`, use it in the reader, test it (Separate to
+   Together and back; Together to Separate). Old rows stay in the database.
+3. Rename `pickerAreaLine`'s first parameter to something true for both
+   uses (for example `lead`), and its doc comment.
+
+**Verification.** `npx tsc --noEmit`, `npx eslint .`, `npm test` (count
+before and after), the TZ=UTC direct line, `wc -l` on touched files, `git
+status --short`.
+
+**Evidence required.** Outputs with counts; the import path of
+`logsForUser`; the new test names.
+
+**Done criteria.** Both scenarios covered by a test that fails on the old
+code (say how you checked that) and passes now.
