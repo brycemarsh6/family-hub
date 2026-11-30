@@ -58,7 +58,7 @@ export const habitOperations: Operation[] = [
       "Changing the chart is not part of this API. " + WHO,
     query: habitChartQuery,
     response:
-      "{ personId, today, defaultWeek: [7 x { weekday (0 = Sunday), name, chores: [{ id, title }] }], thisWeek: { start, end, days: [7 x { weekday, name, date, isToday, " +
+      "{ personId, today, defaultWeek (Monday first): [7 x { weekday (0 = Sunday), name, chores: [{ id, title }] }], thisWeek: { start, end, days: [7 x { weekday, name, date, isToday, " +
       "chores: [{ id, title, state (required | skipped | moved-away), tag | null }] }] } }. 404 for an unknown personId.",
   },
   {
@@ -69,7 +69,7 @@ export const habitOperations: Operation[] = [
       "One habit with its stats: each person's current and best streak, an hours habit's week per person (done, left, a day's pace, and this week's entries with their ids, " +
       "loggedByAssistant true for the ones Winnie logged and may remove), the last 14 days of checks, and createdByAssistant.",
     response:
-      `{ habit: { ...${HABIT}, hoursWeek: [{ personId, weekStart, doneMinutes, targetMinutes, leftMinutes, perDayMinutes | null, met, byDay: [7 minutes, Sunday first], ` +
+      `{ habit: { ...${HABIT}, hoursWeek: [{ personId, weekStart, doneMinutes, targetMinutes, leftMinutes, perDayMinutes | null, met, byDay: [7 minutes, Monday first], ` +
       "entries: [{ id, day, minutes, loggedByAssistant }] }] | null, recentLogs: [{ personId, day, status (done | late | skipped) }], createdByAssistant } }. 404 if missing or private to someone else.",
   },
   {
@@ -79,7 +79,7 @@ export const habitOperations: Operation[] = [
     summary:
       "Add a habit or chore. Send title and who it is for: participantIds, or everyone: true (the whole household, and later joiners). " +
       "Defaults: kind habit, mode build, schedule daily (a chore: weekdays, which needs weekdays), sharing each, track checks, no carry-over, times 1 for weekly and monthly, " +
-      `hours counted monsat. stars is what one check pays (${STAR_STEPS.slice(0, -1).join(", ")} or ${STAR_STEPS[STAR_STEPS.length - 1]}, or null for none; left out is none); an hours habit pays no stars (400). weekdays is seven 0/1 characters, Sunday first; biweekly needs a Sunday anchorWeek; track hours needs weeklyHours (1 to 80), is for one person each, habits only. ` +
+      `hours counted monsat. stars is what one check pays (${STAR_STEPS.slice(0, -1).join(", ")} or ${STAR_STEPS[STAR_STEPS.length - 1]}, or null for none; left out is none); an hours habit pays no stars (400). weekdays is seven 0/1 characters, Sunday first; biweekly needs a Monday anchorWeek; track hours needs weeklyHours (1 to 80), is for one person each, habits only. ` +
       "The app's own rules and sentences refuse the rest (400). isPrivate is not accepted: an hours habit for one person is private by rule, so it is visible to Winnie only when it is the owner's. Undoable.",
     body: habitCreateBody,
     response: `201 { habit: ${HABIT} }. 400 for anything the habit form would refuse.`,

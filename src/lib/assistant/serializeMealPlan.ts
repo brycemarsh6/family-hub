@@ -35,10 +35,11 @@ export function toMealCell(
 
 type WeekEntry = { dayOffset: number; slot: string; title: string; recipeId: string | null };
 
-/** Seven days, each with all four slots (null when empty). */
+/** Seven days from `monday`, each with all four slots (null when empty). `entries` are Monday-numbered (0 = Monday), stitched from up to two stored rows; `planId` is the row holding Monday (or null) and `planIds` every row used. */
 export function toWeek(
-  sunday: CalendarDate,
+  monday: CalendarDate,
   planId: string | null,
+  planIds: string[],
   entries: WeekEntry[],
   recipeTitles: Map<string, string>,
 ) {
@@ -50,9 +51,9 @@ export function toWeek(
       if (!slot) continue;
       meals[slot] = toMealCell(entry, entry.recipeId ? (recipeTitles.get(entry.recipeId) ?? null) : null);
     }
-    return { date: formatCalendarDate(addCalendarDays(sunday, offset)), meals };
+    return { date: formatCalendarDate(addCalendarDays(monday, offset)), meals };
   });
-  return { weekOf: formatCalendarDate(sunday), planId, days };
+  return { weekOf: formatCalendarDate(monday), planId, planIds, days };
 }
 
 type Suggestion = { line: string; name: string; status: "missing" | "in-pantry" | "on-list" };

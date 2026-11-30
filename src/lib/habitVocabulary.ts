@@ -258,7 +258,7 @@ export const VACATION_TODAY_LABEL = "You're on vacation today";
 /** Saving a vacation that overlaps one the person already has (decision 123). */
 export const VACATION_OVERLAP_MESSAGE = "These days overlap a vacation you already have.";
 
-/** The Sunday shout-out: on Today, and on the person's family card (decision 122). */
+/** The Monday shout-out: on Today, and on the person's family card (decision 122). */
 export const CHORES_LAST_WEEK_CARD = "You finished every chore last week. Way to go!";
 export const CHORES_LAST_WEEK_FAMILY = "Finished every chore last week";
 

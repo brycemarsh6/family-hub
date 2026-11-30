@@ -10,7 +10,7 @@
 //    components (year/month/day) instead, the same discipline the
 //    leftovers days-good picker already established for `expiresAt`.
 //
-// 2. NEVER decide "what day is today" or "which Sunday is this" on the
+// 2. NEVER decide "what day is today" or "which Sunday or Monday is this" on the
 //    server. This project's dev machine runs America/Denver (Mountain);
 //    Vercel's production runtime runs UTC. Mountain is *behind* UTC, so a
 //    Date built from calendar components on a UTC server represents an
@@ -41,6 +41,11 @@ export function addDays(date: Date, days: number): Date {
 /** Midnight, local time, on the Sunday of the week containing `date`. */
 export function sundayOf(date: Date): Date {
   return addDays(startOfDay(date), -date.getDay());
+}
+
+/** Midnight, local time, on the Monday of the week containing `date`: the week the Meal Plan page shows (a Sunday belongs to the week before it). */
+export function mondayOf(date: Date): Date {
+  return addDays(startOfDay(date), -((date.getDay() + 6) % 7));
 }
 
 /** True when `a` and `b` fall on the same calendar day. */

@@ -25,24 +25,33 @@ test("toMealCell hides a stale recipe title when there is no recipe", () => {
   assert.deepEqual(toMealCell({ title: "Soup", recipeId: null }, "x"), { title: "Soup", recipeId: null, recipeTitle: null });
 });
 
-test("toWeek: seven days, four slots each, empties null, ignores unknown slots", () => {
+test("toWeek: seven days from Monday, four slots each, empties null, ignores unknown slots", () => {
   const out = toWeek(
-    { year: 2030, month: 7, day: 7 },
+    { year: 2030, month: 7, day: 8 }, // a Monday
     "p1",
+    ["p1", "p2"],
     [
       { dayOffset: 2, slot: "Dinner", title: "Tacos", recipeId: "r1" },
       { dayOffset: 2, slot: "Brunch", title: "Odd", recipeId: null },
+      { dayOffset: 6, slot: "Lunch", title: "Sunday soup", recipeId: null },
     ],
     new Map([["r1", "Taco recipe"]]),
   );
-  assert.equal(out.weekOf, "2030-07-07");
+  assert.deepEqual(Object.keys(out), ["weekOf", "planId", "planIds", "days"]);
+  assert.equal(out.weekOf, "2030-07-08");
   assert.equal(out.planId, "p1");
+  assert.deepEqual(out.planIds, ["p1", "p2"]);
   assert.equal(out.days.length, 7);
-  assert.equal(out.days[2].date, "2030-07-09");
+  assert.equal(out.days[0].date, "2030-07-08");
+  assert.equal(out.days[2].date, "2030-07-10");
+  assert.equal(out.days[6].date, "2030-07-14");
   assert.deepEqual(Object.keys(out.days[0].meals), ["Breakfast", "Lunch", "Dinner", "Snacks"]);
   assert.deepEqual(out.days[2].meals.Dinner, { title: "Tacos", recipeId: "r1", recipeTitle: "Taco recipe" });
   assert.equal(out.days[2].meals.Lunch, null);
-  assert.equal(toWeek({ year: 2030, month: 7, day: 7 }, null, [], new Map()).planId, null);
+  assert.equal(out.days[6].meals.Lunch?.title, "Sunday soup");
+  const empty = toWeek({ year: 2030, month: 7, day: 8 }, null, [], [], new Map());
+  assert.equal(empty.planId, null);
+  assert.deepEqual(empty.planIds, []);
 });
 
 test("toGroceryNeeds: dedupes by lower-cased name and keeps every source", () => {
