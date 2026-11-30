@@ -14,10 +14,14 @@ import { db } from "@/lib/db";
 import { getVerifiedSession, getVerifiedUser } from "@/lib/dal";
 import { toMealSlot, MANAGER_ROLES } from "@/lib/constants";
 import {
+  findWeekPlan,
   getOrCreateMealPlanRow,
+  setMealPlanEntryInWeekRow,
   setMealPlanEntryRow,
   clearMealPlanEntryRow,
 } from "@/lib/mealPlanWrites";
+import { weekForDate } from "@/lib/assistant/serializeMealPlan";
+import { parseDateParam } from "@/lib/householdDate";
 import type { Category, Location } from "@/lib/constants";
 import { effectiveExpiry, daysUntil } from "@/lib/expiring";
 import { suggestMeals, type MealSuggestion } from "@/lib/mealSuggest";
@@ -214,4 +218,54 @@ export async function clearMealPlanEntry(input: {
   await clearMealPlanEntryRow(input);
 
   refreshMealPlanViews();
+}
+
+const DAY_INVALID = "That's not a real day.";
+
+/**
+ * Fill (or overwrite) one slot by calendar day ("YYYY-MM-DD"), for Weekly
+ * Planning's Meals step (mission 98). The server turns the day into its stored
+ * Sunday week with `weekForDate` and writes through the Assistant API's tested
+ * path, which finds the week's plan by distance and creates it when missing.
+ */
+export async function setMealPlanEntryOnDay(input: {
+  date: string;
+  slot: string;
+  title: string;
+  recipeId?: string | null;
+}): Promise<MealPlanActionResult> {
+  if (!(await getVerifiedSession())) return { error: "Not signed in." };
+
+  const date = typeof input?.date === "string" ? parseDateParam(input.date) : null;
+  if (!date) return { error: DAY_INVALID };
+
+  const week = weekForDate(date);
+  const result = await setMealPlanEntryInWeekRow(week.instant, {
+    dayOffset: week.dayOffset,
+    slot: input.slot,
+    title: input.title,
+    recipeId: input.recipeId,
+  });
+  if (result.error) return { error: result.error };
+
+  refreshMealPlanViews();
+  return {};
+}
+
+/** Empties a slot by calendar day. No plan for that week, or an empty slot, is a no-op. */
+export async function clearMealPlanEntryOnDay(input: {
+  date: string;
+  slot: string;
+}): Promise<MealPlanActionResult> {
+  if (!(await getVerifiedSession())) return { error: "Not signed in." };
+
+  const date = typeof input?.date === "string" ? parseDateParam(input.date) : null;
+  if (!date) return { error: DAY_INVALID };
+
+  const week = weekForDate(date);
+  const plan = await findWeekPlan(week.instant);
+  if (plan) await clearMealPlanEntryRow({ mealPlanId: plan.id, dayOffset: week.dayOffset, slot: input.slot });
+
+  refreshMealPlanViews();
+  return {};
 }

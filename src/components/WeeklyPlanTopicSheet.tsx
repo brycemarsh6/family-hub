@@ -15,6 +15,7 @@ import {
   WEEKLY_PLAN_TITLE_MAX,
   WEEKLY_PLAN_WORDS,
   type WeeklyPlanSharing,
+  type WeeklyPlanTopicKind,
 } from "@/lib/weeklyPlanVocabulary";
 
 /**
@@ -42,6 +43,7 @@ export function WeeklyPlanTopicSheet({
   const [personIds, setPersonIds] = useState<string[]>(initial ? initial.people.map((person) => person.id) : [viewerId]);
   const [sharing, setSharing] = useState<WeeklyPlanSharing>(initial?.sharing ?? "each");
   const [reviewPlan, setReviewPlan] = useState(initial?.reviewPlan ?? true);
+  const [kind, setKind] = useState<WeeklyPlanTopicKind>(initial?.kind ?? "notes");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
 
@@ -61,7 +63,7 @@ export function WeeklyPlanTopicSheet({
     if (!title.trim() || pending) return;
     setError(null);
     startTransition(async () => {
-      const value = { title, area, sharing, reviewPlan, personIds };
+      const value = { title, area, sharing, reviewPlan, kind, personIds };
       try {
         const result = initial ? await editWeeklyPlanTopic(initial.id, value) : await addWeeklyPlanTopic(value);
         if (result.error) setError(result.error);
@@ -152,6 +154,11 @@ export function WeeklyPlanTopicSheet({
           <div className="flex min-h-12 items-center justify-between gap-3">
             <span className="text-base">{WEEKLY_PLAN_WORDS.reviewPlanLabel}</span>
             <ToggleSwitch checked={reviewPlan} onChange={setReviewPlan} label={WEEKLY_PLAN_WORDS.reviewPlanLabel} />
+          </div>
+
+          <div className="flex min-h-12 items-center justify-between gap-3">
+            <span className="text-base">{WEEKLY_PLAN_WORDS.mealPlanLabel}</span>
+            <ToggleSwitch checked={kind === "meals"} onChange={(on) => setKind(on ? "meals" : "notes")} label={WEEKLY_PLAN_WORDS.mealPlanLabel} />
           </div>
         </div>
 

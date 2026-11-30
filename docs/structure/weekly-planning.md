@@ -22,12 +22,16 @@ BLOCKER. It reads no database, so client components may import it.
 
 The session screens' words (the week switch and card, the step, Finish, the
 plan list, History) are in the second file,
-`src/lib/weeklyPlanSessionVocabulary.ts`: `WEEKLY_PLAN_SESSION_WORDS`, the
+`src/lib/weeklyPlanSessionVocabulary.ts`, except the Meals step's own words
+(its three links and their paths, the prep button, the prep sheet), which are
+in the third, `src/lib/weeklyPlanMealsVocabulary.ts` (mission 98). The meal
+week, its slot sheet and the event form keep the words of their own
+components (WeekCard, SlotEditSheet, EventForm). The second file has `WEEKLY_PLAN_SESSION_WORDS`, the
 functions where a number or a name goes in, the short area names
 (`lifeAreaInfo().short`, with one override: financial shows "Work") and the
 Work and Money grouping rule (`weeklyPlanGroupRuns`). A component never types
 a word, a button name or the grouping itself; no word function uses a
-gendered pronoun (a name stands in). Both files are pure and tested.
+gendered pronoun (a name stands in). All three files are pure and tested.
 
 `sharing` uses the `Habit.sharing` words: `"together"` (one set of notes)
 and `"each"` (shown as "Separate": each person's notes are private).
@@ -116,7 +120,8 @@ Mission 96. The tables: `WeeklyPlanNote` (review and plan, by topic, week and
   week's Monday) and read only; rows are never deleted (only an unticked
   Recommit row goes). A History row shows "N of M recommitted" when
   `topicCount` is stored, else "N recommitted". Every word the session
-  screens show is in `weeklyPlanSessionVocabulary.ts`.
+  screens show is in `weeklyPlanSessionVocabulary.ts`, or for the Meals step
+  `weeklyPlanMealsVocabulary.ts`.
 - **Why note, Recommit and step saves skip `revalidatePath`:** the pages are
   `force-dynamic`, the browser already holds the state, and a refresh while
   someone is typing would fight the boxes. Finish does refresh.
@@ -158,3 +163,44 @@ The table is `WeeklyPlanLink` (a topic, a `linkKey`, and exactly one of
 
 Weekly Planning is not part of the Assistant API, so these writes have no
 audit or undo.
+
+### Meals step
+
+Mission 98. The Meals step shows the Meal Plan's real week and plans prep.
+
+- **A Monday to Sunday view over stored Sunday weeks.** The Meal Plan stores
+  Sunday to Saturday weeks; `src/lib/weeklyPlanMeals.ts` (pure) maps a planning
+  Monday to its seven days, each with the stored Sunday it lives in and its
+  `dayOffset` there (Monday to Saturday in one stored week, the planning Sunday
+  as offset 0 of the next). `stitchMealWeek` renumbers to Monday = 0. **No
+  stored meal ever moves**, and the Meal Plan page does not change.
+- **Writes go by calendar day**, never by stored week: `setMealPlanEntryOnDay` and
+  `clearMealPlanEntryOnDay` (`src/app/actions/mealPlans.ts`) take "YYYY-MM-DD",
+  turn it into the stored week with `weekForDate`, and write through
+  `setMealPlanEntryInWeekRow` / `clearMealPlanEntryRow`, the Assistant API's
+  path (finds the plan by distance, creates a missing one).
+- **`WeeklyPlanAdd`** records what a person scheduled from a step (today a prep's
+  calendar event, `kind` "event"; "task" comes with build 5): topic, planning
+  Monday, user, `refId` (the event id, no foreign key; a deleted event drops off
+  the list) and `mealKeys` ("YYYY-MM-DD:Slot"). Only the writer reads their own.
+  `recordWeeklyPlanPrep` records it after `createCalendarEvent` made the event.
+  The reader is `src/lib/weeklyPlanMealsRead.ts`.
+- **Words.** Every word the Meals step and the prep sheet show (links, the
+  prep button and sheet, "Prep set", "Mon dinner", the save error) is in
+  `src/lib/weeklyPlanMealsVocabulary.ts`; the links' labels come from the
+  side menu (`navLabelForPath`), only their paths live there.
+- **Quick picks** are `MEAL_PRESETS` in `src/lib/mealPresets.ts`, the one list;
+  the prep list skips any meal titled with one (any case).
+- **The kind and the switch.** A topic's `kind` is "notes" or "meals"
+  (`WEEKLY_PLAN_TOPIC_KINDS`). The topic sheet's "Meal plan" switch (under
+  "Review and plan boxes") sets it; the suggested list's "Meal Plan" topic
+  starts as "meals". `validateTopicInput` treats a missing kind as "notes" and
+  refuses an unknown one. `canRecordPrep` also needs kind "meals".
+- **The meals step's layout.** `WeeklyPlanSessionStep` has a `meals` case built
+  from the notes step's own pieces (`stepParts`, never a second copy). Phone
+  order: header, last week, the week, the tools, the boxes, Recommit. When the
+  step's own measured width is at least `COLUMN_MIN_WIDTH_PX[3]`: header, the
+  week, then two equal columns (tools left; last week, boxes, Recommit right).
+  `WeeklyPlanSession` keeps its column at `max-w-2xl` for every kind but meals,
+  which takes the page's full width. The session page loads the meals,
+  the household roster and the sync targets only when a step is meals.

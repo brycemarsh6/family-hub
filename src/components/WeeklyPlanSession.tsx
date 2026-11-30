@@ -6,7 +6,7 @@ import { BackLink } from "./BackLink";
 import { WeeklyPlanSessionAreas } from "./WeeklyPlanSessionAreas";
 import { WeeklyPlanSessionFinish } from "./WeeklyPlanSessionFinish";
 import { WeeklyPlanStepLinks } from "./WeeklyPlanStepLinks";
-import { WeeklyPlanSessionStep, type WeeklyPlanNoteField } from "./WeeklyPlanSessionStep";
+import { WeeklyPlanSessionStep, type WeeklyPlanMealsStepData, type WeeklyPlanNoteField } from "./WeeklyPlanSessionStep";
 import { finishWeeklyPlanWeek, linkWeeklyPlanItem, saveWeeklyPlanNote, saveWeeklyPlanStep, setWeeklyPlanRecommitAction, unlinkWeeklyPlanItem } from "@/app/actions/weeklyPlan";
 import type { LifeArea } from "@/lib/goalVocabulary";
 import type { WeeklyPlanStep } from "@/lib/weeklyPlanSessionRead";
@@ -47,6 +47,7 @@ export function WeeklyPlanSession({
   startIndex,
   links: initialLinks,
   pickables,
+  mealsByTopic,
 }: {
   steps: WeeklyPlanStep[];
   weekKey: string;
@@ -56,6 +57,8 @@ export function WeeklyPlanSession({
   links: Record<string, WeeklyPlanTopicLinks>;
   /** What the picker offers: one list for Together topics, one for the rest. */
   pickables: { together: Pickables; each: Pickables };
+  /** The meals steps' data by topic id (empty when no step is meals). */
+  mealsByTopic: Record<string, WeeklyPlanMealsStepData>;
 }) {
   const [steps, setSteps] = useState(initialSteps);
   const [index, setIndex] = useState(startIndex);
@@ -220,7 +223,8 @@ export function WeeklyPlanSession({
 
   return (
     <>
-      <div className="mx-auto max-w-2xl">
+      {/* The column is narrow for every step but a meals step (the week needs the room); the top line and bottom bar follow it. */}
+      <div className={`mx-auto ${view === "step" && step.kind === "meals" ? "" : "max-w-2xl"}`}>
         <div className="flex items-start justify-between gap-3">
           <BackLink href={`/weekly-planning?week=${weekKey}`} label={WEEKLY_PLAN_WORDS.pageTitle} />
           <p className="flex min-h-11 items-center text-sm font-medium text-muted">{weeklyPlanRecommittedLine(done, steps.length)}</p>
@@ -241,6 +245,8 @@ export function WeeklyPlanSession({
             <WeeklyPlanSessionStep
               key={step.topicId}
               step={step}
+              weekKey={weekKey}
+              mealsData={mealsByTopic[step.topicId]}
               text={texts[step.topicId]}
               unsaved={boxUnsaved}
               onText={changeText}

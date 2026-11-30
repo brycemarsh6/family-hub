@@ -6,6 +6,21 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Weekly Planning meals step (build 7, mission 98)**, about 5 minutes, on
+  your iPhone, then the iPad. Your Meal Plan topic stays a notes topic until
+  you switch it: Weekly Planning, Edit topics, Meal Plan, turn on "Meal
+  plan", Save. Add yourself to it for this test. Start a session and go to
+  Meal Plan: the week runs Monday to Sunday and shows the same meals as the
+  Meal Plan page. Add a meal, tap Next then Back: it is still there. Tap
+  "Plan when to prep", tick two meals, Next: the event form says "Prep: ..."
+  on the first meal's day at 2 PM. Add it: the step lists it, and "Open"
+  lands on that event in Calendar. On the iPad sideways the week is a grid
+  with the tools beside the boxes. Take yourself off the topic after.
+- **For Emily (build 7)**, on her phone, about 5 minutes: in her Weekly
+  Planning session, the Meal Plan step shows the week's meals. She adds or
+  changes a meal there, plans a prep time for a couple of meals, and checks
+  the prep shows in Calendar. Ask her if the words read plainly and if
+  anything felt slow or confusing.
 - **Weekly Planning session (build 2, mission 96)**, about 10 minutes, on
   your iPhone, then the iPad, then Emily's phone. Open Weekly Planning: on a
   Sunday it opens on Next week, other days on This week. Tap Start, type a

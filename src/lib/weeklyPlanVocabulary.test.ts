@@ -77,12 +77,18 @@ test("the restore button names its topic", () => {
   assert.equal(weeklyPlanRestoreLabel("Prayers"), "Restore Prayers");
 });
 
-test("the kind narrower knows notes and returns null for anything else", () => {
+test("the kind narrower knows notes and meals and returns null for anything else", () => {
   assert.equal(toWeeklyPlanTopicKind("notes"), "notes");
+  assert.equal(toWeeklyPlanTopicKind("meals"), "meals");
   assert.equal(toWeeklyPlanTopicKind("habits"), null);
   assert.equal(toWeeklyPlanTopicKind(undefined), null);
 });
 
 test("a note box holds 2000 characters", () => {
   assert.equal(WEEKLY_PLAN_NOTE_MAX, 2000);
+});
+
+test("only the Meal Plan template topic is a meals topic", () => {
+  assert.deepEqual(WEEKLY_PLAN_TEMPLATE.filter((topic) => topic.kind === "meals").map((topic) => topic.key), ["meal-plan"]);
+  assert.ok(WEEKLY_PLAN_TEMPLATE.every((topic) => toWeeklyPlanTopicKind(topic.kind) !== null));
 });

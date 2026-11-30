@@ -32,8 +32,8 @@ export function toWeeklyPlanSharing(raw: unknown): WeeklyPlanSharing {
   return WEEKLY_PLAN_SHARINGS.find((sharing) => sharing === raw) ?? "each";
 }
 
-/** Only "notes" for now. The session step switches on it; builds 6 and 7 add the kinds that have their own screens. */
-export const WEEKLY_PLAN_TOPIC_KINDS = ["notes"] as const;
+/** "notes" is the plain step; "meals" (mission 98) adds the meal plan week and prep. The session step switches on it; build 6 adds more. */
+export const WEEKLY_PLAN_TOPIC_KINDS = ["notes", "meals"] as const;
 
 export type WeeklyPlanTopicKind = (typeof WEEKLY_PLAN_TOPIC_KINDS)[number];
 
@@ -60,12 +60,13 @@ export type WeeklyPlanTemplateTopic = {
   group?: WeeklyPlanTopicGroup;
   sharing: WeeklyPlanSharing;
   who: "everyone" | "one";
+  kind: WeeklyPlanTopicKind;
 };
 
-type Entry = [key: string, title: string, sharing: WeeklyPlanSharing, who: "everyone" | "one"];
+type Entry = [key: string, title: string, sharing: WeeklyPlanSharing, who: "everyone" | "one", kind?: WeeklyPlanTopicKind];
 
 function inArea(areaKey: LifeArea, entries: Entry[], group?: WeeklyPlanTopicGroup): WeeklyPlanTemplateTopic[] {
-  return entries.map(([key, title, sharing, who]) => ({ key, title, area: areaKey, ...(group ? { group } : {}), sharing, who }));
+  return entries.map(([key, title, sharing, who, kind]) => ({ key, title, area: areaKey, ...(group ? { group } : {}), sharing, who, kind: kind ?? "notes" }));
 }
 
 /** The suggested list, in Bryce's order and wording: 37 topics in 6 areas. */
@@ -87,7 +88,7 @@ export const WEEKLY_PLAN_TEMPLATE: readonly WeeklyPlanTemplateTopic[] = [
     "financial",
     [
       ["chores", "Chores", "each", "everyone"],
-      ["meal-plan", "Meal Plan", "each", "one"],
+      ["meal-plan", "Meal Plan", "each", "one", "meals"],
       ["kids-activities-for-the-week", "Kids activities for the week", "each", "one"],
       ["kids-development-and-parenting-actions", "Kids development and parenting actions", "each", "one"],
       ["follow-ups", "Follow ups", "each", "one"],
@@ -162,6 +163,7 @@ export const WEEKLY_PLAN_WORDS = {
   whoLabel: "Who",
   notesLabel: "Notes",
   reviewPlanLabel: "Review and plan boxes",
+  mealPlanLabel: "Meal plan",
   topicsHint: "Tap a topic to edit. Drag to reorder inside its area. Swipe left to archive.",
   sheetEditHeading: "Edit topic",
   sheetNewHeading: "New topic",
