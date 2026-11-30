@@ -313,6 +313,66 @@ has merged.
   failed save); the mock's "Your feedback for Emily: all 6 filled in" line
   on the reveal screen is not built (the count is the signal).
 
+### F1 — gate pass 1 fixes (Vision, Captain, Strange)
+- **Status:** PENDING
+- **Objective:** clear the four blockers of pass 1 and the cheap notes, in
+  one batch.
+- **Boundaries:** may touch: `src/components/WeeklyPlanSession.tsx`,
+  `src/components/WeeklyPlanSessionStep.tsx`,
+  `src/components/WeeklyPlanFeedback.tsx`,
+  `src/components/WeeklyPlanHistoryFeedback.tsx`,
+  `src/lib/useWeeklyPlanFeedback.ts`, `src/lib/weeklyPlanAccess.ts` (the
+  feedback block only), `src/lib/weeklyPlanFeedbackRead.ts`,
+  `src/lib/weeklyPlanFeedbackVocabulary.ts` and its test,
+  `src/lib/weeklyPlanFeedbackAccess.test.ts` (renamed by `git mv` to
+  new `src/lib/weeklyPlanAccessFeedback.test.ts`), `src/lib/weeklyPlanAccess.test.ts`
+  (header line only), `src/app/actions/weeklyPlanFeedback.ts` (header
+  comment only), `docs/structure/weekly-planning.md`. Must not touch:
+  anything else; any database.
+- **Fixes (blockers first):**
+  1. Vision: Finish must not finish while a feedback save is unsaved. The
+     hook returns `hasUnsaved()`; `finish()` checks it beside
+     `unsavedRef.current.size === 0`.
+  2. Vision and Strange: `WeeklyPlanSession.tsx` width condition gets its
+     parentheses, keyed on the step having feedback data (a feedback-kind
+     topic with 1 or 3 people draws as notes and stays narrow): `view ===
+     "step" && (step.kind === "meals" || hasFeedbackData)`.
+  3. Strange: `FeedbackStep` measures its own width (`useContainerWidth`,
+     `COLUMN_MIN_WIDTH_PX[2]`, MealsStep is the precedent). Wide: Review and
+     Plan side by side (`grid grid-cols-2 items-start gap-5`); Last week's
+     plan and Recommit sit in the first column of a matching two-column grid
+     (line up with "your" feedback column). Narrow: unchanged.
+  4. Captain: rename the test file as above; its header says "Covers
+     weeklyPlanAccess.ts (the spouse-feedback block); sibling:
+     weeklyPlanAccess.test.ts."; `weeklyPlanAccess.test.ts`'s header names
+     the sibling; delete the duplicated `canUseWeeklyPlanning refuses a kid
+     role and a device login` test from the renamed file only if
+     `weeklyPlanAccess.test.ts` already covers both a kid role and a device
+     login (check; if it covers only one, keep the missing case).
+- **Notes taken:** a pure `feedbackFilledCount(text)` beside
+  `isFeedbackComplete` (tested), the section's count and "All 6" style
+  keyed on it and on `isFeedbackComplete`; history skips a row whose own
+  boxes are all empty; History cards drop "this week" from the two labels
+  (new words `weeklyPlanFeedbackWinsLabelPast(name)` "5 things Emily did
+  well" and `...ImproveLabelPast(name)` "1 thing Emily can improve", tested;
+  flagged to Bryce); the hidden/waiting card's dashed border uses
+  `border-line-strong`; the action header no longer names a file that is not
+  on this branch (say "the same guard as weeklyPlan.ts"); the structure doc
+  gets Captain's six fixes (four vocabulary files and "All four"; the
+  feedback vocabulary in the History bullet; "every Weekly Planning action
+  file refuses"; kind "notes", "meals" or "feedback"; name the writer and
+  the action and that the save skips `revalidatePath`; "Every word the
+  section shows"), plus one line: after a reveal, an open session keeps the
+  words it was shown until reload or the viewer's next save (the no-refresh
+  note rule).
+- **Verification:** the full gauntlet incl. `npm run build`; `wc -l`
+  (`WeeklyPlanSession.tsx` must not grow past 330).
+- **Evidence required:** tails with counts, `wc -l`, `git status --short`,
+  `git show --stat HEAD`.
+- **Done criteria:** gauntlet green; Fury renders the feedback step at 1180
+  and 375 and the Finish screen at 1180; gates pass 2.
+- **Report:** (pending)
+
 ### Fury's browser checks (after C2, dev database, both adults)
 On a scratch topic named "ZZZ Feedback test" (Relationships, Together,
 Bryce and Emily, Spouse feedback on): write partial feedback as one person;
@@ -329,6 +389,9 @@ redirect, action error). Archive the scratch topic after.
 
 | Pass | Gate | Verdict | Blockers | Notes |
 |---|---|---|---|---|
+| 1 | Vision | BLOCK | Finish ignores an unsaved feedback save; width condition precedence | spouse emptying after reveal stays shown until reload; props seeded once; blank own row gives an empty History card; fcc7a76 alone fails tsc |
+| 1 | Captain | BLOCK | test file named for a module that does not exist, headers | precedence bug; second copy of the completeness count; three guard copies at merge (move all to build 5's weeklyPlanGuard, split off the adults read); header names a file not on this branch; Session ~353 after all three builds (seam: useWeeklyPlanNotes); doc stale in four places; companion size record |
+| 1 | Strange | BLOCK | iPad: Review, Plan, Last week, Recommit stretch to 1133px; Finish screen goes wide | reveal and History not seen; History "this week" on a past week; dashed border invisible in dark |
 
 ## Handoff log
 
