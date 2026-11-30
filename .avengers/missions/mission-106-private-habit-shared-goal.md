@@ -1,7 +1,7 @@
 # Mission: A habit under a shared goal can't turn Private
 
 **Project:** family-hub (Marshee)
-**Status:** AT-THE-GATES (all gates PASS, merging)
+**Status:** DELIVERED
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 
 ## Brief
@@ -174,3 +174,14 @@ treat it as private.
   component).
 - Trend: `habitsRead.ts` 417 lines (past the 350 soft cap), `habitWrites.ts`
   344.
+
+## Delivery
+
+- Merged as PR #170 (merge commit de8571b) on 2026-11-30 after the
+  Gauntlet passed. The Vercel production deploy for de8571b reported
+  success. No migration.
+- `git log origin/main..HEAD` was empty on the build branch after the merge.
+- The branch merged main 8 times while waiting (`git log --first-parent
+  --merges e705825..d099763`). Every conflict was the checklist in
+  `.avengers/status.md`; two merges renumbered this mission (104 to 105 to
+  106) because other PRs took those numbers first.
