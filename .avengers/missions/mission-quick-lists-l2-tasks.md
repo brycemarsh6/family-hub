@@ -510,9 +510,28 @@ that one constant (and its test) to "Hard deadline".
 - 2026-11-30 — Pass 2 at 65d1d05: Vision PASS, Strange PASS. Next: sync
   with main, CLAUDE.md line, phone test in status.md, PR, merge, production
   check.
+- 2026-11-30 — Synced with origin/main (c446947, 29 commits, clean merge;
+  no new task-day reader came in). Merged tree: tsc, eslint clean; tests
+  2716/2716 Denver, 2706 + 10 zone skips UTC, 2716/2716 LA; build exit 0.
+  CLAUDE.md Calendar line names the optional days (still 250 lines).
+  Phone test added to `.avengers/status.md`. Next: push, PR, Gauntlet.
 
 ## Delivery
 
-- **Shipped:** —
-- **Shipped check:** —
-- **Deliberate leftovers:** —
+- **Shipped:** the migration (`dueDate` nullable, `deadline` + index), the
+  rule file `taskDays.ts`, the words in `taskVocabulary.ts`, every task-day
+  reader moved onto the rule, the form's "Do it on" / "Hard deadline" switch
+  rows, the sheet's day lines, the Due mark (flag on the phone's Month pill),
+  search's Anytime section, the briefing's "Due: title". PR and production
+  check: see below.
+- **Shipped check:** pending.
+- **Deliberate leftovers:** a task saved with no days leaves no trace on
+  Calendar until L3's to-do list (search finds it under Anytime); search's
+  Anytime list is uncapped (revisit in L3); nothing refuses a Hard deadline
+  before the "Do it on" day (the plan sets no rule); a done deadline-only
+  pill's flag is muted but not struck (SVG); stale comment at
+  `TaskDetailSheet.tsx` ~:80; the sheet uses its existing long weekday
+  ("Wednesday, Dec 2"); a both-days task shows only on its "Do it on" day
+  (decision 9). Existing, not this mission: the form's pre-hydration paint,
+  a just-added calendar tile's first frame, Schedule's split week shown
+  twice across a month boundary, the faint dark-mode date picker glyph.

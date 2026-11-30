@@ -137,11 +137,11 @@ files named beside it.
   admins, Recompute streaks. Plan: `.avengers/plans/habits-chores-v1.md`.
 - **Rewards** (all 5 PRs, plan finished): checks pay stars into a star bank, flying there (Celebrations switch). `/rewards`: parents add and
   redeem rewards; kids and the Tablet redeem and add wishes behind a parent PIN (Settings); `/rewards/manage` gives or takes stars, wishes, recent redeems; history opens from a bank. Rules `docs/structure/rewards.md`, plan `.avengers/plans/rewards-v1.md`.
-- **Calendar**: Month, Year, Schedule and hour-timeline views, tasks, a
+- **Calendar**: Month, Year, Schedule and hour-timeline views, tasks (days
+  optional: "Do it on" and "Hard deadline", placed only by `taskDays.ts`), a
   month dropdown (an iPad side panel, 72), sliding swipe (69), pinch zoom
   (65), drag (70) and its This one or All of them (71), task Undo (74),
-  Search (75), a Filter by person and calendar (78), no Refresh. Read `.avengers/plans/calendar-fullscreen-v1.md`
-  and `docs/structure/calendar.md` (plus `calendar-tasks-search.md`) before any calendar work.
+  Search (75), a Filter by person and calendar (78), no Refresh. Read `.avengers/plans/calendar-fullscreen-v1.md` and `docs/structure/calendar.md` (plus `calendar-tasks-search.md`) before any calendar work.
 - **Google Calendar link** (`/settings/calendars`, parents and admins): link
   Google accounts, choose each calendar's sync direction. Refresh tokens are
   encrypted. **Marshee to Google works** (PR 2): the event form's "Sync to"
