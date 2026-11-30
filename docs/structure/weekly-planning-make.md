@@ -83,8 +83,8 @@ or "+ New plan" closes the picker and opens the form).
   `WeeklyPlanTargetSheet` (a label line, "Times a week", "Times a month" or
   "Hours a week"; a stepper whose unit is the whole phrase, "3 times a week"; `targetWas(old,
   period)`, "every month" for a monthly habit; Save through `setHabitTarget`,
-  "Edit everything", which swaps to `PlanItemSheet` for a goal's plan or `HabitForm`
-  for a direct one). A daily habit shows no stepper there. Save compares with
+  "Edit everything", which swaps to `HabitForm` (from `loadHabitFormData`) for
+  any plan). A daily habit shows no stepper there. Save compares with
   the stored value (a 6½ hours habit shows 7 and can be saved at 7). `setHabitTarget`
   refuses an archived habit.
 - **Freshness (F1):** after a sheet changes or makes something, the step calls the

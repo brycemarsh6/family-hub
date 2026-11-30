@@ -1,7 +1,7 @@
 # Mission 103: Weekly Planning build 9, fixes from the Nov 29 feedback
 
 **Project:** family-hub (Marshee)
-**Status:** BUILDING (Bryce approved mock v2 questions 1 to 16 on 2026-11-30)
+**Status:** GATES PASSED, delivering (2026-11-30)
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 
 ## Brief
@@ -207,3 +207,25 @@ the full form.
 - Fix contract F3 dispatched. Vision NOTE for follow-up: a habit already
   under a shared goal can still be made private later from the habit editor
   (already on main).
+
+## Gates, pass 3 (2026-11-30)
+
+- **Vision: PASS.** Gauntlet green: tsc, eslint, 2689 tests, the UTC run
+  (2679 pass, 10 skipped), build. The unsaved-notes refusal and the History
+  cap are closed.
+- **Captain: PASS.** `fitsPrivacyOf` is in `habits/access.ts`. The stale
+  "Edit everything" line in `weekly-planning-make.md` is fixed.
+- **Strange: PASS** (pass 2).
+
+## Deliberate leftovers and follow-ups
+
+- A habit already under a shared goal can still be made private from the
+  habit editor (already on main).
+- `reloading` ref in `WeeklyPlanSession.tsx` is never reset if the browser
+  restores the page from its back-forward cache (no real path found).
+- Optional task days and a to-do list belong to Bryce's Lists chat.
+- Wording ideas for Bryce: the Private helper could say it unfiles from the
+  goal; Separate has no helper line; "0 of 0 recommitted"; the
+  "notes didn't save" error also fires for a failed feedback save.
+- Trend: `planItemWrites.ts` 322, `WeeklyPlanSession.tsx` 317, `goals.ts`
+  349, `docs/structure/weekly-planning.md` 350.

@@ -6,6 +6,20 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Weekly Planning Goal / Plan / Notes step (build 9, mission 103)**,
+  about 10 minutes, on your iPhone, then the iPad. Open the session. A step
+  reads: Goal (your linked goals, no plans under them), Plan (one list with
+  Habit, Chore, Task and Event tags, then Habit or chore / Task / Event
+  buttons, "Add one you already have", "View calendar ›"), Notes (one box,
+  your old Review and Plan text joined), Last week's check-in, Recommit.
+  Tap "Habit or chore": the full Habits form, Goal chips with the first
+  goal picked; turn Private on and the Goal row hides. Save one: it shows
+  in Plan and under the goal on Plans & Goals. Tap the pencil: rename,
+  then turn Goal off and back on. Turn Recommit off on a sync-only topic:
+  the "N of M" count drops it. Tap "View calendar ›", flip a month, tap
+  "← Back to Weekly Planning": same step. Send feedback from a scrolled
+  step: Back/Next sits at the bottom of the picture. Check the overview
+  shows your notes and History says "Notes: …".
 - **Recipe picker browses like Recipes (mission recipe-picker-browse)**,
   about 5 minutes, on Emily's phone, then the iPad. Meal Plan: tap a Dinner
   slot, "Pick from your recipes". It opens on Cookbooks: each cookbook with
