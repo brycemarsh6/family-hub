@@ -89,7 +89,7 @@ export class HabitPrivateRefused extends Error {
  * "weekdays" loses its this-week-only changes, which only a weekdays chore can
  * hold. Null when the habit is missing. Throws `HabitPrivateRefused` (nothing
  * is written) when a habit that was not private is saved private while it sits
- * under a goal that is not private (mission 104).
+ * under a goal that is not private (mission 105).
  */
 export async function updateHabit(
   habitId: string,

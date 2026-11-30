@@ -6,13 +6,24 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
-- **A habit under a shared goal can't turn Private (mission 104)**, about
+- **A habit under a shared goal can't turn Private (mission 105)**, about
   2 minutes, on your iPhone. Plans & Goals: open a Together goal that has a
   habit of yours under it (or add one). Habits & Chores, Manage, tap that
   habit: there is no Private switch, and switching to Hours with Just me
   doesn't bring it back. In Weekly Planning, "Edit everything" on the same
   habit: no Private switch either. A habit of yours under no goal still has
   its Private switch.
+- **Winnie hears about new API endpoints (mission 104)**, about 1 minute,
+  in Winnie's chat, on 2026-12-01 after noon Denver (the cron runs once a
+  day between 11 AM and 1 PM). Winnie has one new message titled "Marshee
+  has new things you can do", starting "Re-read
+  /api/assistant/v1/openapi.json before you use these." and listing 7
+  Rewards calls (GET /rewards through POST /rewards/adjustments). Ask her
+  what she can do with Rewards now. To see it sooner, Vercel, Settings,
+  Cron Jobs, Run on /api/cron/api-announce. If nothing came, tell Claude:
+  a run that sent or failed leaves a log line `api-announce sent ...` or
+  `api-announce failed reason=...`; a run with no such line found nothing
+  new (or it was already sent).
 - **Weekly Planning Goal / Plan / Notes step (build 9, mission 103)**,
   about 10 minutes, on your iPhone, then the iPad. Open the session. A step
   reads: Goal (your linked goals, no plans under them), Plan (one list with

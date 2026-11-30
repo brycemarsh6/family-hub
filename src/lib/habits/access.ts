@@ -49,7 +49,7 @@ export function fitsPrivacyOf(habit: { isPrivate: boolean }, placeIsPrivate: boo
 /**
  * Whether a habit that is not private yet may not be made private: it sits
  * under a goal that is not private, so the other person would keep seeing its
- * name there (mission 104). A habit already private is never blocked (old data
+ * name there (mission 105). A habit already private is never blocked (old data
  * stays editable). Built on `fitsPrivacyOf`, the one rule, asked as "would a
  * private habit fit this goal?". `goalIsPrivate` has one entry per goal.
  */

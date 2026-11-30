@@ -153,6 +153,10 @@ treat it as private.
   Together goal only; a non-private Mine goal follows the same rule.
 - **Strange: PASS** (pass 1). **Captain:** not assembled.
 
+- Renumbered from 104 to 105 while merging main: PR #169 (Winnie API
+  announcements) merged first as `mission-104-winnie-api-announce.md`.
+  Commits on this branch before the renumber say "Mission 104".
+
 ## Deliberate leftovers and follow-ups
 
 - Making a goal shared while a private habit sits under it is still allowed

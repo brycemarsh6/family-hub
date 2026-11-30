@@ -64,7 +64,7 @@ export const PATCH = assistantRoute<{ id: string }, z.output<typeof habitPatchBo
             try {
               await updateHabit(params.id, checked.fields, today, tx, { participantIds: checked.participantIds, everyone: checked.everyone });
             } catch (error) {
-              // Not private under a goal others can see (mission 104): rolls back, nothing recorded.
+              // Not private under a goal others can see (mission 105): rolls back, nothing recorded.
               if (error instanceof HabitPrivateRefused) throw toWriteFailure(invalid(error.message));
               throw error;
             }
