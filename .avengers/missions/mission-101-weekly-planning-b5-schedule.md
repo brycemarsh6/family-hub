@@ -436,3 +436,6 @@ EventForm, TaskForm, the schema, any database.
 **Evidence required.** Outputs, test counts, line counts.
 
 **Done criteria.** All pass; boundary held.
+
+**F1 result:** DONE (Stark, 2026-11-29). 2574 tests, build exit 0.
+`actions/weeklyPlan.ts` 355, `WeeklyPlanSession.tsx` 338, companion 252.
