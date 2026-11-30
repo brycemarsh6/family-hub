@@ -373,6 +373,79 @@ Carried from the template; ticked per dispatch in the handoff log.
   tests 2677/2677 Denver, 2667 + 10 zone skips UTC, 2677/2677 Los Angeles;
   build exit 0.
 
+### F1 — Pass 1 fixes: an edit tells Schedule the task's new calendar day (Vision), the Small widget shows the Due mark (Strange)
+
+- **Status:** DONE
+- **Boundaries:** may touch: `src/components/TaskDetailSheet.tsx`,
+  `src/components/CalendarTaskSheet.tsx`, `src/components/ScheduleView.tsx`
+  (only the one `onDueDateChanged` line at ~:553, no net growth),
+  `src/components/CalendarWidgetTile.tsx` (only the Small tile's title at
+  ~:194), `src/components/TaskCard.tsx` (only the Due mark's gap at ~:91).
+  Must not touch: everything else.
+- **What to build (Vision's finding):** after an edit, `CalendarTaskSheet`
+  works out the new day from `updated.dueDate` alone and `onChanged` carries
+  only `{ dueDate }`, so an edit that makes a task deadline-only, or moves a
+  deadline-only task's deadline more than 7 days, never re-fetches the new
+  day in Schedule (`refreshChunkFor` covers about 7 days), and Schedule's
+  re-seated copy keeps a stale `deadline`. Fix: `TaskDetailSheet`'s
+  `onChanged` carries `{ dueDate, deadline }`; `CalendarTaskSheet` computes
+  the new day with `taskCalendarDay(updated)` (then
+  `allDayInstantToLocalDay`), keeping its same-day check; `onDueDateChanged`
+  becomes `onDaysChanged(days: { dueDate; deadline })` and ScheduleView's
+  line re-seats both (`{ ...prev, ...days }`).
+  **Strange's finding:** the Small "Tasks only" widget draws the title
+  itself (`CalendarWidgetTile.tsx:194`) and leaves out the Due mark; a
+  deadline-only task there must read "Due {title}" (`taskCalendarDay`,
+  `TASK_DUE_MARK`), matching the all-day bar's form. **Strange's NOTE taken
+  with it:** `TaskCard.tsx:91` separates the mark with `mr-1`, so copied text
+  reads "DueTitle"; render the mark followed by a real space instead.
+- **Verification:** the Gauntlet; `grep -n "dueDate" src/components/CalendarTaskSheet.tsx`
+  shows no placement read outside `taskCalendarDay`.
+- **Evidence required:** diff of the three files; gauntlet counts.
+- **Done criteria:** Vision pass 2 re-runs his probe scenario (Do it on Dec 2
+  → deadline-only Dec 20) and it lands on Dec 20.
+- **Report:** DONE. Stark: 5 files, ~25 lines. `CalendarTaskSheet` places the
+  edit by `taskCalendarDay(updated)`; `onChanged` carries both days;
+  `onDaysChanged` re-seats both in ScheduleView (one line, no growth); Small
+  widget reads "Due {title}"; TaskCard's mark is followed by a real space.
+  tsc, eslint, build clean; tests 2677 Denver, 2667 + 10 skips UTC, 2677 LA.
+  Left as is: a slightly stale comment at `TaskDetailSheet.tsx` ~:80.
+
+### F2 — Bryce's call: a flag instead of the word "Due" on the phone's Month pill
+
+- **Status:** DISPATCHED (runs beside F1; no shared files)
+- **Why:** Strange pass 1 NOTE: at 375px the Month pill showed only "☐ Due …",
+  hiding the title. Bryce, via the planning chat 2026-11-30: "Yes, use the
+  flag". Approved as: on the phone's Month view only, a deadline-only task
+  shows a small flag (the same Lucide `Flag` as the form's Hard deadline row)
+  instead of the word, so the title fits; everywhere else (Schedule, the
+  all-day strip, search, iPad Month, the dashboard tile) keeps the word
+  "Due"; the flag has the accessible name "Due".
+- **Boundaries:** may touch: `src/components/MonthGrid.tsx`,
+  `src/components/MonthCell.tsx`. Must not touch: everything else
+  (F1 owns TaskCard, CalendarWidgetTile, TaskDetailSheet, CalendarTaskSheet,
+  ScheduleView).
+- **What to build:** MonthGrid stops baking the mark into the pill title
+  and instead tells MonthCell which slots are deadline-only (for example a
+  `taskDue` boolean beside `taskStatus`, from `taskCalendarDay(task)?.isDue`).
+  MonthCell draws, before the title on such a slot: below Month's existing
+  48rem container breakpoint (the `@container` in MonthGrid, mission-46/C2),
+  the Lucide `Flag` sized to the pill text, outline, `aria-hidden` with the
+  word "Due" carried in the accessible name; from that breakpoint, the
+  word `TASK_DUE_MARK` and a space, as now. Same color as the title, no new
+  color; done state struck and muted as today. Use the same container
+  variant MonthCell already uses for its 48rem switch (CSS only, no JS
+  width reads). The pill's accessible name reads "Due: {title}" at both
+  widths. A task with a "Do it on" day looks exactly as before. Keep
+  MonthCell under its current size class (report raw and code lines).
+- **Verification:** the Gauntlet (tsc, eslint, `npm test`, both TZ direct
+  runs, `npm run build`).
+- **Evidence required:** diff; line counts; test counts; the classes used
+  for the breakpoint and where MonthCell already uses the same variant.
+- **Done criteria:** Strange pass 2 sees the flag and the title at 375px and
+  the word at 1180px, light and dark.
+- **Report:** —
+
 ## Questions to the planning chat
 
 Sent 2026-11-30. **Answered 2026-11-30: Bryce approved all three**, quoted
@@ -402,6 +475,8 @@ that one constant (and its test) to "Hard deadline".
 
 | Pass | Gate | Verdict | Blockers | Notes |
 |---|---|---|---|---|
+| 1 | Strange | BLOCKED (at 5e17c4a) | Small "Tasks only" calendar widget draws the task title itself (`CalendarWidgetTile.tsx:194`) without the Due mark (found in source; this login's dashboard has no calendar widget); fix F1 | Passed on screen at 375 light/dark and 1180x820: form (rows 60/92px, switch 56x44, inputs 48px, Lucide CalendarDays/Flag), sheet lines, Due mark on Month, all-day strip, Schedule, search, Anytime section, completed states; control tasks unchanged. NOTES: at 375 the Month pill shows only "☐ Due …" (title hidden; question sent to the planning chat: flag icon on Month only?); TaskCard's mark uses a margin not a space (taken into F1); sheet reads "Hard deadline Wednesday, Dec 2" (long weekday, the sheet's existing `formatDayLabel`); a no-day task saved from Calendar leaves no trace until L3 (expected; a "Saved to Anytime" message is an L3 idea); a both-days task shows only on its Do it on day (decision 9); nothing stops a deadline before the Do it on day (no rule in the plan); dark-mode date picker glyph faint (existing, iOS unaffected); pre-hydration paint shows an empty date with Add disabled (existing). Four "L2 test" tasks created through the form and deleted; search confirmed none left. |
+| 1 | Vision | BLOCKED (at 5e17c4a) | Schedule loses a task edited onto a deadline-only day more than 7 days away (CalendarTaskSheet places by `updated.dueDate` only; `onChanged` and Schedule's re-seat drop `deadline`); fix F1 | Month pill's spoken name is "Due {title}" not "Due: {title}" (reads the same); a POST leaving out `deadline` is refused, keep it so; search's Anytime is uncapped, revisit in L3; deadline-only tasks inherit the existing UTC-midnight bounds exactly (Denver, UTC, LA correct; the documented east-of-UTC gap unchanged); existing tasks unchanged on every surface; briefing cases all as contracted and nothing from a no-day task reaches Winnie; boundaries clean; gauntlet re-run green (2677) |
 
 ## Handoff log
 

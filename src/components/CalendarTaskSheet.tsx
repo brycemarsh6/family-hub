@@ -24,8 +24,8 @@ type CalendarTaskSheetProps = {
   clearTaskDone: (taskId: string) => void;
   /** Redraws after a change: `old` is the task's calendar day (absent for a task with none), `next` its new one when an edit moved it. */
   refresh: (days: { old?: Date; next?: Date }) => void;
-  /** An edit moved the due date: the caller re-seats its copy of the task (Schedule needs the new day for a second edit). */
-  onDueDateChanged?: (dueDate: Date | null) => void;
+  /** An edit moved the task's days: the caller re-seats its copy of the task (Schedule needs the new day for a second edit). */
+  onDaysChanged?: (days: { dueDate: Date | null; deadline: Date | null }) => void;
 };
 
 export function CalendarTaskSheet({
@@ -37,7 +37,7 @@ export function CalendarTaskSheet({
   onTaskCompleted,
   clearTaskDone,
   refresh,
-  onDueDateChanged,
+  onDaysChanged,
 }: CalendarTaskSheetProps) {
   const placed = taskCalendarDay(task);
   const dueDay = placed ? allDayInstantToLocalDay(placed.day) : undefined;
@@ -60,9 +60,10 @@ export function CalendarTaskSheet({
         // MOVES the due date must redraw the old day AND the new one (and the caller re-seats
         // its copy), or the task shows on no day until the view remounts.
         clearTaskDone(task.id);
-        const next = updated?.dueDate ? allDayInstantToLocalDay(updated.dueDate) : null;
+        const nextPlaced = updated ? taskCalendarDay(updated) : null;
+        const next = nextPlaced ? allDayInstantToLocalDay(nextPlaced.day) : null;
         refresh({ old: dueDay, next: next && !(dueDay && isSameDay(next, dueDay)) ? next : undefined });
-        if (updated) onDueDateChanged?.(updated.dueDate);
+        if (updated) onDaysChanged?.(updated);
       }}
       onDeleted={() => {
         clearTaskDone(task.id);

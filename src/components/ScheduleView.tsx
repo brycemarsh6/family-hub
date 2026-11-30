@@ -550,7 +550,7 @@ export function ScheduleView({
             router.refresh();
           }}
           // Re-seat the snapshot so a second edit reads the right "old day" (mission-15/C7).
-          onDueDateChanged={(dueDate) => setSelectedTask((prev) => (prev ? { ...prev, dueDate } : prev))}
+          onDaysChanged={(days) => setSelectedTask((prev) => (prev ? { ...prev, ...days } : prev))}
         />
       )}
 

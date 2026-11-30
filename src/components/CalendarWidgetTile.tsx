@@ -25,6 +25,8 @@ import {
 import { DASHBOARD_WIDGET_WORDS, DASHBOARD_WIDGETS, type WidgetSize } from "@/lib/dashboardWidgets";
 import type { CalendarWidgetOptions } from "@/lib/dashboardWidgetOptions";
 import { isSameDay } from "@/lib/mealPlanDates";
+import { TASK_DUE_MARK } from "@/lib/taskVocabulary";
+import { taskCalendarDay } from "@/lib/taskDays";
 import { useNowMinute } from "@/lib/useNowMinute";
 import { useToday } from "@/lib/useToday";
 import type { CalendarEventView, CalendarTaskView } from "@/lib/types";
@@ -191,7 +193,13 @@ export default function CalendarWidgetTile({
 
   if (size === "s") {
     const next = nextCalendarItem(data, today, now, options);
-    const title = next ? (next.type === "event" ? next.event.title : next.task.title) : null;
+    const title = next
+      ? next.type === "event"
+        ? next.event.title
+        : taskCalendarDay(next.task)?.isDue
+          ? `${TASK_DUE_MARK} ${next.task.title}`
+          : next.task.title
+      : null;
     return (
       <DashboardTile href={next ? `/calendar?${buildCalendarSearch("schedule", next.day)}` : "/calendar"} icon={ICON} title={TITLE}>
         {next && title ? (

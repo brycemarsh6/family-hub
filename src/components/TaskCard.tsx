@@ -88,7 +88,7 @@ export function TaskCard({
             completed ? "font-medium text-muted line-through" : "font-semibold text-fg"
           }`}
         >
-          {isDue && <span className="mr-1">{TASK_DUE_MARK}</span>}
+          {isDue && <>{TASK_DUE_MARK} </>}
           <HighlightedText text={task.title} words={highlightWords} />
         </p>
       </div>

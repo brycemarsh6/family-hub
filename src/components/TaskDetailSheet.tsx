@@ -84,7 +84,7 @@ export function TaskDetailSheet({
    * uncomplete never move the due date, so they call this with no
    * argument and the caller's existing single-day refresh is still
    * correct for them. */
-  onChanged: (updated?: { dueDate: Date | null }) => void;
+  onChanged: (updated?: { dueDate: Date | null; deadline: Date | null }) => void;
   /** Mission 74: called after a successful mark-complete instead of
    * `onChanged`. The parent closes the sheet, refreshes and shows the
    * "Task completed, Undo" bar. */
@@ -283,7 +283,7 @@ export function TaskDetailSheet({
             onSaved={(updated) => {
               setCurrent((prev) => ({ ...prev, ...updated }));
               setView("main");
-              onChanged({ dueDate: updated.dueDate });
+              onChanged({ dueDate: updated.dueDate, deadline: updated.deadline });
             }}
           />
         ) : (
