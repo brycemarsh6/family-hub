@@ -52,6 +52,7 @@ anything here is a BLOCKER.
   never slows or fails their send. The owner's screenshot copy is sent only
   when `shareScreenshotWithOwner === true`.
 - The family label is `familyName(savedFamilyName() ?? FAMILY_NAME)`, built
-  only in `sendFeedback`'s `after()`: the name saved in `HouseholdSettings`
+  in two places, `sendFeedback`'s `after()` and `loadStatusAnswer` in
+  `src/lib/ownerSupport/door.ts` (both `familyName(savedFamilyName() ?? FAMILY_NAME)`): the name saved in `HouseholdSettings`
   (read by `householdSettingsRead.ts`, the table's one reader) wins, and the
   `FAMILY_NAME` setting covers copies set up before setup saves one.

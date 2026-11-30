@@ -46,6 +46,12 @@ import { decrypt, COOKIE_NAME } from "@/lib/session";
 // with no session cookie. The route's own isOwnerCopy and FEEDBACK_INBOX_KEY
 // bearer checks, its first steps, are the gate; proxy is only UX. Exact match.
 //
+// /api/owner/v1/status and /api/owner/v1/accounts are Bryce's copy asking a
+// relative's copy how its accounts are doing, with no session cookie. Each
+// route's own gate (supportDoorGate, src/lib/ownerSupport/door.ts: owner-copy
+// and OWNER_SUPPORT_KEY check, bearer check, rate limit), its first step, is
+// the gate; proxy is only UX. Two exact matches, never a prefix.
+//
 // /privacy is the public privacy policy page Google's consent screen links to.
 // Static text, no data; an exact match so nothing else opens with it.
 //
@@ -54,7 +60,7 @@ import { decrypt, COOKIE_NAME } from "@/lib/session";
 // is configured, no user yet), the code rides after the `#` so it never
 // reaches the server's logs, and each action rechecks all of that itself;
 // proxy is only UX. Exact match.
-const PUBLIC_ROUTES = ["/login", "/privacy", "/setup", "/api/voice", "/api/alexa", "/api/cron/briefing", "/api/cron/calendar-pull", "/api/cron/api-announce", "/api/google/callback", "/api/feedback-inbox"];
+const PUBLIC_ROUTES = ["/login", "/privacy", "/setup", "/api/voice", "/api/alexa", "/api/cron/briefing", "/api/cron/calendar-pull", "/api/cron/api-announce", "/api/google/callback", "/api/feedback-inbox", "/api/owner/v1/status", "/api/owner/v1/accounts"];
 
 // Shared recipes and cookbooks are the cases that can't be an exact match:
 // the URL carries a per-item token (/share/recipe/<token>,
