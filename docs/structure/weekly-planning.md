@@ -236,7 +236,7 @@ or "+ New plan" closes the picker and opens the form).
   its "for <goal>" line and its × (not Cancel) stay. `HabitForm`'s `privateHidden` prop (hides
   Private and sends not private) is used on a Together topic only when making a habit,
   because the link refuses a private habit there. Edit everything never passes it: it
-  would save a private habit as shared without the person seeing the switch. Switching a chip starts the other form fresh.
+  would save a private habit as shared without the person seeing the switch. Switching a chip starts the other form fresh. On a Together topic the habit form also gets `startTogetherWith` (the step's other people's ids): Who starts on Together with them picked, still changeable; `/habits/new` and edit never pass it.
 - **Failure words:** a make that worked but whose link failed shows
   `linkedButFailed` in the step's error line and closes.
 - **Tap targets:** a goal's name (when `editable`) opens Edit goal; "Log" (when

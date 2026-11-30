@@ -79,6 +79,7 @@ function AddCard({ label, onClick }: { label: string; onClick: () => void }) {
  */
 export function WeeklyPlanStepLinks({
   together,
+  togetherWith,
   area,
   links = EMPTY,
   pickables,
@@ -89,6 +90,8 @@ export function WeeklyPlanStepLinks({
 }: {
   /** A Together topic: what is made here is shared, never private. */
   together: boolean;
+  /** The topic's other people (ids) on a Together topic, empty otherwise. */
+  togetherWith: string[];
   area: LifeArea;
   links?: WeeklyPlanTopicLinks;
   /** The goals and habits this viewer may pick on this topic (its sharing already applied). */
@@ -172,6 +175,7 @@ export function WeeklyPlanStepLinks({
         onSheet={setSheet}
         area={area}
         together={together}
+        togetherWith={togetherWith}
         links={links}
         pickables={pickables}
         onToggle={onToggle}

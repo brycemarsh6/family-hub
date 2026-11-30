@@ -41,6 +41,7 @@ export function WeeklyPlanNewPlanSheet({
   startGoalId,
   area,
   together,
+  togetherWith,
   onClose,
   onItemSaved,
   onHabitMade,
@@ -51,6 +52,8 @@ export function WeeklyPlanNewPlanSheet({
   startGoalId: string | null;
   area: LifeArea;
   together: boolean;
+  /** A Together topic's other people (ids); the habit form starts on Together with them. Empty otherwise. */
+  togetherWith: string[];
   onClose: () => void;
   /** A plan was added under a goal: the links need a fresh read. */
   onItemSaved: () => void;
@@ -77,6 +80,7 @@ export function WeeklyPlanNewPlanSheet({
             canSetStars={data.canSetStars}
             defaultLifeArea={area}
             privateHidden={together}
+            startTogetherWith={togetherWith}
             onSaved={onHabitMade}
           />
         </StepFormSheet>

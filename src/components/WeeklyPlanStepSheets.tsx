@@ -46,6 +46,7 @@ export function WeeklyPlanStepSheets({
   onSheet,
   area,
   together,
+  togetherWith,
   links,
   pickables,
   onToggle,
@@ -57,6 +58,8 @@ export function WeeklyPlanStepSheets({
   area: LifeArea;
   /** A Together topic: a new goal or habit made here is shared, never private. */
   together: boolean;
+  /** A Together topic's other people (ids), empty otherwise: a plan made on its own starts on Together with them. */
+  togetherWith: string[];
   links: WeeklyPlanTopicLinks;
   pickables: Pickables;
   onToggle: (target: LinkTarget, draft: LinkDraft) => void;
@@ -123,6 +126,7 @@ export function WeeklyPlanStepSheets({
         startGoalId={sheet.goalId}
         area={area}
         together={together}
+        togetherWith={togetherWith}
         onClose={close}
         onItemSaved={() => refresh()}
         onHabitMade={(habitId) => {

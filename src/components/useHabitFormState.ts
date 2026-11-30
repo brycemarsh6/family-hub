@@ -44,6 +44,7 @@ export function useHabitFormState({
   forPersonId,
   defaultLifeArea,
   privateHidden = false,
+  startTogetherWith,
 }: {
   people: Person[];
   viewerId: string;
@@ -54,17 +55,21 @@ export function useHabitFormState({
   defaultLifeArea?: string | null;
   /** Never private (a Together topic's link refuses a private habit): the Private switch is hidden and a save sends not private. */
   privateHidden?: boolean;
+  /** New only (ignored with `initial`): other people's ids. When it has any, Who starts on Together with them and the solo person picked. */
+  startTogetherWith?: string[];
 }) {
   const [kind, setKind] = useState<HabitKind>(initial?.kind ?? "habit");
   const [title, setTitle] = useState(initial?.title ?? "");
   const [icon, setIcon] = useState<string | null>(initial?.icon ?? null);
   const [mode, setMode] = useState<HabitMode>(initial?.mode ?? "build");
-  const [who, setWho] = useState<HabitWho>(initialWho(initial));
+  const [who, setWho] = useState<HabitWho>(!initial && startTogetherWith?.length ? "together" : initialWho(initial));
   // "Just me" means the item's own one person: a parent editing a kid's chore keeps it the kid's.
   const soloId = soloPersonId(initial?.participantIds ?? (forPersonId ? [forPersonId] : undefined), viewerId);
   const solo = soloWhoChoice(soloId === viewerId ? null : (people.find((person) => person.id === soloId)?.displayName ?? null));
   const whoChoices = HABIT_WHO_CHOICES.map((choice) => (choice.key === "me" ? { ...choice, ...solo } : choice));
-  const [selectedIds, setSelectedIds] = useState<string[]>(initial?.participantIds ?? [soloId]);
+  const [selectedIds, setSelectedIds] = useState<string[]>(
+    initial?.participantIds ?? [soloId, ...(startTogetherWith ?? []).filter((id) => id !== soloId)],
+  );
   const [everyone, setEveryone] = useState(initial?.everyone ?? false);
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDay | null>(initial?.timeOfDay ?? null);
   const [lifeArea, setLifeArea] = useState<string | null>(initial ? toLifeArea(initial.lifeArea) : (defaultLifeArea ?? null));

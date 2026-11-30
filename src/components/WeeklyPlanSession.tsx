@@ -280,6 +280,7 @@ export function WeeklyPlanSession({
               links={
                 <WeeklyPlanStepLinks
                   together={step.sharing === "together"}
+                  togetherWith={step.sharing === "together" ? step.others.map((other) => other.id) : []}
                   area={step.area}
                   links={linkState.links[step.topicId]}
                   pickables={step.sharing === "together" ? pickables.together : pickables.each}

@@ -53,6 +53,7 @@ export function HabitForm({
   forPersonId,
   defaultLifeArea,
   privateHidden,
+  startTogetherWith,
   onSaved,
 }: {
   people: Person[];
@@ -71,6 +72,8 @@ export function HabitForm({
   defaultLifeArea?: string;
   /** Hides the Private switch and saves not private (the Weekly Planning step on a Together topic). */
   privateHidden?: boolean;
+  /** New only (ignored with `initial`): other people's ids; Who starts on Together with them picked (the Weekly Planning step passes a Together topic's other people). */
+  startTogetherWith?: string[];
   /** Called with the habit's id after a save, instead of going to `returnHref` (a sheet that uses the form). Archive and Delete are left out then. */
   onSaved?: (habitId: string) => void;
 }) {
@@ -78,7 +81,7 @@ export function HabitForm({
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
-  const f = useHabitFormState({ people, viewerId, thisSunday, initial, canSetStars, forPersonId, defaultLifeArea, privateHidden });
+  const f = useHabitFormState({ people, viewerId, thisSunday, initial, canSetStars, forPersonId, defaultLifeArea, privateHidden, startTogetherWith });
   const { kind, hours } = f;
 
   function run(action: () => Promise<HabitActionResult>) {
