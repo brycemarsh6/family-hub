@@ -13,7 +13,7 @@ export const dynamic = "force-dynamic";
 // browser's own clock, never the server's.
 export default async function MealPlanPage() {
   // Only to decide whether each week's delete button renders below —
-  // deleteMealPlan is the real, server-side gate (mission-6's C1).
+  // deleteMealWeek is the real, server-side gate (mission-6's C1).
   const user = await getVerifiedUser();
   const canManage = user !== null && MANAGER_ROLES.includes(user.role);
 

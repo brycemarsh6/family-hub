@@ -21,7 +21,8 @@ import {
   clearMealPlanEntryRow,
 } from "@/lib/mealPlanWrites";
 import { weekForDate } from "@/lib/assistant/serializeMealPlan";
-import { parseDateParam } from "@/lib/householdDate";
+import { dayOfWeek, parseDateParam } from "@/lib/householdDate";
+import { mealWeekStoredRanges } from "@/lib/mealPlanMondayWeeks";
 import type { Category, Location } from "@/lib/constants";
 import { effectiveExpiry, daysUntil } from "@/lib/expiring";
 import { suggestMeals, type MealSuggestion } from "@/lib/mealSuggest";
@@ -74,6 +75,37 @@ export async function deleteMealPlan(mealPlanId: string): Promise<void> {
   if (!user || !MANAGER_ROLES.includes(user.role)) return;
 
   await db.mealPlan.deleteMany({ where: { id: mealPlanId } });
+  refreshMealPlanViews();
+}
+
+/**
+ * Delete a Monday to Sunday week from the Meal Plan page: one tap, no
+ * confirmation. Stored weeks are Sunday rows, so a week touches two: every
+ * meal on its Monday to Saturday is cleared from the row before it, its Sunday
+ * from the row after, and the week's own row (the Sunday before it) is deleted
+ * only if nothing else is left in it. The row holding its Sunday stays (it is
+ * the next week's own row). `mondayKey` is "YYYY-MM-DD" and must be a Monday.
+ */
+export async function deleteMealWeek(mondayKey: string): Promise<void> {
+  // Same gate as deleteMealPlan: admin/parent only. Deleting a week is
+  // management; filling/clearing slots stays open to any signed-in user.
+  const user = await getVerifiedUser();
+  if (!user || !MANAGER_ROLES.includes(user.role)) return;
+
+  const monday = typeof mondayKey === "string" ? parseDateParam(mondayKey) : null;
+  if (!monday || dayOfWeek(monday) !== 1) return;
+
+  const ranges = mealWeekStoredRanges(monday);
+  await db.$transaction(async (tx) => {
+    for (const [index, range] of ranges.entries()) {
+      const plan = await findWeekPlan(weekForDate(range.sunday).instant, tx);
+      if (!plan) continue;
+      await tx.mealPlanEntry.deleteMany({ where: { mealPlanId: plan.id, dayOffset: { in: range.offsets } } });
+      if (index === 0 && (await tx.mealPlanEntry.count({ where: { mealPlanId: plan.id } })) === 0) {
+        await tx.mealPlan.deleteMany({ where: { id: plan.id } });
+      }
+    }
+  });
   refreshMealPlanViews();
 }
 
