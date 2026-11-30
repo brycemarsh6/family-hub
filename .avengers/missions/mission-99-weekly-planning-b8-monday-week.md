@@ -409,7 +409,7 @@ where a date or day order changes (Bryce's pick 7).
   `ep-hidden-pine-` host check, and re-runs the SELECTs (0 Sunday-keyed rows).
 
 ### C3 - weekdays read Monday first outside the Calendar
-- **Status:** DISPATCHED
+- **Status:** DONE (4c52e01)
 - **Objective:** every weekday list, grid and letter row outside the Calendar
   shows Monday first using `TRACKING_WEEKDAYS`.
 - **Boundaries:** may touch: `src/components/ChoreChart.tsx`,
@@ -434,7 +434,9 @@ where a date or day order changes (Bryce's pick 7).
   Report, habit form, habit month calendar, and Calendar (unchanged).
 
 ### C4 - Meal Plan shows Monday to Sunday weeks, and Winnie's meal weeks follow
-- **Status:** PENDING (after C3)
+- **Status:** DISPATCHED
+- **Added after C3:** may also fix the comment "The Sunday shout-out" at
+  `src/lib/habitVocabulary.ts:261` (comment only).
 - **Objective:** the Meal Plan page, Plan a week, delete a week, the recipe
   page's Add to meal plan, and the Assistant meal plan routes all use Monday
   to Sunday weeks as a VIEW over the unchanged Sunday-keyed rows (pick 3, 6).
@@ -517,6 +519,12 @@ where a date or day order changes (Bryce's pick 7).
   promoted, so a chore change saved in that minute would be Sunday-keyed and
   missed; tiny window, accepted, re-check with the SELECT after deploy is not
   possible for Fury (no production access).
+- **C3 report (Stark):** 10 files, +34/-20: habit form picker, Manage list
+  summaries, chore chart Default week, Report letters, habit month calendar
+  (letters and leading blanks, `habitsStats.ts:251`). Mask round-trip test
+  "weekday mask: a Monday-first picker (M T W T F S S) saves the same
+  Sunday-first mask". 2631 pass Denver and UTC. Fury grep: no user-visible
+  "Sunday" wording left that means the week's start.
 
 ## Gate ledger
 
