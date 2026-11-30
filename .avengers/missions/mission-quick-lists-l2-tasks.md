@@ -1,7 +1,7 @@
 # Mission: Quick Lists L2, tasks with optional days
 
 **Project:** family-hub (Marshee)
-**Status:** AT-THE-GATES: all gates PASS, delivering
+**Status:** DELIVERED (PR #172 merged 2026-11-30, production checked)
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 **Branch:** `claude/quick-lists-l2-tasks-deb656` (from the planning branch, plan commit 6478612)
 **Plan:** `.avengers/plans/quick-lists-v1.md`, PR L2. The plan's "Decisions Bryce
@@ -524,7 +524,15 @@ that one constant (and its test) to "Hard deadline".
   rows, the sheet's day lines, the Due mark (flag on the phone's Month pill),
   search's Anytime section, the briefing's "Due: title". PR and production
   check: see below.
-- **Shipped check:** pending.
+- **Shipped check:** PR #172 merged to `main` as `2284380` (2026-11-30,
+  20:23 UTC) after the Gauntlet passed on head `1d8498c` (main merged in
+  twice; the only conflict was `.avengers/status.md`, both sides kept).
+  Vercel Production deployment `dpl_5op4vPjtPAzPbdrbvYdZzhPiHsM8` for
+  `2284380` is READY. Its build log shows `migrate-on-production` against
+  the production host applying `20261130100000_task_optional_days` and
+  "All migrations have been successfully applied." `git log
+  origin/main..HEAD` on the L2 branch was empty. Bryce's phone test is the
+  L2 item in `.avengers/status.md`.
 - **Deliberate leftovers:** a task saved with no days leaves no trace on
   Calendar until L3's to-do list (search finds it under Anytime); search's
   Anytime list is uncapped (revisit in L3); nothing refuses a Hard deadline

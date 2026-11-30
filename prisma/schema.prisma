@@ -617,6 +617,12 @@ model User {
   weeklyPlanFeedbackWritten WeeklyPlanFeedback[] @relation("weeklyPlanFeedbackWritten")
   weeklyPlanFeedbackAbout   WeeklyPlanFeedback[] @relation("weeklyPlanFeedbackAbout")
 
+  /// Quick Lists (L1): the lists this person made (SetNull), and the list
+  /// items they added or checked off (SetNull).
+  quickListsCreated     QuickList[]     @relation("quickListsCreated")
+  quickListItemsCreated QuickListItem[] @relation("quickListItemsCreated")
+  quickListItemsChecked QuickListItem[] @relation("quickListItemsChecked")
+
   /// Bonus or taken-away stars (mission 83): the ones given to this person
   /// (Cascade) and the ones they gave or took for someone else (SetNull).
   starAdjustments     StarAdjustment[] @relation("starAdjustments")
@@ -1845,6 +1851,60 @@ model WeeklyPlanFeedback {
 
   @@unique([topicId, weekStart, authorId])
   @@index([aboutId, weekStart])
+}
+
+/// One Quick List (Quick Lists L1, .avengers/plans/quick-lists-v1.md): a named
+/// list of things to check off (a honey-do list, a packing list). `color` and
+/// `icon` are keys from src/lib/lists/listLook.ts, never a hex or an icon
+/// name, and the narrowers repair an unknown one. **A private list is seen and
+/// changed only by its maker** (src/lib/lists/access.ts); a list whose maker's
+/// account is gone (`createdById` null, SetNull) is therefore seen by no one,
+/// and its rows stay in the database.
+model QuickList {
+  id String @id @default(cuid())
+
+  name      String
+  color     String
+  icon      String
+  isPrivate Boolean @default(false)
+  sortOrder Int
+
+  createdBy   User?   @relation("quickListsCreated", fields: [createdById], references: [id], onDelete: SetNull)
+  createdById String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  items QuickListItem[]
+
+  @@index([createdById])
+}
+
+/// One thing on a Quick List. `checkedAt` set means done (and `checkedById`
+/// says who ticked it, SetNull when they leave); clearing the done items
+/// deletes the rows. Deleting the list deletes its items (Cascade).
+model QuickListItem {
+  id String @id @default(cuid())
+
+  list   QuickList @relation(fields: [listId], references: [id], onDelete: Cascade)
+  listId String
+
+  text String
+  note String?
+
+  checkedAt   DateTime?
+  checkedBy   User?     @relation("quickListItemsChecked", fields: [checkedById], references: [id], onDelete: SetNull)
+  checkedById String?
+
+  sortOrder Int
+
+  createdBy   User?   @relation("quickListItemsCreated", fields: [createdById], references: [id], onDelete: SetNull)
+  createdById String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([listId])
 }
 
 /// What Winnie was last told about the Assistant API's endpoints (mission

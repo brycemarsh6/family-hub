@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Owner console mock (v1)</title>
+<style>
+:root{--bg:#f6f0e8;--fg:#4e5256;--muted:#6f6a60;--line:#e2d9c9;--surface:#fff;--surface2:#ede6d9;--accent:#5a6b4f;--accent-fg:#f6f0e8;--accent-soft:#e4e9dc;--warn:#8a6410;--warn-soft:#faebc3;--bad:#9a3b2e;--bad-soft:#f6dcd6}
+*{box-sizing:border-box}
+body{margin:0;background:#ddd6ca;color:var(--fg);font:15px -apple-system,system-ui,sans-serif}
+.wrap{max-width:1500px;margin:0 auto;padding:14px}
+h1{font-size:20px;margin:0 0 4px}
+h2.q{font-size:17px;margin:30px 0 6px;color:#2e3236}
+p.note{margin:0 0 12px;font-size:14px;line-height:1.5;max-width:760px}
+.rec{background:#fff;border-left:4px solid var(--accent);padding:8px 12px;margin:0 0 12px;font-size:14px;max-width:760px;line-height:1.5}
+.row{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+.frame h3{font-size:14px;margin:0 0 6px;max-width:330px}
+.dev{width:330px;min-height:640px;background:var(--bg);border:6px solid #222;border-radius:28px;overflow:hidden;padding:18px 14px 22px}
+.back{font-size:14px;color:var(--muted);font-weight:500}
+.h{font-size:22px;font-weight:700;margin:10px 0 2px;color:#3f4347}
+.sub{font-size:14px;color:var(--muted);line-height:1.45;margin:0 0 6px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+.ct{font-weight:700;font-size:16px;display:flex;align-items:center;justify-content:space-between;gap:8px;color:#3f4347}
+.cs{font-size:14px;color:var(--muted);line-height:1.5;margin-top:4px}
+.pill{font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;background:var(--accent-soft);color:#3d4a35;white-space:nowrap}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.none{background:var(--surface2);color:var(--muted)}
+.kv{display:flex;justify-content:space-between;gap:10px;font-size:14px;padding:9px 0;border-top:1px solid var(--line)}
+.kv:first-of-type{border-top:0}
+.kv b{font-weight:600;color:#3f4347;text-align:right}
+.bar{height:8px;border-radius:999px;background:var(--surface2);margin-top:8px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.btn{min-height:48px;width:100%;border-radius:12px;background:var(--accent);color:var(--accent-fg);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:16px;margin-top:12px}
+.btn.ghost{background:var(--surface);color:var(--fg);border:1px solid var(--line)}
+.person{display:flex;align-items:center;gap:12px;min-height:56px;border-top:1px solid var(--line)}
+.person:first-of-type{border-top:0}
+.av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex:none}
+.pn{font-weight:600;color:#3f4347}.pr{font-size:13px;color:var(--muted)}
+.code{font:700 22px ui-monospace,Menlo,monospace;letter-spacing:.06em;text-align:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 6px;margin-top:12px;color:#2e3236}
+.warnbox{background:var(--warn-soft);color:var(--warn);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:500;margin-top:12px;line-height:1.45}
+.opt{min-height:52px;border:1px solid var(--line);border-radius:12px;background:var(--surface);display:flex;align-items:center;justify-content:space-between;padding:0 14px;margin-top:8px;font-weight:600;color:#3f4347}
+.opt.on{border:2px solid var(--accent);background:var(--accent-soft)}
+.opt span{font-weight:500;font-size:13px;color:var(--muted)}
+.lab{display:block;font-size:14px;color:var(--muted);margin:12px 0 6px}
+.field{min-height:48px;border-radius:12px;background:var(--surface2);display:flex;align-items:center;padding:0 14px;font-size:16px}
+.field.ph{color:#9a9488}
+.log{font-size:14px;padding:10px 0;border-top:1px solid var(--line);line-height:1.4}
+.log:first-of-type{border-top:0}.log small{display:block;color:var(--muted)}
+</style></head><body><div class="wrap">
+
+<h1>Owner console (v1)</h1>
+<p class="note">Phone screens. Q1 to Q4 and Q6 exist only in your own Marshee, for admin logins. Q5 is what a relative's family sees in theirs. Every question has my recommendation. Names and numbers are made up.</p>
+
+<h2 class="q">Q1. Where it lives, and the list of families</h2>
+<div class="rec"><b>Recommend:</b> a "Families" row in your Settings (admins only), opening this list. One card per family with a status pill: <b>All good</b>, <b>Needs update</b> (running an older version than yours), <b>Not set up yet</b>, or <b>Not answering</b>. Under it: last used, and AI spent this month.</div>
+<div class="row">
+<div class="frame"><h3>Settings, Families</h3><div class="dev">
+<div class="back">‹ Settings</div>
+<div class="h">Families</div>
+<p class="sub">Each family's private copy of Marshee. You can help with sign-in and AI. You can't see their family's information.</p>
+<div class="card"><div class="ct">The Smiths <span class="pill">All good</span></div><div class="cs">Last used today · AI $1.12 of $3.00</div><div class="bar"><i style="width:37%"></i></div></div>
+<div class="card"><div class="ct">The Parkers <span class="pill warn">Needs update</span></div><div class="cs">Last used 3 days ago · AI locked</div></div>
+<div class="card"><div class="ct">Grandma June <span class="pill none">Not set up yet</span></div><div class="cs">Setup link sent, nobody has signed in</div></div>
+<div class="card"><div class="ct">The Lees <span class="pill bad">Not answering</span></div><div class="cs">Couldn't reach it just now. Last answered yesterday</div></div>
+<div class="btn ghost">Add a family</div>
+</div></div>
+</div>
+
+<h2 class="q">Q2. One family's page</h2>
+<div class="rec"><b>Recommend:</b> three cards. <b>Status</b> (address, version, setup date, last used). <b>AI</b> (this month's bar, with a Change button). <b>Accounts</b> (see Q3), with the "New recovery code" button. "Last used" shows the day only, never a time.</div>
+<h2 class="q">Q3. How much of their accounts you see</h2>
+<div class="rec">You asked whether showing sub-users is a privacy problem. <b>Recommend:</b> adults by name and role, because you need to know who the admin is to help them. Kids as a count only ("3 kids"), since you never help a kid's login directly; their own parents do that. The other choice is to list everyone by name.</div>
+<div class="row">
+<div class="frame"><h3>One family</h3><div class="dev">
+<div class="back">‹ Families</div>
+<div class="h">The Smiths</div>
+<div class="card"><div class="ct">Status <span class="pill">All good</span></div>
+<div class="kv"><span>Address</span><b>smiths.themarshandco.com</b></div>
+<div class="kv"><span>Version</span><b>Same as yours</b></div>
+<div class="kv"><span>Set up</span><b>Dec 6</b></div>
+<div class="kv"><span>Last used</span><b>Today</b></div>
+<div class="kv"><span>Google calendars linked</span><b>2</b></div></div>
+<div class="card"><div class="ct">AI this month</div><div class="cs">$1.12 of $3.00</div><div class="bar"><i style="width:37%"></i></div><div class="btn ghost">Change AI allowance</div></div>
+<div class="card"><div class="ct">Accounts</div>
+<div class="person"><div class="av" style="background:#5a6b4f">T</div><div><div class="pn">Tom</div><div class="pr">Admin · last signed in today</div></div></div>
+<div class="person"><div class="av" style="background:#b0735a">A</div><div><div class="pn">Amy</div><div class="pr">Parent · last signed in Nov 28</div></div></div>
+<div class="person"><div class="av" style="background:#9a9488">3</div><div><div class="pn">3 kids</div><div class="pr">Names stay with the family</div></div></div>
+<div class="btn ghost">New recovery code</div></div>
+<div class="btn ghost" style="margin-top:16px">See what I've changed</div>
+</div></div>
+</div>
+
+<h2 class="q">Q4. Helping with a lost password</h2>
+<div class="rec"><b>Recommend:</b> you never set or see their password. You make a new <b>recovery code</b>, send it to them, and they use "Forgot password?" on their own sign-in page to choose a new password. The other choice is a temporary password you make up for them, which means you know it until they change it.</div>
+<div class="row">
+<div class="frame"><h3>After tapping "New recovery code"</h3><div class="dev">
+<div class="back">‹ The Smiths</div>
+<div class="h">New recovery code</div>
+<p class="sub">Send this to the Smiths' admin. Their old code no longer works.</p>
+<div class="code">K7QM-4TXN-9RLD</div>
+<div class="warnbox">You'll only see this once. They open their Marshee, tap "Forgot password?", and enter it to pick a new password.</div>
+<div class="btn">Copy code</div>
+<div class="btn ghost">Done</div>
+</div></div>
+
+<div class="frame"><h3>Q6. Change AI allowance</h3><div class="dev">
+<div class="back">‹ The Smiths</div>
+<div class="h">AI allowance</div>
+<p class="sub">How much AI the Smiths can use each month. Takes effect right away.</p>
+<div class="opt">Off <span>AI locked, shows Upgrade</span></div>
+<div class="opt on">$3 a month <span>Free starter</span></div>
+<div class="opt">$5 a month</div>
+<div class="opt">$10 a month</div>
+<div class="btn">Save</div>
+</div></div>
+</div>
+
+<h2 class="q">Q5. What the family sees in their own Settings</h2>
+<div class="rec"><b>Recommend:</b> a "Support" card for their admins, with a plain promise and a log of every change you made. There is no off switch: if they could turn support off, you couldn't help when they're locked out, which is the main reason it exists.</div>
+<h2 class="q">Q6. AI allowance choices (shown above)</h2>
+<div class="rec"><b>Recommend:</b> four fixed choices: Off, $3, $5, $10 a month. Fixed choices mean no typing a number, the same rule as the rest of the app.</div>
+<div class="row">
+<div class="frame"><h3>A relative's Settings</h3><div class="dev">
+<div class="back">‹ Settings</div>
+<div class="h">Support</div>
+<div class="card"><div class="ct">Help from Bryce</div><div class="cs">Bryce set up your Marshee and can help if you get locked out or want AI changed. He can see your adults' names and when Marshee was last used. He can't see your calendar, lists, recipes, photos or anything else your family adds.</div></div>
+<div class="card"><div class="ct">What Bryce has changed</div>
+<div class="log">Made a new recovery code<small>Dec 14</small></div>
+<div class="log">Changed AI allowance to $3 a month<small>Dec 6</small></div></div>
+</div></div>
+
+<div class="frame"><h3>Q7. Add a family (yours only)</h3><div class="dev">
+<div class="back">‹ Families</div>
+<div class="h">Add a family</div>
+<p class="sub">Do this after the runbook, once their copy is live.</p>
+<span class="lab">Family name</span><div class="field">The Smiths</div>
+<span class="lab">Web address</span><div class="field">smiths.themarshandco.com</div>
+<span class="lab">Support key</span><div class="field ph">Paste from your password manager</div>
+<span class="lab">Note (optional)</span><div class="field ph">Neon and Vercel project names</div>
+<div class="btn">Check and save</div>
+<p class="sub" style="margin-top:10px">"Check and save" asks their copy for its status first, so a wrong address or key shows up right here.</p>
+</div></div>
+</div>
+
+<h2 class="q">Q7. Add a family</h2>
+<div class="rec"><b>Recommend:</b> four fields: name, web address, support key, and an optional note for the Neon and Vercel project names (your "ledger note" from the runbook, so it lives in one place). The key is saved encrypted and never shown again.</div>
+
+</div></body></html>
