@@ -1,7 +1,7 @@
 # Mission 97: Weekly Planning build 3, link goals and plans
 
 **Project:** family-hub (Marshee)
-**Status:** BUILDING (data layer; screens wait on Bryce's yes to the mock)
+**Status:** BUILDING (data layer done; screens next)
 **Started:** 2026-11-29 · **Updated:** 2026-11-29
 **Branch:** `claude/quirky-bassi-bb5a3c` (from `origin/main` 4e61bf2)
 **Plan:** `.avengers/plans/weekly-planning-v1.md` ("The builds", item 3)
@@ -33,9 +33,31 @@
 
 ## Bryce's calls this mission
 
-- (waiting) Mock: https://claude.ai/artifact/KotbF6LMrD96gHwzWLAn4Y (file:
-  side-session notes `mocks/weekly-planning-build3.html`), sent to the
-  planning chat 2026-11-29 with seven questions.
+- 2026-11-29 (relayed by the planning chat, his words quoted there in
+  full): mock https://claude.ai/artifact/KotbF6LMrD96gHwzWLAn4Y (file:
+  side-session notes `mocks/weekly-planning-build3.html`) approved with:
+  - Monthly habits show this month ("number 2 is fine"). Picker as
+    suggested (4). Together links shared, private ones left out of the
+    picker there (5). Tapping does nothing yet (6, "good to know"); later he
+    wants to tap a goal and edit it inside Weekly Planning (build 4).
+    Wording as drawn ("keep the words check as is"). Separate hint removed
+    ("I'm fine with that").
+  - "Add goal" and "Add plan" stay on the step when some are linked (as
+    drawn). He wants the picker to also offer making a new goal or plan
+    "right there in the moment": that is build 4 (new goal, new plan in
+    sheets). Not in this build; recorded for build 4's mock.
+  - Goals and plans: "goals are not never added as a habit or a chore ...
+    plans turn into habits, goals don't." The mock matches: Goals lists
+    goals, Plans lists habits, a goal's habits show inside its card.
+  - Week: "all habits and meal plans, the tracking of them needs to run
+    from Monday through Sunday ... Sunday finishes off the week ... The only
+    thing that's just going to display Sunday as the first day is going to
+    be the calendar." Changing the habits week is its own PR (stored
+    Sunday-keyed rows: chore week overrides, biweekly anchors). Build 3 reads
+    "the habit's own Habits & Chores week", so it shows Monday to Sunday by
+    itself once that PR lands, with no change here. Until then it shows
+    Sunday to Saturday with its dates. Fury asked Bryce, through the
+    planning chat, to confirm that order.
 
 ## Fury's calls (inside Bryce's decisions; the mock asks about the visible ones)
 
@@ -397,3 +419,125 @@ code (say how you checked that) and passes now.
   target only; only the current key shows (`isCurrentLinkKey`). Both new
   tests shown failing on the old behaviour. Re-ran tsc and `npm test`
   (2533 pass). Committed. Vision pass 2 waits for C3 (one pass over all).
+
+### C3a — the step's goals and plans, and the picker
+
+**Objective:** on each step, the Goals and Plans sections from the approved
+mock (panels 1, 2, 5), the "Add a goal" / "Add a plan" picker (panels 3, 4),
+wired to the C2 reader and actions. Mock file: side-session notes
+`/Users/brycemarsh/Library/Application Support/Claude/side-session-notes/local_aff05007-e835-40e3-b008-c2a5ca110983/mocks/weekly-planning-build3.html`
+(the Artifact is the same; builders open the file).
+
+**Boundaries:** May touch:
+- `src/components/WeeklyPlanStepLinks.tsx` (new)
+- `src/components/WeeklyPlanLinkPicker.tsx` (new)
+- `src/lib/useWeeklyPlanLinks.ts` (new, only if a hook is cleaner than state in the session; STRUCTURE.md's rule: a client hook in `src/lib/` that needs a Server Action receives it as a parameter)
+- `src/components/WeeklyPlanSession.tsx` (edit: small, take and pass the links; it is at 284 lines, keep it under 350)
+- `src/components/WeeklyPlanSessionStep.tsx` (edit: small; build 7 edits this `switch` in parallel, so add one prop and one line in the "notes" case, nothing else)
+- `src/app/(app)/weekly-planning/session/page.tsx` (edit: load links and pickables)
+- `src/app/(app)/weekly-planning/session/loading.tsx` (edit, only if the skeleton should show the cards)
+- `src/lib/weeklyPlanLinkVocabulary.ts`, `src/lib/weeklyPlanLinkVocabulary.test.ts` (edit, only for a word C1 missed: say which)
+
+Must not touch: the main page and its components, `WeeklyPlanTopicSheet.tsx`,
+`weeklyPlanVocabulary.ts`, `DESIGN.md`, docs, `src/lib/weeklyPlanLinkRead.ts`
+(report if it lacks something), any database.
+
+**Spec.**
+- Order on the step: area label, title, With tag (as today), then Goals,
+  then Plans, then Last week's plan and the boxes (mock panel 2).
+- Goals section: heading `goalsHeading`; each linked goal a card: title,
+  date chip (`dateLabel`), when it tracks a number a `ProgressBar` and the
+  number line; then its plans inside the card (title, target text on the
+  right, a `ProgressBar` and the last-week line, or the this-month line for
+  a monthly habit; just the target when there is no result). Then the
+  dashed "Add goal" card with a Lucide `Plus`, always shown (Bryce: adding
+  another must stay easy when some are linked).
+- Plans section: the same for directly linked habits, then "Add plan".
+- A met result shows the success treatment the session already uses for
+  done (accent + Lucide `Check`, see `WeeklyPlanSessionStep.tsx`); no new
+  colours.
+- Remove: swipe left on a linked goal card or plan card (`SwipeActions`,
+  destructive, one tap, no confirm: DESIGN.md). A goal's own plans inside
+  its card have no swipe (they belong to the goal). Optimistic: the card
+  goes at once; on error it comes back and the error shows in the step's
+  existing bottom error area or beside the section (follow DESIGN.md).
+- Picker: a bottom sheet in the house sheet pattern (read `RadioSheet.tsx`,
+  `TagSelectSheet.tsx`, DESIGN.md's sheet rules): title `pickGoalTitle` /
+  `pickPlanTitle`, `done` closes. Sections from `pickerSections(topic
+  area, items)`: the topic's area heading (`weeklyPlanAreaLabel` or the
+  label the step shows), then `otherAreas`. Each row: title, detail line
+  (`pickerAreaLine` with the area label for Other areas rows, as drawn), a
+  `Check` when linked on this topic. Tap toggles (link or unlink),
+  optimistic, rows 48px+. The list is `pickables[step.sharing === "together"
+  ? "together" : "each"]`. Empty list: `noGoals` / `noHabits`.
+- State: links per topic live in the session (or the hook) so moving
+  between steps keeps them; every action result's `links` replaces that
+  topic's links. Moving between steps never waits.
+- Page: `loadWeeklyPlanLinks(user, stepTopicIds, week, today)` and
+  `loadWeeklyPlanPickables(user)` alongside the session read (in parallel
+  where possible).
+- Every word from `weeklyPlanLinkVocabulary.ts`; sizes in rem (CLAUDE.md
+  text size rule), touch targets 48px+, Lucide icons only, colours by job.
+
+**Verification.** `npx tsc --noEmit`, `npx eslint .`, `npm test`, `npm run
+build` (exit code), `wc -l` on touched files, `git status --short`. No
+browser run needed from you (Fury and Strange check the running app).
+
+**Evidence required.** Outputs; file list with line counts; how state flows
+from an action result back to the card.
+
+**Done criteria.** All pass; boundary held; the step matches mock panels
+1, 2, 5 and the picker panels 3, 4 in order and wording.
+
+### C3b — live progress on This week's plan, the two leftovers, the record
+
+**Objective:** This week's plan shows each linked plan's live progress
+(mock panel 6); the topic sheet loses the Separate hint; DESIGN.md gets the
+`ProgressBar size="thick"` line; the structure doc records build 3.
+
+**Boundaries:** May touch:
+- `src/app/(app)/weekly-planning/page.tsx` (edit: load links when started)
+- `src/components/WeeklyPlanWeekPlan.tsx` (edit)
+- `src/lib/weeklyPlanVocabulary.ts`, `src/lib/weeklyPlanVocabulary.test.ts`
+  (edit: only the Separate hint; build 7 edits this file in parallel, so
+  the smallest change)
+- `src/components/WeeklyPlanTopicSheet.tsx` (edit: only the hint line)
+- `DESIGN.md` (edit: one line beside `ProgressBar`)
+- `docs/structure/weekly-planning.md` (edit: a "Links" section)
+
+Must not touch: the session page and components (C3a's), the link reader,
+any database.
+
+**Spec.**
+- Main page: when the week is started, `loadWeeklyPlanLinks(user, step
+  ids, week, today)` and pass each topic's lines to `WeeklyPlanWeekPlan`.
+  Under a topic's plan text, one small muted line per linked plan (a
+  goal's plans and direct plans, in the step's order): `summaryLine(title,
+  thisWeek or thisMonth text)`; a plan with neither shows nothing. No bars
+  here (mock 6 shows text only).
+- Topic sheet: the Separate hint is gone (Bryce). Keep the Together hint
+  unless removing only one breaks the layout; say what you did. Update the
+  vocabulary test.
+- DESIGN.md: one line in the components list beside `ProgressBar`:
+  `size="thick"` (h-3) is for the session's area sections (a sectioned
+  progress row), everything else uses the default thin bar. Keep the
+  house wording style; read the surrounding lines first.
+- `docs/structure/weekly-planning.md`, new "### Links (mission 97)"
+  section, in the doc's style: the table and `linkKey` rule; read and
+  write rules (`canReadLink` / `canWriteLink` / `isCurrentLinkKey`,
+  `canShowLinkedGoal` / `canShowLinkedHabit`, `canPickGoal` /
+  `canPickHabit`, private items never pickable on Together); the only
+  reader `weeklyPlanLinkRead.ts`, the only result math
+  `weeklyPlanLinkResults.ts` (engine calls only, Side by side habits read
+  the viewer's own checks, last week = the habit's Habits & Chores week via
+  `previousWeek(week)`, which becomes Monday to Sunday by itself if Habits
+  moves); unlink deletes only the link row; words in
+  `weeklyPlanLinkVocabulary.ts`; no `revalidatePath` on link actions.
+
+**Verification.** `npx tsc --noEmit`, `npx eslint .`, `npm test` (counts),
+`npm run build`, `wc -l` on touched files, `git status --short`.
+
+**Evidence required.** Outputs; the DESIGN.md line as written; the hint
+change.
+
+**Done criteria.** All pass; boundary held.
