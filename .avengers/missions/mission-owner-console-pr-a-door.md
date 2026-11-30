@@ -140,17 +140,27 @@ durable limit can ride on PR C's `OwnerSupportLog` table.
   401, 404 owner copy) with row counts unchanged.
 - **Report:** Stark, 2026-11-30: DONE. Door uses `loadHouseholdPersonInfos()` (counts) and `PERSON_SELECT` + `toPersonInfo` (adults, turned-off last); `dayInZone` uses `calendarDateInZone` + `formatCalendarDate`; `MICRO_USD_PER_CENT` imported; `rateLimited` reuses `pruneStamps`; docs and AGENTS.md wording fixed. Gauntlet green (tsc, eslint 0 errors, npm test 2753/2753, TZ=UTC 0 fail, build). Live recheck: 200 with allowed keys on both routes, 401 wrong key, 404 owner copy, status adults/kids 2/3 equal accounts active adults/kids.
 
+### C3: Captain pass 2 fix (household order not restated)
+- **Status:** DISPATCHED
+- **Boundaries:** may touch: `src/lib/ownerSupport/door.ts`, `answers.ts`, `answers.test.ts`, this mission file's C3 Report line. Must not touch anything else.
+- **Fix:** active adults come from `loadHouseholdPersonInfos()` (already in household order) filtered by `MANAGER_ROLES`; one extra query for turned-off adults only (`deactivatedAt: { not: null }`, `orderBy: { createdAt: "asc" }`, `PERSON_SELECT`, `toPersonInfo`); the active-then-off join is a pure helper in `answers.ts` with a test (Vision pass 2 NOTE).
+- **Verification:** full Gauntlet green; short live recheck (200 keys, active counts equal).
+- **Report:** (pending)
+
 ## Gate ledger
 
 | Pass | Gate | Verdict | Blockers | Notes |
 |---|---|---|---|---|
 | 1 | Vision | PASS | none | kids in /accounts are active only (intended, matches /status); per-person last sign-in can be null (known) |
 | 1 | Captain | BLOCKED | personInfo second definition; household people filter re-written; own day formatting instead of householdDate.ts; runbook settings table not updated (family-copies.md rule) vs contract's "don't touch the runbook"; feedback.md "only" sentence now false | MICRO_USD_PER_CENT, relatives-only sentence, familyOrder ordering, AGENTS.md "five-directory" wording |
+| 2 | Vision | PASS | none | runbook row approval recorded below; turned-off-last order proven by reasoning only (C3 adds a test); 401s not rate limited (no DB work) |
+| 2 | Captain | BLOCKED | /accounts restates the household orderBy (HOUSEHOLD_ORDER_BY is not exported; rule: never a second orderBy) | runbook step 13 row count now off by one when the key is skipped (outside the approved one row: passed to the parent chat); VERCEL_* vars need no runbook row (a clause could be added to family-copies.md with Bryce's yes) |
 
 ## Handoff log
 
 - 2026-11-30: mission opened on branch `claude/owner-console-pra-door-9ec91d` from main 3819692. C1 written and dispatched to Stark.
 - 2026-11-30: C1 built (dc69b44). Vision PASS, Captain BLOCKED (5). Merged origin/main (plan PR 177 landed). C2 dispatched; runbook row question sent to the parent chat.
+- 2026-11-30: parent chat answered (a): add the one OWNER_SUPPORT_KEY row to section 2 of docs/new-family-copy.md; the earlier "don't touch the runbook" limit was the parent chat's, not Bryce's, and the house rule wins. Added in 62a6dba ("Fresh for every copy" table). Gate pass 2: Vision PASS, Captain one BLOCKER. C3 dispatched.
 
 ## Delivery
 
