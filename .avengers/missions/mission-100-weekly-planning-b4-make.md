@@ -364,3 +364,18 @@ structurally equal type from lib without importing the component (say how).
 **Verification:** the gauntlet including `npm run build` (packages are
 installed now). **Evidence:** tails, `wc -l`, the before/after of each page.
 **Done:** no second copy; gauntlet green.
+- **C1b reported (Stark):** done, committed. `src/lib/goalFormValues.ts`
+  (the `GoalFormValues` type and `goalFormValuesOf`), `src/lib/habitFormData.ts`
+  (`buildHabitFormData`, server-only); the goal edit page, both habit pages
+  and the two actions use them. `npm run build` passes.
+- **C3 reported (Stark):** done, committed. Picker pinned button, one
+  `sheet` state in `WeeklyPlanStepLinks`, every sheet in
+  `WeeklyPlanStepSheets.tsx`, `WeeklyPlanNewPlanSheet.tsx` (also
+  `StepFormSheet`, `Loaded`), `WeeklyPlanTargetSheet.tsx`, `replace`/`fail`
+  in the hook, `privateHidden` on HabitForm. Choices: no new words (a failed
+  load shows `saveError`; "Close", "Loading", "Saving…" literals as in the
+  older sheets); goalArea passed as the topic's area; switching For starts
+  the other form fresh; daily habits get Edit everything only; hours
+  stepper starts rounded. Gauntlet green, build passes.
+- Fury: copied build 3's `.env` (dev host `ep-hidden-pine` only, gitignored)
+  into this worktree. Gates dispatched: Vision 1, Captain 1, Strange 1.
