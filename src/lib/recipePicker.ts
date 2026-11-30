@@ -1,6 +1,7 @@
-import type { TagFilterOption } from "@/components/TagFilterChips";
 import type { FilterableRecipe } from "@/lib/recipeFilters";
 import { totalRecipeMinutes } from "@/lib/recipeTimeFilter";
+
+export type PickerTag = { id: string; name: string };
 
 // The pure parts of the slot sheet's recipe picker (browse by cookbook, the
 // Recipes page's filters, a source line on every row). No database and no
@@ -13,7 +14,7 @@ export type PickerCookbook = { id: string; title: string; recipeIds: string[] };
 export type RecipePickerData = {
   recipes: PickerRecipe[];
   cookbooks: PickerCookbook[];
-  tags: TagFilterOption[];
+  tags: PickerTag[];
 };
 
 /** The open-cookbook value that stands for "recipes in no cookbook". */
@@ -43,7 +44,7 @@ export function recipeSourceLabel(sourceUrl: string | null): string {
  * The tag to start with for a meal slot: the one whose name matches the slot's
  * name (ignoring case and spaces at the ends), or null when no tag does.
  */
-export function tagIdForSlot(slot: string, tags: TagFilterOption[]): string | null {
+export function tagIdForSlot(slot: string, tags: PickerTag[]): string | null {
   const wanted = slot.trim().toLowerCase();
   if (!wanted) return null;
   return tags.find((tag) => tag.name.trim().toLowerCase() === wanted)?.id ?? null;

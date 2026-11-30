@@ -105,7 +105,13 @@ export function RecipePicker({
           />
           <RecipeRows
             recipes={applyRecipeFilters(browsing, filters)}
-            emptyText={browsing.length === 0 ? "No recipes saved yet." : "No recipes match that search."}
+            emptyText={
+              browsing.length === 0
+                ? "No recipes saved yet."
+                : filters.query.trim()
+                  ? "No recipes match that search."
+                  : "No recipes match these filters."
+            }
             onPick={onPick}
           />
         </>

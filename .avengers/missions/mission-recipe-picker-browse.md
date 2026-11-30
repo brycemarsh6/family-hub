@@ -76,7 +76,7 @@ no direct push to `main`; secrets never in git or chat.
 
 ### C1 — Turn the slot sheet's recipe list into a cookbook/filter browser shared by both surfaces
 
-- **Status:** DISPATCHED
+- **Status:** DONE (tsc, eslint, both test runs, build green; grep of `@/components` in src/lib empty)
 - **Boundaries:** may touch: `src/lib/recipePicker.ts` (new: pure helpers),
   `src/lib/recipePicker.test.ts` (new), `src/lib/recipePickerRead.ts` (new:
   the one server loader), `src/components/RecipePicker.tsx` (new),
@@ -98,13 +98,31 @@ no direct push to `main`; secrets never in git or chat.
   in `recipePickerRead.ts`; filtering goes only through
   `applyRecipeFilters`; source label and slot-tag matching are pure, tested
   functions; Fury reads the diff.
-- **Report:** pending.
+- **Status (final):** DONE at 74cb25c. Gauntlet green (Fury re-ran with
+  node_modules installed: tsc, eslint, npm test 2655/2655, TZ=UTC 2645 pass
+  10 skipped, build ok).
+- **Report:** 4 new files, 6 edited; 7 new tests; judgment calls: the
+  Cookbooks-tab search ignores hidden filters; rating shows as a warn star.
+
+### F1 — Vision pass 1 fixes
+
+- **Status:** DONE (tsc, eslint, both test runs, build green; grep of `@/components` in src/lib empty)
+- **Boundaries:** may touch: `src/lib/recipePicker.ts`,
+  `src/components/RecipePicker.tsx` · must not touch: everything else.
+- **Objective:** (a) BLOCKER: `src/lib/recipePicker.ts` must not import from
+  `components/` (STRUCTURE.md dependency direction). Declare a local
+  `PickerTag = { id: string; name: string }` and drop the import. (b) NOTE
+  taken: with no typed query, the empty list says "No recipes match these
+  filters." instead of "...that search."
+- **Verification:** the Gauntlet; `grep -rn "@/components" src/lib` → none.
+- **Evidence required:** command tails, the grep, the diff.
+- **Done criteria:** Fury reads the diff; Vision re-gates.
 
 ## Gate ledger
 
 | Pass | Gate | Verdict | Blockers | Notes |
 |---|---|---|---|---|
-| 1 | Vision | — | — | — |
+| 1 | Vision | BLOCKED | lib imports a components type (STRUCTURE.md dependency direction) | misleading empty text with a preselected tag (taken in F1); "Snacks" slot won't match a "Snack" tag (per call 3); a second meals step would load the library twice (harmless today); serialization, drill-down state, callers, sizes all checked fine |
 | 1 | Strange | — | — | — |
 
 ## Handoff log
