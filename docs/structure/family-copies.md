@@ -1,7 +1,7 @@
 # Family copies: household settings, setup and the checklist
 
 Moved out of STRUCTURE.md in mission 94 (family copies PR 7) so the main file stays short.
-Plan: `.avengers/plans/family-copies-v1.md`.
+Plan: `.avengers/plans/family-copies-v1.md`. Making a copy (for Bryce): `docs/new-family-copy.md`.
 
 ## Household settings and the store list (PR 4; PRs 6 and 7 add readers)
 
@@ -48,3 +48,9 @@ or validating against `STORES` anywhere else is a BLOCKER. A store rename
 - **Install help** is one component, `src/components/InstallHelp.tsx`, used by welcome step 2
   and `/settings/install`. Its device default is a browser-only read through
   `useSyncExternalStore` (server snapshot: iPhone).
+
+## The runbook's settings list (mission 95)
+
+`docs/new-family-copy.md` section 2 is the full list of settings a relative's copy needs, and
+of the owner-only ones it must never have. A PR that adds or retires a `process.env` read, or
+adds an owner-only setting, updates those tables in the same PR.

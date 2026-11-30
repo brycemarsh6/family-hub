@@ -29,6 +29,7 @@ a one-line pointer.
 | `brand/` | Master brand vectors (`marshee-mark.svg`, `marshee-wordmark.svg`, `marshee-app-icon.svg`) — the source every other brand asset is generated from. Committed so the artwork and the generated files can't silently drift; **never imported by app code** (the components in `src/components/` carry their own copy of the path data, generated from these) | Generated output — the icon PNG/ICO files live in `src/app/` as Next's file conventions require; anything the app imports at build or runtime |
 | `public/` | Static files served as is. `public/icons/` holds the manifest's sized PNGs, resized (never redrawn) from `src/app/icon.png` (mission-94) | Anything imported by code; new brand artwork (that is `brand/`) |
 | `alexa/` | Alexa skill configuration data (the interaction model), committed so the developer console and the repo can't silently drift. Hand-copied into Amazon's console; never imported by app code | Anything the app imports at build or runtime |
+| `docs/` | Runbooks Bryce follows by hand at the top (`new-family-copy.md`, mission 95); `docs/structure/` binding rule companions; `docs/history/` stories | App rules outside `docs/structure/`, session diaries |
 
 ## Boundary rules
 
