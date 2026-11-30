@@ -1,4 +1,5 @@
 import { buildPlanItemView, type PlanHabit, type PlanItemRow, type PlanItemView } from "./goalsProgress";
+import { logsForUser } from "./habits/habitRows";
 import { compareDays, periodWindow } from "./habits/schedule";
 import { type CalendarDate } from "./householdDate";
 import {
@@ -102,4 +103,28 @@ export function planResult(item: PlanItemRow, habit: PlanHabit | null, week: Cal
   const lastWeek = before && { line: lastWeekLine(window.start, today.year, before.text), fraction: before.fraction, met: before.met };
 
   return { targetText, lastWeek, thisMonth: null, thisWeek };
+}
+
+/** A directly linked habit as the reader loads it: the engine's shape plus who is on it. */
+export type DirectLinkHabit = PlanHabit & { id: string; title: string; participantIds: readonly string[] };
+
+/**
+ * A directly linked habit as the viewer's own Habits & Chores reads it
+ * (`habitsToday.ts`): only their checks (`logsForUser`; a Together habit stores
+ * one row per participant, so it reads the same for each), and an hours habit
+ * for them. Someone not on the habit is read as nobody (no logs, no hours).
+ */
+export function directLinkHabit(habit: DirectLinkHabit, viewerId: string): PlanHabit {
+  const onIt = habit.participantIds.includes(viewerId);
+  return {
+    ...habit,
+    logs: onIt ? logsForUser(habit.logs, viewerId) : [],
+    hours: habit.hours ? { ...habit.hours, forUserId: onIt ? viewerId : null } : null,
+  };
+}
+
+/** `planResult` for a directly linked habit: the viewer's own numbers when on it, else the target only. */
+export function directLinkResult(habit: DirectLinkHabit, viewerId: string, week: CalendarDate, today: CalendarDate): PlanResult {
+  const result = planResult(habitPlanItem(habit), directLinkHabit(habit, viewerId), week, today);
+  return habit.participantIds.includes(viewerId) ? result : { targetText: result.targetText, lastWeek: null, thisMonth: null, thisWeek: null };
 }

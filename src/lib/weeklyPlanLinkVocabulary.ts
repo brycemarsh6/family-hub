@@ -82,9 +82,9 @@ export function underGoalLine(goalTitle: string): string {
   return `Under "${goalTitle}"`;
 }
 
-/** The picker's small line: "Health · 4 times a week", "Spiritual · Ongoing", "10 hours a week · Under ...". */
-export function pickerAreaLine(areaLabel: string, detail: string): string {
-  return `${areaLabel} · ${detail}`;
+/** The picker's small line: a lead and a detail, "Health · 4 times a week", "Spiritual · Ongoing", "10 hours a week · Under ...". */
+export function pickerAreaLine(lead: string, detail: string): string {
+  return `${lead} · ${detail}`;
 }
 
 /**

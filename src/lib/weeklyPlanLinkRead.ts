@@ -14,11 +14,12 @@ import {
   canPickGoal,
   canPickHabit,
   canReadLink,
+  isCurrentLinkKey,
   canShowLinkedGoal,
   canShowLinkedHabit,
 } from "./weeklyPlanAccess";
 import { goalDateLabel, goalNumberLine, pickerAreaLine, underGoalLine } from "./weeklyPlanLinkVocabulary";
-import { habitPlanItem, planResult, type PlanResult } from "./weeklyPlanLinkResults";
+import { directLinkResult, habitPlanItem, planResult, type PlanResult } from "./weeklyPlanLinkResults";
 import { loadWeeklyPlanSessionTopics } from "./weeklyPlanRead";
 import { toWeeklyPlanSharing, type WeeklyPlanSharing } from "./weeklyPlanVocabulary";
 import { mondayOf, previousWeek } from "./weeklyPlanWeek";
@@ -68,9 +69,12 @@ export async function loadWeeklyPlanLinks(viewer: LinkViewer, topicIds: string[]
     }),
   ]);
   const byTopic = new Map(topics.map((topic) => [topic.id, topic]));
+  // Only the key the topic uses now shows; rows left under the old key (the topic's sharing changed) stay in the database.
   const readable = rows.filter((row) => {
     const topic = byTopic.get(row.topicId);
-    return topic !== undefined && canReadLink({ sharing: topic.sharing, personIds: topic.people.map((person) => person.id) }, row.linkKey, viewer.userId);
+    if (topic === undefined) return false;
+    const access = { sharing: topic.sharing, personIds: topic.people.map((person) => person.id) };
+    return canReadLink(access, row.linkKey, viewer.userId) && isCurrentLinkKey(access, row.linkKey, viewer.userId);
   });
 
   const goalIds = readable.flatMap((row) => (row.goalId ? [row.goalId] : []));
@@ -114,10 +118,8 @@ export async function loadWeeklyPlanLinks(viewer: LinkViewer, topicIds: string[]
       const habit = habits.get(row.habitId);
       // An archived habit linked directly still shows: its history is the point.
       if (!habit || !canShowLinkedHabit(habit, actor)) continue;
-      // An hours habit is read for the viewer when they are on it, else nobody's week.
-      const forUserId = habit.participantIds.includes(viewer.userId) ? viewer.userId : null;
-      const read: PlanHabit = { ...habit, hours: habit.hours ? { ...habit.hours, forUserId } : null };
-      links.plans.push({ linkId: row.id, habitId: habit.id, title: habit.title, ...planResult(habitPlanItem(habit), read, week, today) });
+      // Read as the viewer's own Habits & Chores does: their checks and hours when on the habit, else the target only.
+      links.plans.push({ linkId: row.id, habitId: habit.id, title: habit.title, ...directLinkResult(habit, viewer.userId, week, today) });
     }
   }
   return out;

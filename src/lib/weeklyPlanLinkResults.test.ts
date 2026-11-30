@@ -11,7 +11,7 @@ import { windowProgress } from "./habits/progress";
 import type { HabitLogDay, ScheduleSpec, TimeEntry } from "./habits/types";
 import { formatHours } from "./habitsHours";
 import type { CalendarDate } from "./householdDate";
-import { habitPlanItem, planResult } from "./weeklyPlanLinkResults";
+import { directLinkHabit, directLinkResult, habitPlanItem, planResult, type DirectLinkHabit } from "./weeklyPlanLinkResults";
 
 const d = (year: number, month: number, day: number): CalendarDate => ({ year, month, day });
 const WEEK = d(2026, 11, 30); // the planning Monday; Habits' last week is Sun Nov 22 to Sat Nov 28
@@ -142,4 +142,46 @@ test("with no readable habit the target comes from the item's own columns and no
   const unscheduled: PlanHabit = { spec: null, schedule: { schedule: "weekly", times: 2 }, logs: [] };
   assert.deepEqual(planResult({ ...own, period: "month", timesPerPeriod: 1 }, unscheduled, WEEK, WEEK), { targetText: "1 time a month", lastWeek: null, thisMonth: null, thisWeek: null });
   assert.equal(planResult(item, null, WEEK, WEEK).targetText, "");
+});
+
+// A directly linked habit is read as the viewer's own Habits & Chores reads it
+// (`logsForUser`, the same filter `habitsToday.ts` uses).
+
+function direct(logs: HabitLogDay[], participantIds: string[], times = 3): DirectLinkHabit {
+  const spec: ScheduleSpec = { schedule: "weekly", times };
+  return { id: "h1", title: "Read", spec, schedule: { schedule: "weekly", times }, logs, participantIds };
+}
+
+const lastWeekDays = [d(2026, 11, 22), d(2026, 11, 23), d(2026, 11, 24)]; // Sun Mon Tue
+
+test("a Side by side habit reads only the viewer's checks: Bryce 0 of 3, Emily 3 of 3", () => {
+  const logs: HabitLogDay[] = lastWeekDays.map((day) => ({ day, status: "done", userId: "emily" }));
+  const habit = direct(logs, ["bryce", "emily"]);
+  assert.equal(directLinkResult(habit, "bryce", WEEK, WEEK).lastWeek?.line, "Last week (Nov 22 to 28): 0 of 3");
+  assert.equal(directLinkResult(habit, "emily", WEEK, WEEK).lastWeek?.line, "Last week (Nov 22 to 28): 3 of 3");
+  assert.equal(directLinkHabit(habit, "bryce").logs.length, 0);
+  assert.equal(windowProgress(habit.spec as ScheduleSpec, directLinkHabit(habit, "emily").logs, d(2026, 11, 28)).count, 3);
+});
+
+test("a Together habit reads the same for both people (one row per participant)", () => {
+  const logs: HabitLogDay[] = lastWeekDays.flatMap((day) => ["bryce", "emily"].map((userId) => ({ day, status: "done" as const, userId })));
+  const habit = direct(logs, ["bryce", "emily"]);
+  assert.equal(directLinkResult(habit, "bryce", WEEK, WEEK).lastWeek?.line, "Last week (Nov 22 to 28): 3 of 3");
+  assert.equal(directLinkResult(habit, "emily", WEEK, WEEK).lastWeek?.line, "Last week (Nov 22 to 28): 3 of 3");
+});
+
+test("someone not on a linked habit sees its target only", () => {
+  const logs: HabitLogDay[] = lastWeekDays.map((day) => ({ day, status: "done", userId: "emily" }));
+  const result = directLinkResult(direct(logs, ["emily"]), "sam", WEEK, WEEK);
+  assert.deepEqual(result, { targetText: "3 times a week", lastWeek: null, thisMonth: null, thisWeek: null });
+});
+
+test("a linked hours habit is read for the viewer when on it, else nobody", () => {
+  const entries: TimeEntry[] = [{ userId: "emily", day: d(2026, 11, 24), minutes: 300 }];
+  const base = hours(entries, null);
+  const habit: DirectLinkHabit = { ...base, id: "h1", title: "Calls", participantIds: ["emily"] };
+  assert.equal(directLinkHabit(habit, "emily").hours?.forUserId, "emily");
+  assert.equal(directLinkHabit(habit, "bryce").hours?.forUserId, null);
+  assert.equal(directLinkResult(habit, "bryce", WEEK, WEEK).lastWeek, null);
+  assert.equal(directLinkResult(habit, "emily", WEEK, WEEK).lastWeek?.line, `Last week (Nov 22 to 28): ${formatHours(300)} of 10 hours`);
 });

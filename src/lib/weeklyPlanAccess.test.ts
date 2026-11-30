@@ -7,6 +7,7 @@ import {
   canPickGoal,
   canPickHabit,
   canReadLink,
+  isCurrentLinkKey,
   canShowLinkedGoal,
   canShowLinkedHabit,
   canWriteLink,
@@ -275,4 +276,14 @@ test("a link target is exactly one goal or one habit id", () => {
   for (const bad of [{ goalId: "g1", habitId: "h1" }, {}, { goalId: "" }, { habitId: "" }, { goalId: 4 }, { habitId: ["h"] }, null, "g1", undefined]) {
     assert.deepEqual(validateLinkTarget(bad), { error: LINK_TARGET_INVALID });
   }
+});
+
+test("only the key the topic uses now is current, so a sharing change hides the old links", () => {
+  // Separate to Together: the person's own-key rows are old, the Together key is current.
+  assert.equal(isCurrentLinkKey({ sharing: "together" }, "bryce", "bryce"), false);
+  assert.equal(isCurrentLinkKey({ sharing: "together" }, "together", "bryce"), true);
+  // Together back to Separate: the Together key is old, the viewer's own key is current.
+  assert.equal(isCurrentLinkKey({ sharing: "each" }, "together", "bryce"), false);
+  assert.equal(isCurrentLinkKey({ sharing: "each" }, "bryce", "bryce"), true);
+  assert.equal(isCurrentLinkKey({ sharing: "each" }, "emily", "bryce"), false);
 });

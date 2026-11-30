@@ -392,3 +392,8 @@ status --short`.
 
 **Done criteria.** Both scenarios covered by a test that fails on the old
 code (say how you checked that) and passes now.
+- 2026-11-29 Fury: F1 done (Stark). Side by side habits read the viewer's
+  own checks (`logsForUser`, `directLinkResult`); a non-participant sees the
+  target only; only the current key shows (`isCurrentLinkKey`). Both new
+  tests shown failing on the old behaviour. Re-ran tsc and `npm test`
+  (2533 pass). Committed. Vision pass 2 waits for C3 (one pass over all).

@@ -153,6 +153,11 @@ export function linkKeyFor(sharing: WeeklyPlanSharing, viewerId: string): string
   return noteKeyFor(sharing, viewerId);
 }
 
+/** Whether a link's key is the one the topic uses for the viewer now (rows under an old key stay stored but do not show). */
+export function isCurrentLinkKey(topic: { sharing: WeeklyPlanSharing }, linkKey: string, viewerId: string): boolean {
+  return linkKey === linkKeyFor(topic.sharing, viewerId);
+}
+
 /** Whether the viewer may read a link: the same rule as a note (`canReadNote`), before the goal or habit itself is checked. */
 export function canReadLink(topic: NoteTopic, linkKey: string, viewerId: string): boolean {
   return canReadNote(topic, linkKey, viewerId);
