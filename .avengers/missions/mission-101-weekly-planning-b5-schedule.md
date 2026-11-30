@@ -316,3 +316,123 @@ the create id with a type cast rather than touching `actions/tasks.ts`;
 `WeeklyPlanSession.tsx` is 339 lines (was 314). Not run in a browser yet.
 
 ## Gate results
+
+### Captain pass 1: BLOCKED (3 blockers, notes)
+
+- BLOCKER: `weeklyPlanAddsRead.ts` queries `weeklyPlanTopic` itself;
+  `weeklyPlanRead.ts` is the only topic reader. Fix: a narrow export there.
+- BLOCKER: the companion contradicts the code (adds "only the writer
+  reads", "the reader is weeklyPlanMealsRead", roster loads only for meals)
+  plus STRUCTURE.md:611's label parenthetical. Fix: Fury amends text (two
+  readers, the prep reader own-only on purpose, roster every session).
+- BLOCKER: `weekly-planning/page.tsx` awaits links then scheduled one after
+  the other; one `Promise.all`.
+- NOTES (taken in F1): `ScheduleSeed` type in lib; map over
+  `WEEKLY_PLAN_ADD_KINDS`; `WEEK_REFUSED` once (in the guard file);
+  `eventWhenLabel` to pure `weeklyPlanSchedule.ts` with a test; a shared
+  `ScheduledItemIcon`; companion heading `###`; size trend lines
+  (`weeklyPlan.ts` 356, `WeeklyPlanSession.tsx` 339, companion 242).
+- NOTES (later, not this PR): one `loadCalendarRoster()`; move `TaskInput`
+  and `CreateTaskResult` to a lib home; a STRUCTURE.md line allowing a
+  feature's `<feature>Guard.ts` in lib (needs Bryce's yes).
+
+### Vision pass 1: BLOCKED (1 blocker, notes)
+
+Gauntlet re-run green (2572 tests; UTC line 2562 pass, 10 skipped DST
+tests; build exit 0). Boundaries clean.
+
+- BLOCKER: a Together topic can seed a deactivated person (topic people
+  keep deactivated ids; the form's roster is active only), the tick is
+  invisible, and every save from that step fails with "One of those people
+  isn't available anymore." Fix: `scheduleSeedPeople` takes the roster ids
+  and leaves out anyone not on it; test.
+- NOTES (taken in F1): Escape and the backdrop must not close the sheet
+  while recording; the backdrop's label reads "Close" once the item exists.
+- NOTES: done task uses `text-accent` (no ok token); a partner's prep shows
+  in the summary on a Together Meals topic (as decided).
+
+### Strange pass 1: PASS (notes)
+
+Ran at 390x844 and 1180x820, light and dark, on dev (needs
+`MARSHEE_OWNER_COPY=1` on the dev command; not in this worktree's `.env`).
+Buttons, sheet, seeds (next week), Together/Separate ticks, quick picks and
+caret, save then the list, task and event links, Meals tools column, a plain
+event not shown as a prep, done task, summary "+ 1 more", the record-failure
+warn line, deletes dropping off: all as called. No Sync to section (Bryce's
+dev login has no Google targets), so the Google copy is still Fury's check.
+
+- NOTES (taken in F1): a done task's title muted and struck like TaskCard;
+  the summary strikes only the title (not "· Done") and its done icon uses
+  `text-accent` like the step; Quick add above the switch and a visible
+  "Cancel" word (the mock Bryce approved).
+- NOTES (left): a task row opens Calendar on its day in the saved view
+  (two taps to the task in Week view); the record failure has no retry; the
+  sheet header isn't sticky; dark-mode native controls render light
+  (pre-existing).
+- Dev data left: archived topic "zz Strange b5 meals", 6 `WeeklyPlanAdd`
+  rows for deleted items (skipped by the reader).
+
+### F1: fix batch (Stark)
+
+**Objective:** clear Vision's and Captain's blockers and the notes marked
+"taken".
+
+**Boundaries.** May touch: `src/lib/weeklyPlanSchedule.ts` and its test,
+`src/lib/weeklyPlanAddsRead.ts`, `src/lib/weeklyPlanMealsRead.ts` (import
+only), `src/lib/weeklyPlanRead.ts` (one new export), `src/lib/weeklyPlanGuard.ts`,
+`src/app/actions/weeklyPlan.ts` and `src/app/actions/weeklyPlanAdds.ts`
+(`WEEK_REFUSED` import only), `src/components/WeeklyPlanSession.tsx`,
+`src/components/WeeklyPlanSchedule.tsx`, `src/components/WeeklyPlanScheduleSheet.tsx`,
+`src/components/WeeklyPlanWeekPlan.tsx`, `src/components/ScheduledItemIcon.tsx`
+(new), `src/app/(app)/weekly-planning/page.tsx`, `docs/structure/weekly-planning.md`,
+`STRUCTURE.md` (the two text lines named below only). Must not touch:
+EventForm, TaskForm, the schema, any database.
+
+**Spec.**
+1. (Vision B) `scheduleSeedPeople(step, viewerId, rosterIds: readonly string[])`
+   leaves out any other person not in `rosterIds`; the viewer is always
+   first. `WeeklyPlanSession` passes `eventForm.people` ids. Test: a
+   deactivated other (not in the roster) is left out.
+2. (Captain B1) `weeklyPlanRead.ts` gets `loadWeeklyPlanTopicSharing(ids):
+   Promise<Map<string, { sharing; personIds }>>`; `weeklyPlanAddsRead.ts` uses
+   it (inside its `Promise.all`) and no longer queries `weeklyPlanTopic`.
+3. (Captain B3) `weekly-planning/page.tsx`: the links and the scheduled
+   reads run in one `Promise.all` after the session, each keeping its condition.
+4. (Captain B2) Companion text, binding, must match the code:
+   the `WeeklyPlanAdd` bullet in "Meals step": `refId` is the event or task id;
+   the table has two readers: `weeklyPlanMealsRead.ts` reads only the viewer's
+   own prep rows (`isPrepAdd`) for the Meals step's prep list, and
+   `weeklyPlanAddsRead.ts` reads every kind, filtered by `canReadAdd`, for the
+   step's list and This week's plan; so on a Together topic a partner's prep
+   shows in the summary but not in that person's prep list. The layout
+   bullet: the session page loads the roster and sync targets for every
+   session, the meals only when a step is meals. The new section becomes a
+   `###` under "One source of truth", and names `ScheduledItemIcon`, the seed
+   people roster rule, `WEEK_REFUSED` in the guard file. STRUCTURE.md: the
+   event-label parenthetical (near line 611) says the scheduled list reuses
+   it too through `eventWhenLabel` in `weeklyPlanSchedule.ts`; the size trend
+   lines record `actions/weeklyPlan.ts` 356 (was 369), `WeeklyPlanSession.tsx`
+   at its post-F1 count (its next addition moves a block out first), and the
+   companion at its post-F1 count.
+5. Notes taken: export `type ScheduleSeed` from `weeklyPlanSchedule.ts` (the
+   sheet imports it); the sheet maps over `WEEKLY_PLAN_ADD_KINDS`;
+   `WEEK_REFUSED` moves to `weeklyPlanGuard.ts` (both actions import it);
+   `eventWhenLabel` moves to `weeklyPlanSchedule.ts` with tests (an all-day
+   date-only label, a timed one), both readers import it; a small
+   `ScheduledItemIcon` component (event, open task, done task) used by both
+   the step list and the summary, done = `text-accent`.
+6. Sheet (Vision notes): Escape and the backdrop do nothing while recording;
+   the backdrop's `aria-label` is `scheduleClose` while recording or after an
+   error. Order (Strange): title row, Quick add (when any), the switch, the
+   form. The header shows a visible text button `scheduleCancel` ("Cancel",
+   48px tall) instead of the X; while recording or on error it reads
+   `scheduleClose`.
+7. Done styling (Strange): on the step a done task's title is
+   `font-medium text-muted line-through`; in the summary only the title is
+   struck, " · <when> · Done" stays plain.
+
+**Verification.** The Gauntlet, `wc -l` on touched files, `git status --short`.
+
+**Evidence required.** Outputs, test counts, line counts.
+
+**Done criteria.** All pass; boundary held.
