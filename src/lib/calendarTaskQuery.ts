@@ -151,3 +151,17 @@ export async function getTasksByIds(
   });
   return tasks.map((task) => toCalendarTaskView(task, viewerUserId));
 }
+
+/**
+ * Quick Lists L3: the To-do list's read. Every open task, plus the ones finished
+ * on or after `doneSince` (the "Show" pile), oldest first. Same select and
+ * mapper as every other reader here; the grouping is todoGroups.ts's job.
+ */
+export async function getTodoTasks(doneSince: Date, viewerUserId: string | null): Promise<CalendarTaskView[]> {
+  const tasks = await db.task.findMany({
+    where: { OR: [{ completedAt: null }, { completedAt: { gte: doneSince } }] },
+    orderBy: { createdAt: "asc" },
+    select: CALENDAR_TASK_SELECT,
+  });
+  return tasks.map((task) => toCalendarTaskView(task, viewerUserId));
+}

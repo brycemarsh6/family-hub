@@ -63,7 +63,9 @@ From AGENTS.md (absolute for every agent):
 - Never `npm run db:seed` / `npm run db:reset`. Test data only through the
   scoped `db:seed-tasks` / `db:clean-tasks` scripts (they delete only what
   they made).
-- The dev branch holds a real snapshot of family data: private.
+- The dev branch holds a real snapshot of family data: private. The dev
+  host is `ep-hidden-pine-a6ajzk11-pooler` (recorded in earlier missions);
+  any other host means stop.
 - Never write a clean/reset script for the `User` table.
 - No migration in this mission. Any schema change is out of contract.
 - Never `git add -A` / `git add .`; stage by path; `git show --stat HEAD`.
@@ -188,7 +190,7 @@ From AGENTS.md (absolute for every agent):
 
 ### C2 - the To-do screen
 
-- **Status:** PENDING (after C1)
+- **Status:** DONE. Stark: tsc, eslint, both TZ test runs (2806) and build green; `/lists/todo` in the route table. Live screen not loaded by Stark (no sign-in); Strange covers it.
 - **Objective:** `/lists/todo` renders the grouped open tasks with round
   checks that run the existing task actions, the task sheet on tap, "N done ·
   Show", and a New task sheet, inside L1's two-pane frame.
@@ -312,6 +314,7 @@ From AGENTS.md (absolute for every agent):
 - 2026-11-30: mission written, branch `claude/quick-lists-l3-todo` from main
   `2b06248`. Next: dispatch C1.
 - 2026-11-30: C1 DONE and committed. Next: C2.
+- 2026-11-30: C2 DONE and committed. Next: C3.
 
 ## Delivery
 
