@@ -1,7 +1,7 @@
 # Mission 108: Dashboard widgets v2, step W3 (Habits and chores styles)
 
 **Project:** family-hub (Marshee)
-**Status:** EXECUTE (C1 done; C2 and C3 dispatched)
+**Status:** PAUSED (Bryce near his usage limit, 2026-11-30). C1, C2, C3 built and committed; no gate has run yet; nothing pushed.
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 **Branch:** `claude/relaxed-edison-eb7777` (from `origin/main` at `42420bc`)
 **Plan:** `.avengers/plans/dashboard-widgets-v2.md`, step W3
@@ -190,7 +190,7 @@ From AGENTS.md, absolute for every agent:
   `widgetRowNames` diffs.
 
 ### C2 - the habit style tiles (page wiring, hook, rings, bars, week, report)
-- **Status:** DISPATCHED (with C3)
+- **Status:** DONE per Stark (tsc, lint, 2821 tests, UTC run and build green, not yet re-run by Fury; not driven in a browser). Stark's notes: Week tile day columns sit in a fixed w-44 box, check fit and letter alignment at 375; Medium Rings is grid-cols-4 with no container query; perfect days live in `buildHabitReport` as `HabitReport.perfectDays` (week view only).
 - **Boundaries:** may touch: `src/app/(app)/(home)/page.tsx`,
   `src/components/HabitsTile.tsx`, new `src/components/useHabitTileState.ts`,
   new `src/components/HabitRingsTile.tsx`, new `src/components/HabitRing.tsx`,
@@ -269,7 +269,7 @@ From AGENTS.md, absolute for every agent:
   Habits widget in each style.
 
 ### C3 - Customize: style previews, look picking, row names
-- **Status:** DISPATCHED (with C2, disjoint files)
+- **Status:** DONE per Stark (tsc, lint, 2816 tests green; build not run by design; not driven in a browser)
 - **Boundaries:** may touch: `src/components/DashboardWidgetGallery.tsx`,
   `src/components/DashboardWidgetPreview.tsx`,
   `src/components/DashboardWidgetEditor.tsx`,
@@ -304,6 +304,20 @@ From AGENTS.md, absolute for every agent:
 - **Evidence required:** Gauntlet tails, line counts, `git status --short`.
 - **Done criteria:** Fury picks Habits Large Week in the sheet at 375,
   reloads, and it is still Large Week.
+
+## Resume here (next session)
+
+1. Re-run the whole Gauntlet yourself (tsc, lint, `npm test`, the UTC
+   command, build). Run `npx prisma generate` first if tsc shows Prisma
+   field errors (a stale local client, not this mission).
+2. Drive the dashboard at 375 and 820 (preview server from
+   `.claude/launch.json`, dev branch data): a Habits widget in every style,
+   a ring tap checks off and survives reload, Customize "Habits 2" naming,
+   pick Large Week, reload, still Large Week.
+3. Gates: Vision, then Strange and Captain (batch fixes before re-gating).
+4. Deliver: sync with `main` (Quick Lists L4 will touch the widget
+   registry), PR, Gauntlet green, merge, check production, phone test in
+   `.avengers/status.md`, then offer W4 as a New task card.
 
 ## Gates
 
