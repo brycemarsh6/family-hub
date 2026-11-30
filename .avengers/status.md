@@ -6,6 +6,12 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Security fixes 1, 2, 4 (mission 105)**, about 5 minutes, on your
+  iPhone, then the iPad. Ask Winnie something that reads Marshee (for
+  example "what's on the grocery list?"): she still answers. Tap through
+  the side menu and the calendar: after each tap the new page opens at the
+  top and nothing jumps oddly (Next.js 16.4 changed scrolling after a tap).
+  Open a recipe, its print view and a cookbook: all load as before.
 - **Family copies dress rehearsal (PR 10, mission 95)**, about 45 minutes on
   your laptop and phone, before inviting any family: follow
   `docs/new-family-copy.md` to make a throwaway "Rehearsal family" copy, tick

@@ -1,4 +1,5 @@
 import { BackLink } from "@/components/BackLink";
+import { requireVerifiedUser } from "@/lib/dal";
 import { LinkImportForm } from "@/components/LinkImportForm";
 
 export default async function LinkImportPage({
@@ -6,6 +7,7 @@ export default async function LinkImportPage({
 }: {
   searchParams: Promise<{ cookbookId?: string }>;
 }) {
+  await requireVerifiedUser();
   const { cookbookId } = await searchParams;
   const backHref = cookbookId
     ? `/kitchen/cooking/recipes/new?cookbookId=${cookbookId}`

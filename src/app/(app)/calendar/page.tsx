@@ -1,5 +1,5 @@
 import { db } from "@/lib/db";
-import { getVerifiedUser } from "@/lib/dal";
+import { requireVerifiedUser } from "@/lib/dal";
 import { MANAGER_ROLES } from "@/lib/constants";
 import { tabletMayCompleteAnyTask } from "@/lib/tabletRules";
 import { resolveServerFetchWindow } from "@/lib/calendarPaging";
@@ -51,14 +51,16 @@ export default async function CalendarPage({
   // annotation lied about. See the normalization below.
   searchParams: Promise<{ date?: string | string[]; back?: string | string[] }>;
 }) {
-  // Only to decide whether CalendarViews should ever show create/edit/
+  // This line also sends a signed-out visitor to /login (enforced by
+  // src/lib/pageGuards.test.ts). Besides that, it only decides whether
+  // CalendarViews should ever show create/edit/
   // delete controls (C4) — the real gate is each write action's own
   // MANAGER_ROLES check in actions/calendar.ts. Reuses the DAL's cached
   // loadSessionUser(), so this doesn't add a second lookup beyond what the
   // (app) layout above already does for the header.
-  const user = await getVerifiedUser();
-  const canManage = user !== null && MANAGER_ROLES.includes(user.role);
-  const isTablet = user !== null && tabletMayCompleteAnyTask(user.role);
+  const user = await requireVerifiedUser();
+  const canManage = MANAGER_ROLES.includes(user.role);
+  const isTablet = tabletMayCompleteAnyTask(user.role);
 
   const { date: rawDate, back: rawBack } = await searchParams;
   // Weekly Planning's "?back=": a link only when it is a checked planning path.
@@ -92,10 +94,10 @@ export default async function CalendarPage({
     // the Schedule view's endless scroll. See that module's own comment for
     // why (the personInfo.ts precedent, and why this one carries
     // `server-only` when personInfo.ts doesn't).
-    getCalendarEventsInRange(windowStart, windowEnd, user ? user.userId : null),
+    getCalendarEventsInRange(windowStart, windowEnd, user.userId),
     // Tasks in the same padded window (calendarTaskQuery.ts says why the
     // bounds need no separate skew handling, and owns `isMine`).
-    getTasksInDueRange(windowStart, windowEnd, user ? user.userId : null),
+    getTasksInDueRange(windowStart, windowEnd, user.userId),
     // The full household roster, kids included — a task can be reassigned
     // to a kid even though only a manager can open the edit view
     // (TaskDetailSheet's own `canManage` gate).
@@ -127,15 +129,13 @@ export default async function CalendarPage({
     // Planned habit days (Habits & Chores E2, decision 146): the viewer's own
     // only, so the tablet and anyone not on a habit get none. In the same
     // round trip as the rest.
-    user
-      ? loadPlannedHabitDays(
-          { userId: user.userId, role: user.role },
-          localDayToAllDayInstant(startOfDay(windowStart)),
-          localDayToAllDayInstant(startOfDay(windowEnd)),
-        )
-      : Promise.resolve([]),
+    loadPlannedHabitDays(
+      { userId: user.userId, role: user.role },
+      localDayToAllDayInstant(startOfDay(windowStart)),
+      localDayToAllDayInstant(startOfDay(windowEnd)),
+    ),
     // The reconnect banner (mission 60): one small read in the same round trip.
-    user ? loadCalendarPullState(user.userId) : Promise.resolve({ relinkEmails: [] }),
+    loadCalendarPullState(user.userId),
     // The Filter sheet's calendar list (mission 78): names only, same round trip.
     loadFilterCalendars(),
   ]);
@@ -169,7 +169,7 @@ export default async function CalendarPage({
           isTablet={isTablet}
           windowStart={windowStart}
           windowEnd={windowEnd}
-          viewerId={user?.userId ?? null}
+          viewerId={user.userId}
         />
       </CalendarPullProvider>
     </div>
