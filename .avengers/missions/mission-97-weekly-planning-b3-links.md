@@ -541,3 +541,14 @@ any database.
 change.
 
 **Done criteria.** All pass; boundary held.
+- 2026-11-29 Fury: C3b done (Separate hint set to "" and the sheet skips an
+  empty hint; the Together hint stays; the DESIGN.md line; the structure
+  doc's Links section; summary lines built in the page). C3a done (step
+  cards, picker, `useWeeklyPlanLinks` hook with per-topic queues; one word
+  added, `saveError`). Both committed. Local `.env` gained
+  `MARSHEE_OWNER_COPY=1` (gitignored) so the dev server shows Weekly
+  Planning. Fury's browser check at 375px as Bryce (dev): the empty cards,
+  the picker (Spiritual first, then Other areas), linking "zz m31 goal"
+  shows its habit with "Last week (Nov 22 to 28): 0 of 7". That link is
+  left on dev. Gates dispatched: Vision pass 2, Captain pass 1, Strange
+  pass 1, side by side.
