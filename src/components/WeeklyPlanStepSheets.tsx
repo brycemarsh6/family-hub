@@ -198,8 +198,8 @@ export function WeeklyPlanStepSheets({
           <HabitForm
             people={data.people}
             viewerId={data.viewerId}
-            thisSunday={data.thisSunday}
-            nextSunday={data.nextSunday}
+            thisWeekStart={data.thisWeekStart}
+            nextWeekStart={data.nextWeekStart}
             initial={data.initial}
             canSetStars={data.canSetStars}
             onSaved={() => {

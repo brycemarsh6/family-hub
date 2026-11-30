@@ -89,7 +89,7 @@ test("buildTodayRows: someone else's check does not bring a not-due habit back",
 test("buildTodayRows: decision 85, a daily habit made today counts only the days left in the week", () => {
   const made = new Date("2026-11-05T19:00:00Z"); // midday Thursday in Denver
   const rows = buildTodayRows(me, [habit({ id: "new", createdAt: made })], noLogs, today);
-  assert.equal(rows[0].progress?.target, 3);
+  assert.equal(rows[0].progress?.target, 4); // Thu, Fri, Sat, Sun
   const older = buildTodayRows(me, [habit({ id: "older" })], noLogs, today);
   assert.equal(older[0].progress?.target, 7);
 });
@@ -212,7 +212,7 @@ test("allRequiredDoneToday: open and carried rows do not hold it back", () => {
 // ---- Chores PR D: vacation, this week's changes, no flame on a chore ----
 
 const THURSDAY_ONLY = "0000100";
-const thisWeek = new Date("2026-11-01T00:00:00Z"); // the Sunday of today's week
+const thisWeek = new Date("2026-11-02T00:00:00Z"); // the Monday of today's week
 const vacationToday = new Map([["me", [{ start: d(2026, 11, 3), end: d(2026, 11, 12) }]]]);
 
 test("buildTodayRows: a row due on a vacation day is marked, an off-day row stays out, and a normal day is unmarked (decision 115)", () => {
@@ -281,14 +281,14 @@ test("buildTodayRows: a chore skipped this week is excused, tagged, and still sh
   assert.equal(row.skippedThisWeek, true);
   assert.equal(row.weekTag, "Skipped this week");
   assert.equal(row.dueState, "required");
-  const nextWeek = new Date("2026-11-08T00:00:00Z");
+  const nextWeek = new Date("2026-11-09T00:00:00Z");
   const later = habit({ id: "bins", kind: "chore", schedule: "weekdays", weekdays: THURSDAY_ONLY, weekOverrides: [{ weekStart: nextWeek, fromWeekday: 4, action: "skipped", toWeekday: null }] });
   assert.equal(buildTodayRows(me, [later], noLogs, today)[0].skippedThisWeek, false, "another week's change does not apply");
 });
 
 test("buildTodayRows: a carried-over chore day that this week's change took away is not carried", () => {
   // Carry-over on, due Mondays, Monday Nov 2 skipped this week and unchecked: not a missed day.
-  const monday = new Date("2026-11-01T00:00:00Z");
+  const monday = new Date("2026-11-02T00:00:00Z"); // the Monday that starts the week
   const base = { id: "bins", kind: "chore", schedule: "weekdays", weekdays: MONDAYS_ONLY, carryOver: true, createdAt: new Date("2026-10-01T12:00:00Z") };
   assert.notEqual(buildTodayRows(me, [habit(base)], noLogs, today)[0]?.carriedFrom ?? null, null, "baseline: Monday is carried");
   const skipped = habit({ ...base, weekOverrides: [{ weekStart: monday, fromWeekday: 1, action: "skipped", toWeekday: null }] });

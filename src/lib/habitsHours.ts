@@ -8,10 +8,11 @@ import type { DueState, HabitAccess, HabitActor, TimeEntry, Vacation } from "./h
 import {
   addCalendarDays,
   calendarDaysBetween,
+  dayOfWeek,
   formatCalendarDate,
   formatShortCalendarDate,
   parseDateParam,
-  startOfWeek,
+  startOfTrackingWeek,
   type CalendarDate,
 } from "./householdDate";
 import { SHORT_DAY_NAMES } from "./mealPlanDates";
@@ -230,7 +231,7 @@ export type HoursStatsData = {
   week: HoursWeek;
   /** "Current streak" and "Best streak" in weeks, and "Total hours" (decision 195). */
   tiles: { current: number; best: number; totalText: string };
-  /** Sunday to Saturday, minutes each. */
+  /** Monday to Sunday, minutes each. */
   chartDays: { day: string; label: string; minutes: number }[];
   /** "Last 4 weeks: 6 · 7 · 6½ · 2 so far". */
   lastWeeksText: string;
@@ -262,7 +263,7 @@ export function buildHoursStats(input: HoursStatsInput): HoursStatsData {
   const vacations = input.vacationsByUser.get(subjectId) ?? [];
   const mine = input.entries.filter((entry) => entry.userId === subjectId);
   const week = hoursWeek({ entries: mine, targetMinutes: spec.targetMinutes, paceDays: spec.paceDays, today, vacations });
-  const thisStart = startOfWeek(today);
+  const thisStart = startOfTrackingWeek(today);
   const listFor = (weeksBack: number): HoursEntryView[] =>
     mine
       .filter((entry) => calendarDaysBetween(thisStart, entry.day) >= -7 * weeksBack && calendarDaysBetween(thisStart, entry.day) < 7 - 7 * weeksBack)
@@ -270,7 +271,7 @@ export function buildHoursStats(input: HoursStatsInput): HoursStatsData {
       .map((entry) => ({
         id: entry.id,
         day: formatCalendarDate(entry.day),
-        label: `${SHORT_DAY_NAMES[calendarDaysBetween(startOfWeek(entry.day), entry.day)]} · ${formatAmount(entry.minutes)}`,
+        label: `${SHORT_DAY_NAMES[dayOfWeek(entry.day)]} · ${formatAmount(entry.minutes)}`,
         canDelete: canLogFor(input.viewer, entry.userId, input.access),
       }));
   const recent = weekTotals(mine, today, 4).map(formatHours);
@@ -279,7 +280,7 @@ export function buildHoursStats(input: HoursStatsInput): HoursStatsData {
     view: hoursRowView(week, spec.paceDays, countedDaysLeft(today, spec.paceDays, vacations), contextFor(mine, today)),
     week,
     tiles: { current: input.streak.current, best: input.streak.best, totalText: formatHours(mine.reduce((sum, entry) => sum + entry.minutes, 0)) },
-    chartDays: week.byDay.map((minutes, index) => ({ day: formatCalendarDate(addCalendarDays(week.weekStart, index)), label: SHORT_DAY_NAMES[index], minutes })),
+    chartDays: week.byDay.map((minutes, index) => ({ day: formatCalendarDate(addCalendarDays(week.weekStart, index)), label: SHORT_DAY_NAMES[dayOfWeek(addCalendarDays(week.weekStart, index))], minutes })),
     lastWeeksText: `Last 4 weeks: ${[...recent.slice(0, 3), `${recent[3]} so far`].join(" · ")}`,
     entries: { thisWeek: listFor(0), lastWeek: listFor(1) },
     switchedText: since && compareDays(since, input.startDay) > 0 ? `Switched to hours on ${formatShortCalendarDate(since)}` : null,

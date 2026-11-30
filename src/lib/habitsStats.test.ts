@@ -177,8 +177,8 @@ test("completionRate: due days start the day the person joined, not the habit", 
 
 test("completionRate: an open kind counts checks against finished periods' targets", () => {
   const weekly: ScheduleSpec = { schedule: "weekly", times: 3 };
-  const amy = person("amy", { since: d(2026, 10, 25) });
-  // Week of Oct 25: 2 of 3. This week (Nov 1) is not over and short, so it is left out.
+  const amy = person("amy", { since: d(2026, 10, 26) });
+  // Week of Oct 26: 2 of 3. This week (Nov 2) is not over and short, so it is left out.
   const logs = [log("amy", d(2026, 10, 26)), log("amy", d(2026, 10, 28)), log("amy", d(2026, 11, 2))];
   assert.equal(completionRate(input({ spec: weekly, people: [amy], logs }), "amy"), 67);
 });
@@ -195,38 +195,38 @@ test("sideBySideRows: total, rate and streak label per person; deactivated peopl
   assert.equal(rows[1].rate, 25);
 });
 
-test("weeklySeries: the last 6 Sunday-to-Saturday weeks, the last holding today", () => {
+test("weeklySeries: the last 6 Monday-to-Sunday weeks, the last holding today", () => {
   const series = weeklySeries(input());
-  assert.deepEqual(series.weeks, [d(2026, 9, 27), d(2026, 10, 4), d(2026, 10, 11), d(2026, 10, 18), d(2026, 10, 25), d(2026, 11, 1)]);
+  assert.deepEqual(series.weeks, [d(2026, 9, 28), d(2026, 10, 5), d(2026, 10, 12), d(2026, 10, 19), d(2026, 10, 26), d(2026, 11, 2)]);
   assert.equal(series.axisMax, 7);
 });
 
-test("weeklySeries: Saturday and Sunday fall in different weeks, counting done and late only", () => {
+test("weeklySeries: Sunday and Monday fall in different weeks, counting done and late only", () => {
   const logs = [
-    log("amy", d(2026, 10, 31)), // Saturday, week of Oct 25
-    log("amy", d(2026, 11, 1)), // Sunday, week of Nov 1
-    log("amy", d(2026, 11, 2), "late"),
+    log("amy", d(2026, 10, 31)), // Saturday, week of Oct 26
+    log("amy", d(2026, 11, 1)), // Sunday, still the week of Oct 26
+    log("amy", d(2026, 11, 2), "late"), // Monday, week of Nov 2
     log("amy", d(2026, 11, 3), "skipped"),
     log("bob", d(2026, 11, 1)),
-    log("amy", d(2026, 9, 26)), // Saturday before the first week shown
+    log("amy", d(2026, 9, 27)), // Sunday before the first week shown
   ];
   const series = weeklySeries(input({ people: [person("amy"), person("bob")], logs }));
-  assert.deepEqual(series.people[0].counts, [0, 0, 0, 0, 1, 2]);
-  assert.deepEqual(series.people[1].counts, [0, 0, 0, 0, 0, 1]);
+  assert.deepEqual(series.people[0].counts, [0, 0, 0, 0, 2, 1]);
+  assert.deepEqual(series.people[1].counts, [0, 0, 0, 0, 1, 0]);
 });
 
-test("weeklySeries: when today is a Sunday the last week is just that day; deactivated people are left out", () => {
+test("weeklySeries: when today is a Sunday the last week is the one that Sunday ends; deactivated people are left out", () => {
   const sunday = d(2026, 11, 8);
   const series = weeklySeries(input({ today: sunday, people: [person("amy"), person("gone", { deactivated: true })], logs: [log("amy", sunday)] }));
-  assert.deepEqual(series.weeks[5], sunday);
+  assert.deepEqual(series.weeks[5], d(2026, 11, 2));
   assert.deepEqual(series.people.map((p) => p.userId), ["amy"]);
   assert.equal(series.people[0].counts[5], 1);
 });
 
 test("weeklySeries: weeks cross a month and year boundary", () => {
   const series = weeklySeries(input({ today: d(2027, 1, 2) }));
-  assert.deepEqual(series.weeks[0], d(2026, 11, 22));
-  assert.deepEqual(series.weeks[5], d(2026, 12, 27));
+  assert.deepEqual(series.weeks[0], d(2026, 11, 23));
+  assert.deepEqual(series.weeks[5], d(2026, 12, 28));
 });
 
 test("perfectDaysInMonth: counts perfect days up to today, never a future day", () => {
@@ -254,7 +254,7 @@ test("statsMonthTitle: month name, with the year only outside the current year (
 // ---- Decision 170: vacations and this-week changes in the stats calendar ----
 
 const chore: ScheduleSpec = { schedule: "weekdays", days: [1, 3] }; // Mon and Wed
-const week = d(2026, 11, 1); // the Sunday of today's week
+const week = d(2026, 11, 2); // the Monday of today's week
 const skipMon: WeekOverride = { weekStart: week, fromWeekday: 1, action: "skipped", toWeekday: null };
 const moveMonToTue: WeekOverride = { weekStart: week, fromWeekday: 1, action: "moved", toWeekday: 2 };
 const moveWedToFri: WeekOverride = { weekStart: week, fromWeekday: 3, action: "moved", toWeekday: 5 };
@@ -311,7 +311,7 @@ test("monthCalendar: a chore's week-skipped day is skipped this week; a check wi
   const done = monthCalendar(input({ spec: chore, overrides: [skipMon], logs: [log("amy", d(2026, 11, 2))] }), "amy", today);
   assert.equal(novCell(done, 2).state, "done");
   assert.deepEqual(novCell(done, 2).reason, { kind: "weekSkip" });
-  const lastWeek: WeekOverride = { ...skipMon, weekStart: d(2026, 10, 25) };
+  const lastWeek: WeekOverride = { ...skipMon, weekStart: d(2026, 10, 26) };
   assert.equal(novCell(monthCalendar(input({ spec: chore, overrides: [lastWeek] }), "amy", today), 2).state, "missed");
 });
 
@@ -414,13 +414,13 @@ test("nothingDueText: a day with a skip is never ahead; skipped due days read 'N
   const text = (spec: ScheduleSpec, now: CalendarDate, logs: HabitLogDay[], from: CalendarDate, to: CalendarDate, period: "week" | "month" = "week") =>
     nothingDueText(input({ spec, today: now, logs }), "amy", from, to, period);
   const skip = (day: CalendarDate) => log("amy", day, "skipped");
-  const week = [d(2026, 11, 1), d(2026, 11, 7)] as const;
-  assert.equal(text(daily, d(2026, 11, 1), [skip(d(2026, 11, 1))], ...week), "Due Mon");
+  const week = [d(2026, 11, 2), d(2026, 11, 8)] as const;
+  assert.equal(text(daily, d(2026, 11, 2), [skip(d(2026, 11, 2))], ...week), "Due Tue");
   const monSat: ScheduleSpec = { schedule: "weekdays", days: [1, 6] };
-  assert.equal(text(monSat, d(2026, 11, 2), [skip(d(2026, 11, 2))], d(2026, 11, 1), d(2026, 11, 7)), "Due Sat");
+  assert.equal(text(monSat, d(2026, 11, 2), [skip(d(2026, 11, 2))], d(2026, 11, 2), d(2026, 11, 8)), "Due Sat");
   const mon: ScheduleSpec = { schedule: "weekdays", days: [1] };
-  assert.equal(text(mon, d(2026, 11, 2), [skip(d(2026, 11, 2))], d(2026, 11, 1), d(2026, 11, 7)), "1 skipped");
-  assert.equal(text(mon, d(2026, 11, 5), [skip(d(2026, 11, 2))], d(2026, 11, 1), d(2026, 11, 7)), "1 skipped", "viewed on Thursday");
+  assert.equal(text(mon, d(2026, 11, 2), [skip(d(2026, 11, 2))], d(2026, 11, 2), d(2026, 11, 8)), "1 skipped");
+  assert.equal(text(mon, d(2026, 11, 5), [skip(d(2026, 11, 2))], d(2026, 11, 2), d(2026, 11, 8)), "1 skipped", "viewed on Thursday");
   assert.equal(text(mon, d(2026, 11, 5), [], d(2026, 11, 1), d(2026, 11, 30), "month"), "Due Nov 9");
-  assert.equal(text(daily, d(2026, 11, 3), [skip(d(2026, 11, 1)), skip(d(2026, 11, 2)), skip(d(2026, 11, 3))], d(2026, 11, 1), d(2026, 11, 3)), "3 skipped");
+  assert.equal(text(daily, d(2026, 11, 4), [skip(d(2026, 11, 2)), skip(d(2026, 11, 3)), skip(d(2026, 11, 4))], d(2026, 11, 2), d(2026, 11, 4)), "3 skipped");
 });

@@ -1,11 +1,11 @@
 import { HOURS_LIMITS, type PaceDays } from "../habitHoursVocabulary";
-import { addCalendarDays, calendarDaysBetween, dayOfWeek, startOfWeek, type CalendarDate } from "../householdDate";
+import { addCalendarDays, calendarDaysBetween, dayOfWeek, startOfTrackingWeek, type CalendarDate } from "../householdDate";
 import { compareDays, dayInVacation } from "./schedule";
 import type { StreakCache, StreakResult } from "./streaks";
 import type { TimeEntry, Vacation } from "./types";
 
 // The hours habit's rules (mission 37): a weekly goal in minutes, counted
-// Sunday to Saturday. Missing a day never counts against anyone; only the
+// Monday to Sunday. Missing a day never counts against anyone; only the
 // week's total matters. Pure: no db, callers pass `today` and one person's
 // entries. Streaks here count weeks, not days.
 
@@ -17,7 +17,7 @@ export type HoursWeek = {
   /** Minutes a day still needed, rounded up to the next 15; null when met or no counted day is left. */
   perDayMinutes: number | null;
   met: boolean;
-  /** Minutes per weekday, Sunday first. */
+  /** Minutes per day of the week, Monday first. */
   byDay: number[];
 };
 
@@ -27,17 +27,18 @@ export function paceMinutesPerDay(left: number, daysLeft: number): number | null
   return Math.ceil(left / daysLeft / HOURS_LIMITS.paceStep) * HOURS_LIMITS.paceStep;
 }
 
-/** Days from `today` to Saturday inclusive that the pace counts; "monsat" leaves out Sundays, vacation days are left out too. */
+/** Days from `today` to the week's Sunday inclusive that the pace counts; "monsat" leaves out Sundays, vacation days are left out too. */
 export function countedDaysLeft(today: CalendarDate, paceDays: PaceDays, vacations: readonly Vacation[] = []): number {
   let count = 0;
-  for (let day = today; dayOfWeek(day) !== 0 || compareDays(day, today) === 0; day = addCalendarDays(day, 1)) {
+  const weekEnd = addCalendarDays(startOfTrackingWeek(today), 6);
+  for (let day = today; compareDays(day, weekEnd) <= 0; day = addCalendarDays(day, 1)) {
     if (paceDays === "monsat" && dayOfWeek(day) === 0) continue;
     if (!dayInVacation(day, vacations)) count += 1;
   }
   return count;
 }
 
-/** The Sunday to Saturday week holding `today`: minutes done, left, the pace, and whether the goal is met. */
+/** The Monday to Sunday week holding `today`: minutes done, left, the pace, and whether the goal is met. */
 export function hoursWeek(input: {
   entries: readonly TimeEntry[];
   targetMinutes: number;
@@ -45,7 +46,7 @@ export function hoursWeek(input: {
   today: CalendarDate;
   vacations: readonly Vacation[];
 }): HoursWeek {
-  const weekStart = startOfWeek(input.today);
+  const weekStart = startOfTrackingWeek(input.today);
   const byDay = [0, 0, 0, 0, 0, 0, 0];
   for (const entry of input.entries) {
     const offset = calendarDaysBetween(weekStart, entry.day);
@@ -59,12 +60,12 @@ export function hoursWeek(input: {
   return { weekStart, doneMinutes, targetMinutes: input.targetMinutes, leftMinutes, perDayMinutes, met, byDay };
 }
 
-/** Total minutes by week (keyed by the Sunday's day number). */
+/** Total minutes by week (keyed by the Monday's day number). */
 function totalsByWeek(entries: readonly TimeEntry[]): Map<number, number> {
   const totals = new Map<number, number>();
   const epoch = { year: 1970, month: 1, day: 1 };
   for (const entry of entries) {
-    const key = calendarDaysBetween(epoch, startOfWeek(entry.day));
+    const key = calendarDaysBetween(epoch, startOfTrackingWeek(entry.day));
     totals.set(key, (totals.get(key) ?? 0) + entry.minutes);
   }
   return totals;
@@ -72,8 +73,10 @@ function totalsByWeek(entries: readonly TimeEntry[]): Map<number, number> {
 
 /** True when every counted day of the week starting `weekStart` was on vacation. */
 function weekOnVacation(weekStart: CalendarDate, paceDays: PaceDays, vacations: readonly Vacation[]): boolean {
-  for (let offset = paceDays === "monsat" ? 1 : 0; offset <= 6; offset += 1) {
-    if (!dayInVacation(addCalendarDays(weekStart, offset), vacations)) return false;
+  for (let offset = 0; offset <= 6; offset += 1) {
+    const day = addCalendarDays(weekStart, offset);
+    if (paceDays === "monsat" && dayOfWeek(day) === 0) continue;
+    if (!dayInVacation(day, vacations)) return false;
   }
   return true;
 }
@@ -86,7 +89,7 @@ function weekOnVacation(weekStart: CalendarDate, paceDays: PaceDays, vacations: 
  * `startWeek` are ignored. `paceDays` only decides which days a vacation must
  * cover ("monsat" = Monday to Saturday); it defaults to "monsat".
  * Cache note: `asOf` is today when this week is met (it is counted), else the
- * Saturday before this week, so `hoursStreakAfter` examines this week once over.
+ * Sunday before this week, so `hoursStreakAfter` examines this week once over.
  */
 export function hoursStreaks(input: {
   entries: readonly TimeEntry[];
@@ -99,11 +102,11 @@ export function hoursStreaks(input: {
   const paceDays = input.paceDays ?? "monsat";
   const totals = totalsByWeek(input.entries);
   const epoch = { year: 1970, month: 1, day: 1 };
-  const thisWeek = startOfWeek(input.today);
+  const thisWeek = startOfTrackingWeek(input.today);
   let current = 0;
   let best = 0;
   let thisMet = false;
-  for (let week = startOfWeek(input.startWeek); compareDays(week, thisWeek) <= 0; week = addCalendarDays(week, 7)) {
+  for (let week = startOfTrackingWeek(input.startWeek); compareDays(week, thisWeek) <= 0; week = addCalendarDays(week, 7)) {
     const reached = (totals.get(calendarDaysBetween(epoch, week)) ?? 0) >= input.targetMinutes;
     if (reached) {
       if (compareDays(week, thisWeek) === 0) thisMet = true;
@@ -132,9 +135,9 @@ export function hoursStreakAfter(
   if (asOf === null || compareDays(asOf, today) >= 0 || cached.current === 0) {
     return { current: cached.current, best: cached.best, asOf: asOf ?? today };
   }
-  const thisWeek = startOfWeek(today);
+  const thisWeek = startOfTrackingWeek(today);
   let broken = false;
-  for (let week = addCalendarDays(startOfWeek(asOf), 7); compareDays(week, thisWeek) < 0 && !broken; week = addCalendarDays(week, 7)) {
+  for (let week = addCalendarDays(startOfTrackingWeek(asOf), 7); compareDays(week, thisWeek) < 0 && !broken; week = addCalendarDays(week, 7)) {
     broken = !weekOnVacation(week, paceDays, vacations);
   }
   return { current: broken ? 0 : cached.current, best: cached.best, asOf: today };
@@ -144,7 +147,7 @@ export function hoursStreakAfter(
 export function weekTotals(entries: readonly TimeEntry[], today: CalendarDate, n: number): number[] {
   const totals = totalsByWeek(entries);
   const epoch = { year: 1970, month: 1, day: 1 };
-  const thisWeek = startOfWeek(today);
+  const thisWeek = startOfTrackingWeek(today);
   const out: number[] = [];
   for (let i = n - 1; i >= 0; i -= 1) {
     out.push(totals.get(calendarDaysBetween(epoch, addCalendarDays(thisWeek, -7 * i))) ?? 0);

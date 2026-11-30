@@ -13,11 +13,11 @@ const d = (year: number, month: number, day: number): CalendarDate => ({ year, m
 const done = (day: CalendarDate, userId?: string): HabitLogDay => ({ day, status: "done", userId });
 
 test("windowProgress: a daily habit keeps the old '7 this week' target", () => {
-  const today = d(2026, 11, 5); // Thursday of the week starting Sunday Nov 1
-  const logs = [done(d(2026, 11, 1)), done(d(2026, 11, 3)), done(d(2026, 11, 5))];
+  const today = d(2026, 11, 5); // Thursday of the week starting Monday Nov 2
+  const logs = [done(d(2026, 11, 1)), done(d(2026, 11, 2)), done(d(2026, 11, 3)), done(d(2026, 11, 5))]; // Nov 1 is last week's Sunday
   assert.deepEqual(windowProgress({ schedule: "daily" }, logs, today), {
-    start: d(2026, 11, 1),
-    end: d(2026, 11, 7),
+    start: d(2026, 11, 2),
+    end: d(2026, 11, 8),
     count: 3,
     target: 7,
     label: "this week",
@@ -28,14 +28,14 @@ test("windowProgress: a daily habit keeps the old '7 this week' target", () => {
 test("windowProgress: a daily habit made mid-week counts only the days it existed (decision 85)", () => {
   const thursday = d(2026, 11, 5);
   const made = windowProgress({ schedule: "daily" }, [done(thursday)], thursday, thursday);
-  assert.equal(made.target, 3); // Thu, Fri, Sat
+  assert.equal(made.target, 4); // Thu, Fri, Sat, Sun
   assert.equal(made.count, 1);
-  assert.equal(windowProgress({ schedule: "daily" }, [], d(2026, 11, 7), thursday).target, 3);
+  assert.equal(windowProgress({ schedule: "daily" }, [], d(2026, 11, 7), thursday).target, 4);
 });
 
-test("windowProgress: a daily habit made on Sunday, or before this week, keeps 7; next week is 7 too", () => {
-  const sunday = d(2026, 11, 1);
-  assert.equal(windowProgress({ schedule: "daily" }, [], d(2026, 11, 5), sunday).target, 7);
+test("windowProgress: a daily habit made on Monday, or before this week, keeps 7; next week is 7 too", () => {
+  const monday = d(2026, 11, 2);
+  assert.equal(windowProgress({ schedule: "daily" }, [], d(2026, 11, 5), monday).target, 7);
   assert.equal(windowProgress({ schedule: "daily" }, [], d(2026, 11, 5), d(2026, 10, 20)).target, 7);
   assert.equal(windowProgress({ schedule: "daily" }, [], d(2026, 11, 9), d(2026, 11, 5)).target, 7);
   assert.equal(windowProgress({ schedule: "daily" }, [], d(2026, 11, 5), null).target, 7);
@@ -66,17 +66,17 @@ test("windowProgress: monthly counts the whole month, December rolls into Januar
 });
 
 test("windowProgress: the week of the March clock change counts all seven days", () => {
-  const week = [7, 8, 9, 10, 11, 12, 13].map((day) => done(d(2027, 3, day)));
-  const progress = windowProgress({ schedule: "daily" }, week, d(2027, 3, 13));
+  const week = [8, 9, 10, 11, 12, 13, 14].map((day) => done(d(2027, 3, day))); // Monday to the spring-forward Sunday
+  const progress = windowProgress({ schedule: "daily" }, week, d(2027, 3, 14));
   assert.equal(progress.count, 7);
   assert.equal(progress.target, 7);
 });
 
-test("windowProgress: a daily habit's week turns over on Sunday (moved from logWindow)", () => {
-  const sat = windowProgress({ schedule: "daily" }, [], d(2026, 11, 7));
-  assert.deepEqual([sat.start, sat.end, sat.target], [d(2026, 11, 1), d(2026, 11, 7), 7]);
+test("windowProgress: a daily habit's week turns over on Monday (moved from logWindow)", () => {
   const sun = windowProgress({ schedule: "daily" }, [], d(2026, 11, 8));
-  assert.deepEqual([sun.start, sun.end, sun.target], [d(2026, 11, 8), d(2026, 11, 14), 7]);
+  assert.deepEqual([sun.start, sun.end, sun.target], [d(2026, 11, 2), d(2026, 11, 8), 7]);
+  const mon = windowProgress({ schedule: "daily" }, [], d(2026, 11, 9));
+  assert.deepEqual([mon.start, mon.end, mon.target], [d(2026, 11, 9), d(2026, 11, 15), 7]);
 });
 
 test("windowProgress: a month window ends on the month's last day, leap years and all (moved from logWindow)", () => {

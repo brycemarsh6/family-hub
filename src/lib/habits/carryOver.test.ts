@@ -41,12 +41,12 @@ test("carriedFrom: absorbed when today is itself scheduled", () => {
 test("carriedFrom: open kinds never carry", () => {
   assert.equal(carriedFrom({ schedule: "weekly", times: 3 }, true, [], d(2026, 11, 5)), null);
   assert.equal(carriedFrom({ schedule: "monthly", times: 3 }, true, [], d(2026, 11, 5)), null);
-  const noDays: ScheduleSpec = { schedule: "biweekly", days: [], anchorWeek: d(2026, 10, 25) };
+  const noDays: ScheduleSpec = { schedule: "biweekly", days: [], anchorWeek: d(2026, 10, 26) };
   assert.equal(carriedFrom(noDays, true, [], d(2026, 11, 5)), null);
 });
 
 test("carriedFrom: biweekly with days carries from its due week only", () => {
-  const tuesdays: ScheduleSpec = { schedule: "biweekly", days: [2], anchorWeek: d(2026, 10, 25) };
+  const tuesdays: ScheduleSpec = { schedule: "biweekly", days: [2], anchorWeek: d(2026, 10, 26) };
   // Tuesday Oct 27 was due and missed; Tuesday Nov 3 was an off week.
   assert.deepEqual(carriedFrom(tuesdays, true, [], d(2026, 11, 5)), d(2026, 10, 27));
   assert.equal(carriedFrom(tuesdays, true, [row(d(2026, 10, 27))], d(2026, 11, 5)), null);

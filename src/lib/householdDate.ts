@@ -191,9 +191,31 @@ export function calendarDateFromUtcMidnight(stored: Date): CalendarDate {
   return calendarDateInZone(stored, "UTC");
 }
 
-/** The Sunday that starts the week `date` falls in (a Sunday is its own week start). */
+/**
+ * @deprecated The week Marshee counts and plans starts on Monday: use
+ * `startOfTrackingWeek`. This Sunday version stays only until the last callers
+ * move over (mission 99, C1b), then it is deleted.
+ */
 export function startOfWeek(date: CalendarDate): CalendarDate {
   return addCalendarDays(date, -dayOfWeek(date));
+}
+
+/** The Monday that starts the week `date` falls in (a Monday is its own; a Sunday goes back six days). Every week Marshee counts or plans uses it. */
+export function startOfTrackingWeek(date: CalendarDate): CalendarDate {
+  return addCalendarDays(date, -((dayOfWeek(date) + 6) % 7));
+}
+
+/** The Sunday on or before `date`. Only for finding a stored Meal Plan row (storage stays Sunday-keyed); never a week rule. */
+export function storedMealSunday(date: CalendarDate): CalendarDate {
+  return addCalendarDays(date, -dayOfWeek(date));
+}
+
+/** Weekday numbers (0 = Sunday) in the order weeks read outside the Calendar: Monday first, Sunday last. */
+export const TRACKING_WEEKDAYS = [1, 2, 3, 4, 5, 6, 0] as const;
+
+/** The date of weekday number `weekday` (0 = Sunday) inside the tracking week that starts on `weekStart` (a Monday). */
+export function dateInTrackingWeek(weekStart: CalendarDate, weekday: number): CalendarDate {
+  return addCalendarDays(weekStart, (weekday + 6) % 7);
 }
 
 /** The first of the month `date` falls in. */

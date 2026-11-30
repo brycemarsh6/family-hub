@@ -8,7 +8,7 @@ import {
   calendarDaysBetween,
   dayOfWeek,
   startOfMonth,
-  startOfWeek,
+  startOfTrackingWeek,
   type CalendarDate,
 } from "../householdDate";
 import type { DayRange, DueState, ScheduleSpec, Vacation } from "./types";
@@ -65,7 +65,7 @@ export function scheduleFromRow(row: ScheduleRow): ScheduleSpec | null {
       return { schedule: "weekly", times: clampTimes(row.times, HABIT_TIMES_LIMITS.weekly) };
     case "biweekly":
       return days && row.anchorWeek
-        ? { schedule: "biweekly", days, anchorWeek: startOfWeek(row.anchorWeek) }
+        ? { schedule: "biweekly", days, anchorWeek: startOfTrackingWeek(row.anchorWeek) }
         : null;
     case "monthly":
       return { schedule: "monthly", times: clampTimes(row.times, HABIT_TIMES_LIMITS.monthly) };
@@ -83,7 +83,7 @@ export function isOpenKind(spec: ScheduleSpec): boolean {
 /** Biweekly parity: whole weeks from the anchor week to `day`'s week are even (before the anchor too). */
 export function isDueWeek(spec: ScheduleSpec, day: CalendarDate): boolean {
   if (spec.schedule !== "biweekly") return true;
-  const weeks = calendarDaysBetween(spec.anchorWeek, startOfWeek(day)) / 7;
+  const weeks = calendarDaysBetween(spec.anchorWeek, startOfTrackingWeek(day)) / 7;
   return Math.abs(weeks) % 2 === 0;
 }
 
@@ -101,14 +101,14 @@ export function isScheduledDay(spec: ScheduleSpec, day: CalendarDate): boolean {
   }
 }
 
-/** The month for monthly, otherwise the Sunday-to-Saturday week, containing `day`. */
+/** The month for monthly, otherwise the Monday-to-Sunday week, containing `day`. */
 export function periodWindow(spec: ScheduleSpec, day: CalendarDate): DayRange {
   if (spec.schedule === "monthly") {
     const start = startOfMonth(day);
     // Month 13 rolls into next January inside addCalendarDays' Date.UTC.
     return { start, end: addCalendarDays({ ...start, month: start.month + 1 }, -1) };
   }
-  const start = startOfWeek(day);
+  const start = startOfTrackingWeek(day);
   return { start, end: addCalendarDays(start, 6) };
 }
 

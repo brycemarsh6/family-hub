@@ -1,4 +1,4 @@
-import { addCalendarDays, calendarDaysBetween, dayOfWeek, formatShortCalendarDate, parseDateParam, startOfMonth, startOfWeek, type CalendarDate } from "./householdDate";
+import { addCalendarDays, calendarDaysBetween, dayOfWeek, formatShortCalendarDate, parseDateParam, startOfMonth, startOfTrackingWeek, type CalendarDate } from "./householdDate";
 import { perfectDaysInRange, type DayEntry } from "./habits/perfectDays";
 import {
   compareDays,
@@ -194,7 +194,7 @@ export function nothingDueText(input: StatsInput, userId: string, from: Calendar
 /** How an open kind counts a period: "of" a target (weekly in a week, monthly in a month) or just "this" week or month (decisions 166, 167). */
 export type OpenCount = { mode: "of" | "this"; target: number };
 
-/** The open kind's count rule for `period`, or null for a scheduled kind. `periodStart` is the week's Sunday or the 1st. */
+/** The open kind's count rule for `period`, or null for a scheduled kind. `periodStart` is the week's Monday or the 1st. */
 export function openCountOf(spec: ScheduleSpec, period: "week" | "month", periodStart: CalendarDate): OpenCount | null {
   if (!isOpenKind(spec)) return null;
   const targeted = spec.schedule === "monthly" ? period === "month" : period === "week";
@@ -342,16 +342,16 @@ export type WeekSeries = {
 };
 
 export type WeeklySeries = {
-  /** The Sunday that starts each week, oldest first; the last holds today. */
+  /** The Monday that starts each week, oldest first; the last holds today. */
   weeks: CalendarDate[];
   /** The one shared axis: every strip runs 0 to this. */
   axisMax: number;
   people: WeekSeries[];
 };
 
-/** Days done per person per week for the last `STATS_WEEKS` Sunday-to-Saturday weeks; deactivated people are left out. */
+/** Days done per person per week for the last `STATS_WEEKS` Monday-to-Sunday weeks; deactivated people are left out. */
 export function weeklySeries(input: StatsInput): WeeklySeries {
-  const thisWeek = startOfWeek(input.today);
+  const thisWeek = startOfTrackingWeek(input.today);
   const weeks = Array.from({ length: STATS_WEEKS }, (_, i) => addCalendarDays(thisWeek, -7 * (STATS_WEEKS - 1 - i)));
   const people = input.people
     .filter((person) => !person.deactivated)

@@ -15,13 +15,13 @@ import type { HabitFormState } from "./useHabitFormState";
 export function HabitFormWhenWho({
   f,
   people,
-  thisSunday,
-  nextSunday,
+  thisWeekStart,
+  nextWeekStart,
 }: {
   f: HabitFormState;
   people: Person[];
-  thisSunday: string;
-  nextSunday: string;
+  thisWeekStart: string;
+  nextWeekStart: string;
 }) {
   const { hours, who } = f;
   return (
@@ -65,7 +65,7 @@ export function HabitFormWhenWho({
         <HoursFields hours={f.weeklyHours} paceDays={f.paceDays} onHours={f.setWeeklyHours} onPaceDays={f.setPaceDays} />
       ) : (
         <Field label="How often">
-          <HabitScheduleField value={f.schedule} onChange={f.setSchedule} thisSunday={thisSunday} nextSunday={nextSunday} />
+          <HabitScheduleField value={f.schedule} onChange={f.setSchedule} thisWeekStart={thisWeekStart} nextWeekStart={nextWeekStart} />
         </Field>
       )}
 

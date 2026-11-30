@@ -60,7 +60,8 @@ test("hours: the row shows with its week, open and never required, every day of 
   assert.equal(rows[0].progress, null);
   assert.equal(rows[0].carriedFrom, null);
   assert.equal(rows[0].plannedToday, false);
-  assert.equal(buildTodayRows(me, [hoursHabit("calls")], noLogs, d(2026, 11, 8), undefined, undefined, undefined)[0].hours?.daysLeft, 6, "Sunday still shows it");
+  assert.equal(buildTodayRows(me, [hoursHabit("calls")], noLogs, d(2026, 11, 9), undefined, undefined, undefined)[0].hours?.daysLeft, 6, "a new Monday still shows it");
+  assert.equal(buildTodayRows(me, [hoursHabit("calls")], noLogs, d(2026, 11, 8), undefined, undefined, undefined).length, 1, "the Sunday that ends the week still shows it");
 });
 
 test("hours: a met week reads done and stays on Today, even with old weekly checks that would have dropped a plain weekly habit", () => {

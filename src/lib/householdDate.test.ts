@@ -19,7 +19,11 @@ import {
   minuteOfDayInZone,
   parseDateParam,
   startOfMonth,
+  dateInTrackingWeek,
+  startOfTrackingWeek,
   startOfWeek,
+  storedMealSunday,
+  TRACKING_WEEKDAYS,
   utcMidnightInstant,
   zoneMidnightInstant,
 } from "./householdDate";
@@ -137,6 +141,42 @@ test("startOfWeek: a Sunday is unchanged, a Saturday goes back six days", () => 
 
 test("startOfWeek: crosses a year boundary (Fri Jan 1 2027 is in the week of Dec 27)", () => {
   assert.deepEqual(startOfWeek({ year: 2027, month: 1, day: 1 }), { year: 2026, month: 12, day: 27 });
+});
+
+test("startOfTrackingWeek: every weekday lands on its Monday (a Monday is its own, a Sunday goes back six)", () => {
+  // Nov 2026: Mon 2, Tue 3, Wed 4, Thu 5, Fri 6, Sat 7, Sun 8.
+  for (let day = 2; day <= 8; day += 1) {
+    assert.deepEqual(startOfTrackingWeek({ year: 2026, month: 11, day }), { year: 2026, month: 11, day: 2 });
+  }
+  assert.deepEqual(startOfTrackingWeek({ year: 2026, month: 11, day: 9 }), { year: 2026, month: 11, day: 9 });
+});
+
+test("startOfTrackingWeek: crosses a year boundary (Fri Jan 1 2027 is in the week of Dec 28)", () => {
+  assert.deepEqual(startOfTrackingWeek({ year: 2027, month: 1, day: 1 }), { year: 2026, month: 12, day: 28 });
+  assert.deepEqual(startOfTrackingWeek({ year: 2027, month: 1, day: 3 }), { year: 2026, month: 12, day: 28 });
+});
+
+test("startOfTrackingWeek: the November and March clock-change weeks are still Monday to Sunday", () => {
+  // Clocks fall back Sun Nov 1 2026: that Sunday ends the week of Mon Oct 26.
+  assert.deepEqual(startOfTrackingWeek({ year: 2026, month: 11, day: 1 }), { year: 2026, month: 10, day: 26 });
+  assert.deepEqual(startOfTrackingWeek({ year: 2026, month: 11, day: 2 }), { year: 2026, month: 11, day: 2 });
+  // Clocks spring forward Sun Mar 8 2026: that Sunday ends the week of Mon Mar 2.
+  assert.deepEqual(startOfTrackingWeek({ year: 2026, month: 3, day: 8 }), { year: 2026, month: 3, day: 2 });
+  assert.deepEqual(startOfTrackingWeek({ year: 2026, month: 3, day: 9 }), { year: 2026, month: 3, day: 9 });
+});
+
+test("storedMealSunday: the Sunday on or before the day", () => {
+  assert.deepEqual(storedMealSunday({ year: 2026, month: 11, day: 1 }), { year: 2026, month: 11, day: 1 });
+  assert.deepEqual(storedMealSunday({ year: 2026, month: 11, day: 7 }), { year: 2026, month: 11, day: 1 });
+  assert.deepEqual(storedMealSunday({ year: 2026, month: 11, day: 8 }), { year: 2026, month: 11, day: 8 });
+});
+
+test("TRACKING_WEEKDAYS reads Monday first, Sunday last; dateInTrackingWeek finds each day's date", () => {
+  assert.deepEqual([...TRACKING_WEEKDAYS], [1, 2, 3, 4, 5, 6, 0]);
+  const monday = { year: 2026, month: 11, day: 2 };
+  assert.deepEqual(dateInTrackingWeek(monday, 1), { year: 2026, month: 11, day: 2 });
+  assert.deepEqual(dateInTrackingWeek(monday, 6), { year: 2026, month: 11, day: 7 });
+  assert.deepEqual(dateInTrackingWeek(monday, 0), { year: 2026, month: 11, day: 8 });
 });
 
 test("startOfMonth: first of the same month, any day", () => {

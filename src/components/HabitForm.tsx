@@ -45,8 +45,8 @@ const BUTTON_PRIMARY =
 export function HabitForm({
   people,
   viewerId,
-  thisSunday,
-  nextSunday,
+  thisWeekStart,
+  nextWeekStart,
   initial,
   canSetStars,
   returnHref = "/habits/manage",
@@ -58,9 +58,9 @@ export function HabitForm({
 }: {
   people: Person[];
   viewerId: string;
-  /** The Sunday that starts this household week, "YYYY-MM-DD". */
-  thisSunday: string;
-  nextSunday: string;
+  /** The Monday that starts this household week, "YYYY-MM-DD". */
+  thisWeekStart: string;
+  nextWeekStart: string;
   initial?: HabitFormInitial;
   /** Parents and admins only (mission 79); for anyone else the field is hidden and a save leaves stars alone. */
   canSetStars: boolean;
@@ -81,7 +81,7 @@ export function HabitForm({
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
 
-  const f = useHabitFormState({ people, viewerId, thisSunday, initial, canSetStars, forPersonId, defaultLifeArea, privateHidden, startTogetherWith });
+  const f = useHabitFormState({ people, viewerId, thisWeekStart, initial, canSetStars, forPersonId, defaultLifeArea, privateHidden, startTogetherWith });
   const { kind, hours } = f;
 
   function run(action: () => Promise<HabitActionResult>) {
@@ -169,7 +169,7 @@ export function HabitForm({
 
         <div className={FORM_COLUMN_CLASSES}>
           <p className={FORM_EYEBROW_CLASSES}>When and who</p>
-          <HabitFormWhenWho f={f} people={people} thisSunday={thisSunday} nextSunday={nextSunday} />
+          <HabitFormWhenWho f={f} people={people} thisWeekStart={thisWeekStart} nextWeekStart={nextWeekStart} />
 
           {error && (
             <p role="alert" className="rounded-xl bg-warn-soft px-4 py-3 text-sm font-medium text-warn">
