@@ -671,10 +671,18 @@ types only.
 - 2026-11-30: gate pass 2: Vision, Strange and Captain all PASS (ledger).
   Fury applied Captain's doc wording notes and wrote Bryce's phone test
   and the optimistic-delete question into `.avengers/status.md`.
+- 2026-11-30: main moved (missions 93 follow-up, 104); merged again:
+  `prisma/schema.prisma` and `.avengers/status.md` conflicted, both
+  resolved by keeping both sides (two new models; two phone-test lines);
+  schema diff against main is additions only; `prisma validate` ok;
+  `migrate status` on dev up to date. Gauntlet on the merged tree: tsc,
+  eslint clean, Denver 2757 pass, UTC 2747 + 10 old DST skips, LA 2757,
+  build ok. Pushed; PR opened.
 
 ## Delivery
 
-- **Shipped:** (pending)
+- **Shipped:** PR https://github.com/brycemarsh6/family-hub/pull/173 (merge
+  hash and the production deploy check go in the Delivery follow-up).
 - **Shipped check:** (pending)
 - **Deliberate leftovers:** (for L2 or later, none blocking) the
   optimistic-delete design question (status.md, waiting on Bryce);
