@@ -270,8 +270,8 @@ export function WeeklyPlanSession({
             >
               {errors.length > 0 && (
                 <div role="alert" className="mb-3 flex flex-col gap-1 rounded-xl bg-warn-soft px-4 py-3 text-sm font-medium text-warn">
-                  {errors.map((message) => (
-                    <p key={message}>{message}</p>
+                  {[...new Set(errors)].map((message, at) => (
+                    <p key={at}>{message}</p>
                   ))}
                 </div>
               )}

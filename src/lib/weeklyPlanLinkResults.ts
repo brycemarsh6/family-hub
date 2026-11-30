@@ -11,7 +11,6 @@ import {
   thisMonthLine,
   thisWeekText,
 } from "./weeklyPlanLinkVocabulary";
-import type { WeeklyPlanTopicLinks } from "./weeklyPlanLinkRead";
 import { previousWeek } from "./weeklyPlanWeek";
 
 // What a linked habit shows on a Weekly Planning step (mission 97): its target,
@@ -131,8 +130,13 @@ export function directLinkResult(habit: DirectLinkHabit, viewerId: string, week:
   return habit.participantIds.includes(viewerId) ? result : { targetText: result.targetText, lastWeek: null, thisMonth: null, thisWeek: null };
 }
 
+/** The part of a linked plan the progress lines read (structural, so this file never imports the reader). */
+type LiveProgressPlan = { title: string; thisWeek: ResultLine | null; thisMonth: ResultLine | null };
+
 /** One line per linked plan, a goal's plans first as on the step: its live result this week (or this month), none when it has neither. */
-export function liveProgressLines(links: WeeklyPlanTopicLinks | undefined): string[] {
+export function liveProgressLines(
+  links: { goals: { plans: LiveProgressPlan[] }[]; plans: LiveProgressPlan[] } | undefined,
+): string[] {
   if (!links) return [];
   return [...links.goals.flatMap((goal) => goal.plans), ...links.plans].flatMap((plan) => {
     const live = plan.thisWeek ?? plan.thisMonth;
