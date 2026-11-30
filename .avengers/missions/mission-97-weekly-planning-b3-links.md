@@ -642,6 +642,13 @@ the diff stat; one line per work item saying where it landed.
 grep is empty, only boundary files touched, committed by path with
 `git show --stat HEAD`.
 
+- 2026-11-29 Fury: F2 done (Stark): all twelve items, 2560 tests (+5),
+  UTC line 2550 pass / 10 skipped, build clean, `@/app` grep empty. Fury's
+  doc amendments committed separately (device line, `liveHabitsWeek`,
+  falling goal shape, the mission 97 Remove exception in DESIGN.md, the
+  weekly-planning.md size record 213). Re-gates dispatched: Vision pass 3,
+  Captain pass 2, Strange pass 2.
+
 ## Follow-ups
 
 - **Monday week switch: decided, queued next** (Bryce, relayed by the
