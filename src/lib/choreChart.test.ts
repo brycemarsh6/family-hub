@@ -130,17 +130,17 @@ test("buildChoreChart: the Default week lists each weekdays chore under its days
   const gone = chore("gone", TUE_THU, { archivedAt: old });
   const chart = buildChoreChart(amy, "ben", people, [sheets, trash, water, everyDay, gone], today)!;
   const titles = chart.defaultWeek.map((day) => day.chores.map((c) => c.title));
-  assert.deepEqual(titles, [[], [], ["sheets"], ["trash"], ["sheets"], [], []]);
-  assert.equal(chart.defaultWeek[2].name, "Tuesday");
-  assert.equal(chart.defaultWeek[3].chores[0].who, "Together");
-  assert.equal(chart.defaultWeek[2].chores[0].who, null);
+  assert.deepEqual(titles, [[], ["sheets"], ["trash"], ["sheets"], [], [], []]);
+  assert.deepEqual(chart.defaultWeek.map((day) => day.name), ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]);
+  assert.equal(chart.defaultWeek[2].chores[0].who, "Together");
+  assert.equal(chart.defaultWeek[1].chores[0].who, null);
 });
 
 test("buildChoreChart: a chore of another person, or another person's private chore, does not show", () => {
   const theirs = chore("theirs", TUE_THU, { who: ["cat"] });
   const secret = chore("secret", TUE_THU, { who: ["ben"], isPrivate: true });
   assert.deepEqual(buildChoreChart(amy, "ben", people, [theirs, secret], today)!.defaultWeek.flatMap((day) => day.chores), []);
-  assert.deepEqual(buildChoreChart(ben, "ben", people, [secret], today)!.defaultWeek[2].chores.map((c) => c.title), ["secret"]); // their own
+  assert.deepEqual(buildChoreChart(ben, "ben", people, [secret], today)!.defaultWeek[1].chores.map((c) => c.title), ["secret"]); // their own
 });
 
 test("buildChoreChart: This week runs Monday to Sunday with no changes, and a past day cannot change", () => {

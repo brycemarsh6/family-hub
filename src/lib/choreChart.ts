@@ -196,8 +196,7 @@ export function buildChoreChart(
     return [{ habit, spec, overrides, askParent: !canChangeChore(viewer, access, personId), canEditHabit: canEditHabit(viewer, access), base: { id: habit.id, title: habit.title, icon: habit.icon, who } }];
   });
   const weekStart = startOfTrackingWeek(today);
-  const weekdays = Array.from({ length: 7 }, (_, i) => i as Weekday);
-  const defaultWeek = weekdays.map((weekday): ChartDay => ({
+  const defaultWeek = TRACKING_WEEKDAYS.map((weekday): ChartDay => ({
     weekday,
     name: FULL_DAY_NAMES[weekday],
     short: SHORT_DAY_NAMES[weekday],

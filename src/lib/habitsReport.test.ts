@@ -335,11 +335,11 @@ test("a Together habit on a day Bryce was away: ordinary for Emily, skipped (on 
 test("month: one card per item with the leading blanks, the cells and the count (decision 167)", () => {
   const data: ReportData = { ...noData, logsByHabit: new Map([["a", [log(d(2026, 11, 1)), log(d(2026, 11, 2)), log(d(2026, 11, 4))]], ["w", [log(d(2026, 11, 2))]], ["m", [log(d(2026, 11, 2))]]]) };
   const cards = rowsOf(report(parent, [habit("a"), habit("w", { schedule: "weekly", times: 3 }), habit("m", { schedule: "monthly", times: 4 })], { view: "month" }, data)) as ReportMonthCard[];
-  assert.equal(cards[0].leading, 0); // Nov 1, 2026 is a Sunday
+  assert.equal(cards[0].leading, 6); // Nov 1, 2026 is a Sunday, the last column of a Monday-first grid
   assert.equal(cards[0].cells.length, 30);
   assert.deepEqual(cards.map((card) => card.count), ["3 of 4", "1 this month", "1 of 4"]);
   const october = rowsOf(report(parent, [habit("a")], { view: "month", month: d(2026, 10, 1) }))[0] as ReportMonthCard;
-  assert.equal(october.leading, 4);
+  assert.equal(october.leading, 3); // Oct 1 is a Thursday: Mon, Tue, Wed blank
   assert.equal(october.cells.length, 31);
   assert.equal(october.cells[0].state, "missed"); // Oct 1, the start day, nothing checked
 });

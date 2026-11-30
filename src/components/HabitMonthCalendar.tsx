@@ -4,7 +4,7 @@ import { HabitDayCell, HabitDayLegend, type CalendarCell } from "./HabitDayCell"
 
 export type { CalendarCell };
 
-const WEEKDAY_LETTERS = ["S", "M", "T", "W", "T", "F", "S"];
+const WEEKDAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
 
 /**
  * One person's month (decision 94): Done is a filled disc, Skipped a dashed

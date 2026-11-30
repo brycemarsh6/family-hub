@@ -126,10 +126,10 @@ test("monthCalendar: days before the person joined are not tappable, the join da
 test("monthCalendar: month boundaries, 30 and 31 days, a leap February and the leading blanks", () => {
   const nov = monthCalendar(input(), "amy", d(2026, 11, 15))!;
   assert.equal(nov.cells.length, 30);
-  assert.equal(nov.leading, 0); // Nov 1 2026 is a Sunday
+  assert.equal(nov.leading, 6); // Nov 1 2026 is a Sunday, the last column of a Monday-first grid
   const oct = monthCalendar(input(), "amy", d(2026, 10, 1))!;
   assert.equal(oct.cells.length, 31);
-  assert.equal(oct.leading, 4); // Oct 1 2026 is a Thursday
+  assert.equal(oct.leading, 3); // Oct 1 2026 is a Thursday: Mon, Tue, Wed blank
   const dec = monthCalendar(input(), "amy", d(2026, 12, 31))!;
   assert.deepEqual(dec.first, d(2026, 12, 1));
   assert.equal(dec.cells.length, 31);

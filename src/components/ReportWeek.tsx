@@ -2,10 +2,10 @@ import { HabitDayCell } from "./HabitDayCell";
 import { ReportItemHead } from "./ReportItemHead";
 import type { HabitReport, ReportWeekRow } from "@/lib/habitsReport";
 
-const WEEKDAY_LETTERS = ["S", "M", "T", "W", "T", "F", "S"];
+const WEEKDAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
 
 /**
- * The Week view (decision 166): one S M T W T F S header row (one per column
+ * The Week view (decision 166): one M T W T F S S header row (one per column
  * when the cards sit two across, from a 50rem container), then a card per
  * item under Habits and Chores. The seven cells are read-only spans, so a
  * parent reading a kid's week cannot tick for them by accident; back-filling

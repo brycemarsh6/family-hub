@@ -120,7 +120,7 @@ export type MonthCell = {
 export type MonthCalendar = {
   /** The 1st of the month shown. */
   first: CalendarDate;
-  /** Blank cells before the 1st in a Sunday-first grid. */
+  /** Blank cells before the 1st in a Monday-first grid. */
   leading: number;
   cells: MonthCell[];
 };
@@ -248,7 +248,7 @@ export function monthCalendar(input: StatsInput, userId: string, inMonth: Calend
     else state = isSameDay(day, input.today) ? "today" : "missed";
     cells.push({ day, state, reason, tappable: isTapDayAllowed(day, input.today, null) && compareDays(day, person.since) >= 0 });
   }
-  return { first, leading: dayOfWeek(first), cells };
+  return { first, leading: (dayOfWeek(first) + 6) % 7, cells };
 }
 
 /** The stats calendar title: the month name, plus the year only outside the current year (decision 112). */

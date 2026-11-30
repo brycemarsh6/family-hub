@@ -9,6 +9,7 @@ import {
   type HabitSchedule,
   type Weekday,
 } from "@/lib/habitVocabulary";
+import { TRACKING_WEEKDAYS } from "@/lib/householdDate";
 import { FULL_DAY_NAMES, SHORT_DAY_NAMES } from "@/lib/mealPlanDates";
 
 export type ScheduleValue = {
@@ -93,8 +94,8 @@ export function HabitScheduleField({
               <div className="pb-2 pl-0 sm:pl-9">
                 {option === "biweekly" && <p className="mb-1 text-sm text-muted">Pick days (optional)</p>}
                 <div role="group" aria-label="Days" className="flex gap-1">
-                  {FULL_DAY_NAMES.map((name, index) => {
-                    const day = index as Weekday;
+                  {TRACKING_WEEKDAYS.map((day) => {
+                    const name = FULL_DAY_NAMES[day];
                     const on = value.days.includes(day);
                     return (
                       <button
@@ -102,7 +103,7 @@ export function HabitScheduleField({
                         type="button"
                         aria-pressed={on}
                         aria-label={name}
-                        title={SHORT_DAY_NAMES[index]}
+                        title={SHORT_DAY_NAMES[day]}
                         onClick={() => toggleDay(day)}
                         className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-full border text-sm font-semibold transition-colors ${
                           on ? "border-accent bg-accent text-accent-fg" : "border-line bg-surface text-fg"
