@@ -11,6 +11,7 @@ import {
   startOfTrackingWeek,
   type CalendarDate,
 } from "../householdDate";
+import { anchorAfterMove } from "./mondayWeekMove";
 import type { DayRange, DueState, ScheduleSpec, Vacation } from "./types";
 
 // What a schedule means: which days it is scheduled on, which kinds are
@@ -52,7 +53,8 @@ function clampTimes(times: number | null, max: number): number {
 /**
  * The engine's reading of a stored row; null when the row cannot be
  * scheduled (an unknown schedule, weekdays with no days, biweekly with no
- * anchor). Weekly times clamp to 1..7 and monthly to 1..31.
+ * anchor). A stray Sunday anchor (a 30-day Assistant undo or the old
+ * deployment) reads as the migration would move it: the Monday after. Weekly times clamp to 1..7 and monthly to 1..31.
  */
 export function scheduleFromRow(row: ScheduleRow): ScheduleSpec | null {
   const days = row.weekdays === null ? [] : parseWeekdayMask(row.weekdays);
@@ -65,7 +67,7 @@ export function scheduleFromRow(row: ScheduleRow): ScheduleSpec | null {
       return { schedule: "weekly", times: clampTimes(row.times, HABIT_TIMES_LIMITS.weekly) };
     case "biweekly":
       return days && row.anchorWeek
-        ? { schedule: "biweekly", days, anchorWeek: startOfTrackingWeek(row.anchorWeek) }
+        ? { schedule: "biweekly", days, anchorWeek: startOfTrackingWeek(anchorAfterMove(row.anchorWeek)) }
         : null;
     case "monthly":
       return { schedule: "monthly", times: clampTimes(row.times, HABIT_TIMES_LIMITS.monthly) };

@@ -38,7 +38,7 @@ export type DayRange = { start: CalendarDate; end: CalendarDate };
 
 /**
  * One change to a weekdays chore for one week (decisions 117, 33): the week's
- * Sunday, the weekday it normally falls on, and what happened to it. `toWeekday`
+ * Monday, the weekday it normally falls on, and what happened to it. `toWeekday`
  * is set only for "moved".
  */
 export type WeekOverride = {

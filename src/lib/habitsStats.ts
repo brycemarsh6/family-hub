@@ -248,7 +248,7 @@ export function monthCalendar(input: StatsInput, userId: string, inMonth: Calend
     else state = isSameDay(day, input.today) ? "today" : "missed";
     cells.push({ day, state, reason, tappable: isTapDayAllowed(day, input.today, null) && compareDays(day, person.since) >= 0 });
   }
-  return { first, leading: (dayOfWeek(first) + 6) % 7, cells };
+  return { first, leading: calendarDaysBetween(startOfTrackingWeek(first), first), cells };
 }
 
 /** The stats calendar title: the month name, plus the year only outside the current year (decision 112). */

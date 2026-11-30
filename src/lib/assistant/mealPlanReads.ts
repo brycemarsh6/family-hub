@@ -9,8 +9,9 @@ import { db } from "@/lib/db";
 import { weekForDate } from "@/lib/assistant/serializeMealPlan";
 import type { CalendarDate } from "@/lib/householdDate";
 import { findWeekPlan } from "@/lib/mealPlanWrites";
+import { mealWeekStoredRanges } from "@/lib/mealPlanMondayWeeks";
 import { recipeLines } from "@/lib/recipeText";
-import { mealWeekDays, stitchMealWeek } from "@/lib/weeklyPlanMeals";
+import { stitchMealWeek } from "@/lib/weeklyPlanMeals";
 
 /**
  * The Monday week's meals, numbered 0 = Monday to 6 = Sunday, and the titles of
@@ -19,9 +20,8 @@ import { mealWeekDays, stitchMealWeek } from "@/lib/weeklyPlanMeals";
  * it, then the row holding its Sunday).
  */
 export async function readMondayWeek(monday: CalendarDate) {
-  const days = mealWeekDays(monday);
   const found = await Promise.all(
-    [days[0].sunday, days[6].sunday].map(async (sunday) => {
+    mealWeekStoredRanges(monday).map(async ({ sunday }) => {
       const plan = await findWeekPlan(weekForDate(sunday).instant);
       const rows = plan
         ? await db.mealPlanEntry.findMany({

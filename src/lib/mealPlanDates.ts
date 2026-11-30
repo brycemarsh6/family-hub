@@ -25,6 +25,18 @@
 //    they're given), but the *decision* of which real-world day a Date
 //    represents belongs to client code only.
 
+import type { CalendarDate } from "./householdDate";
+
+/** The local calendar day a browser `Date` falls on. */
+export function localCalendarDate(date: Date): CalendarDate {
+  return { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };
+}
+
+/** Local midnight of a calendar day: the shape a stored week's `weekStart` has in the browser. */
+export function localMidnight(date: CalendarDate): Date {
+  return new Date(date.year, date.month - 1, date.day);
+}
+
 /** Midnight, local time, on the same calendar day as `date`. */
 export function startOfDay(date: Date): Date {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
@@ -72,6 +84,9 @@ export const FULL_DAY_NAMES = [
  * private copy of this exact list, which K2's Month header would otherwise
  * have copied a third time. */
 export const SHORT_DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"] as const;
+
+/** One letter per weekday, Sunday first, indexed by weekday number (0 = Sunday). Weeks read Monday first outside the Calendar: map `TRACKING_WEEKDAYS` through it. */
+export const WEEKDAY_LETTERS = ["S", "M", "T", "W", "T", "F", "S"] as const;
 
 /** "Aug 9 to 15" for a week that stays in one month, "Jul 27 to Aug 2" for
  * one that crosses a month boundary. Words, not a dash (Bryce's standing

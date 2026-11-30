@@ -1,12 +1,14 @@
-import { addCalendarDays, type CalendarDate } from "../householdDate";
+import { addCalendarDays, dayOfWeek, type CalendarDate } from "../householdDate";
 import type { Weekday } from "../habitVocabulary";
 
 // The data move behind Monday weeks (mission 99, migration
 // 20261130000000_monday_weeks), as pure code so tests can prove it. The SQL
 // is the real thing; these two functions mirror it line for line. Plain
 // calendar dates, no db.
-
-const isSunday = (day: CalendarDate): boolean => new Date(Date.UTC(day.year, day.month - 1, day.day)).getUTCDay() === 0;
+//
+// Dormant on purpose: no app caller beyond `anchorAfterMove`, which
+// `scheduleFromRow` uses to guard a stray Sunday anchor; the rest proves
+// migration 20261130000000_monday_weeks.
 
 /**
  * `Habit.anchorWeek` after the move: a Sunday becomes the Monday after it
@@ -14,7 +16,7 @@ const isSunday = (day: CalendarDate): boolean => new Date(Date.UTC(day.year, day
  * Monday, or any other day, is left alone, so running it twice changes nothing.
  */
 export function anchorAfterMove(anchor: CalendarDate): CalendarDate {
-  return isSunday(anchor) ? addCalendarDays(anchor, 1) : anchor;
+  return dayOfWeek(anchor) === 0 ? addCalendarDays(anchor, 1) : anchor;
 }
 
 /**
@@ -24,6 +26,6 @@ export function anchorAfterMove(anchor: CalendarDate): CalendarDate {
  * keyed to a Monday is left alone.
  */
 export function overrideWeekAfterMove(weekStart: CalendarDate, fromWeekday: Weekday): CalendarDate {
-  if (!isSunday(weekStart)) return weekStart;
+  if (dayOfWeek(weekStart) !== 0) return weekStart;
   return addCalendarDays(weekStart, fromWeekday === 0 ? -6 : 1);
 }

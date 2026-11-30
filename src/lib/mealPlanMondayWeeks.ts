@@ -7,6 +7,7 @@ import {
   type CalendarDate,
 } from "./householdDate";
 import { mealWeekDays, stitchMealWeek } from "./weeklyPlanMeals";
+import { localCalendarDate, localMidnight } from "./mealPlanDates";
 import type { MealPlanView } from "./types";
 
 // The Meal Plan page's Monday to Sunday weeks (mission 99). Pure. Storage is
@@ -14,16 +15,6 @@ import type { MealPlanView } from "./types";
 // VIEW over those rows, built on the one week mapping in `weeklyPlanMeals.ts`
 // (`mealWeekDays`, `stitchMealWeek`). A browser `Date` is read by its local
 // calendar day, the same decision `mealPlanDates.ts` makes for every page date.
-
-/** The local calendar day a browser `Date` falls on. */
-export function localCalendarDate(date: Date): CalendarDate {
-  return { year: date.getFullYear(), month: date.getMonth() + 1, day: date.getDate() };
-}
-
-/** Local midnight of a calendar day: the shape a stored week's `weekStart` has in the browser. */
-export function localMidnight(date: CalendarDate): Date {
-  return new Date(date.year, date.month - 1, date.day);
-}
 
 /**
  * The page's weeks, oldest first, one view per Monday. A week shows when the
@@ -94,30 +85,42 @@ export function withMealOnDay(
   return plans.some((plan) => plan.id === row.id) ? plans.map((plan) => (plan.id === row.id ? updated : plan)) : [...plans, updated];
 }
 
-/** The stored rows after one meal is cleared from a calendar day. */
+/**
+ * The stored rows after one meal is cleared from a calendar day. A row emptied
+ * of its last meal by clearing a Sunday (stored `dayOffset` 0) is dropped, as
+ * the server does: left in place it would read as an empty planned week (the
+ * Monday after that Sunday). Known cost: an empty Plan-a-week row that gains and
+ * then loses a Sunday meal goes too.
+ */
 export function withoutMealOnDay(plans: StoredPlans, dateKey: string, slot: string): MealPlanView[] {
   const { sunday, offset } = dayOf(dateKey);
   const row = rowOn(plans, sunday);
   if (!row) return [...plans];
-  return plans.map((plan) =>
-    plan.id === row.id ? { ...plan, entries: plan.entries.filter((e) => !(e.dayOffset === offset && e.slot === slot)) } : plan,
-  );
+  const entries = row.entries.filter((e) => !(e.dayOffset === offset && e.slot === slot));
+  if (offset === 0 && entries.length === 0 && row.entries.length > 0) return plans.filter((plan) => plan.id !== row.id);
+  return plans.map((plan) => (plan.id === row.id ? { ...plan, entries } : plan));
 }
 
 /**
  * The stored rows after a Monday week is deleted: every meal on its seven days
- * goes, and the week's own row (the Sunday before) goes with them only when
- * nothing else is left in it. The row holding the week's Sunday stays: it is the
- * next week's own row.
+ * goes. The week's own row (the Sunday before it) goes with them when nothing
+ * else is left in it. The row holding the week's Sunday goes only when this
+ * delete emptied it of its Sunday meals (left empty it would read as an empty
+ * planned next week); a next week planned empty on purpose stays. Mirrors
+ * `deleteMealWeekRows` in `mealPlanWrites.ts`.
  */
 export function withoutMondayWeek(plans: StoredPlans, mondayKey: string): MealPlanView[] {
   const monday = parseDateParam(mondayKey);
   if (!monday) return [...plans];
   const ranges = mealWeekStoredRanges(monday);
   const ownId = rowOn(plans, ranges[0].sunday)?.id;
+  const emptiedIds = new Set<string>();
   const cleared = plans.map((plan) => {
     const range = ranges.find((r) => rowOn([plan], r.sunday));
-    return range ? { ...plan, entries: plan.entries.filter((e) => !range.offsets.includes(e.dayOffset)) } : plan;
+    if (!range) return plan;
+    const entries = plan.entries.filter((e) => !range.offsets.includes(e.dayOffset));
+    if (plan.id !== ownId && plan.entries.length > 0 && entries.length === 0) emptiedIds.add(plan.id);
+    return { ...plan, entries };
   });
-  return cleared.filter((plan) => !(plan.id === ownId && plan.entries.length === 0));
+  return cleared.filter((plan) => !emptiedIds.has(plan.id) && !(plan.id === ownId && plan.entries.length === 0));
 }

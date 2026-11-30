@@ -1,10 +1,10 @@
 "use client";
 
 import { HabitDayCell, HabitDayLegend, type CalendarCell } from "./HabitDayCell";
+import { TRACKING_WEEKDAYS } from "@/lib/householdDate";
+import { WEEKDAY_LETTERS } from "@/lib/mealPlanDates";
 
 export type { CalendarCell };
-
-const WEEKDAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
 
 /**
  * One person's month (decision 94): Done is a filled disc, Skipped a dashed
@@ -33,9 +33,9 @@ export function HabitMonthCalendar({
   return (
     <div className={compact ? "" : "rounded-2xl border border-line bg-surface p-2"}>
       <div className="grid grid-cols-7 gap-0.5">
-        {WEEKDAY_LETTERS.map((letter, index) => (
+        {TRACKING_WEEKDAYS.map((weekday, index) => (
           <span key={index} aria-hidden="true" className={`text-center font-semibold text-muted ${compact ? "text-[0.625rem]" : "text-xs"}`}>
-            {letter}
+            {WEEKDAY_LETTERS[weekday]}
           </span>
         ))}
         {Array.from({ length: leading }, (_, index) => (

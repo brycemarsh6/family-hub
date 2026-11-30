@@ -40,7 +40,7 @@ export function HabitHoursTiles({ hours }: { hours: HoursStatsData }) {
 }
 
 /**
- * "This week" with its bar and a Sunday to Saturday chart drawn to scale (the
+ * "This week" with its bar and a Monday to Sunday chart drawn to scale (the
  * hours above each bar, blank over an empty day), the last four weeks, the
  * "Switched to hours" line, the entries to remove, and for Side by side one bar
  * per person.

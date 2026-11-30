@@ -64,6 +64,16 @@ test("scheduleFromRow snaps a non-Monday anchor to its Monday, so biweekly still
   assert.ok(due > 0, "biweekly Tuesday has due days in November");
 });
 
+test("scheduleFromRow reads a stray Sunday anchor as the migration moves it: the Monday after, not before", () => {
+  const spec = scheduleFromRow({
+    schedule: "biweekly",
+    weekdays: "0010000",
+    times: null,
+    anchorWeek: d(2026, 11, 1), // a Sunday
+  } as Parameters<typeof scheduleFromRow>[0]);
+  assert.deepEqual(spec && spec.schedule === "biweekly" ? spec.anchorWeek : null, d(2026, 11, 2));
+});
+
 test("isOpenKind: weekly, monthly and biweekly with no days are open", () => {
   const anchorWeek = d(2026, 11, 2);
   assert.equal(isOpenKind({ schedule: "daily" }), false);

@@ -13,9 +13,8 @@ import { useHamburgerRowHeight } from "@/lib/appChrome";
 import { useToday } from "@/lib/useToday";
 import { useContainerWidth } from "@/lib/useContainerWidth";
 import { COLUMN_MIN_WIDTH_PX } from "@/lib/splitColumns";
-import { addDays, formatDayLabel, isSameDay, mondayOf, toLocalDateString } from "@/lib/mealPlanDates";
+import { addDays, formatDayLabel, isSameDay, localCalendarDate, mondayOf, toLocalDateString } from "@/lib/mealPlanDates";
 import {
-  localCalendarDate,
   mondayWeekViews,
   tempMealRow,
   withMealOnDay,

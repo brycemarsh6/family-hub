@@ -1,8 +1,8 @@
 import { HabitDayCell } from "./HabitDayCell";
 import { ReportItemHead } from "./ReportItemHead";
 import type { HabitReport, ReportWeekRow } from "@/lib/habitsReport";
-
-const WEEKDAY_LETTERS = ["M", "T", "W", "T", "F", "S", "S"];
+import { TRACKING_WEEKDAYS } from "@/lib/householdDate";
+import { WEEKDAY_LETTERS } from "@/lib/mealPlanDates";
 
 /**
  * The Week view (decision 166): one M T W T F S S header row (one per column
@@ -18,9 +18,9 @@ export function ReportWeek({ sections, today }: { sections: HabitReport["section
       <div className="grid grid-cols-1 gap-2 @min-[50rem]:grid-cols-2">
         {[false, true].map((second) => (
           <div key={String(second)} aria-hidden="true" className={`grid-cols-7 gap-0.5 px-[7px] ${second ? "hidden @min-[50rem]:grid" : "grid"}`}>
-            {WEEKDAY_LETTERS.map((letter, index) => (
+            {TRACKING_WEEKDAYS.map((weekday, index) => (
               <span key={index} className="text-center text-xs font-semibold text-muted">
-                {letter}
+                {WEEKDAY_LETTERS[weekday]}
               </span>
             ))}
           </div>

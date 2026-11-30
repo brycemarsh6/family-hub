@@ -4,8 +4,9 @@ import { db } from "@/lib/db";
 import { weekForDate } from "@/lib/assistant/serializeMealPlan";
 import { findWeekPlan } from "@/lib/mealPlanWrites";
 import type { CalendarDate } from "./householdDate";
+import { mealWeekStoredRanges } from "./mealPlanMondayWeeks";
 import { eventWhenLabel, isPrepAdd } from "./weeklyPlanSchedule";
-import { mealWeekDays, readStoredMealKeys, stitchMealWeek, type MealEntry } from "./weeklyPlanMeals";
+import { readStoredMealKeys, stitchMealWeek, type MealEntry } from "./weeklyPlanMeals";
 import { weekKey, weekStartInstant } from "./weeklyPlanWeek";
 
 // The reader behind the Meals step (mission 98). Plain data only: no `Date`
@@ -26,10 +27,7 @@ export type WeeklyPlanMeals = {
 
 export async function loadWeeklyPlanMeals(viewerId: string, topicId: string, monday: CalendarDate): Promise<WeeklyPlanMeals> {
   // The distinct stored Sundays this week touches (two: Monday's and the planning Sunday's).
-  const sundays: CalendarDate[] = [];
-  for (const day of mealWeekDays(monday)) {
-    if (!sundays.some((known) => weekKey(known) === weekKey(day.sunday))) sundays.push(day.sunday);
-  }
+  const sundays = mealWeekStoredRanges(monday).map((range) => range.sunday);
 
   const [plans, recipes, adds] = await Promise.all([
     Promise.all(

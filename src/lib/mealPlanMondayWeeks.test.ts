@@ -1,14 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
-  localCalendarDate,
   mealWeekStoredRanges,
   mondayWeekViews,
   withMealOnDay,
   withoutMealOnDay,
   withoutMondayWeek,
 } from "./mealPlanMondayWeeks";
-import { mondayOf } from "./mealPlanDates";
+import { localCalendarDate, mondayOf } from "./mealPlanDates";
 import type { MealPlanView } from "./types";
 
 // Stored rows are built the way the browser builds them: local midnight of a Sunday.
@@ -103,9 +102,32 @@ test("deleting a week clears both rows' days, drops its own empty row, keeps the
   const next = row("b", 2026, 12, 6, [[0, "Dinner", "Sun end"], [2, "Dinner", "next week"]]);
   const out = withoutMondayWeek([own, next], "2026-11-30");
   assert.deepEqual(out.map((p) => [p.id, p.entries.map((e) => e.title)]), [["a", ["belongs to last week"]], ["b", ["next week"]]]);
-  // Own row empty afterwards: it goes; the row after stays.
+  // Own row empty afterwards, and the Sunday row emptied by this delete: both go.
   const only = withoutMondayWeek([row("a", 2026, 11, 29, [[1, "Dinner", "Mon"]]), row("b", 2026, 12, 6, [[0, "Dinner", "Sun end"]])], "2026-11-30");
-  assert.deepEqual(only.map((p) => p.id), ["b"]);
-  assert.deepEqual(only[0].entries, []);
-  assert.deepEqual(keys(mondayWeekViews(only)), ["2026-12-07"]);
+  assert.deepEqual(only, []);
+});
+
+// Vision's probe (pass 1): week Nov 30 planned with Plan a week (row Nov 29), a Monday and a Sunday Dec 6 dinner.
+function probePlans(): MealPlanView[] {
+  let plans: MealPlanView[] = [row("a", 2026, 11, 29, [])];
+  plans = withMealOnDay(plans, "2026-11-30", { slot: "Dinner", title: "Tacos", recipeId: null });
+  return withMealOnDay(plans, "2026-12-06", { slot: "Dinner", title: "Roast", recipeId: null });
+}
+
+test("clearing the only Sunday meal does not make an empty next week", () => {
+  const plans = probePlans();
+  assert.deepEqual(keys(mondayWeekViews(plans)), ["2026-11-30"]);
+  const out = withoutMealOnDay(plans, "2026-12-06", "Dinner");
+  assert.deepEqual(keys(mondayWeekViews(out)), ["2026-11-30"]);
+  assert.equal(out.length, 1);
+  assert.deepEqual(withoutMealOnDay([row("s", 2026, 12, 6, [[0, "Dinner", "Roast"]])], "2026-12-06", "Dinner"), []);
+});
+
+test("deleting the Nov 30 week leaves no Dec 7 week", () => {
+  assert.deepEqual(keys(mondayWeekViews(withoutMondayWeek(probePlans(), "2026-11-30"))), []);
+});
+
+test("a next week planned empty on purpose survives deleting the week before it", () => {
+  const plans = [row("a", 2026, 11, 29, [[1, "Dinner", "Mon"]]), row("b", 2026, 12, 6, [])];
+  assert.deepEqual(keys(mondayWeekViews(withoutMondayWeek(plans, "2026-11-30"))), ["2026-12-07"]);
 });

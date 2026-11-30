@@ -27,9 +27,13 @@ import {
   formatShortDayHeader,
   formatWeekRange,
   isSameMonth,
+  localCalendarDate,
+  localMidnight,
   shortMonthHeading,
   toLocalDateString,
+  WEEKDAY_LETTERS,
 } from "./mealPlanDates";
+import { TRACKING_WEEKDAYS } from "./householdDate";
 
 function d(year: number, month: number, day: number): Date {
   return new Date(year, month, day);
@@ -124,4 +128,15 @@ test("shortMonthHeading: a full month name becomes its three-letter form", () =>
 test("shortMonthHeading: already short or a bare year is unchanged", () => {
   assert.equal(shortMonthHeading("Jan 2027"), "Jan 2027");
   assert.equal(shortMonthHeading("2026"), "2026");
+});
+
+test("localCalendarDate and localMidnight are inverses on a local calendar day", () => {
+  const date = new Date(2026, 10, 1, 23, 30);
+  assert.deepEqual(localCalendarDate(date), { year: 2026, month: 11, day: 1 });
+  assert.equal(localMidnight({ year: 2026, month: 11, day: 1 }).getTime(), new Date(2026, 10, 1).getTime());
+});
+
+test("WEEKDAY_LETTERS is Sunday first, so TRACKING_WEEKDAYS reads M T W T F S S", () => {
+  assert.equal(WEEKDAY_LETTERS.length, 7);
+  assert.equal(TRACKING_WEEKDAYS.map((weekday) => WEEKDAY_LETTERS[weekday]).join(""), "MTWTFSS");
 });

@@ -14,14 +14,13 @@ import { db } from "@/lib/db";
 import { getVerifiedSession, getVerifiedUser } from "@/lib/dal";
 import { toMealSlot, MANAGER_ROLES } from "@/lib/constants";
 import {
-  findWeekPlan,
   getOrCreateMealPlanRow,
   setMealPlanEntryInWeekRow,
-  clearMealPlanEntryRow,
+  clearMealOnDayAndPrune,
+  deleteMealWeekRows,
 } from "@/lib/mealPlanWrites";
 import { weekForDate } from "@/lib/assistant/serializeMealPlan";
 import { dayOfWeek, parseDateParam } from "@/lib/householdDate";
-import { mealWeekStoredRanges } from "@/lib/mealPlanMondayWeeks";
 import type { Category, Location } from "@/lib/constants";
 import { effectiveExpiry, daysUntil } from "@/lib/expiring";
 import { suggestMeals, type MealSuggestion } from "@/lib/mealSuggest";
@@ -79,17 +78,7 @@ export async function deleteMealWeek(mondayKey: string): Promise<void> {
   const monday = typeof mondayKey === "string" ? parseDateParam(mondayKey) : null;
   if (!monday || dayOfWeek(monday) !== 1) return;
 
-  const ranges = mealWeekStoredRanges(monday);
-  await db.$transaction(async (tx) => {
-    for (const [index, range] of ranges.entries()) {
-      const plan = await findWeekPlan(weekForDate(range.sunday).instant, tx);
-      if (!plan) continue;
-      await tx.mealPlanEntry.deleteMany({ where: { mealPlanId: plan.id, dayOffset: { in: range.offsets } } });
-      if (index === 0 && (await tx.mealPlanEntry.count({ where: { mealPlanId: plan.id } })) === 0) {
-        await tx.mealPlan.deleteMany({ where: { id: plan.id } });
-      }
-    }
-  });
+  await deleteMealWeekRows(monday);
   refreshMealPlanViews();
 }
 
@@ -244,8 +233,7 @@ export async function clearMealPlanEntryOnDay(input: {
   if (!date) return { error: DAY_INVALID };
 
   const week = weekForDate(date);
-  const plan = await findWeekPlan(week.instant);
-  if (plan) await clearMealPlanEntryRow({ mealPlanId: plan.id, dayOffset: week.dayOffset, slot: input.slot });
+  await clearMealOnDayAndPrune(week.instant, week.dayOffset, input.slot);
 
   refreshMealPlanViews();
   return {};
