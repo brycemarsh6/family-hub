@@ -1,0 +1,311 @@
+# Mission 108: Dashboard widgets v2, step W3 (Habits and chores styles)
+
+**Project:** family-hub (Marshee)
+**Status:** EXECUTE (C1 dispatched)
+**Started:** 2026-11-30 · **Updated:** 2026-11-30
+**Branch:** `claude/relaxed-edison-eb7777` (from `origin/main` at `42420bc`)
+**Plan:** `.avengers/plans/dashboard-widgets-v2.md`, step W3
+
+## Brief
+
+- **Goal:** the Habits widget gains styles per size (Small one ring; Medium
+  rings or bars; Large rings, bars or a week of dots; Extra large a bars
+  grid or a week report) beside today's list look, which stays. Chores keeps
+  its list at Medium and Large.
+- **Done means:** in Customize a person picks any Habits size and style; each
+  saves and survives a reload; every style draws at 375, 390, 820 and 1180
+  wide in light and dark; a Customize row's second line names size and style
+  and numbers same-reading widgets (decision 212); saved layouts open
+  unchanged (Medium and Large stay List); the Gauntlet passes; gates pass;
+  PR merged; production checked; phone test in `.avengers/status.md`.
+- **Out of scope:** per-habit colors (unless Bryce says otherwise); chores
+  styles beyond List; kitchen (W4); goals (W5); Lists widgets; any
+  migration.
+
+## Mock
+
+https://claude.ai/artifact/VvRM6BJCCRztvz7LfTdSsE (version 1, 2026-11-30).
+Six questions, each with Fury's recommendation: (1) one sage color, no
+per-habit color; (2) tap a ring to check off, Rings only; (3) fill = this
+period's progress, streak under the ring; (4) Large Rings shows 8 (4x2);
+(5) Bars grid = bars in 3 columns on iPad, 2 on a phone, up to 12;
+(6) style names List, Ring, Rings, Bars, Week, Bars grid, Week report.
+
+## Decisions (Bryce, 2026-11-30)
+
+Bryce, relayed word for word by the Quick Lists planning chat: "Yes, all
+six". So these are Bryce's decisions, not Hill's.
+
+- **284:** one sage (accent) color for every ring and bar; no per-habit
+  color and no new field. The habit's icon tells rings apart.
+- **285:** tapping a ring checks the habit off (Rings and the Small Ring
+  only, through `habitRowTaps`; an hours habit's ring opens the hours log).
+  Bars, Week and Week report are not tap-to-check; their tile opens Habits.
+- **286:** a ring or bar fills by this period's progress: a daily habit is
+  empty or full for today, a "3 a week" habit fills by count of target, an
+  hours habit by minutes toward its weekly goal. The streak shows under the
+  ring.
+- **287:** Large Rings shows 8 (4 across, 2 down), then "+N more".
+- **288:** Bars grid is every habit's bar in 3 columns on a wide tile and 2
+  on a phone, up to 12, then "+N more".
+- **289:** style names: List, Ring, Rings, Bars, Week, Bars grid, Week
+  report. Chores keeps List only, at Medium and Large. Customize row second
+  line = size, then the style ("Large, Week"); if two rows still read the
+  same, later ones are numbered in list order ("Habits 2") (decision 212).
+- Mock details Bryce saw and approved with these: Medium Rings 4, Medium
+  Bars 3, Large Bars 6, Large Week 6 habits Sun to Sat, Extra large Week
+  report with a "2 of 3" count column and the line "N perfect days so far
+  this week"; the Small Ring is the first picked habit, else the first on
+  Today; List stays the default so saved layouts do not change.
+
+## Danger register
+
+From AGENTS.md, absolute for every agent:
+- Local dev uses the Neon `dev` branch. A `DATABASE_URL` whose host is not
+  the dev endpoint: stop and say so. No agent edits `.env`.
+- `npm run db:seed` and `npm run db:reset` are forbidden. No clean or
+  reset script for `User`. No migration in this mission.
+- The dev branch holds real family data: private.
+- Never `git add -A` / `git add .`; stage by explicit path;
+  `git show --stat HEAD` after each commit.
+- Direct pushes to `main` are blocked; branch, PR, Gauntlet green, merge.
+
+## Gauntlet
+
+- `npx tsc --noEmit`
+- `npm run lint`
+- `npm test`
+- `TZ=UTC node --import tsx --test src/lib/*.test.ts src/lib/voice/*.test.ts src/lib/assistant/*.test.ts src/lib/habits/*.test.ts src/lib/google/*.test.ts src/lib/rewards/*.test.ts src/lib/lists/*.test.ts src/lib/ownerSupport/*.test.ts`
+- `npm run build`
+
+## Assembled
+
+- Stark + Vision (always); Strange (the dashboard and Customize change
+  visibly); Captain (new style components and a registry change).
+
+## Fury's calls
+
+- **The week runs Monday to Sunday,** not Sunday to Saturday as the mock
+  drew it. Every week Marshee tracks runs Monday to Sunday (weekly-planning
+  plan decision 12, mission 99), and the Report's Week view does too, so
+  the Week and Week report styles use the same week and the same counts as
+  the Report. A correction of the mock, told to Bryce in chat.
+- **Week and Week report read the Report's own loader:**
+  `loadHabitReport(viewer, parseReportParams({}, today), today)`, the
+  habit section only, loaded only when a Habits widget with one of those
+  two styles is on the layout. No second reader of the week's cells.
+- **Perfect days use the Stats page's rule** (`perfectDayEntries` +
+  `perfectDaysInRange`, habits only, hours habits and chores excluded),
+  counted Monday through today. No second definition.
+- **Style is a new optional field on a widget,** `style?`, in the same JSON
+  (no migration). The registry lists each kind's styles per size, the first
+  being that size's default; a missing or not-allowed style means the
+  size's default. Habits' Medium and Large default to List, so saved
+  layouts look the same.
+- **The ring's tap state comes from one hook** extracted out of
+  `HabitTileRows`, so List and Rings share one optimistic, held-rows and
+  star-flight path.
+
+## Contracts
+
+### C1 - the pure engine (styles in registry and layout, row names, fill rules)
+- **Status:** PENDING
+- **Boundaries:** may touch: `src/lib/dashboardWidgets.ts`,
+  `src/lib/dashboardLayout.ts`, `src/lib/dashboardWidgetOptions.ts`,
+  `src/lib/habitsDashboard.ts`, `src/lib/habitVocabulary.ts` (new words
+  only), the existing tests `src/lib/dashboardWidgets.test.ts`,
+  `src/lib/dashboardLayoutParse.test.ts`,
+  `src/lib/dashboardLayoutEdits.test.ts`,
+  `src/lib/dashboardWidgetOptions.test.ts`, `src/lib/habitsDashboard.test.ts`,
+  and new test files in `src/lib/` named for their module and concern ·
+  must not touch: anything under `src/app/`, `src/components/`, `prisma/`,
+  `package.json`, any other file under `src/lib/`.
+- **Spec:**
+  - `dashboardWidgets.ts`: `WIDGET_STYLES = ["list","ring","rings","bars",
+    "week","barsGrid","weekReport"] as const`, `WidgetStyle`,
+    `WIDGET_STYLE_LABELS` (List, Ring, Rings, Bars, Week, Bars grid, Week
+    report; decision 289). `DashboardWidgetDef` gains optional
+    `styles?: Partial<Record<WidgetSize, readonly WidgetStyle[]>>`, each
+    list non-empty, first = that size's default. Habits: `sizes` s, m, l,
+    xl (default l, unchanged); styles s `["ring"]`, m `["list","rings",
+    "bars"]`, l `["list","rings","bars","week"]`, xl `["barsGrid",
+    "weekReport"]`. Chores: styles m `["list"]`, l `["list"]`, sizes
+    unchanged. Every other kind: no styles. Add `HABIT_WIDGET_WORDS` for
+    every new tile string: rings aside `doneOfToday(done, total)` "2 of 4
+    today", bars-grid aside `doneOfTodayGrid(done,total)` "5 of 12 done
+    today", report title "Habits this week", `perfectDays(n)` "1 perfect
+    day so far this week" / "N perfect days so far this week" (0 gives "No
+    perfect days yet this week"), bar labels `doneToday` "Done today",
+    `notYetToday` "Not yet today", `skippedToday` "Skipped today". Pure
+    helpers: `stylesFor(kind, size): readonly WidgetStyle[]` (empty when the
+    kind has none) and `defaultStyle(kind, size): WidgetStyle | undefined`.
+  - `dashboardLayout.ts`: `DashboardWidget` gains `style?: WidgetStyle`.
+    Parser v2: keep `style` only when it is in `stylesFor(kind, size)`
+    (after size snapping); otherwise drop it. v1 upgrade sets no style.
+    `widgetStyleOf(widget)`: the stored style if allowed, else
+    `defaultStyle(kind, size)` (undefined for kinds without styles). New
+    edit `setWidgetLook(layout, uid, size, style?)`: snaps size as
+    `resizeWidget` does, keeps `style` only if allowed at the snapped size.
+    `resizeWidget` keeps the widget's style when still allowed at the new
+    size, else drops it. `addWidget(layout, kind, size, style?)` same
+    rule. Serialization unchanged apart from carrying `style`.
+  - `dashboardWidgetOptions.ts`: `widgetRowDetail` = size, then `, Style`
+    for a kind with styles (`"Medium, List"`, `"Large, Week"`), then the
+    calendar's `, Tasks only` as today. New `widgetRowNames(widgets)`
+    returning `Record<uid, string>`: the kind's label, and for a widget
+    whose label and detail match an earlier widget's in list order, the
+    label plus " 2", " 3" by how many came before (decision 212: "Habits
+    2"). Imports only `dashboardWidgets.ts` (STRUCTURE rule).
+  - `habitsDashboard.ts` (pure): `habitStyleRows(rows, picks)`: the
+    viewer's `kind === "habit"` rows, excluding the rows `habitsTileRows`
+    drops as planned-today, in picked order when picks exist (only picked
+    ones), else Today's order; no 3-row limit, no due filter.
+    `habitFill(row)`: 0..1; hours rows `row.hours.fraction`; a row whose
+    `progress.target > 1` gives `min(1, count / target)`; otherwise 1 when
+    `doneToday`, else 0 (decision 286). `habitBarLabel(row)`: hours rows
+    their existing "X of Y hours" text (reuse `hoursDoneText` or the row's
+    `hours.doneText`, whichever reads "6½ of 10 hours"); `target > 1`:
+    `${count} of ${target} ${label}` ("2 of 3 this week"); else Done
+    today / Skipped today / Not yet today from `HABIT_WIDGET_WORDS`.
+    `doneCount(rows)`: rows with `habitFill === 1` or skipped today. If
+    `habitsDashboard.ts` cannot import `HABIT_WIDGET_WORDS` without
+    breaking the dependency rule in `docs/structure/dashboard.md`, put the
+    words in `habitVocabulary.ts` instead and say so.
+  - No em or en dashes anywhere. Every file under 350 lines.
+- **Verification:** `npm test` passes; new tests cover: registry styles
+  (every list non-empty, every style named, defaults: habits m and l give
+  list); parser keeps an allowed style, drops a disallowed one, drops a
+  style on a kind without styles, keeps it through a size snap only when
+  still allowed; `setWidgetLook`, `resizeWidget` style rule, `addWidget`
+  with style; `widgetRowDetail` for habits, chores, calendar with Tasks
+  only, inventory; `widgetRowNames` (two Habits Small Ring give "Habits"
+  and "Habits 2"; Habits Small Ring and Habits Large Week both "Habits";
+  three same give "Habits 3"); `habitStyleRows` picks and order;
+  `habitFill` for daily done, daily not done, 2 of 3, 5 of 3 (caps at 1),
+  hours; `habitBarLabel` each branch. `npx tsc --noEmit` errors only in
+  files outside your boundary (list them by file).
+- **Evidence required:** test tail with counts (before and after); tsc
+  error list by file; line counts of touched files; `git status --short`.
+- **Done criteria:** Fury re-runs `npm test` and reads the parser and
+  `widgetRowNames` diffs.
+
+### C2 - the habit style tiles (page wiring, hook, rings, bars, week, report)
+- **Status:** PENDING (after C1)
+- **Boundaries:** may touch: `src/app/(app)/(home)/page.tsx`,
+  `src/components/HabitsTile.tsx`, new `src/components/useHabitTileState.ts`,
+  new `src/components/HabitRingsTile.tsx`, new `src/components/HabitRing.tsx`,
+  new `src/components/HabitBarsTile.tsx`, new `src/components/HabitWeekTile.tsx`,
+  `src/lib/habitsReport.ts` and `src/lib/habitsStatsRead.ts` (the week
+  view's perfect-day count only), `src/lib/habitsDashboard.ts` and its test
+  (only if a pure helper is missing), new tests in `src/lib/` · must not
+  touch: `src/components/Dashboard*.tsx`, `src/lib/dashboardLayout.ts`,
+  `src/lib/dashboardWidgets.ts`, `src/lib/dashboardWidgetOptions.ts`,
+  `src/components/HabitDayCell.tsx` (use it as is), `src/components/ReportWeek.tsx`,
+  `prisma/`, `package.json`.
+- **Spec:**
+  - `useHabitTileState.ts` (client hook): lift the state out of
+    `HabitTileRows` unchanged in behavior (`shownIds`, `held`, `firstEmpty`,
+    `keepShownRows`, `useOptimistic` with `applyHabitChange`,
+    `useOptimisticRun`, `useStarFlight`, the hours `loggingId`, `keep`).
+    Returns what both renders need. `HabitTileRows` keeps its props and
+    output byte for byte in the DOM; it now calls the hook. The hours log
+    sheet stays one component both use.
+  - `HabitRing.tsx`: one SVG ring (track `--accent-soft` or `surface-2`,
+    fill `--accent`, round cap, rotated to start at 12 o'clock), the habit's
+    icon (`HabitIcon`) centered, a check icon instead once full. Sizes:
+    Small 76px, Rings 56px; the button is the whole ring, at least 56px
+    (48px floor holds). `aria-pressed` = done, accessible name = title plus
+    the bar label. Tap = `habitRowTaps(row, keep, openLog, stars).onToggle(
+    buttonEl)` (decision 285); an hours ring opens the log sheet. Name under
+    it (one line, ellipsis), then the streak: the Flame icon and the count
+    in `text-streak` when `showStreaks` and `streakLabel` is non-null
+    (chores never), else nothing.
+  - `HabitRingsTile.tsx`: Small (`size === "s"`): a plain card the size of
+    the cell (no DashboardTile header): the first row of
+    `habitStyleRows`, a 76px ring, name, streak, and a 44px link under them
+    to `/habits` (the name and streak are that link's text). Medium Rings:
+    panel `DashboardTile` (href `/habits`, ListChecks icon, title
+    "Habits", aside `doneOfToday`), 4 rings in one row. Large Rings: 8 in a
+    4 by 2 grid (decision 287). More rows than shown: the muted
+    `DASHBOARD_WIDGET_WORDS.moreRows(n)` line. No rows: the tile's empty
+    line (`HABITS_TILE_NOTHING_DUE`).
+  - `HabitBarsTile.tsx`: panel tile; each row icon, title (ellipsis), the
+    `habitBarLabel` at the right in muted tabular text, `ProgressBar` under
+    it (fraction `habitFill`, label = title plus bar label). Medium 3,
+    Large 6, Extra large (`barsGrid`) up to 12 in a container-query grid:
+    2 columns, 3 from a 40rem container (decision 288). Aside for barsGrid
+    `doneOfTodayGrid`. Read only: no row is a button (decision 285).
+  - `HabitWeekTile.tsx`: from the Report's habit section (picks applied:
+    picked ids only, picked order). Week (Large): header "Habits", aside
+    the Report's week range text (reuse the Report's own week title
+    helper), one weekday letter row Monday first (`TRACKING_WEEKDAYS`,
+    `WEEKDAY_LETTERS`), then up to 6 rows: icon, title, 7 compact
+    `HabitDayCell`s; "+N more". Week report (Extra large): title "Habits
+    this week", the `perfectDays(n)` line, rows with the Report's count
+    text column and 7 cells, up to 8 rows then "+N more"; when the tile is
+    narrow (a phone, under a 40rem container) the count column hides.
+    The tile header opens `/habits/report`; cells read only.
+  - `habitsReport.ts` / `habitsStatsRead.ts`: the week view also returns
+    the viewer's perfect days Monday through today using
+    `perfectDayEntries` and `perfectDaysInRange` (the Stats rule; no second
+    definition). Load only what that needs, inside the existing week
+    branch. The Report page's output is otherwise unchanged.
+  - `page.tsx`: pass each Habits widget's size and `widgetStyleOf(widget)`.
+    `list` renders today's `HabitsTile` exactly as before (limit 3 at
+    Medium). `ring`/`rings` render `HabitRingsTile`; `bars`/`barsGrid`
+    render `HabitBarsTile`; `week`/`weekReport` render `HabitWeekTile`.
+    Add the report load to the one `Promise.all`, only when the layout has
+    a Habits widget whose style is week or weekReport and the viewer is not
+    a device. Chores unchanged. page.tsx must not grow past 300 lines: put
+    the habits case in a small helper beside it if needed.
+  - Words only from `HABIT_WIDGET_WORDS`, `DASHBOARD_WIDGET_WORDS`,
+    `WIDGET_STYLE_LABELS` and the habit vocabulary; none inline. Lucide
+    icons only. Job tokens only. No nested scroll in any tile.
+- **Verification:** the full Gauntlet passes; `HabitTileRows` renders the
+  same as before (a List widget looks unchanged); new pure helpers tested.
+- **Evidence required:** each Gauntlet command's tail; line counts; `git
+  status --short`; a note of every word added and where.
+- **Done criteria:** Fury drives the dashboard at 375 and 820 with a
+  Habits widget in each style.
+
+### C3 - Customize: style previews, look picking, row names
+- **Status:** PENDING (after C1; parallel with C2, disjoint files)
+- **Boundaries:** may touch: `src/components/DashboardWidgetGallery.tsx`,
+  `src/components/DashboardWidgetPreview.tsx`,
+  `src/components/DashboardWidgetEditor.tsx`,
+  `src/components/DashboardAddWidget.tsx`,
+  `src/components/DashboardCustomizeSheet.tsx`,
+  `src/components/DashboardWidgetList.tsx` · must not touch: `src/lib/`,
+  `src/app/`, every other component, `prisma/`, `package.json`.
+- **Spec:**
+  - Gallery: one card per allowed (size, style) pair, sizes in order, each
+    size's styles in registry order (kinds without styles: one card per
+    size, as today). Selected = the widget's size and `widgetStyleOf`.
+    Accessible name "Large, Week" (size label, then style label when the
+    kind has styles); the caption under each card the same text. Callback
+    `onSelect(size, style?)`.
+  - Preview: takes `style`; draws a style miniature: List the neutral
+    lines as today; Ring one circle outline; Rings 4 (Medium) or 8 (Large)
+    small circles; Bars 3 or 6 short thick lines with a filled part; Week a
+    small dot grid of 7 columns; Bars grid two columns of bars; Week report
+    a dot grid with a narrow count column. Job tokens, `aria-hidden`,
+    shapes per size as today.
+  - Editor: the gallery saves size and style together through a new
+    `onLook(size, style?)` (`setWidgetLook`). Its title is the row name
+    (`widgetRowNames`), so "Habits 2" is named the same everywhere.
+  - Add widget: the kind view's gallery picks size and style; Add passes
+    both (`addWidget(layout, kind, size, style)`).
+  - Sheet list rows: name from `widgetRowNames(widgets)`, second line
+    `widgetRowDetail(widget)`; `SortableList`'s label uses the same name.
+  - `DashboardWidgetList`: wire `onLook` through `change()` like resize.
+  - Words from the registry only; each file under 350 lines.
+- **Verification:** the full Gauntlet passes (tsc may fail only on C2's
+  files if C2 is mid-flight: list them).
+- **Evidence required:** Gauntlet tails, line counts, `git status --short`.
+- **Done criteria:** Fury picks Habits Large Week in the sheet at 375,
+  reloads, and it is still Large Week.
+
+## Gates
+
+| Pass | Gate | Verdict | Blockers | Notes |
+|---|---|---|---|---|
