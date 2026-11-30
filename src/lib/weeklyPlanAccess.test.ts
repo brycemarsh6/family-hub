@@ -34,6 +34,7 @@ import {
 } from "./weeklyPlanAccess";
 
 const ADULTS = ["bryce", "emily"];
+const ON = { showGoal: true, showPlan: true, showLastWeek: true, showRecommit: true };
 const good = { title: "Follow ups", area: "financial", sharing: "each", reviewPlan: true, personIds: ["bryce"] };
 
 test("an adult on the owner copy may use it", () => {
@@ -57,13 +58,13 @@ test("isTopicPerson", () => {
 test("a good topic passes, trimmed, with people deduped", () => {
   const result = validateTopicInput({ ...good, title: "  Follow ups  ", personIds: ["bryce", "bryce", "emily"] }, ADULTS);
   assert.deepEqual(result, {
-    value: { title: "Follow ups", area: "financial", sharing: "each", reviewPlan: true, kind: "notes", personIds: ["bryce", "emily"] },
+    value: { title: "Follow ups", area: "financial", sharing: "each", reviewPlan: true, ...ON, kind: "notes", personIds: ["bryce", "emily"] },
   });
 });
 
 test("the kind is checked: missing is notes, meals passes, anything else is refused", () => {
   assert.deepEqual(validateTopicInput({ ...good, kind: "meals" }, ADULTS), {
-    value: { title: "Follow ups", area: "financial", sharing: "each", reviewPlan: true, kind: "meals", personIds: ["bryce"] },
+    value: { title: "Follow ups", area: "financial", sharing: "each", reviewPlan: true, ...ON, kind: "meals", personIds: ["bryce"] },
   });
   assert.ok("value" in validateTopicInput({ ...good, kind: "notes" }, ADULTS));
   assert.ok("error" in validateTopicInput({ ...good, kind: "habits" }, ADULTS));
@@ -323,4 +324,22 @@ test("an add: the author reads their own; others only on a Together topic they a
   assert.equal(canReadAdd({ sharing: "together", personIds: ["bryce"] }, "bryce", "emily"), false);
   assert.equal(canReadAdd({ sharing: "together", personIds: [] }, "bryce", "bryce"), true);
   assert.equal(canReadAdd({ sharing: "each", personIds: [] }, "bryce", "bryce"), true);
+});
+
+test("the four part switches default to on when missing", () => {
+  assert.deepEqual(validateTopicInput(good, ADULTS), {
+    value: { title: "Follow ups", area: "financial", sharing: "each", reviewPlan: true, ...ON, kind: "notes", personIds: ["bryce"] },
+  });
+});
+
+test("the four part switches are kept when booleans and refused when not", () => {
+  const off = { showGoal: false, showPlan: false, showLastWeek: false, showRecommit: false };
+  const result = validateTopicInput({ ...good, ...off }, ADULTS);
+  assert.ok("value" in result);
+  if ("value" in result) assert.deepEqual({ ...result.value }, { title: "Follow ups", area: "financial", sharing: "each", reviewPlan: true, ...off, kind: "notes", personIds: ["bryce"] });
+  for (const key of Object.keys(off)) {
+    assert.ok("error" in validateTopicInput({ ...good, [key]: "no" }, ADULTS), key);
+    assert.ok("error" in validateTopicInput({ ...good, [key]: null }, ADULTS), key);
+    assert.ok("error" in validateTopicInput({ ...good, [key]: 0 }, ADULTS), key);
+  }
 });

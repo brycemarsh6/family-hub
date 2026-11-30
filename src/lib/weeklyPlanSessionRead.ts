@@ -25,6 +25,10 @@ export type WeeklyPlanStep = {
   kind: WeeklyPlanTopicKind;
   sharing: WeeklyPlanSharing;
   reviewPlan: boolean;
+  showGoal: boolean;
+  showPlan: boolean;
+  showLastWeek: boolean;
+  showRecommit: boolean;
   /** The other people on the topic (everyone but the viewer). */
   others: { id: string; displayName: string }[];
   note: { review: string; plan: string };
@@ -123,6 +127,10 @@ export async function loadWeeklyPlanSession(viewerId: string, week: CalendarDate
       kind,
       sharing: topic.sharing,
       reviewPlan: topic.reviewPlan,
+      showGoal: topic.showGoal,
+      showPlan: topic.showPlan,
+      showLastWeek: topic.showLastWeek,
+      showRecommit: topic.showRecommit,
       others: topic.people.filter((person) => person.id !== viewerId),
       note: noteFor(topic, thisWeek) ?? EMPTY,
       recommitted: ticked(topic.id, thisWeek),
