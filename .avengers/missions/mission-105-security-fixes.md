@@ -3,7 +3,7 @@
 (Started as "Mission 104"; the Winnie API announce mission merged first under 104, so this one was renumbered to 105 at merge. Commit messages still say "Mission 104 C1" to "C4".)
 
 **Project:** family-hub (Marshee)
-**Status:** DELIVERED (PR open; merge and deploy check reported to the planning chat)
+**Status:** DELIVERED (PR #171 merged as 99aa57b; live through this delivery PR, see Delivery)
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 
 ## Brief
@@ -204,6 +204,7 @@ Notes kept for later (not this mission):
 - 2026-11-30 Fury: both gates PASS. C4 (comments and rules from the NOTEs) dispatched; Vision pass 2 after.
 - 2026-11-30 Fury: Vision pass 2 PASS; three STRUCTURE.md wording NOTEs fixed; phone test added to status.md; merged origin/main; pushing.
 - 2026-11-30 Fury: PR 171 Gauntlet green, then main gained another mission 104 (Winnie API announce). Renumbered this mission to 105, merged main again, added `/api/cron/api-announce` to the owner-only rule instances.
+- 2026-11-30 Fury: PR 171 merged (99aa57b); production build failed on the migration lock; Bryce chose a delivery PR to redeploy.
 
 ## Delivery
 
@@ -213,5 +214,16 @@ Notes kept for later (not this mission):
   `MARSHEE_OWNER_COPY=1` (`assistantApiOpen`, tests in `authPolicy.test.ts`
   and `routeGate.test.ts`); STRUCTURE.md page-guard and owner-only rules.
 - **Changed from the brief:** no redirect in the `(app)` layout (see Brief, Decision).
+- **Merged:** PR #171, merge commit 99aa57b, after three Gauntlet runs (main
+  moved twice while it ran: the Winnie API announce mission and PR 10).
+- **First production build failed:** `prisma migrate deploy` timed out on the
+  Postgres advisory lock (P1002, 10 s), most likely because PR 10's production
+  build was migrating at the same moment. The two builds before it
+  (81a5414, 1f8054e) were Ready. No code cause. A manual redeploy from Claude
+  was refused by the permission check, so Bryce chose this small delivery PR,
+  whose merge runs a fresh production build with the PR 171 code in it.
+- **Lesson:** two merges a few minutes apart can collide on the migration
+  lock. When several chats merge at once, check each production build, not
+  just the last.
 - **Phone test:** `.avengers/status.md`, "Security fixes 1, 2, 4 (mission 105)".
 - **Deliberate leftovers:** the NOTEs under the Gate ledger; review fixes 3 and 5.
