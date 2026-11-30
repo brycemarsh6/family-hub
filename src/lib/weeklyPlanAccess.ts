@@ -1,5 +1,8 @@
 import { MANAGER_ROLES, type Role } from "./constants";
 import { toLifeArea, type LifeArea } from "./goalVocabulary";
+import { canSee, isPrivateGoal, type GoalRow, type Viewer } from "./goals";
+import { canSeeHabit } from "./habits/access";
+import type { HabitActor } from "./habits/types";
 import { WEEKLY_PLAN_NOTE_MAX, WEEKLY_PLAN_SHARINGS, WEEKLY_PLAN_TITLE_MAX, toWeeklyPlanSharing, type WeeklyPlanSharing } from "./weeklyPlanVocabulary";
 
 // Who may use Weekly Planning and what a topic may be (mission 95). Pure: no
@@ -141,4 +144,62 @@ export function validateNoteText(raw: unknown): { review?: string; plan?: string
 /** The ids of the topics the viewer is on, in the order given (the session's steps). */
 export function sessionTopicIds(viewerId: string, topics: readonly { id: string; personIds: readonly string[] }[]): string[] {
   return topics.filter((topic) => isTopicPerson(viewerId, topic.personIds)).map((topic) => topic.id);
+}
+
+export const LINK_TARGET_INVALID = "Pick one goal or one habit to link.";
+
+/** The key the viewer's links on a topic are stored under: the note key rule, one definition. */
+export function linkKeyFor(sharing: WeeklyPlanSharing, viewerId: string): string {
+  return noteKeyFor(sharing, viewerId);
+}
+
+/** Whether the viewer may read a link: the same rule as a note (`canReadNote`), before the goal or habit itself is checked. */
+export function canReadLink(topic: NoteTopic, linkKey: string, viewerId: string): boolean {
+  return canReadNote(topic, linkKey, viewerId);
+}
+
+/** Whether the viewer may add or remove a link: the same rule as writing a note (`canWriteNote`). */
+export function canWriteLink(topic: NoteTopic & { archived: boolean }, linkKey: string, viewerId: string): boolean {
+  return canWriteNote(topic, linkKey, viewerId);
+}
+
+/** Whether a goal may be picked for a topic: one the viewer can see, not completed, and not private on a Together topic. Never the shared device. */
+export function canPickGoal(
+  goal: Pick<GoalRow, "ownerId" | "visibility"> & { completedAt: Date | null },
+  viewer: Viewer,
+  sharing: WeeklyPlanSharing,
+): boolean {
+  if (viewer.isDevice || goal.completedAt !== null || !canSee(goal, viewer)) return false;
+  return !(sharing === "together" && isPrivateGoal(goal));
+}
+
+/** Whether a habit (or chore) may be picked for a topic: the viewer is on it and can see it, it is not archived, and it is not private on a Together topic. Never the shared device. */
+export function canPickHabit(
+  habit: { isPrivate: boolean; participantIds: readonly string[]; archived: boolean },
+  actor: HabitActor,
+  sharing: WeeklyPlanSharing,
+): boolean {
+  if (actor.role === "device" || habit.archived || !habit.participantIds.includes(actor.userId) || !canSeeHabit(actor, habit)) return false;
+  return !(sharing === "together" && habit.isPrivate);
+}
+
+/** Whether a linked goal shows to the viewer (on top of `canReadLink`): the Plans & Goals rule. */
+export function canShowLinkedGoal(goal: Pick<GoalRow, "ownerId" | "visibility">, viewer: Viewer): boolean {
+  return canSee(goal, viewer);
+}
+
+/** Whether a linked habit shows to the viewer (on top of `canReadLink`): the Habits & Chores rule. */
+export function canShowLinkedHabit(habit: { isPrivate: boolean; participantIds: readonly string[] }, actor: HabitActor): boolean {
+  return canSeeHabit(actor, habit);
+}
+
+/** Checks a submitted link target: an object with exactly one of `goalId` or `habitId`, a non-empty string. */
+export function validateLinkTarget(raw: unknown): { goalId: string } | { habitId: string } | { error: string } {
+  if (typeof raw !== "object" || raw === null) return { error: LINK_TARGET_INVALID };
+  const { goalId, habitId } = raw as Record<string, unknown>;
+  const hasGoal = goalId !== undefined && goalId !== null;
+  const hasHabit = habitId !== undefined && habitId !== null;
+  if (hasGoal === hasHabit) return { error: LINK_TARGET_INVALID };
+  if (hasGoal) return typeof goalId === "string" && goalId.length > 0 ? { goalId } : { error: LINK_TARGET_INVALID };
+  return typeof habitId === "string" && habitId.length > 0 ? { habitId } : { error: LINK_TARGET_INVALID };
 }

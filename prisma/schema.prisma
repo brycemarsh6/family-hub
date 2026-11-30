@@ -851,6 +851,7 @@ model Goal {
   createdBy   User?   @relation("goalsCreated", fields: [createdById], references: [id], onDelete: SetNull)
 
   planItems PlanItem[]
+  weeklyPlanLinks WeeklyPlanLink[]
 
   /// Every check-in ever recorded; currentValue / checkedInAt above mirror the newest.
   checkIns GoalCheckIn[]
@@ -1063,6 +1064,7 @@ model Habit {
   weekOverrides ChoreWeekOverride[]
   nudges        Nudge[]
   planItems     PlanItem[]
+  weeklyPlanLinks WeeklyPlanLink[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1636,6 +1638,7 @@ model WeeklyPlanTopic {
   people    WeeklyPlanTopicPerson[]
   notes     WeeklyPlanNote[]
   recommits WeeklyPlanRecommit[]
+  links     WeeklyPlanLink[]
 
   @@index([area, sortOrder])
   @@index([archivedAt])
@@ -1682,6 +1685,35 @@ model WeeklyPlanNote {
 
   @@unique([topicId, weekStart, noteKey])
   @@index([noteKey, weekStart])
+}
+
+/// A goal or a habit linked to a Weekly Planning topic (mission 97). Exactly one
+/// of `goalId` / `habitId` is set (the write enforces it, not the database).
+/// `linkKey` follows the `WeeklyPlanNote.noteKey` rule: "together" on a Together
+/// topic, else the linking person's user id; **deliberately no foreign key**, so
+/// a topic switched between Together and Separate keeps its old rows. Unlinking
+/// deletes only this row; a deleted topic, goal or habit drops it.
+model WeeklyPlanLink {
+  id String @id @default(cuid())
+
+  topic   WeeklyPlanTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  topicId String
+
+  linkKey String
+
+  goal   Goal?   @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  goalId String?
+
+  habit   Habit?  @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  habitId String?
+
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@unique([topicId, linkKey, goalId])
+  @@unique([topicId, linkKey, habitId])
+  @@index([goalId])
+  @@index([habitId])
 }
 
 /// One person's Weekly Planning session for one week (mission 96): where they

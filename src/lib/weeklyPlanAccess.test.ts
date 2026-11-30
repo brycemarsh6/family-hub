@@ -4,6 +4,15 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  canPickGoal,
+  canPickHabit,
+  canReadLink,
+  canShowLinkedGoal,
+  canShowLinkedHabit,
+  canWriteLink,
+  linkKeyFor,
+  validateLinkTarget,
+  LINK_TARGET_INVALID,
   canReadNote,
   canRecommit,
   canUseWeeklyPlanning,
@@ -187,4 +196,83 @@ test("on a Together topic each person has their own Recommit tick (keyed by user
   assert.equal(canRecommit(together, "bryce"), true);
   assert.equal(canRecommit(together, "emily"), true);
   assert.notEqual(noteKeyFor("together", "bryce"), "bryce");
+});
+
+// Links (mission 97): the note rules, plus who may pick and who may see.
+
+test("a link key is the note key", () => {
+  assert.equal(linkKeyFor("together", "bryce"), "together");
+  assert.equal(linkKeyFor("each", "bryce"), "bryce");
+});
+
+test("nobody reads another person's Separate link", () => {
+  assert.equal(canReadLink(separate, "bryce", "bryce"), true);
+  assert.equal(canReadLink(separate, "bryce", "emily"), false);
+  assert.equal(canReadLink(separate, "emily", "bryce"), false);
+});
+
+test("a Together link is read by both people on the topic and nobody off it", () => {
+  assert.equal(canReadLink(together, "together", "bryce"), true);
+  assert.equal(canReadLink(together, "together", "emily"), true);
+  assert.equal(canReadLink(together, "together", "sam"), false);
+});
+
+test("writing a link needs the topic, not archived, and the matching key", () => {
+  assert.equal(canWriteLink({ ...together, archived: false }, "together", "bryce"), true);
+  assert.equal(canWriteLink({ ...together, archived: true }, "together", "bryce"), false);
+  assert.equal(canWriteLink({ ...together, archived: false }, "bryce", "bryce"), false);
+  assert.equal(canWriteLink({ ...separate, archived: false }, "bryce", "bryce"), true);
+  assert.equal(canWriteLink({ ...separate, archived: false }, "emily", "bryce"), false);
+  assert.equal(canWriteLink({ ...separate, archived: false }, "sam", "sam"), false);
+});
+
+const goal = { ownerId: "bryce", visibility: "shared" as const, completedAt: null };
+const privateGoal = { ownerId: "bryce", visibility: "private" as const, completedAt: null };
+const bryceViewer = { userId: "bryce", isDevice: false };
+const emilyViewer = { userId: "emily", isDevice: false };
+
+test("a private goal is pickable on a Separate topic by its owner only, never on a Together topic", () => {
+  assert.equal(canPickGoal(privateGoal, bryceViewer, "each"), true);
+  assert.equal(canPickGoal(privateGoal, emilyViewer, "each"), false);
+  assert.equal(canPickGoal(privateGoal, bryceViewer, "together"), false);
+  assert.equal(canPickGoal(goal, emilyViewer, "together"), true);
+});
+
+test("a completed goal is never pickable, and the device never picks", () => {
+  assert.equal(canPickGoal({ ...goal, completedAt: new Date() }, bryceViewer, "each"), false);
+  assert.equal(canPickGoal({ ...goal, ownerId: null }, { userId: "bryce", isDevice: true }, "each"), false);
+});
+
+const habit = { isPrivate: false, participantIds: ["bryce"], archived: false };
+const bryceActor = { userId: "bryce", role: "admin" as const };
+const emilyActor = { userId: "emily", role: "parent" as const };
+
+test("a habit is pickable only by someone on it, and never archived", () => {
+  assert.equal(canPickHabit(habit, bryceActor, "each"), true);
+  assert.equal(canPickHabit(habit, emilyActor, "each"), false);
+  assert.equal(canPickHabit({ ...habit, archived: true }, bryceActor, "each"), false);
+});
+
+test("a private habit is never pickable on a Together topic, and the device never picks", () => {
+  assert.equal(canPickHabit({ ...habit, isPrivate: true }, bryceActor, "each"), true);
+  assert.equal(canPickHabit({ ...habit, isPrivate: true }, bryceActor, "together"), false);
+  assert.equal(canPickHabit(habit, { userId: "bryce", role: "device" }, "each"), false);
+});
+
+test("a linked goal or habit shows only to someone who can see it", () => {
+  assert.equal(canShowLinkedGoal(privateGoal, bryceViewer), true);
+  assert.equal(canShowLinkedGoal(privateGoal, emilyViewer), false);
+  assert.equal(canShowLinkedGoal(goal, emilyViewer), true);
+  assert.equal(canShowLinkedHabit({ isPrivate: true, participantIds: ["bryce"] }, bryceActor), true);
+  assert.equal(canShowLinkedHabit({ isPrivate: true, participantIds: ["bryce"] }, emilyActor), false);
+  assert.equal(canShowLinkedHabit({ isPrivate: false, participantIds: ["bryce"] }, emilyActor), true);
+});
+
+test("a link target is exactly one goal or one habit id", () => {
+  assert.deepEqual(validateLinkTarget({ goalId: "g1" }), { goalId: "g1" });
+  assert.deepEqual(validateLinkTarget({ habitId: "h1" }), { habitId: "h1" });
+  assert.deepEqual(validateLinkTarget({ goalId: "g1", habitId: null }), { goalId: "g1" });
+  for (const bad of [{ goalId: "g1", habitId: "h1" }, {}, { goalId: "" }, { habitId: "" }, { goalId: 4 }, { habitId: ["h"] }, null, "g1", undefined]) {
+    assert.deepEqual(validateLinkTarget(bad), { error: LINK_TARGET_INVALID });
+  }
 });
