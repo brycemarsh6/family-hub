@@ -47,6 +47,22 @@ export function fitsPrivacyOf(habit: { isPrivate: boolean }, placeIsPrivate: boo
 }
 
 /**
+ * Whether a habit that is not private yet may not be made private: it sits
+ * under a goal that is not private, so the other person would keep seeing its
+ * name there (mission 104). A habit already private is never blocked (old data
+ * stays editable). Built on `fitsPrivacyOf`, the one rule, asked as "would a
+ * private habit fit this goal?". `goalIsPrivate` has one entry per goal.
+ */
+export function privateBlockedByGoals(wasPrivate: boolean, goalIsPrivate: readonly boolean[]): boolean {
+  return !wasPrivate && goalIsPrivate.some((isPrivate) => !fitsPrivacyOf({ isPrivate: true }, isPrivate));
+}
+
+/** Whether this save turns Private on against `privateBlockedByGoals`. */
+export function savesPrivateUnderSharedGoal(wasPrivate: boolean, nowPrivate: boolean, goalIsPrivate: readonly boolean[]): boolean {
+  return nowPrivate && privateBlockedByGoals(wasPrivate, goalIsPrivate);
+}
+
+/**
  * Never the tablet; a participant or a manager who can see the habit.
  */
 export function canEditHabit(actor: HabitActor, habit: HabitAccess): boolean {

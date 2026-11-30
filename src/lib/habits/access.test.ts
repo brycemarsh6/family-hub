@@ -2,7 +2,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canChangeChore, canEditChart, canOpenManageOf, canReorderListOf, canEditHabit, canLogFor, canNudge, canSeeHabit, canSeeHabitReport, canSeeHabitStats, fitsPrivacyOf, othersPrivateHidden, showsOnFamilyView, type NudgeHabit } from "./access";
+import { canChangeChore, canEditChart, canOpenManageOf, canReorderListOf, canEditHabit, canLogFor, canNudge, canSeeHabit, canSeeHabitReport, canSeeHabitStats, fitsPrivacyOf, othersPrivateHidden, privateBlockedByGoals, savesPrivateUnderSharedGoal, showsOnFamilyView, type NudgeHabit } from "./access";
 import type { HabitAccess, HabitActor } from "./types";
 
 const admin: HabitActor = { userId: "admin", role: "admin" };
@@ -194,4 +194,38 @@ test("fitsPrivacyOf: a private habit only in a private place, a shared habit any
   assert.equal(fitsPrivacyOf(hidden, true), true);
   assert.equal(fitsPrivacyOf(shared, false), true);
   assert.equal(fitsPrivacyOf(shared, true), true);
+});
+
+// Mission 104: a habit under a goal others can see is not turned private.
+test("turning Private on under a shared goal is refused", () => {
+  assert.equal(savesPrivateUnderSharedGoal(false, true, [false]), true);
+});
+
+test("turning Private on under only private goals is allowed", () => {
+  assert.equal(savesPrivateUnderSharedGoal(false, true, [true]), false);
+  assert.equal(savesPrivateUnderSharedGoal(false, true, [true, true]), false);
+});
+
+test("turning Private on under no goal is allowed", () => {
+  assert.equal(savesPrivateUnderSharedGoal(false, true, []), false);
+});
+
+test("a habit already private is never refused, even under a shared goal (old data)", () => {
+  assert.equal(savesPrivateUnderSharedGoal(true, true, [false]), false);
+  assert.equal(privateBlockedByGoals(true, [false]), false);
+});
+
+test("turning Private off, or saving a shared habit shared, is always allowed", () => {
+  assert.equal(savesPrivateUnderSharedGoal(true, false, [false]), false);
+  assert.equal(savesPrivateUnderSharedGoal(false, false, [false]), false);
+});
+
+test("one shared goal among private ones refuses", () => {
+  assert.equal(savesPrivateUnderSharedGoal(false, true, [true, false, true]), true);
+});
+
+test("the editor hides Private only for a not-private habit under a shared goal", () => {
+  assert.equal(privateBlockedByGoals(false, [false]), true);
+  assert.equal(privateBlockedByGoals(false, [true]), false);
+  assert.equal(privateBlockedByGoals(false, []), false);
 });

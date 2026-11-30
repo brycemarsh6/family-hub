@@ -2,7 +2,8 @@ import "server-only";
 
 import { householdToday } from "./assistant/today";
 import { hoursInitialOf } from "./habitHoursVocabulary";
-import { loadHabitForEdit, loadHabitRoster, type HabitManagerItem } from "./habitsRead";
+import { privateBlockedByGoals } from "./habits/access";
+import { loadHabitForEdit, loadHabitGoalPrivacy, loadHabitRoster, type HabitManagerItem } from "./habitsRead";
 import { addCalendarDays, formatCalendarDate, startOfTrackingWeek } from "./householdDate";
 import { canSetStars } from "./rewards/access";
 
@@ -17,6 +18,8 @@ export type HabitFormData = {
   thisWeekStart: string;
   nextWeekStart: string;
   initial?: HabitFormInitialData;
+  /** The habit sits under a goal that is not private and is not private itself, so the form hides Private (mission 104). */
+  privateHidden: boolean;
 };
 
 /**
@@ -36,6 +39,7 @@ export async function buildHabitFormData(user: { userId: string; role: Parameter
     canSetStars: canSetStars(user.role),
     thisWeekStart: formatCalendarDate(thisWeekStart),
     nextWeekStart: formatCalendarDate(addCalendarDays(thisWeekStart, 7)),
+    privateHidden: habit ? privateBlockedByGoals(habit.isPrivate, await loadHabitGoalPrivacy(habit.id)) : false,
     initial: habit ? { ...habit, ...hoursInitialOf(habit.hours) } : undefined,
   };
 }

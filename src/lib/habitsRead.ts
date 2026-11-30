@@ -11,6 +11,8 @@ import {
 } from "./householdDate";
 import { buildChoreChart, choreCacheFromRow, orderVacations, overrideWindowStart, type ChoreChartData, type VacationItem } from "./choreChart";
 import { canEditChart, canEditHabit } from "./habits/access";
+import { isPrivateGoal } from "./goals";
+import { toGoalVisibility } from "./goalVocabulary";
 import { CARRY_LOOKBACK_DAYS, carriedFrom as carriedDay, carrySince, habitStartDay } from "./habits/carryOver";
 import { logDayFromRow, specFromRow, timeEntryFromRow, vacationFromRow } from "./habits/habitRows";
 import type { HabitAccess, HabitActor, HabitLogDay, ScheduleSpec, TimeEntry, Vacation } from "./habits/types";
@@ -352,6 +354,12 @@ export async function loadHabitForEdit(viewer: HabitActor, habitId: string): Pro
   if (!habit) return null;
   if (!canEditHabit(viewer, { isPrivate: habit.isPrivate, participantIds: habit.participants.map((p) => p.userId) })) return null;
   return managerItem(habit);
+}
+
+/** For each goal the habit sits under (through its plan items), whether that goal is private. Pass a transaction client to read inside one. */
+export async function loadHabitGoalPrivacy(habitId: string, client: Pick<typeof db, "planItem"> = db): Promise<boolean[]> {
+  const items = await client.planItem.findMany({ where: { habitId }, select: { goal: { select: { visibility: true } } } });
+  return items.map((item) => isPrivateGoal({ visibility: toGoalVisibility(item.goal.visibility) }));
 }
 
 /** The habit's access facts (one query), or null when it does not exist. */
