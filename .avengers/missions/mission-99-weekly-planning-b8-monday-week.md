@@ -266,7 +266,7 @@ where a date or day order changes (Bryce's pick 7).
   `startOfTrackingWeek` (re-export or replace; one definition).
 
 ### C1a - the tracking week for habits, chores and the habit form
-- **Status:** PENDING
+- **Status:** DONE (fe0f68b)
 - **Objective:** add the rule above and switch the habits engine, chore chart
   and habit form to Monday weeks, leaving `startOfWeek` in place (marked
   deprecated) for C1b's callers.
@@ -320,7 +320,11 @@ where a date or day order changes (Bryce's pick 7).
   in both zones.
 
 ### C1b - the tracking week everywhere else, and delete `startOfWeek`
-- **Status:** PENDING (after C1a)
+- **Status:** DISPATCHED
+- **Added after C1a:** may also touch comments in `src/lib/habits/types.ts:14`
+  and `src/lib/habits/planPrompts.ts:74`; C1a already moved the fixtures in
+  `goalsProgress.test.ts`, `goalsRecap.test.ts`, `weeklyPlanLinkResults.test.ts`
+  to Monday weeks, so expect their sources to need the switch to keep them green.
 - **Objective:** switch Plans & Goals, Weekly Planning's reads of habit weeks,
   the briefing, the Assistant habit and summary reads to Monday weeks, point
   every stored-meal lookup at `storedMealSunday`, and delete `startOfWeek`.
@@ -479,6 +483,19 @@ where a date or day order changes (Bryce's pick 7).
   Sunday Dec 6 shows at the bottom of the Nov 30 week and in Winnie's week
   for any day Nov 30 to Dec 6; Strange screenshots Meal Plan phone and iPad.
 
+
+- **C1a report (Stark):** 51 files, +575/-463. Added `dateInTrackingWeek(weekStart,
+  weekday)` (weekday number to its date in a Monday week; replaces
+  `addCalendarDays(weekStart, weekday)` in `choreWrites.ts`, `choreChart.ts`).
+  Sunday checks changed: `choreChart.ts:106` (shout-out Monday),
+  `habitInput.ts:115` (anchor Monday), `hours.ts:30-37, 73-79`. Gauntlet:
+  tsc 0, eslint 0, 2625 tests pass in Denver and UTC (10 Calendar skips in UTC,
+  pre-existing). **Fury's ruling:** the fixture-only edits to test files
+  outside the list (habits, goals, Assistant, Weekly Planning tests) are in
+  scope, because the contract ordered every Sunday-week expectation updated.
+  Known until C3: Report cells are Monday first while their letters are Sunday
+  first. Until C2 runs, Sunday anchors snap to the Monday before
+  (they ship together, so production never sees that).
 
 ## Gate ledger
 
