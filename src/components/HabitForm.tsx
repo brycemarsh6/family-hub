@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Field, LifeAreaField, Segmented } from "./HabitFormFields";
 import { HabitEditActions } from "./HabitEditActions";
+import { HabitGoalField } from "./HabitGoalField";
 import { HabitFormWhenWho } from "./HabitFormWhenWho";
 import { HabitIconPicker } from "./HabitIconPicker";
 import { HabitStarsField } from "./HabitStarsField";
@@ -12,6 +13,7 @@ import { IdeaChips } from "./IdeaChips";
 import type { Person } from "./ParticipantPicker";
 import { useHabitFormState, type HabitFormInitial } from "./useHabitFormState";
 import { createHabit, updateHabit, type HabitActionResult } from "@/app/actions/habits";
+import { attachHabitToGoal } from "@/app/actions/planItems";
 import { FORM_COLUMN_CLASSES, FORM_EYEBROW_CLASSES, FORM_GRID_CLASSES, FORM_SAVE_WIDE_CLASSES } from "@/lib/gridClasses";
 import { HABIT_TITLE_MAX, SHARED_NEEDS_TWO_MESSAGE } from "@/lib/habitVocabulary";
 import {
@@ -54,6 +56,8 @@ export function HabitForm({
   defaultLifeArea,
   privateHidden,
   startTogetherWith,
+  goalChoices,
+  defaultGoalId,
   onSaved,
 }: {
   people: Person[];
@@ -74,12 +78,18 @@ export function HabitForm({
   privateHidden?: boolean;
   /** New only (ignored with `initial`): other people's ids, those not on `people` dropped (a topic keeps a deactivated person's id); Who starts on Together with them picked (the Weekly Planning step passes a Together topic's other people). */
   startTogetherWith?: string[];
+  /** New only: goals to offer in an optional "Goal" row (the Weekly Planning step passes its linked goals). Empty or missing: no row. A goal picked files the new habit under it after it is saved. */
+  goalChoices?: { id: string; title: string }[];
+  /** The goal that starts picked; none (or one not in `goalChoices`) starts on None. */
+  defaultGoalId?: string | null;
   /** Called with the habit's id after a save, instead of going to `returnHref` (a sheet that uses the form). Archive and Delete are left out then. */
   onSaved?: (habitId: string) => void;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const goals = initial ? [] : (goalChoices ?? []);
+  const [goalId, setGoalId] = useState<string | null>(goals.some((goal) => goal.id === defaultGoalId) ? (defaultGoalId ?? null) : null);
 
   const f = useHabitFormState({ people, viewerId, thisWeekStart, initial, canSetStars, forPersonId, defaultLifeArea, privateHidden, startTogetherWith });
   const { kind, hours } = f;
@@ -89,6 +99,9 @@ export function HabitForm({
     startTransition(async () => {
       try {
         const result = await action();
+        // Filing under the goal comes after the habit exists. If it fails the habit stays and still goes to `onSaved` (the step links it); the error shows only if the sheet is still open.
+        const filed = !result.error && result.id && goalId && goals.length > 0 ? await attachHabitToGoal(goalId, result.id) : null;
+        if (filed?.error) setError(`Saved, but not added to the goal. ${filed.error}`);
         if (result.error) setError(result.error);
         else if (!onSaved) router.push(returnHref);
         else if (result.id ?? initial?.id) onSaved((result.id ?? initial?.id)!);
@@ -141,6 +154,8 @@ export function HabitForm({
               className="min-h-12 rounded-xl border border-line bg-surface px-3.5 text-base text-fg"
             />
           </label>
+
+          {goals.length > 0 && <HabitGoalField goals={goals} value={goalId} onChange={setGoalId} />}
 
           {!initial && kind === "chore" && (
             <IdeaChips label={CHORE_IDEAS_LABEL} ideas={CHORE_IDEAS.map((idea) => idea.title)} onPick={f.pickIdea} />

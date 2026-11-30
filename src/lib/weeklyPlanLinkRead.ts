@@ -2,9 +2,9 @@ import "server-only";
 
 import { db } from "@/lib/db";
 import type { Role } from "./constants";
-import { canEdit, earlierDate, planHabitFor } from "./goals";
-import { toGoalVisibility, toHabitPeriod, toLifeArea, toPlanKind, LIFE_AREAS, type LifeArea } from "./goalVocabulary";
-import { progressFraction, type PlanHabit, type PlanItemRow } from "./goalsProgress";
+import { canEdit, earlierDate } from "./goals";
+import { toGoalVisibility, toLifeArea, LIFE_AREAS, type LifeArea } from "./goalVocabulary";
+import { progressFraction, type PlanHabit } from "./goalsProgress";
 import { canEditHabit } from "./habits/access";
 import { specFromRow } from "./habits/habitRows";
 import { habitTargetOf, type HabitTargetView } from "./habitTarget";
@@ -54,11 +54,10 @@ export type WeeklyPlanTopicLinks = {
     title: string;
     dateLabel: string;
     number: { line: string; fraction: number } | null;
-    /** The viewer may edit this goal (`canEdit`): the title opens Edit goal and the card offers a new plan. */
+    /** The viewer may edit this goal (`canEdit`): the title opens Edit goal and a new habit can be filed under it. */
     editable: boolean;
     /** Null when the goal tracks no number. */
     checkIn: GoalCheckIn | null;
-    plans: PlanLinkView[];
   }[];
   plans: PlanLinkView[];
 };
@@ -67,14 +66,12 @@ export type PickableGoal = { id: string; title: string; area: LifeArea; detail: 
 export type PickableHabit = { id: string; title: string; area: LifeArea | null; detail: string };
 export type Pickables = { goals: PickableGoal[]; habits: PickableHabit[] };
 
-const ITEM_ORDER = [{ sortOrder: "asc" as const }, { createdAt: "asc" as const }];
-
 /**
  * Each topic's links for the viewer, by topic id (every id given is present,
  * empty when nothing is linked). Three rounds and at most six queries however
  * many topics or links: the topics (`loadWeeklyPlanSessionTopics`, one call)
- * beside the link rows; the goals with their plan items; then `loadHabitsForPlan`
- * once (three queries) for direct habits and goal habits together.
+ * beside the link rows; the goals; then `loadHabitsForPlan` once (three queries)
+ * for the directly linked habits. A goal's own plans do not come along.
  */
 export async function loadWeeklyPlanLinks(viewer: LinkViewer, topicIds: string[], week: CalendarDate, today: CalendarDate): Promise<Record<string, WeeklyPlanTopicLinks>> {
   const ids = [...new Set(topicIds)];
@@ -104,15 +101,11 @@ export async function loadWeeklyPlanLinks(viewer: LinkViewer, topicIds: string[]
     select: {
       id: true, title: true, targetDate: true, ownerId: true, visibility: true, measureUnit: true,
       startValue: true, targetValue: true, currentValue: true, createdAt: true,
-      planItems: { where: { kind: "habit", habitId: { not: null } }, orderBy: ITEM_ORDER },
     },
   });
   const goals = new Map(goalRows.filter((goal) => canShowLinkedGoal({ ownerId: goal.ownerId, visibility: toGoalVisibility(goal.visibility) }, viewer)).map((goal) => [goal.id, goal]));
 
-  const habitIds = [
-    ...readable.flatMap((row) => (row.habitId ? [row.habitId] : [])),
-    ...[...goals.values()].flatMap((goal) => goal.planItems.flatMap((item) => (item.habitId ? [item.habitId] : []))),
-  ];
+  const habitIds = readable.flatMap((row) => (row.habitId ? [row.habitId] : []));
   const from = earlierDate(startOfTrackingWeek(previousWeek(week)), earlierDate(startOfMonth(today), startOfTrackingWeek(today)));
   const habits = await loadHabitsForPlan(habitIds, from);
   const actor = { userId: viewer.userId, role: viewer.role };
@@ -122,21 +115,12 @@ export async function loadWeeklyPlanLinks(viewer: LinkViewer, topicIds: string[]
     if (row.goalId) {
       const goal = goals.get(row.goalId);
       if (!goal) continue;
-      const plans: PlanLinkView[] = [];
-      for (const item of goal.planItems) {
-        const habit = item.habitId ? habits.get(item.habitId) : undefined;
-        // An archived habit under a goal is left out; the goal's own plan hides it too.
-        if (!item.habitId || !habit || habit.archivedAt !== null || !canShowLinkedHabit(habit, actor)) continue;
-        const planItem: PlanItemRow = { id: item.id, goalId: item.goalId, title: item.title, kind: toPlanKind(item.kind) ?? "habit", timesPerPeriod: item.timesPerPeriod, period: toHabitPeriod(item.period), habitId: item.habitId, doneAt: item.doneAt, sortOrder: item.sortOrder, createdAt: item.createdAt };
-        const mayEdit = canEditHabit(actor, { isPrivate: habit.isPrivate, participantIds: habit.participantIds });
-        plans.push({ linkId: null, habitId: item.habitId, title: item.title, planItemId: item.id, target: mayEdit ? habitTargetOf(habit) : null, ...planResult(planItem, planHabitFor(habit, goal, viewer.userId), week, today) });
-      }
       const { measureUnit: unit, startValue, targetValue, currentValue } = goal;
       const number = unit !== null && startValue !== null && targetValue !== null && currentValue !== null
         ? { line: goalNumberLine(startValue, currentValue, targetValue, unit), fraction: progressFraction(goal) }
         : null;
       const checkIn = unit !== null && startValue !== null && targetValue !== null && currentValue !== null ? { unit, start: startValue, target: targetValue, current: currentValue } : null;
-      links.goals.push({ linkId: row.id, goalId: goal.id, title: goal.title, dateLabel: goalDateLabel(goal.targetDate ? calendarDateFromUtcMidnight(goal.targetDate) : null), number, editable: canEdit({ ownerId: goal.ownerId, visibility: toGoalVisibility(goal.visibility) }, viewer), checkIn, plans });
+      links.goals.push({ linkId: row.id, goalId: goal.id, title: goal.title, dateLabel: goalDateLabel(goal.targetDate ? calendarDateFromUtcMidnight(goal.targetDate) : null), number, editable: canEdit({ ownerId: goal.ownerId, visibility: toGoalVisibility(goal.visibility) }, viewer), checkIn });
     } else if (row.habitId) {
       const habit = habits.get(row.habitId);
       // An archived habit linked directly still shows: its history is the point.

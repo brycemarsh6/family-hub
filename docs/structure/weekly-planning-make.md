@@ -76,8 +76,8 @@ or "+ New plan" closes the picker and opens the form).
 - **Failure words:** a make that worked but whose link failed shows
   `linkedButFailed` in the step's error line and closes.
 - **Tap targets:** a goal's name (when `editable`) opens Edit goal; "Log" (when
-  it has a number) opens Check in; "+ Plan for this goal" opens New plan with
-  that goal picked; a plan (when its `target` is set) opens
+  it has a number) opens Check in; "Habit or chore" (Plan section) opens the new
+  habit form with the first editable linked goal picked; a plan (when its `target` is set) opens
   `WeeklyPlanTargetSheet` (a label line, "Times a week", "Times a month" or
   "Hours a week"; a stepper whose unit is the whole phrase, "3 times a week"; `targetWas(old,
   period)`, "every month" for a monthly habit; Save through `setHabitTarget`,

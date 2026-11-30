@@ -25,7 +25,6 @@ import {
   weeklyPlanNoteSaveError,
   weeklyPlanOpenLabel,
   weeklyPlanPlannedLine,
-  weeklyPlanPlanHint,
   weeklyPlanRecommitHint,
   weeklyPlanRecommittedLine,
   weeklyPlanStepLine,
@@ -65,8 +64,6 @@ test("the Recommit hint names who ticks separately, with no pronoun", () => {
   assert.equal(weeklyPlanRecommitHint(["Emily"], false), "I'm in for this week.");
   assert.equal(weeklyPlanRecommitHint(["Emily"], true), "I'm in for this week. (Your tick only. Emily ticks separately.)");
   assert.equal(weeklyPlanRecommitHint(["Emily", "Sam"], true), "I'm in for this week. (Your tick only. Emily and Sam tick separately.)");
-  assert.equal(weeklyPlanPlanHint(true), "Our plan this week");
-  assert.equal(weeklyPlanPlanHint(false), "My plan this week");
 });
 
 test("the save error names the button tapped, or says try again", () => {
@@ -155,4 +152,15 @@ test("quick picks show on Fun and Relationships only, with unique keys", () => {
   for (const area of WEEKLY_PLAN_AREA_ORDER.filter((a) => a !== "fun" && a !== "relationships")) assert.deepEqual(quickPicksFor(area), []);
   assert.equal(new Set(WEEKLY_PLAN_QUICK_PICKS.map((pick) => pick.key)).size, WEEKLY_PLAN_QUICK_PICKS.length);
   assert.deepEqual(WEEKLY_PLAN_QUICK_PICKS.map((pick) => pick.kind), ["task", "task", "event"]);
+});
+
+test("the step's section words are the ones Bryce chose", () => {
+  assert.equal(WEEKLY_PLAN_SESSION_WORDS.lastWeekHeading, "Last week's check-in");
+  assert.equal(WEEKLY_PLAN_SESSION_WORDS.noNotesLastWeek, "No notes last week");
+  assert.equal(WEEKLY_PLAN_SESSION_WORDS.notesHint, "How did last week go?\nIdeas, brainstorms, anything to remember…");
+  assert.equal(WEEKLY_PLAN_SESSION_WORDS.addHabitButton, "Habit or chore");
+  assert.equal(WEEKLY_PLAN_SESSION_WORDS.addExisting, "Add one you already have");
+  assert.equal(WEEKLY_PLAN_SESSION_WORDS.viewCalendar, "View calendar ›");
+  assert.deepEqual([WEEKLY_PLAN_SESSION_WORDS.goalHeading, WEEKLY_PLAN_SESSION_WORDS.planHeading, WEEKLY_PLAN_SESSION_WORDS.notesHeading], ["Goal", "Plan", "Notes"]);
+  assert.deepEqual([WEEKLY_PLAN_SESSION_WORDS.kindHabit, WEEKLY_PLAN_SESSION_WORDS.kindChore, WEEKLY_PLAN_SESSION_WORDS.kindTask, WEEKLY_PLAN_SESSION_WORDS.kindEvent], ["Habit", "Chore", "Task", "Event"]);
 });

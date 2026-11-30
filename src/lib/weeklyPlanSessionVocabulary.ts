@@ -17,15 +17,23 @@ export const WEEKLY_PLAN_SESSION_WORDS = {
   noTopics: "No topics are yours yet.",
   historyButton: "History",
   jumpGroupLabel: "Jump to an area",
-  lastWeekHeading: "Last week's plan",
-  noPlanLastWeek: "No plan last week.",
+  lastWeekHeading: "Last week's check-in",
+  noNotesLastWeek: "No notes last week",
   recommittedPill: "Recommitted",
   notRecommittedPill: "Not recommitted",
-  reviewLabel: "Review: how last week went",
-  reviewHint: "What went well, what didn't",
-  planLabel: "Plan to do better",
-  planHintSeparate: "My plan this week",
-  planHintTogether: "Our plan this week",
+  goalHeading: "Goal",
+  optionalTag: "optional",
+  planHeading: "Plan",
+  notesHeading: "Notes",
+  notesHint: "How did last week go?\nIdeas, brainstorms, anything to remember…",
+  kindHabit: "Habit",
+  kindChore: "Chore",
+  kindTask: "Task",
+  kindEvent: "Event",
+  addHabitButton: "Habit or chore",
+  addHabitLabel: "Add a habit or chore",
+  addExisting: "Add one you already have",
+  viewCalendar: "View calendar ›",
   recommitLabel: "Recommit",
   recommitHint: "I'm in for this week.",
   backButton: "Back",
@@ -137,11 +145,6 @@ export function weeklyPlanRecommitHint(otherNames: readonly string[], together: 
   if (!together || otherNames.length === 0) return base;
   const verb = otherNames.length === 1 ? "ticks" : "tick";
   return `${base} (Your tick only. ${weeklyPlanJoinNames(otherNames)} ${verb} separately.)`;
-}
-
-/** The plan box's hint: Together topics say "Our". */
-export function weeklyPlanPlanHint(together: boolean): string {
-  return together ? WEEKLY_PLAN_SESSION_WORDS.planHintTogether : WEEKLY_PLAN_SESSION_WORDS.planHintSeparate;
 }
 
 /** The buttons whose tap saves the notes (null: a save from leaving a box or the screen). */

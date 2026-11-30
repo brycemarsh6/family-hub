@@ -3,12 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { BackLink } from "./BackLink";
-import { WeeklyPlanSchedule } from "./WeeklyPlanSchedule";
 import type { PrepEventForm } from "./WeeklyPlanPrepSheet";
 import { WeeklyPlanSessionBar } from "./WeeklyPlanSessionBar";
 import { WeeklyPlanSessionAreas } from "./WeeklyPlanSessionAreas";
 import { WeeklyPlanSessionFinish } from "./WeeklyPlanSessionFinish";
-import { WeeklyPlanStepLinks } from "./WeeklyPlanStepLinks";
+import { WeeklyPlanLinksSlot, WeeklyPlanScheduleSlot } from "./WeeklyPlanSessionSlots";
 import { WeeklyPlanTopicSheet } from "./WeeklyPlanTopicSheet";
 import { WeeklyPlanSessionStep, type WeeklyPlanMealsStepData } from "./WeeklyPlanSessionStep";
 import { saveWeeklyPlanFeedback } from "@/app/actions/weeklyPlanFeedback";
@@ -24,7 +23,7 @@ import { useWeeklyPlanFeedback } from "@/lib/useWeeklyPlanFeedback";
 import { useWeeklyPlanLinks } from "@/lib/useWeeklyPlanLinks";
 import { useWeeklyPlanNotes } from "@/lib/useWeeklyPlanNotes";
 import type { WeeklyPlanScheduledItem } from "@/lib/weeklyPlanAddsRead";
-import { scheduleSeedPeople, type ScheduleSeed } from "@/lib/weeklyPlanSchedule";
+import type { ScheduleSeed } from "@/lib/weeklyPlanSchedule";
 import { applyTopicEditToStep, openRecommitSteps, recommitProgress } from "@/lib/weeklyPlanStepSwitches";
 import { WEEKLY_PLAN_WORDS } from "@/lib/weeklyPlanVocabulary";
 import {
@@ -42,7 +41,7 @@ type Button = WeeklyPlanSaveButton | null;
 /**
  * The whole weekly session in one client component: every step lives in
  * state, so moving between steps is instant and never waits on the network.
- * A box saves on blur, and `flushAll` sends every box whose text differs from
+ * The Notes box saves on blur, and `flushAll` sends every box whose text differs from
  * its last good save (on every step, failed ones included) on every move, when
  * the screen unmounts, and when the page is hidden or closed. The boxes and
  * their saves live in `useWeeklyPlanNotes`. A failed save keeps the words and
@@ -102,7 +101,7 @@ export function WeeklyPlanSession({
 
   // Spouse feedback saves like the notes; its flush joins flushAll.
   const feedbackState = useWeeklyPlanFeedback(feedbackByTopic, weekKey, saveWeeklyPlanFeedback);
-  // The Review and Plan boxes: their text, saves and errors.
+  // The Notes box: its text, saves and errors.
   const notes = useWeeklyPlanNotes(initialSteps, weekKey, saveWeeklyPlanNote);
 
   const step = steps[index];
@@ -259,35 +258,13 @@ export function WeeklyPlanSession({
               mealsData={mealsByTopic[step.topicId]}
               text={notes.texts[step.topicId]}
               unsaved={notes.unsavedFor(step.topicId)}
-              onText={(field, value) => notes.changeText(step.topicId, field, value)}
-              onLeaveBox={(field) => void notes.saveBox(step.topicId, field, null)}
+              onText={(value) => notes.changeText(step.topicId, value)}
+              onLeaveBox={() => void notes.saveBox(step.topicId, null)}
               onToggleRecommit={toggleRecommit}
               onEdit={topicViews[step.topicId] ? () => setEditing(true) : undefined}
               feedback={spouse && feedbackState.stepData(step.topicId, spouse.displayName)}
-              schedule={
-                <WeeklyPlanSchedule
-                  topicId={step.topicId}
-                  weekKey={weekKey}
-                  area={step.area}
-                  seedPeople={scheduleSeedPeople(step, eventForm.currentUserId, eventForm.people.map((person) => person.userId))}
-                  seed={seed}
-                  eventForm={eventForm}
-                  items={scheduled[step.topicId] ?? []}
-                />
-              }
-              links={
-                <WeeklyPlanStepLinks
-                  together={step.sharing === "together"}
-                  togetherWith={step.sharing === "together" ? step.others.map((other) => other.id) : []}
-                  area={step.area}
-                  links={linkState.links[step.topicId]}
-                  pickables={step.sharing === "together" ? pickables.together : pickables.each}
-                  onToggle={(target, draft) => linkState.toggle(step.topicId, target, draft)}
-                  onRemove={(target) => linkState.unlink(step.topicId, target)}
-                  onMade={(target) => linkState.made(step.topicId, target)}
-                  onReload={() => linkState.reload(step.topicId)}
-                />
-              }
+              schedule={step.kind === "meals" ? <WeeklyPlanScheduleSlot step={step} weekKey={weekKey} eventForm={eventForm} seed={seed} scheduled={scheduled} /> : undefined}
+              links={<WeeklyPlanLinksSlot step={step} weekKey={weekKey} eventForm={eventForm} seed={seed} scheduled={scheduled} linkState={linkState} pickables={pickables} />}
             />
 
             <WeeklyPlanSessionBar

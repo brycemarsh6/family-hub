@@ -1,12 +1,14 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { mergeNotesText } from "./weeklyPlanNotesText";
 import type { WeeklyPlanStep } from "./weeklyPlanSessionRead";
 import { weeklyPlanNoteSaveError, type WeeklyPlanSaveButton } from "./weeklyPlanSessionVocabulary";
 
-// The Review and Plan boxes of a weekly session (moved out of
-// WeeklyPlanSession.tsx by mission 102 when it reached the soft cap). Every
-// box's text lives here, so moving between steps keeps it. A box saves only
+// The Notes box of a weekly session (moved out of WeeklyPlanSession.tsx by
+// mission 102 when it reached the soft cap; one box since mission 103, C2a: it
+// shows the old Review and Plan merged and saves the whole text to `review`
+// with `plan` cleared). Every box's text lives here, so moving between steps keeps it. A box saves only
 // when its text differs from its last good save, and only that box is sent,
 // so two people in different boxes of a Together topic never overwrite each
 // other. A failed save keeps the words, marks the box unsaved and sets
@@ -14,21 +16,20 @@ import { weeklyPlanNoteSaveError, type WeeklyPlanSaveButton } from "./weeklyPlan
 // from src/app).
 
 type Button = WeeklyPlanSaveButton | null;
-/** "review" or "plan" (the step's `WeeklyPlanNoteField`). */
-type WeeklyPlanNoteField = keyof WeeklyPlanStep["note"];
-type Texts = Record<string, { review: string; plan: string }>;
+type Texts = Record<string, string>;
 type SaveNote = (input: { topicId: string; week: string; review?: string; plan?: string }) => Promise<{ error?: string }>;
 
-const FIELDS: WeeklyPlanNoteField[] = ["review", "plan"];
+/** What a step's Notes box starts with: its stored review and plan, merged. */
+const startText = (step: WeeklyPlanStep) => mergeNotesText(step.note.review, step.note.plan);
 
 export function useWeeklyPlanNotes(initialSteps: WeeklyPlanStep[], weekKey: string, saveNote: SaveNote) {
-  const [texts, setTexts] = useState<Texts>(() => Object.fromEntries(initialSteps.map((step) => [step.topicId, { ...step.note }])));
+  const [texts, setTexts] = useState<Texts>(() => Object.fromEntries(initialSteps.map((step) => [step.topicId, startText(step)])));
   const [unsaved, setUnsaved] = useState<ReadonlySet<string>>(new Set());
   const [error, setError] = useState<string | null>(null);
 
   // The latest text, the last text the server confirmed, and each key's save queue (saves of one key run in order).
   const textsRef = useRef<Texts>(texts);
-  const savedRef = useRef<Texts>(Object.fromEntries(initialSteps.map((step) => [step.topicId, { ...step.note }])));
+  const savedRef = useRef<Texts>(Object.fromEntries(initialSteps.map((step) => [step.topicId, startText(step)])));
   const unsavedRef = useRef(new Set<string>());
   const chains = useRef(new Map<string, Promise<void>>());
 
@@ -46,20 +47,20 @@ export function useWeeklyPlanNotes(initialSteps: WeeklyPlanStep[], weekKey: stri
     if (!isUnsaved && unsavedRef.current.size === 0) setError(null);
   }
 
-  /** Save one box if its text changed since the last good save. `button` words the error. Never throws. */
-  function saveBox(topicId: string, field: WeeklyPlanNoteField, button: Button): Promise<void> {
-    const key = `${topicId}:${field}`;
+  /** Save one step's box if its text changed since the last good save. `button` words the error. Never throws. */
+  function saveBox(topicId: string, button: Button): Promise<void> {
+    const key = `${topicId}:review`;
     return queue(key, async () => {
-      const text = textsRef.current[topicId][field];
-      if (text === savedRef.current[topicId][field]) return;
+      const text = textsRef.current[topicId];
+      if (text === savedRef.current[topicId]) return;
       try {
-        const result = await saveNote({ topicId, week: weekKey, ...(field === "review" ? { review: text } : { plan: text }) });
+        const result = await saveNote({ topicId, week: weekKey, review: text, plan: "" });
         if (result.error) {
           mark(key, true);
           setError(result.error);
           return;
         }
-        savedRef.current[topicId][field] = text;
+        savedRef.current[topicId] = text;
         mark(key, false);
       } catch {
         mark(key, true);
@@ -70,12 +71,12 @@ export function useWeeklyPlanNotes(initialSteps: WeeklyPlanStep[], weekKey: stri
 
   /** Save every box (on any step) whose text differs from its last good save. Never throws. */
   function flush(button: Button): Promise<void> {
-    const saves = Object.keys(textsRef.current).flatMap((topicId) => FIELDS.map((field) => saveBox(topicId, field, button)));
+    const saves = Object.keys(textsRef.current).map((topicId) => saveBox(topicId, button));
     return Promise.all(saves).then(() => undefined);
   }
 
-  function changeText(topicId: string, field: WeeklyPlanNoteField, value: string) {
-    textsRef.current = { ...textsRef.current, [topicId]: { ...textsRef.current[topicId], [field]: value } };
+  function changeText(topicId: string, value: string) {
+    textsRef.current = { ...textsRef.current, [topicId]: value };
     setTexts(textsRef.current);
   }
 
@@ -89,7 +90,7 @@ export function useWeeklyPlanNotes(initialSteps: WeeklyPlanStep[], weekKey: stri
     changeText,
     /** True while any box's last save failed. */
     hasUnsaved: () => unsavedRef.current.size > 0,
-    /** Which of a step's boxes hold words the server has not confirmed. */
-    unsavedFor: (topicId: string) => ({ review: unsaved.has(`${topicId}:review`), plan: unsaved.has(`${topicId}:plan`) }),
+    /** Whether a step's box holds words the server has not confirmed. */
+    unsavedFor: (topicId: string) => unsaved.has(`${topicId}:review`),
   };
 }

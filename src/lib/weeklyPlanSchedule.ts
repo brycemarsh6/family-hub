@@ -55,3 +55,9 @@ export function eventWhenLabel(event: { startAt: Date; allDay: boolean }): strin
 export function summaryScheduled<T>(items: readonly T[], limit = 3): { shown: T[]; more: number } {
   return { shown: items.slice(0, limit), more: Math.max(0, items.length - limit) };
 }
+
+/** Calendar on the planning week, with its "Back to Weekly Planning" link returning to this step (the Calendar page checks the path itself). */
+export function stepCalendarHref(weekISO: string, topicId: string): string {
+  const back = `/weekly-planning/session?week=${weekISO}&topic=${topicId}`;
+  return `/calendar?date=${weekISO}&back=${encodeURIComponent(back)}`;
+}

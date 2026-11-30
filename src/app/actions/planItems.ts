@@ -24,6 +24,8 @@ import { periodWindow } from "@/lib/habits/schedule";
 import type { ScheduleSpec } from "@/lib/habits/types";
 import { loadHabitsForPlan } from "@/lib/habitsRead";
 import { GOAL_NOT_ALLOWED, type GoalPolicyRow } from "@/lib/goalWrites";
+import { canEditHabit } from "@/lib/habits/access";
+import { attachHabitToGoal as attachHabitToGoalRow } from "@/lib/habitGoalWrites";
 import { createPlanItem as createPlanItemRow, PLAN_ITEM_GONE, planItemRowOf, setStepDone, updatePlanItem as updatePlanItemRow } from "@/lib/planItemWrites";
 import { Prisma } from "@/generated/prisma/client";
 
@@ -85,6 +87,24 @@ export async function createPlanItem(goalId: string, raw: unknown): Promise<Crea
 
   refreshPlansViews();
   return { id: result.item.id };
+}
+
+/**
+ * Files a habit that already exists under a goal (the Weekly Planning step's "Habit or chore" form with a goal picked).
+ * Guards: session, the tablet refused, the goal judged by `allowed(..., "edit")`, the habit by `canEditHabit`.
+ */
+export async function attachHabitToGoal(goalId: string, habitId: string): Promise<PlanItemActionResult> {
+  const user = await getVerifiedUser();
+  if (!user) return { error: NOT_SIGNED_IN };
+  if (user.isDevice) return { error: DEVICE_REFUSED };
+  if (typeof goalId !== "string" || typeof habitId !== "string") return { error: NOT_ALLOWED };
+
+  const actor = { userId: user.userId, role: user.role };
+  const result = await attachHabitToGoalRow((goal) => allowed(goal, user, "edit"), (habit) => canEditHabit(actor, habit), goalId, habitId);
+  if ("error" in result) return { error: result.error };
+
+  refreshPlansViews();
+  return {};
 }
 
 /**

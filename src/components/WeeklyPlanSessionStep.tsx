@@ -13,24 +13,22 @@ import type { WeeklyPlanMeals as WeeklyPlanMealsData } from "@/lib/weeklyPlanMea
 import type { WeeklyPlanStep } from "@/lib/weeklyPlanSessionRead";
 import {
   WEEKLY_PLAN_SESSION_WORDS as WORDS,
-  weeklyPlanPlanHint,
   weeklyPlanRecommitHint,
   weeklyPlanWithTag,
 } from "@/lib/weeklyPlanSessionVocabulary";
 import { WEEKLY_PLAN_WORDS } from "@/lib/weeklyPlanVocabulary";
-
-export type WeeklyPlanNoteField = "review" | "plan";
 
 /** What a meals step needs beyond the step: its week's meals and preps, and the prep event form's three inputs. */
 export type WeeklyPlanMealsStepData = { meals: WeeklyPlanMealsData; eventForm: PrepEventForm };
 
 type StepProps = {
   step: WeeklyPlanStep;
-  text: { review: string; plan: string };
-  /** Which of this step's boxes failed their last save. */
-  unsaved: { review: boolean; plan: boolean };
-  onText: (field: WeeklyPlanNoteField, value: string) => void;
-  onLeaveBox: (field: WeeklyPlanNoteField) => void;
+  /** The Notes box's text (the old Review and Plan merged). */
+  text: string;
+  /** The Notes box failed its last save. */
+  unsaved: boolean;
+  onText: (value: string) => void;
+  onLeaveBox: () => void;
   onToggleRecommit: () => void;
   /** Opens the topic settings sheet over the step; no pencil is drawn without it. */
   onEdit?: () => void;
@@ -38,11 +36,11 @@ type StepProps = {
   mealsData?: WeeklyPlanMealsStepData;
   /** The session week, sent back when a prep is recorded. */
   weekKey: string;
-  /** The step's linked goals and plans (mission 97); the notes layout draws them under the header. */
+  /** The step's Goal and Plan sections (missions 97, 103); the notes layouts draw them under the header, before Notes. */
   links?: ReactNode;
   /** The feedback step's data; only a feedback step reads it. */
   feedback?: WeeklyPlanFeedbackStepData;
-  /** The "+ Event" / "+ Task" block and what the step scheduled (mission 101); drawn after the boxes, before Recommit. */
+  /** The meals step's "+ Event" / "+ Task" block and what it scheduled (mission 101); other steps schedule from the Plan section. */
   schedule?: ReactNode;
 };
 
@@ -87,31 +85,21 @@ function stepParts({ step, text, unsaved, onText, onLeaveBox, onToggleRecommit, 
           </span>
         )}
       </div>
-      <p className={`mt-1.5 text-base whitespace-pre-wrap ${step.lastWeek?.plan.trim() ? "" : "text-muted"}`}>
-        {step.lastWeek?.plan.trim() ? step.lastWeek.plan : WORDS.noPlanLastWeek}
+      <p className={`mt-1.5 text-base whitespace-pre-wrap ${step.lastWeek?.notes.trim() ? "" : "text-muted"}`}>
+        {step.lastWeek?.notes.trim() ? step.lastWeek.notes : WORDS.noNotesLastWeek}
       </p>
     </div>
   );
 
   const boxes = step.reviewPlan ? (
-    <>
-      <WeeklyPlanSessionBox
-        label={WORDS.reviewLabel}
-        placeholder={WORDS.reviewHint}
-        value={text.review}
-        unsaved={unsaved.review}
-        onChange={(value) => onText("review", value)}
-        onBlur={() => onLeaveBox("review")}
-      />
-      <WeeklyPlanSessionBox
-        label={WORDS.planLabel}
-        placeholder={weeklyPlanPlanHint(together)}
-        value={text.plan}
-        unsaved={unsaved.plan}
-        onChange={(value) => onText("plan", value)}
-        onBlur={() => onLeaveBox("plan")}
-      />
-    </>
+    <WeeklyPlanSessionBox
+      label={WORDS.notesHeading}
+      placeholder={WORDS.notesHint}
+      value={text}
+      unsaved={unsaved}
+      onChange={onText}
+      onBlur={onLeaveBox}
+    />
   ) : null;
 
   const recommit = !step.showRecommit ? null : (
@@ -235,20 +223,18 @@ function NotesStep(props: StepProps) {
     <section className="flex flex-col gap-4" aria-labelledby="weekly-plan-step-title">
       {header}
       {props.links}
-      {lastWeek}
       {boxes}
-      {props.schedule}
+      {lastWeek}
       {recommit}
     </section>
   );
 }
 
 /**
- * The notes step with the schedule row, then the spouse feedback section,
- * between the boxes and Recommit. Like MealsStep it measures its own width: at least two columns
- * wide, Review and Plan sit side by side, and last week's plan, the schedule row and Recommit
- * take the first column of a matching two-column grid (above "your" feedback
- * column); narrower, everything is one column in the notes order.
+ * The notes step with the spouse feedback section after Notes: header, Goal, Plan,
+ * Notes, feedback, last week's check-in, Recommit. Like MealsStep it measures its own width: at least
+ * two columns wide, Notes, last week and Recommit take the first column of a matching two-column grid
+ * (above "your" feedback column); narrower, everything is one column.
  */
 function FeedbackStep(props: StepProps & { feedback: WeeklyPlanFeedbackStepData }) {
   const ref = useRef<HTMLElement>(null);
@@ -259,10 +245,9 @@ function FeedbackStep(props: StepProps & { feedback: WeeklyPlanFeedbackStepData 
     <section ref={ref} className="flex flex-col gap-4" aria-labelledby="weekly-plan-step-title">
       {header}
       {props.links}
-      {lastWeek && (wide ? <div className={pair}>{lastWeek}</div> : lastWeek)}
-      {boxes && <div className={wide ? pair : "flex flex-col gap-4"}>{boxes}</div>}
-      {props.schedule && (wide ? <div className={pair}>{props.schedule}</div> : props.schedule)}
+      {boxes && (wide ? <div className={pair}>{boxes}</div> : boxes)}
       <WeeklyPlanFeedback {...props.feedback} />
+      {lastWeek && (wide ? <div className={pair}>{lastWeek}</div> : lastWeek)}
       {recommit && (wide ? <div className={pair}>{recommit}</div> : recommit)}
     </section>
   );

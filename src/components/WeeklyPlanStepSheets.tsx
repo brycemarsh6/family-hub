@@ -122,13 +122,12 @@ export function WeeklyPlanStepSheets({
   if (sheet.kind === "newPlan") {
     return (
       <WeeklyPlanNewPlanSheet
-        goals={links.goals.filter((goal) => goal.editable).map((goal) => ({ goalId: goal.goalId, title: goal.title }))}
-        startGoalId={sheet.goalId}
+        goalId={sheet.goalId}
+        goals={links.goals.filter((goal) => goal.editable).map((goal) => ({ id: goal.goalId, title: goal.title }))}
         area={area}
         together={together}
         togetherWith={togetherWith}
         onClose={close}
-        onItemSaved={() => refresh()}
         onHabitMade={(habitId) => {
           close();
           linkMade({ habitId });

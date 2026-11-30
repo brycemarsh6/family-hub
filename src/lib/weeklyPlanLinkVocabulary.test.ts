@@ -29,10 +29,7 @@ import { formatHours } from "./habitsHours";
 
 test("the plain words are the mock's", () => {
   assert.deepEqual(WEEKLY_PLAN_LINK_WORDS, {
-    goalsHeading: "Goals",
-    plansHeading: "Plans",
-    addGoal: "Add goal",
-    addPlan: "Add plan",
+    addGoal: "Link a goal",
     pickGoalTitle: "Add a goal",
     pickPlanTitle: "Add a plan",
     done: "Done",
@@ -50,7 +47,6 @@ test("the plain words are the mock's", () => {
     forLabel: "For",
     onItsOwn: "On its own",
     log: "Log",
-    planForGoal: "+ Plan for this goal",
     newThisWeek: "New this week",
     editEverything: "Edit everything",
     save: "Save",

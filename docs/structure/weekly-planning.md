@@ -235,10 +235,36 @@ Mission 98. The Meals step shows the Meal Plan's real week and plans prep.
   which takes the page's full width. The session page loads the roster and
   the sync targets for every session, the meals only when a step is meals.
 
+### The step's layout (mission 103, C2a)
+
+A notes or feedback step, top to bottom, each part only when its switch is on:
+header (with the pencil), **Goal** (`showGoal`), **Plan** (`showPlan`),
+**Notes** (`reviewPlan`), the spouse feedback section on a feedback step,
+**Last week's check-in** (`showLastWeek`), **Recommit** (`showRecommit`). Meals
+keeps its own layout (no Goal or Plan sections; its Notes box and last week
+follow the same rules).
+
+- **Goal** (`WeeklyPlanStepLinks`): the linked goal cards (title opens Edit
+  goal when editable, progress, Log) and "Link a goal". No plans under a goal:
+  `loadWeeklyPlanLinks` no longer reads a goal's plan items.
+- **Plan** (`WeeklyPlanStepPlan`): one list of the linked habits (target sheet,
+  swipe to remove) and what the step scheduled this week (preps left out), each
+  with a kind tag ("Habit", "Task", "Event"; a chore is tagged "Habit" for now,
+  the link read does not carry the habit's kind). Under it "Habit or chore" (the
+  `newPlan` sheet, starting on the first editable linked goal, else none),
+  "Task" and "Event" (`WeeklyPlanScheduleSheet`), then "Add one you already
+  have" (the habit picker) and "View calendar" (`stepCalendarHref`: Calendar on
+  the planning Monday with a back link to this step).
+- **Notes** is ONE box. It shows the stored review, then a blank line and the
+  stored plan (`mergeNotesText`); saving writes the whole text to `review` and
+  clears `plan`, so old rows need no migration. Last week's check-in shows last
+  week's notes the same way ("No notes last week" when empty).
+
 ### Scheduling from a step (mission 101)
 
-- **Two kinds.** "+ Event" and "+ Task" sit on every step (after the boxes,
-  before Recommit; on Meals, in the tools column). They open
+- **Two kinds.** On a notes or feedback step "Task" and "Event" are two of the
+  three buttons under the Plan list (see "The step's layout" below); on Meals
+  "+ Event" and "+ Task" stay in the tools column. Both open
   `WeeklyPlanScheduleSheet`, which holds Calendar's real `EventForm` and
   `TaskForm`. The wizard never writes a `CalendarEvent` or `Task` itself:
   `createCalendarEvent` and `createTask` do, so the Google push holds. Only
@@ -293,12 +319,12 @@ Mission 98. The Meals step shows the Meal Plan's real week and plans prep.
   page reloads or the viewer's next save (the no-refresh note rule above): the
   other person's later edits do not push into it.
 - **The step.** `WeeklyPlanSessionStep` has a `feedback` case: the notes
-  step's pieces with the schedule row, then `WeeklyPlanFeedback`, between the
-  boxes and Recommit.
+  step's pieces, then `WeeklyPlanFeedback`, between Notes and Last week's
+  check-in.
   `WeeklyPlanSession` lets a feedback step that has a spouse use the full page
   width (like meals), never the Finish screen. When the step's own measured
-  width is at least `COLUMN_MIN_WIDTH_PX[2]`, Review and Plan sit side by side,
-  last week's plan and Recommit take the first column of a matching grid, and
+  width is at least `COLUMN_MIN_WIDTH_PX[2]`, Notes, last week's check-in and
+  Recommit take the first column of a matching grid, and
   the section goes to two columns (yours left, theirs right).
 - **Saving.** `useWeeklyPlanFeedback` (the Server Action comes in as a
   parameter) keeps each topic's drafts, saves on blur and on every flush, one

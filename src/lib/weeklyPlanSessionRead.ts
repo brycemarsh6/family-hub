@@ -5,6 +5,7 @@ import { HOUSEHOLD_TIME_ZONE } from "./constants";
 import { calendarDateInZone, type CalendarDate } from "./householdDate";
 import type { LifeArea } from "./goalVocabulary";
 import { WEEKLY_PLAN_TOGETHER_KEY, canReadNote, noteKeyFor, sessionTopicIds } from "./weeklyPlanAccess";
+import { mergeNotesText } from "./weeklyPlanNotesText";
 import { loadWeeklyPlanSessionTopics, type WeeklyPlanSessionTopic } from "./weeklyPlanRead";
 import { WEEKLY_PLAN_AREA_ORDER, toWeeklyPlanTopicKind, weeklyPlanAreaLabel, type WeeklyPlanSharing, type WeeklyPlanTopicKind } from "./weeklyPlanVocabulary";
 import { mondayOf, previousWeek, weekFromStored, weekKey, weekStartInstant } from "./weeklyPlanWeek";
@@ -34,8 +35,8 @@ export type WeeklyPlanStep = {
   note: { review: string; plan: string };
   /** The viewer's own Recommit tick this week. */
   recommitted: boolean;
-  /** Last week's plan and the viewer's tick then; null when both are empty. */
-  lastWeek: { plan: string; recommitted: boolean } | null;
+  /** Last week's notes (review and plan, as the Notes box merges them) and the viewer's tick then; null when both are empty. */
+  lastWeek: { notes: string; recommitted: boolean } | null;
 };
 
 export type WeeklyPlanSessionView = {
@@ -117,6 +118,7 @@ export async function loadWeeklyPlanSession(viewerId: string, week: CalendarDate
   const steps: WeeklyPlanStep[] = known.map(({ topic, kind }) => {
     const before = noteFor(topic, lastWeek);
     const beforeTick = ticked(topic.id, lastWeek);
+    const lastWeekNotes = before ? mergeNotesText(before.review, before.plan) : "";
     return {
       topicId: topic.id,
       title: topic.title,
@@ -134,7 +136,7 @@ export async function loadWeeklyPlanSession(viewerId: string, week: CalendarDate
       others: topic.people.filter((person) => person.id !== viewerId),
       note: noteFor(topic, thisWeek) ?? EMPTY,
       recommitted: ticked(topic.id, thisWeek),
-      lastWeek: (before && before.plan.trim().length > 0) || beforeTick ? { plan: before?.plan ?? "", recommitted: beforeTick } : null,
+      lastWeek: lastWeekNotes.trim().length > 0 || beforeTick ? { notes: lastWeekNotes, recommitted: beforeTick } : null,
     };
   });
 
