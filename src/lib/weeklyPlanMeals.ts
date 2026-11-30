@@ -99,3 +99,12 @@ export function prepChoices(entries: readonly MealEntry[], monday: CalendarDate)
 export function prepTitle(titles: readonly string[]): string {
   return `Prep: ${titles.join(", ")}`;
 }
+
+/** The day a prep starts on: the earliest day among the picked meals ("YYYY-MM-DD"), or null when none are picked. */
+export function prepDefaultDay(picked: readonly PrepChoice[]): string | null {
+  let earliest: PrepChoice | null = null;
+  for (const choice of picked) {
+    if (!earliest || choice.dayOffset < earliest.dayOffset) earliest = choice;
+  }
+  return earliest ? earliest.dateKey : null;
+}

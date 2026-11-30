@@ -3,7 +3,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mealKey, mealWeekDays, parseMealKeys, prepChoices, prepTitle, stitchMealWeek, type MealEntry } from "./weeklyPlanMeals";
+import { mealKey, mealWeekDays, parseMealKeys, prepChoices, prepDefaultDay, prepTitle, stitchMealWeek, type MealEntry } from "./weeklyPlanMeals";
 import { formatCalendarDate, type CalendarDate } from "./householdDate";
 
 const d = (year: number, month: number, day: number): CalendarDate => ({ year, month, day });
@@ -97,4 +97,21 @@ test("parseMealKeys refuses the wrong week, an unknown slot, a duplicate, empty,
 test("the prep title lists the meals in the order given", () => {
   assert.equal(prepTitle(["Soup", "Tacos"]), "Prep: Soup, Tacos");
   assert.equal(prepTitle(["Soup"]), "Prep: Soup");
+});
+
+test("the prep starts on the earliest picked day, whatever order the meals come in", () => {
+  const monday = d(2026, 11, 30);
+  const entries = [
+    { id: "a", dayOffset: 3, slot: "Breakfast", title: "Oats", recipeId: null },
+    { id: "b", dayOffset: 2, slot: "Dinner", title: "Salmon", recipeId: null },
+    { id: "c", dayOffset: 2, slot: "Lunch", title: "Wrap", recipeId: null },
+  ];
+  const choices = prepChoices(entries, monday);
+  assert.equal(prepDefaultDay(choices), "2026-12-02");
+  assert.equal(prepDefaultDay([...choices].reverse()), "2026-12-02");
+  assert.equal(prepDefaultDay(choices.filter((choice) => choice.title === "Oats")), "2026-12-03");
+});
+
+test("no picked meals means no default day", () => {
+  assert.equal(prepDefaultDay([]), null);
 });

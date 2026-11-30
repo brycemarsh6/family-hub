@@ -56,6 +56,12 @@ the kind (a "Meal plan" switch on the topic sheet).
     number 6".
   - Not answered yet: question 3 (prep defaults) and 4 (title in week
     order); re-asked in mock version 3.
+- 2026-11-29 (Bryce, directly in this session): "yes, go with all three
+  recommendations" on mock version 3. Settled: prep starts on the day of the
+  earliest picked meal at 2:00 PM for one hour, the planner ticked under
+  Who; the title lists the picked meals in week order; the Meal Plan page
+  switching to Monday to Sunday plus a Settings week order choice is the
+  next PR, not this one.
 
 ## Fury's calls (inside Bryce's decisions)
 
@@ -228,6 +234,159 @@ on touched files, `git status --short`.
 counts; line counts.
 
 **Done criteria.** All pass; migration additive only; boundary held.
+
+**Result:** DONE (Stark, 2026-11-29); Fury re-ran `tsc` after `npm ci`
+(the worktree had no node_modules): exit 0. Committed.
+
+### C2a — the meals block, the prep sheet, EventForm and SlotEditSheet
+
+**Objective:** the client pieces of the Meals step, unwired: a meals block
+(the real week, the quick links, prep) and the prep sheet, plus two additive
+EventForm props and SlotEditSheet reading the shared presets.
+
+**Boundaries:** May touch:
+- `src/components/EventForm.tsx` (additive props only)
+- `src/components/SlotEditSheet.tsx` (import `MEAL_PRESETS` from
+  `@/lib/mealPresets` instead of its own list; nothing else)
+- `src/components/WeeklyPlanMeals.tsx` (new)
+- `src/components/WeeklyPlanPrepSheet.tsx` (new)
+- `src/lib/weeklyPlanMealsVocabulary.ts`, `src/lib/weeklyPlanMealsVocabulary.test.ts` (new)
+- `src/lib/weeklyPlanMeals.ts`, `src/lib/weeklyPlanMeals.test.ts` (add
+  `prepDefaultDay` only)
+
+Must not touch: `WeekCard.tsx`, `WeekGrid.tsx`, `MealPlanList.tsx`, every
+calendar page, every Weekly Planning file not listed (C2b wires it), the
+schema, any database.
+
+**Spec.**
+- `EventForm` gets three optional props; with none of them it behaves
+  exactly as today (both calendar pages unchanged):
+  `initialTitle?: string` (seeds the title for a new event),
+  `initialStartHour?: number` (a new event starts at that hour on the seed
+  day instead of the next whole hour; one hour long), and
+  `onSaved?: (eventId: string) => void` (called with the new id from
+  `createCalendarEvent` instead of `router.push("/calendar")`; edit keeps
+  its push).
+- `weeklyPlanMealsVocabulary.ts` (pure): every word the meals block and
+  prep sheet show, as drawn in mock version 3: "Inventory", "Expiring",
+  "Recipes", "Plan when to prep", "Which meals?", "Next", "Add a meal
+  first.", `prepSetLine(whenLabel)` = "Prep set: " + label (the mock's
+  "Prep set: Mon, 2:00 PM"; the label is the server's), "Open", and
+  `mealsHeading(weekRange)` only if needed. Link targets:
+  `/kitchen/inventory`, `/kitchen/expiring`, `/kitchen/cooking/recipes`.
+  A small test that the words are non-empty and the link paths start with
+  "/".
+- `prepDefaultDay(picked: PrepChoice[]): string | null` in
+  `weeklyPlanMeals.ts`: the earliest `dateKey` (Bryce's call A, pending his
+  final yes). Tests.
+- `WeeklyPlanMeals.tsx` (client) props: `topicId`, `weekKey` (the session
+  week), and C1's `WeeklyPlanMeals` data (`mondayKey`, `entries`,
+  `recipes`, `preps`), plus `eventForm: { syncTargets; people;
+  currentUserId }`. It:
+  - builds the week view in the browser: `weekStart` =
+    `parseLocalDateString(mondayKey)` (`EventDateTimeFields`), entries as
+    given (Monday-numbered), and draws `WeekGrid` when its own measured
+    width (`useContainerWidth`) is at least `COLUMN_MIN_WIDTH_PX[3]`, else
+    `WeekCard`, exactly as `MealPlanList` does; `onDeletePlan` is never
+    passed; `today` from `useToday()` (render a placeholder while null,
+    as MealPlanList does).
+  - a slot tap opens `SlotEditSheet` (dayLabel `formatDayLabel`) outside
+    the measured wrapper. Save and clear update local state at once
+    (optimistic, like MealPlanList's `applyChange`) and call
+    `setMealPlanEntryOnDay` / `clearMealPlanEntryOnDay` with the day's
+    `dateKey` (from `mealWeekDays(mondayKey)`). On an error the change is
+    undone and the error shows in a `role="alert"` line under the week.
+  - then the three links in a three-column row (48px+ targets), the "Plan
+    when to prep" button, and the viewer's preps (title bold, `whenLabel`
+    under it, "Open" linking to `/calendar/{eventId}/edit`).
+  - exposes its parts so C2b can place them in two orders: export
+    `WeeklyPlanMealsWeek` (the week and its sheet) and
+    `WeeklyPlanMealsTools` (links, prep button, preps, prep sheet), or one
+    component with a `part` prop; builder's choice, stated in the report.
+- `WeeklyPlanPrepSheet.tsx` (client): the sheet shape of `SlotEditSheet`
+  (bottom sheet on a phone, centered card from `md`, Escape and backdrop
+  close, safe-area padding). View 1 "Plan when to prep": "Which meals?" and
+  one checkbox row per `prepChoices(entries, monday)` item (title, then
+  short day and slot on the right, e.g. "Mon dinner" built from
+  `SHORT_DAY_NAMES` and the slot in lower case), with `prepSetLine` under a
+  meal already in any prep's `mealKeys` (it can still be picked); none
+  ticked to start; Next disabled until one is; no choices shows "Add a meal
+  first." with Next disabled. View 2: a back control "Which meals?" and
+  `EventForm` with `initialTitle = prepTitle(picked titles in week order)`,
+  `initialDateISO = prepDefaultDay(picked)`, `initialStartHour = 14`, and
+  `onSaved(id)` calls `recordWeeklyPlanPrep({ topicId, week: weekKey,
+  eventId: id, mealKeys })`; on success close the sheet and
+  `router.refresh()` so the page re-reads the preps; on a record error keep
+  the sheet and show the error (the event already exists in Calendar; say
+  so in the error line using the action's words).
+- Lucide icons only; colours by job tokens; rem text sizes; DESIGN.md.
+
+**Verification.** `npx tsc --noEmit`, `npx eslint` on touched files,
+`npm test`, the direct TZ=UTC line, `grep -rn "@/app" src/lib/`, `wc -l`
+on touched files, `git diff src/components/EventForm.tsx` showing only
+additive props, `git status --short`.
+
+**Evidence required.** Outputs, the EventForm diff, line counts, which
+export shape was chosen.
+
+**Done criteria.** All pass; the two calendar pages compile unchanged;
+boundary held.
+
+### C2b — the kind, the switch, the step and the page
+
+**Objective:** make "meals" a real topic kind: the topic sheet's "Meal
+plan" switch, the template's Meal Plan topic starting with it, the step's
+`meals` case placing C2a's parts, the wide layout, and the session page
+loading the data.
+
+**Boundaries:** May touch:
+- `src/lib/weeklyPlanVocabulary.ts`, `src/lib/weeklyPlanVocabulary.test.ts`
+- `src/lib/weeklyPlanAccess.ts`, `src/lib/weeklyPlanAccess.test.ts`
+- `src/lib/weeklyPlanWrites.ts`, `src/lib/weeklyPlanRead.ts`
+- `src/components/WeeklyPlanTopicSheet.tsx`, `src/components/WeeklyPlanTopics.tsx`
+- `src/components/WeeklyPlanSessionStep.tsx`, `src/components/WeeklyPlanSession.tsx`
+- `src/app/(app)/weekly-planning/session/page.tsx`
+- `docs/structure/weekly-planning.md`
+
+Must not touch: C2a's files except to import them, `weeklyPlanSessionRead.ts`
+(the page loads meals beside it), the schema, any database.
+
+**Spec.**
+- `WEEKLY_PLAN_TOPIC_KINDS = ["notes", "meals"]`; the template entry
+  "meal-plan" carries kind "meals" (extend the template tuple with an
+  optional kind, default "notes"); setup writes each template topic's kind.
+  Word `mealPlanLabel: "Meal plan"` in `WEEKLY_PLAN_WORDS`. Tests: only
+  "meal-plan" is meals; narrower accepts "meals".
+- `validateTopicInput` takes `kind` (a known kind; missing means "notes"
+  so an old client still works); create and update write it; the topic
+  list and sheet carry it; the sheet shows a `ToggleSwitch` row "Meal plan"
+  under "Review and plan boxes" (on = "meals", off = "notes"). Tests.
+- `canRecordPrep` also needs the topic's kind to be "meals" (the access
+  reader returns it). Test.
+- `WeeklyPlanSessionStep`: a `meals` case. Phone order: the header, last
+  week's plan, the week, the tools, the review and plan boxes, Recommit.
+  The header, last week, boxes and Recommit are the notes case's own
+  pieces, reused (extract them; never a second copy). When the step's own
+  measured width is at least `COLUMN_MIN_WIDTH_PX[3]`: header, the week,
+  then two equal columns: tools left; last week, boxes, Recommit right
+  (mock screen 5).
+- `WeeklyPlanSession`: the column stays `max-w-2xl` for every kind but
+  meals, which uses the page's full width (the top line and the bottom bar
+  follow the same width).
+- Session page: when a step has kind "meals", load
+  `loadWeeklyPlanMeals(user.userId, topicId, week)`, the household roster
+  (the `calendar/new/page.tsx` select, active users only) and
+  `loadSyncTargets(user.userId)`, and pass them down. Nothing extra loads
+  when no step is meals.
+- `docs/structure/weekly-planning.md`: the kind, the switch, the layout
+  rule.
+
+**Verification.** As C2a, plus `npm run build`.
+
+**Evidence required.** Outputs, line counts, test counts.
+
+**Done criteria.** All pass; a notes step renders exactly as before;
+boundary held.
 
 ## Gate results
 
