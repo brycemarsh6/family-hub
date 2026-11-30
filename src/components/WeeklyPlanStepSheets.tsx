@@ -193,6 +193,7 @@ export function WeeklyPlanStepSheets({
             thisWeekStart={data.thisWeekStart}
             nextWeekStart={data.nextWeekStart}
             initial={data.initial}
+            privateHidden={data.privateHidden}
             canSetStars={data.canSetStars}
             onSaved={() => {
               close();

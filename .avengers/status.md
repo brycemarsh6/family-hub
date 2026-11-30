@@ -6,6 +6,13 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **A habit under a shared goal can't turn Private (mission 104)**, about
+  2 minutes, on your iPhone. Plans & Goals: open a Together goal that has a
+  habit of yours under it (or add one). Habits & Chores, Manage, tap that
+  habit: there is no Private switch, and switching to Hours with Just me
+  doesn't bring it back. In Weekly Planning, "Edit everything" on the same
+  habit: no Private switch either. A habit of yours under no goal still has
+  its Private switch.
 - **Weekly Planning Goal / Plan / Notes step (build 9, mission 103)**,
   about 10 minutes, on your iPhone, then the iPad. Open the session. A step
   reads: Goal (your linked goals, no plans under them), Plan (one list with

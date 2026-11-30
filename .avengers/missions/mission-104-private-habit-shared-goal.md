@@ -109,3 +109,37 @@ treat it as private.
   `updateHabit`; `planItemWrites.ts` calls it too but never with
   `isPrivate`. The reverse direction is already refused by
   `attachHabitToGoal` (mission 103). C1 dispatched to Stark.
+- 2026-11-30: C1 done and committed (gauntlet green, 2696 tests). Vision and
+  Strange dispatched.
+
+## Gates, pass 1 (2026-11-30)
+
+- **Vision: BLOCKED.** Gauntlet green (re-run). One blocker: the Weekly
+  Planning "Edit everything" sheet (`WeeklyPlanStepSheets.tsx`) edits an
+  existing habit through `HabitForm` without `privateHidden`, so there the
+  switch still shows and Hours + Just me turns Private on, then the save is
+  refused. Server stays safe. Notes: a millisecond race with
+  `attachHabitToGoal` (two transactions at once); Assistant undo restores row
+  copies directly and could put back Private after a later filing; the guard
+  checks "was not private" twice (redundant); `habitsRead.ts` 417 lines
+  (already past the 350 soft cap).
+- **Strange: PASS.** In the running app (dev branch, test rows made and
+  removed through the UI) at 375 and 1180, light and dark: shared goal hides
+  Private (also after tapping Hours); private goal shows it; a stale editor's
+  refused save shows the words in the form's warn alert and nothing saves;
+  old data (private under a shared goal) keeps its switch and saves; turning
+  it off works and the switch is gone next visit. Notes: the hidden switch
+  explains nothing (a muted helper line is a wording idea for Bryce, beside
+  mission 103's); `ToggleSwitch` hit area 56x44, under 48 (existing
+  component); making a goal shared over a private habit is still allowed
+  (follow-up already listed).
+- F1 dispatched to Stark.
+
+### F1: the Edit everything sheet
+
+- **Objective:** pass `privateHidden={data.privateHidden}` to the
+  `HabitForm` in the "Edit everything" sheet. (The redundant guard stays:
+  its early checks skip the goal query on every ordinary save.)
+- **Boundaries, may touch:** `src/components/WeeklyPlanStepSheets.tsx`.
+  Must not touch anything else.
+- **Verification / evidence / done:** the gauntlet green; diff stat.
