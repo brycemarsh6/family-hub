@@ -1,7 +1,7 @@
 # Mission: Quick Lists L1, Lists
 
 **Project:** family-hub (Marshee)
-**Status:** GATING (pass 2)
+**Status:** DELIVERING (all gates PASS, pass 2)
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 
 Plan: `.avengers/plans/quick-lists-v1.md` (the source of truth; its
@@ -570,6 +570,9 @@ Access rules (structure, Fury's call within the plan's defaults):
 | 1 | Vision (c73becb) | BLOCKED | 1: left-pane swipe Delete of the open list on wide lands on the 404 and loses Undo (`ListsHome.tsx` `remove`) | 7: MAX_LISTS counts hidden private lists (a count channel); restore trusts client maker/checker ids; out-of-range sortOrder and null fields throw; phone `/lists` marks the first row current; temp item swipe Delete; handover edge cases and two Undo bars on wide; merge prep (main's newer migration) and `QuickListView.tsx` 381 lines |
 | 1 | Captain (c73becb) | BLOCKED | 4: six hand copies of the optimistic save shape plus a second `SAVE_FAILED` (rule: `useOptimisticRun.ts` is the only home); client sheets get `viewer` (role) to hide Private (rule: pass a boolean); `listWrites.ts:215` inline private-restore test outside `access.ts`; `nameProblem`/`textProblem` re-type the cleaners' tidy step | `QuickListView.tsx` 381/345 and `listWrites.ts` 362/304 (seams named: item reducer, snapshot parser); docs overclaims in lists.md; DESIGN.md has no list colors entry yet; slideshow.md and AGENTS.md stale about Lists and the test glob; defaults and `Close` typed; dead exports; `TEMP_PREFIX`, row order, `UNDO_FAILED` second homes; `listUndo.ts` belongs in `src/lib/`; branch behind main |
 | 1 | Strange (c73becb) | BLOCKED | 3: on one screen the first list is tinted and `aria-current` though no list is open; the active row's items-left count fails 4.5:1 in light (`--muted` on the tint, 4.32 to 4.44); empty list says "below" but the New item line is above | Accepted the builders' calls (check circle, swatch ring, 4-column icons, emoji empty state, Add list placement, right pane card, cream page). Optimistic deletes break DESIGN.md's "Delete waits for the server" (same as Grocery; needs Bryce: named exception or wait); list colors share hexes with `--danger`/`--streak`/`--star`; one-screen panes wider than 768; Larger text at 1180 is near the 52rem switch; focus ring clipped; `Close` typed; placeholder contrast app-wide; DESIGN.md amendment drafted |
+| 2 | Captain (0049483) | PASS | 0 | 4 pass-1 blockers fixed, taken notes done, Fury's docs true. Fury applied: DESIGN.md sage = `--accent` (light), lists.md "items re-narrowed" and "every save tap", STRUCTURE.md trend sizes inline, size log lists.md 87. Left for L2+: `readListSnapshot` one home, `ITEM_SNAPSHOT_SELECT` reuse, one import path for the snapshot types, a pure `listTypes.ts`, the globals.css list comment, a shared `showUndoBar` if a third copy appears |
+| 2 | Strange (0049483) | PASS | 0 | 3 pass-1 blockers fixed and measured (active-row count light 4.74 to 4.98, dark 5.51 to 5.94; no tint or `aria-current` on one screen; "above"); left-pane delete of the open list routes home with Undo; focus ring whole; panes 768 below 52rem; saving item has no swipe; no regression from `useOptimisticRun`. Left: New item text sits flush to its focus ring (`px-2`/`-ml-2`), one-screen pane not centred 820 to 863, sage title shares `--accent`'s hex (recorded) |
+| 2 | Vision (0049483) | PASS | 0 | Gauntlet green on the merged tree (Denver 2744, UTC 2734 + the 10 old DST skips, LA 2744, build) after `npx prisma generate` (the local client was stale after the main merge; CI generates its own); pass-1 blocker fixed and every other delete path traced; boundaries clean; proof 49/49, 0 left; migration re-diffed equal. Left: `router.push` keeps the deleted page in history (back swipe shows the 404; `replace` would fix), the slow-handover edge, forged null `fields` on addItem/updateItem and an out-of-range `checkedAt` throw (generic error, no leak), stale right pane briefly after deleting the first list on wide, the cap is now per viewer |
 
 Vision pass 1 evidence: gauntlet re-run green (Denver 2684, UTC 2674 + 10
 skipped, LA 2684, build); the 10 UTC skips are DST tests that skip the same
@@ -665,9 +668,21 @@ types only.
   merge, no conflict; L2 not on main yet; `prisma migrate status` on the
   dev host: up to date. Gate pass 2 dispatched (Vision, Strange, Captain)
   on the merged tree.
+- 2026-11-30: gate pass 2: Vision, Strange and Captain all PASS (ledger).
+  Fury applied Captain's doc wording notes and wrote Bryce's phone test
+  and the optimistic-delete question into `.avengers/status.md`.
 
 ## Delivery
 
 - **Shipped:** (pending)
 - **Shipped check:** (pending)
-- **Deliberate leftovers:** (pending)
+- **Deliberate leftovers:** (for L2 or later, none blocking) the
+  optimistic-delete design question (status.md, waiting on Bryce);
+  `router.replace` instead of `push` after deleting the open list; the
+  slow-handover edge in `listUndo.ts`; null `fields` guards on
+  `addItem`/`updateItem` and a Postgres-range check on `checkedAt`;
+  `readListSnapshot` as the one snapshot home; `ITEM_SNAPSHOT_SELECT`
+  reuse; one import path for the snapshot types; a pure `listTypes.ts`;
+  the `globals.css` list comment pointing at DESIGN.md; New item input
+  padding inside its focus ring; centring the one-screen pane from 820 to
+  863; two Undo bars on wide; `ListIcon.tsx` rename.

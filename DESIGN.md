@@ -392,9 +392,9 @@ Inter / Cormorant Garamond). Two rules govern how it enters the codebase:
   (3.25:1 light as the typed name), which is why no list color may ever
   carry small text. Text on the open row's tint is `--fg` or
   `--muted-strong` (4.73:1 or more light, 5.50 or more dark); plain
-  `--muted` fails there in light (brick 4.32). Three list colors share a
+  `--muted` fails there in light (brick 4.32). Four list colors share a
   hex with a job token (brick = `--danger`, rust = `--streak`, gold =
-  `--star`). They stay separate tokens, so retuning one never moves the
+  `--star`, and sage = `--accent` in light mode only). They stay separate tokens, so retuning one never moves the
   other, and in a list they mean only the list: a Brick list is not an
   error, and `--list-brick` is never used for a delete or a warning.
 - **The redeem star rain is allowed motion** (mission-81): about two seconds

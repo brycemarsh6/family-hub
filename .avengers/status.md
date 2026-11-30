@@ -6,6 +6,18 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Lists (Quick Lists L1)**, about 10 minutes, on your iPhone, then the
+  iPad in landscape, then Emily's phone. Open the menu, tap Lists. Tap "Add
+  list": name it "Hardware store", pick Blue and the wrench, leave Private
+  off, tap Done. Open it: type "Wood screws", press return, type "Sandpaper",
+  press return (the line stays ready). Tap "Wood screws" to add a note, save.
+  Tick both circles: they hide behind "2 done · Show · Clear". Tap Show, then
+  Clear: both go, with Undo; tap Undo, they come back. Make a second list,
+  turn Private on (you see a lock). On Emily's phone: she sees Hardware
+  store, not your private list. On the iPad turned sideways: lists on the
+  left, the open list on the right; swipe the open list's row left, tap
+  Delete: you land on Lists with Undo, tap Undo. On the wall tablet: tick an
+  item off a shared list. Settings, "Open Marshee on": Lists is a choice.
 - **Weekly Planning Goal / Plan / Notes step (build 9, mission 103)**,
   about 10 minutes, on your iPhone, then the iPad. Open the session. A step
   reads: Goal (your linked goals, no plans under them), Plan (one list with
@@ -565,6 +577,12 @@ it is done. The pre-cleanup text is in
   "zz m39 Tablet" device on dev whenever.
 
 **Waiting on Bryce:**
+- **Deletes that show Undo (Quick Lists L1, a design rule):** Lists and
+  Grocery remove a deleted row at once and offer Undo, but DESIGN.md says a
+  delete waits for the server. Fury recommends writing in a named
+  exception ("a delete that raises an Undo bar may be optimistic; a failed
+  save brings the row back with a warn bar"), because Undo is the stronger
+  safety and Grocery already works that way. Say yes or no.
 - **Google copy test (mission 56, about 5 minutes):** follow "Bryce's test"
   in `.avengers/missions/mission-56-calendar-sync-pr2.md`: add "Marshee
   test" tomorrow with your main calendar ticked, check Google; edit the

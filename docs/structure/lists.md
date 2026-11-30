@@ -46,8 +46,9 @@ To-do list (L3) and the dashboard tile (L4) add their sections here.
   first and checks the list through `access.ts` before it writes; an
   unknown id and a hidden list answer the same `LIST_NOT_ALLOWED` words,
   so a private list's existence never leaks. Restores (`restoreList`,
-  `restoreItems`) treat the snapshot as untrusted: re-narrowed by
-  `src/lib/lists/listSnapshot.ts` (pure, tested), re-capped, new ids,
+  `restoreItems`) treat the snapshot as untrusted: items re-narrowed by
+  `src/lib/lists/listSnapshot.ts` (pure, tested), the list's own fields by
+  the shared cleaners and narrowers, re-capped, new ids,
   Private only for its own maker (`mayRestorePrivate`). A restore keeps the
   snapshot's maker and checker when those accounts still exist: that only
   records who made or checked something, it never gives anyone a private
@@ -74,7 +75,7 @@ To-do list (L3) and the dashboard tile (L4) add their sections here.
   `BackLink` on a phone). Rows: `QuickListRow`, `QuickListItemRow` (which
   also holds the New item line). Sheets: `QuickListSheet` (new and edit,
   one component) and `QuickListItemSheet` (name and note).
-- Saves: every tap goes through the shared `useOptimisticRun`; a failure
+- Saves: every save tap goes through the shared `useOptimisticRun`; a failure
   shows a warn bar through its `onError`.
 - Undo: the shared `useUndoBar` hook and one `UndoBar` per pane (on a wide
   screen the two panes can each show one). The open list deleted from its
