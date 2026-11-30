@@ -16,6 +16,7 @@
 
 import { useEffect } from "react";
 import { buildCalendarSearch } from "./calendarPaging";
+import { withCalendarBack } from "./calendarBackLink";
 import { toBuiltCalendarView, type CalendarPeriodView } from "./calendarViewVocabulary";
 /**
  * The search string a URL naming no BUILT view must be rewritten to, or
@@ -122,7 +123,7 @@ export function useCanonicalCalendarUrl(
   useEffect(() => {
     const search = canonicalSearchFor(viewParam, target);
     if (search === null) return;
-    window.history.replaceState(null, "", `/calendar?${search}`);
+    window.history.replaceState(null, "", `/calendar?${withCalendarBack(search, new URLSearchParams(window.location.search).get("back"))}`);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dateParam, viewParam, todayTime]);
 }

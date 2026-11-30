@@ -9,7 +9,7 @@ import "server-only";
 
 import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
-import { addCalendarDays, startOfWeek, utcMidnightInstant, type CalendarDate } from "../householdDate";
+import { dateInTrackingWeek, startOfTrackingWeek, utcMidnightInstant, type CalendarDate } from "../householdDate";
 import { isWeekday } from "../habitVocabulary";
 import { carrySince, habitStartDay } from "./carryOver";
 import { computeChoreStreak, type ChoreInput } from "./choreStreak";
@@ -105,11 +105,11 @@ async function writeChange(
   client: Prisma.TransactionClient,
 ): Promise<ChoreChangeResult> {
   if (!isWeekday(fromWeekday)) return { ok: false, error: CANNOT_CHANGE };
-  const weekStart = startOfWeek(today);
-  const fromPast = compareDays(addCalendarDays(weekStart, fromWeekday), today) < 0;
+  const weekStart = startOfTrackingWeek(today);
+  const fromPast = compareDays(dateInTrackingWeek(weekStart, fromWeekday), today) < 0;
   if (change?.action === "moved") {
     const target = change.toWeekday;
-    if (!isWeekday(target) || target === fromWeekday || compareDays(addCalendarDays(weekStart, target), today) < 0) {
+    if (!isWeekday(target) || target === fromWeekday || compareDays(dateInTrackingWeek(weekStart, target), today) < 0) {
       return { ok: false, error: CANNOT_CHANGE };
     }
   }
@@ -126,7 +126,7 @@ async function writeChange(
     const existing = await tx.choreWeekOverride.findUnique({ where: { habitId_weekStart_fromWeekday: key }, select: { action: true, toWeekday: true } });
     // The day the turn sits on now: its moved-to day, else its own.
     const sitsOn = existing?.action === "moved" && isWeekday(existing.toWeekday) ? existing.toWeekday : fromWeekday;
-    const sitsPast = compareDays(addCalendarDays(weekStart, sitsOn), today) < 0;
+    const sitsPast = compareDays(dateInTrackingWeek(weekStart, sitsOn), today) < 0;
     if (!changeAllowed({ fromPast, sitsPast, skipped: existing?.action === "skipped", clearing: change === null })) return { ok: false, error: CANNOT_CHANGE };
     if (change === null) {
       await tx.choreWeekOverride.deleteMany({ where: key });

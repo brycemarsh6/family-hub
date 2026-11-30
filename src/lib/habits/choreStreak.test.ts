@@ -86,7 +86,7 @@ test("a chore done on a vacation day grows the streak; an undone one is still ex
 });
 
 test("a move across the week: the new day is required, the old day is not", () => {
-  const moved: WeekOverride = { weekStart: d(2026, 11, 1), fromWeekday: 1, action: "moved", toWeekday: 4 };
+  const moved: WeekOverride = { weekStart: d(2026, 11, 2), fromWeekday: 1, action: "moved", toWeekday: 4 };
   // Mondays only, Monday Nov 2 moved to Thursday Nov 5: Monday needs nothing, Thursday needs a check.
   const done = onDays([1], [log(d(2026, 10, 26)), log(d(2026, 11, 5))], d(2026, 10, 25), [moved]);
   assert.deepEqual(sum([done], d(2026, 11, 5)), { current: 2, best: 2 });
@@ -98,13 +98,13 @@ test("a move across the week: the new day is required, the old day is not", () =
 });
 
 test("a skip this week is excused whatever the log says", () => {
-  const skip: WeekOverride = { weekStart: d(2026, 11, 1), fromWeekday: 1, action: "skipped", toWeekday: null };
+  const skip: WeekOverride = { weekStart: d(2026, 11, 2), fromWeekday: 1, action: "skipped", toWeekday: null };
   const chore = onDays([1], [log(d(2026, 10, 26))], d(2026, 10, 25), [skip]);
   assert.deepEqual(sum([chore], d(2026, 11, 5)), { current: 1, best: 1 });
 });
 
 test("a week-skipped chore that was checked done anyway counts and grows the streak (decision 130); a late one stays excused", () => {
-  const skip: WeekOverride = { weekStart: d(2026, 11, 1), fromWeekday: 1, action: "skipped", toWeekday: null };
+  const skip: WeekOverride = { weekStart: d(2026, 11, 2), fromWeekday: 1, action: "skipped", toWeekday: null };
   const chore = onDays([1], [log(d(2026, 10, 26)), log(d(2026, 11, 2))], d(2026, 10, 25), [skip]);
   assert.deepEqual(sum([chore], d(2026, 11, 5)), { current: 2, best: 2 });
   const late = onDays([1], [log(d(2026, 10, 26)), log(d(2026, 11, 2), "late")], d(2026, 10, 25), [skip]);
@@ -129,38 +129,41 @@ test("choreStreakAfter: a cached streak breaks on a required day that passed und
 });
 
 test("choreStreakAfter: a moved-in day breaks it and a moved-away day does not", () => {
-  const moved: WeekOverride = { weekStart: d(2026, 11, 1), fromWeekday: 1, action: "moved", toWeekday: 4 };
+  const moved: WeekOverride = { weekStart: d(2026, 11, 2), fromWeekday: 1, action: "moved", toWeekday: 4 };
   const chores = [{ spec: { schedule: "weekdays", days: [1] } as const, overrides: [moved], since: d(2026, 10, 1) }];
   const cache = { current: 3, best: 3, asOf: d(2026, 11, 1) as CalendarDate | null };
   assert.equal(choreStreakAfter(chores, cache, none, d(2026, 11, 4)).current, 3); // Mon Nov 2 moved away, Thu not yet
   assert.equal(choreStreakAfter(chores, cache, none, d(2026, 11, 6)).current, 0); // Thu Nov 5 passed undone
 });
 
-test("finishedAllChoresLastWeek: Sunday to Saturday before today, at least one done, none broken", () => {
-  // Today Sun Nov 8: last week is Nov 1 to Nov 7.
-  const clean = daily(range(d(2026, 11, 1), 7));
-  assert.equal(finishedAllChoresLastWeek([clean], none, d(2026, 11, 8)), true);
+test("finishedAllChoresLastWeek: Monday to Sunday before today, at least one done, none broken", () => {
+  // Today Mon Nov 9: last week is Nov 2 to Nov 8.
+  const clean = daily(range(d(2026, 11, 2), 7));
+  assert.equal(finishedAllChoresLastWeek([clean], none, d(2026, 11, 9)), true);
   assert.equal(finishedAllChoresLastWeek([clean], none, d(2026, 11, 11)), true); // any day of this week looks at the same week
-  assert.equal(finishedAllChoresLastWeek([clean], none, d(2026, 11, 15)), false); // two weeks on, last week is Nov 8 to 14
-  const oneBroken = daily([...range(d(2026, 11, 1), 3), ...range(d(2026, 11, 5), 3)]);
-  assert.equal(finishedAllChoresLastWeek([oneBroken], none, d(2026, 11, 8)), false);
-  const late = daily([...range(d(2026, 11, 1), 6), log(d(2026, 11, 7), "late")]);
-  assert.equal(finishedAllChoresLastWeek([late], none, d(2026, 11, 8)), false);
+  assert.equal(finishedAllChoresLastWeek([clean], none, d(2026, 11, 15)), true); // the Sunday still looks at Nov 2 to 8
+  assert.equal(finishedAllChoresLastWeek([clean], none, d(2026, 11, 16)), false); // next Monday, last week is Nov 9 to 15
+  assert.equal(finishedAllChoresLastWeek([clean], none, d(2026, 11, 8)), false); // the Sunday that ends the week looks at Oct 26 to Nov 1
+  const oneBroken = daily([...range(d(2026, 11, 2), 3), ...range(d(2026, 11, 6), 3)]);
+  assert.equal(finishedAllChoresLastWeek([oneBroken], none, d(2026, 11, 9)), false);
+  const late = daily([...range(d(2026, 11, 2), 6), log(d(2026, 11, 8), "late")]);
+  assert.equal(finishedAllChoresLastWeek([late], none, d(2026, 11, 9)), false);
 });
 
 test("finishedAllChoresLastWeek: needs a chore due, and excused days do not count against it", () => {
-  assert.equal(finishedAllChoresLastWeek([], none, d(2026, 11, 8)), false);
+  assert.equal(finishedAllChoresLastWeek([], none, d(2026, 11, 9)), false);
   const mondayOnly = onDays([1], [], d(2026, 11, 4)); // made after last Monday
-  assert.equal(finishedAllChoresLastWeek([mondayOnly], none, d(2026, 11, 8)), false);
-  const allVacation: Vacation[] = [{ start: d(2026, 10, 30), end: d(2026, 11, 7) }];
-  assert.equal(finishedAllChoresLastWeek([daily([])], allVacation, d(2026, 11, 8)), false);
-  const skipOne = daily([...range(d(2026, 11, 1), 2), log(d(2026, 11, 3), "skipped"), ...range(d(2026, 11, 4), 4)]);
-  assert.equal(finishedAllChoresLastWeek([skipOne], none, d(2026, 11, 8)), true);
+  assert.equal(finishedAllChoresLastWeek([mondayOnly], none, d(2026, 11, 9)), false);
+  const allVacation: Vacation[] = [{ start: d(2026, 10, 31), end: d(2026, 11, 8) }];
+  assert.equal(finishedAllChoresLastWeek([daily([])], allVacation, d(2026, 11, 9)), false);
+  const skipOne = daily([...range(d(2026, 11, 2), 2), log(d(2026, 11, 4), "skipped"), ...range(d(2026, 11, 5), 4)]);
+  assert.equal(finishedAllChoresLastWeek([skipOne], none, d(2026, 11, 9)), true);
 });
 
-test("the week boundary across the March clock change: last week is still Sunday to Saturday", () => {
-  // Mar 14 2027 is the Sunday after the spring-forward; last week is Mar 7 to 13.
-  const clean = daily(range(d(2027, 3, 7), 7), d(2027, 3, 1));
-  assert.equal(finishedAllChoresLastWeek([clean], none, d(2027, 3, 14)), true);
+test("the week boundary across the March clock change: last week is still Monday to Sunday", () => {
+  // Mar 14 2027 is the Sunday after the spring-forward; the week Mar 8 to 14 ends on it.
+  const clean = daily(range(d(2027, 3, 8), 7), d(2027, 3, 1));
+  assert.equal(finishedAllChoresLastWeek([clean], none, d(2027, 3, 15)), true);
+  assert.equal(finishedAllChoresLastWeek([clean], none, d(2027, 3, 14)), false); // still inside that week
   assert.deepEqual(sum([daily(range(d(2027, 3, 5), 10), d(2027, 3, 1))], d(2027, 3, 14)), { current: 10, best: 10 });
 });

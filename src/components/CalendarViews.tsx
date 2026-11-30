@@ -22,6 +22,7 @@ import { useUndoBar } from "@/lib/useUndoBar";
 import { useTaskDone } from "@/lib/useTaskDone";
 import { useCalendarNavigation } from "@/lib/useCalendarNavigation";
 import { buildCalendarSearch } from "@/lib/calendarPaging";
+import { withCalendarBack } from "@/lib/calendarBackLink";
 import { DEFAULT_CALENDAR_VIEW } from "@/lib/calendarViewVocabulary";
 import { VIEW_CONFIG } from "@/lib/calendarViewConfig";
 import { toLocalDateString } from "@/lib/mealPlanDates";
@@ -257,7 +258,7 @@ export function CalendarViews({
   // pushes from; its resync effect treats this push as an external navigation
   // and re-points the cursor (the hook's own comments explain).
   function handlePickMonth(day: Date) {
-    router.push(`/calendar?${buildCalendarSearch("month", day)}`);
+    router.push(`/calendar?${withCalendarBack(buildCalendarSearch("month", day), new URLSearchParams(window.location.search).get("back"))}`); // keeps the Weekly Planning back link
   }
 
   const title = today === null || anchor === null ? null : config.title(anchor, today);

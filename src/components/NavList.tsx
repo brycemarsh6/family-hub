@@ -50,10 +50,13 @@ const COMPACT_ROW_CLASS =
  */
 export function NavList({
   compact = false,
+  showAdultsOnly,
   onNavigate,
   onSendFeedback,
 }: {
   compact?: boolean;
+  /** False hides the rows flagged `adultsOnly` in nav.ts (the layout decides). */
+  showAdultsOnly: boolean;
   onNavigate: () => void;
   /** Opens the Send feedback sheet (held in AppChrome). Called right after
    * `onNavigate`, so the drawer closes in the same update. */
@@ -132,7 +135,7 @@ export function NavList({
                   {section.heading}
                 </p>
               ))}
-            {section.items.map(renderRow)}
+            {section.items.filter((item) => showAdultsOnly || !item.adultsOnly).map(renderRow)}
           </div>
         ))}
       </nav>

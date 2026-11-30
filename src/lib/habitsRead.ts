@@ -5,7 +5,7 @@ import { AVATAR_COLORS } from "@/lib/constants";
 import {
   addCalendarDays,
   calendarDateFromUtcMidnight,
-  startOfWeek,
+  startOfTrackingWeek,
   utcMidnightInstant,
   type CalendarDate,
 } from "./householdDate";
@@ -20,7 +20,7 @@ import { hoursSpecOf, type PlanHours } from "./habitsHours";
 import type { TodayPrompt } from "./habitsPrompts";
 import { buildManageLists, buildTodayPage, managerItem, todayLogsFrom, type HabitManagerItem, type HabitRowView, type TodayNudge, type TodayPage } from "./habitsToday";
 import { loadHouseholdPeople, type HouseholdPerson } from "./householdPeople";
-import { toHabitSharing, type HabitSharing } from "./habitVocabulary";
+import { toHabitKind, toHabitSharing, type HabitKind, type HabitSharing } from "./habitVocabulary";
 import { toHabitTrack, type HabitTrack } from "./habitHoursVocabulary";
 
 // The reader for habit rows, so pages never query the habit tables directly.
@@ -34,6 +34,8 @@ export type HabitForPlan = {
   title: string;
   sharing: string;
   isPrivate: boolean;
+  /** "habit" or "chore". */
+  kind: HabitKind;
   carryOver: boolean;
   archivedAt: Date | null;
   /** The household day the habit was made (decision 85: its first week's target). */
@@ -97,6 +99,7 @@ export async function loadHabitsForPlan(
       title: habit.title,
       sharing: habit.sharing,
       isPrivate: habit.isPrivate,
+      kind: toHabitKind(habit.kind),
       carryOver: habit.carryOver,
       archivedAt: habit.archivedAt,
       startDay: habitStartDay(habit.createdAt),
@@ -179,11 +182,11 @@ export async function loadTodayPage(viewer: HabitActor, today: CalendarDate): Pr
           where: { userId: viewer.userId, habitId: { in: liveIds }, day: { gte: utcMidnightInstant(today) } },
           select: { habitId: true, day: true },
         }),
-    // Everyone's hours entries since last week's Sunday (this week's bar, last week's total for the log sheet) on the viewer's live hours habits.
+    // Everyone's hours entries since last week's Monday (this week's bar, last week's total for the log sheet) on the viewer's live hours habits.
     liveIds.length === 0
       ? []
       : db.habitTimeEntry.findMany({
-          where: { habitId: { in: liveIds }, habit: { track: "hours" }, day: { gte: utcMidnightInstant(addCalendarDays(startOfWeek(today), -7)), lte: utcMidnightInstant(today) } },
+          where: { habitId: { in: liveIds }, habit: { track: "hours" }, day: { gte: utcMidnightInstant(addCalendarDays(startOfTrackingWeek(today), -7)), lte: utcMidnightInstant(today) } },
           select: { habitId: true, userId: true, day: true, minutes: true },
         }),
   ]);
@@ -295,7 +298,7 @@ export async function loadChoreChart(viewer: HabitActor, personId: string, today
       where: { kind: "chore", archivedAt: null, participants: { some: { userId: personId } } },
       orderBy: [{ createdAt: "asc" }, { id: "asc" }],
       include: {
-        weekOverrides: { where: { weekStart: utcMidnightInstant(startOfWeek(today)) } },
+        weekOverrides: { where: { weekStart: utcMidnightInstant(startOfTrackingWeek(today)) } },
         participants: { select: { userId: true, joinedAt: true } },
       },
     }),

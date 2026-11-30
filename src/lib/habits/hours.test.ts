@@ -1,6 +1,7 @@
 // Pins hours.ts: the week's minutes, minutes left, the pace per day and the
 // weeks-hit streak of an hours habit. Plain calendar dates, so the results are
-// the same in every time zone. November 2026: the 1st is a Sunday.
+// the same in every time zone. Weeks run Monday to Sunday. November 2026: the
+// 2nd is a Monday and the 8th the Sunday that ends its week.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -12,19 +13,27 @@ const d = (year: number, month: number, day: number): CalendarDate => ({ year, m
 const entry = (day: CalendarDate, minutes: number): TimeEntry => ({ day, minutes, userId: "a" });
 const H = 60;
 
-const SUNDAY = d(2026, 11, 1);
 const MONDAY = d(2026, 11, 2);
 const SATURDAY = d(2026, 11, 7);
+const SUNDAY = d(2026, 11, 8);
 
-test("countedDaysLeft: a Sunday with monsat leaves Monday to Saturday, 6 days", () => {
-  assert.equal(countedDaysLeft(SUNDAY, "monsat"), 6);
-  assert.equal(countedDaysLeft(SUNDAY, "every"), 7);
+test("countedDaysLeft: a Monday leaves the whole week, 6 with monsat (no Sunday) or 7 every day", () => {
+  assert.equal(countedDaysLeft(MONDAY, "monsat"), 6);
+  assert.equal(countedDaysLeft(MONDAY, "every"), 7);
 });
 
-test("countedDaysLeft: Saturday leaves 1 day, Monday leaves 6 (monsat) or 6 (every)", () => {
+test("countedDaysLeft: a Sunday is the week's last day, 0 left with monsat and 1 with every day", () => {
+  assert.equal(countedDaysLeft(SUNDAY, "monsat"), 0);
+  assert.equal(countedDaysLeft(SUNDAY, "every"), 1);
+});
+
+test("countedDaysLeft: Saturday leaves 1 day with monsat, 2 every day", () => {
   assert.equal(countedDaysLeft(SATURDAY, "monsat"), 1);
-  assert.equal(countedDaysLeft(SATURDAY, "every"), 1);
-  assert.equal(countedDaysLeft(MONDAY, "monsat"), 6);
+  assert.equal(countedDaysLeft(SATURDAY, "every"), 2);
+});
+
+test("countedDaysLeft: the day after a Sunday starts a fresh week", () => {
+  assert.equal(countedDaysLeft(d(2026, 11, 9), "monsat"), 6);
 });
 
 test("countedDaysLeft: vacation days today or later are not counted", () => {
@@ -52,11 +61,11 @@ test("hoursWeek: 4 hours left over 3 days rounds the pace up to 1 h 30 min", () 
   assert.equal(week.perDayMinutes, 90); // 80 minutes rounded up to the next 15
   assert.equal(week.met, false);
   assert.equal(week.doneMinutes, 6 * H);
-  assert.deepEqual(week.weekStart, SUNDAY);
+  assert.deepEqual(week.weekStart, MONDAY);
 });
 
 test("hoursWeek: an exact split is not rounded further", () => {
-  const week = hoursWeek({ entries: [], targetMinutes: 6 * H, paceDays: "monsat", today: SUNDAY, vacations: [] });
+  const week = hoursWeek({ entries: [], targetMinutes: 6 * H, paceDays: "monsat", today: MONDAY, vacations: [] });
   assert.equal(week.perDayMinutes, 60);
   assert.equal(week.leftMinutes, 6 * H);
 });
@@ -73,10 +82,16 @@ test("hoursWeek: met means no pace and nothing left; over the target never goes 
   assert.equal(met.leftMinutes, 0);
   assert.equal(met.perDayMinutes, null);
   assert.equal(met.doneMinutes, 5 * H + 30);
-  assert.deepEqual(met.byDay, [0, 5 * H + 30, 0, 0, 0, 0, 0]);
+  assert.deepEqual(met.byDay, [5 * H + 30, 0, 0, 0, 0, 0, 0]); // Monday first
 });
 
-test("hoursWeek: no counted day left gives no pace (a Sunday with everything left on vacation)", () => {
+test("hoursWeek: a Sunday with monsat has no counted day left, so no pace", () => {
+  const week = hoursWeek({ entries: [], targetMinutes: 2 * H, paceDays: "monsat", today: SUNDAY, vacations: [] });
+  assert.equal(week.perDayMinutes, null);
+  assert.deepEqual(week.weekStart, MONDAY);
+});
+
+test("hoursWeek: no counted day left gives no pace (a Saturday with everything left on vacation)", () => {
   const week = hoursWeek({
     entries: [],
     targetMinutes: 2 * H,
@@ -88,57 +103,58 @@ test("hoursWeek: no counted day left gives no pace (a Sunday with everything lef
   assert.equal(week.met, false);
 });
 
-test("hoursWeek: an entry on last week's Saturday or next week's Sunday does not count", () => {
+test("hoursWeek: an entry on last week's Sunday or next week's Monday does not count", () => {
   const week = hoursWeek({
-    entries: [entry(d(2026, 10, 31), 3 * H), entry(d(2026, 11, 8), 3 * H), entry(d(2026, 11, 3), 30)],
+    entries: [entry(d(2026, 11, 1), 3 * H), entry(d(2026, 11, 9), 3 * H), entry(d(2026, 11, 3), 30), entry(SUNDAY, 15)],
     targetMinutes: 5 * H,
     paceDays: "every",
     today: d(2026, 11, 4),
     vacations: [],
   });
-  assert.equal(week.doneMinutes, 30);
+  assert.equal(week.doneMinutes, 45); // the Sunday that ends this week counts
+  assert.equal(week.byDay[6], 15);
 });
 
 const never: Vacation[] = [];
 
 test("hoursStreaks: weeks in a row, broken by a missed week", () => {
   const entries = [
-    entry(d(2026, 10, 5), 5 * H), // week of Oct 4 hit
-    entry(d(2026, 10, 12), 5 * H), // Oct 11 hit
-    entry(d(2026, 10, 19), 4 * H), // Oct 18 missed
-    entry(d(2026, 10, 26), 5 * H), // Oct 25 hit
+    entry(d(2026, 10, 5), 5 * H), // week of Oct 5 hit
+    entry(d(2026, 10, 12), 5 * H), // Oct 12 hit
+    entry(d(2026, 10, 19), 4 * H), // Oct 19 missed
+    entry(d(2026, 10, 26), 5 * H), // Oct 26 hit
   ];
-  const result = hoursStreaks({ entries, targetMinutes: 5 * H, startWeek: d(2026, 10, 4), today: d(2026, 11, 3), vacations: never });
-  // Nov 1 week (this week) not yet met; the run through Oct 25 is 1.
-  assert.deepEqual(result, { current: 1, best: 2, asOf: d(2026, 10, 31) });
+  const result = hoursStreaks({ entries, targetMinutes: 5 * H, startWeek: d(2026, 10, 5), today: d(2026, 11, 3), vacations: never });
+  // Nov 2 week (this week) not yet met; the run through Oct 26 is 1.
+  assert.deepEqual(result, { current: 1, best: 2, asOf: d(2026, 11, 1) });
 });
 
 test("hoursStreaks: this week counts once met and never breaks the run while unmet", () => {
   const entries = [entry(d(2026, 10, 27), 5 * H)];
-  const unmet = hoursStreaks({ entries, targetMinutes: 5 * H, startWeek: d(2026, 10, 25), today: d(2026, 11, 3), vacations: never });
+  const unmet = hoursStreaks({ entries, targetMinutes: 5 * H, startWeek: d(2026, 10, 26), today: d(2026, 11, 3), vacations: never });
   assert.equal(unmet.current, 1);
   const met = hoursStreaks({
     entries: [...entries, entry(d(2026, 11, 2), 5 * H)],
     targetMinutes: 5 * H,
-    startWeek: d(2026, 10, 25),
+    startWeek: d(2026, 10, 26),
     today: d(2026, 11, 3),
     vacations: never,
   });
   assert.deepEqual([met.current, met.best], [2, 2]);
   assert.deepEqual(met.asOf, d(2026, 11, 3)); // met this week: the cache holds from today
-  assert.deepEqual(unmet.asOf, d(2026, 10, 31)); // unmet: the Saturday before this week
+  assert.deepEqual(unmet.asOf, d(2026, 11, 1)); // unmet: the Sunday before this week
 });
 
 test("hoursStreaks: a week wholly on vacation neither counts nor breaks", () => {
   const entries = [entry(d(2026, 10, 5), 5 * H), entry(d(2026, 10, 19), 5 * H)];
-  const away: Vacation[] = [{ start: d(2026, 10, 12), end: d(2026, 10, 17) }]; // Mon to Sat of the Oct 11 week
-  const result = hoursStreaks({ entries, targetMinutes: 5 * H, startWeek: d(2026, 10, 4), today: d(2026, 10, 27), vacations: away });
+  const away: Vacation[] = [{ start: d(2026, 10, 12), end: d(2026, 10, 17) }]; // Mon to Sat of the Oct 12 week
+  const result = hoursStreaks({ entries, targetMinutes: 5 * H, startWeek: d(2026, 10, 5), today: d(2026, 10, 27), vacations: away });
   assert.deepEqual([result.current, result.best], [2, 2]);
   // With "every", Monday to Saturday is not the whole week, so the miss breaks it.
   const every = hoursStreaks({
     entries,
     targetMinutes: 5 * H,
-    startWeek: d(2026, 10, 4),
+    startWeek: d(2026, 10, 5),
     today: d(2026, 10, 27),
     vacations: away,
     paceDays: "every",
@@ -149,7 +165,7 @@ test("hoursStreaks: a week wholly on vacation neither counts nor breaks", () => 
 test("hoursStreaks: weeks before startWeek are ignored, even mid-week", () => {
   const entries = [entry(d(2026, 10, 6), 5 * H), entry(d(2026, 10, 13), 5 * H), entry(d(2026, 10, 20), 5 * H)];
   const result = hoursStreaks({ entries, targetMinutes: 5 * H, startWeek: d(2026, 10, 22), today: d(2026, 11, 3), vacations: never });
-  // Only the Oct 18 week (it holds Oct 22) and later count; Oct 25 week has no entries and missed.
+  // Only the Oct 19 week (it holds Oct 22) and later count; the Oct 26 week has no entries and missed.
   assert.deepEqual([result.current, result.best], [0, 1]);
 });
 
@@ -173,15 +189,15 @@ test("weekTotals: the last n weeks oldest first, this week last", () => {
 const WEEK = 10 * H;
 const hit = (...days: CalendarDate[]) => days.map((day) => entry(day, WEEK));
 const cacheOf = (entries: TimeEntry[], today: CalendarDate, vacations: Vacation[] = []) =>
-  hoursStreaks({ entries, targetMinutes: WEEK, startWeek: d(2026, 10, 18), today, vacations, paceDays: "monsat" });
+  hoursStreaks({ entries, targetMinutes: WEEK, startWeek: d(2026, 10, 19), today, vacations, paceDays: "monsat" });
 
-test("hoursStreakAfter: a missed week breaks the shown streak (Oct 18 and 25 met, 2 h on Nov 2, then nothing)", () => {
+test("hoursStreakAfter: a missed week breaks the shown streak (Oct 19 and 26 met, 2 h on Nov 2, then nothing)", () => {
   const entries = [...hit(d(2026, 10, 19), d(2026, 10, 26)), entry(d(2026, 11, 2), 2 * H)];
   const cache = cacheOf(entries, d(2026, 11, 2));
-  assert.deepEqual(cache, { current: 2, best: 2, asOf: d(2026, 10, 31) });
-  for (const today of [d(2026, 11, 2), d(2026, 11, 7)]) assert.equal(hoursStreakAfter(cache, never, "monsat", today).current, 2); // this week is still open
+  assert.deepEqual(cache, { current: 2, best: 2, asOf: d(2026, 11, 1) });
+  for (const today of [d(2026, 11, 2), d(2026, 11, 7), d(2026, 11, 8)]) assert.equal(hoursStreakAfter(cache, never, "monsat", today).current, 2); // this week is still open
   for (const today of [d(2026, 11, 9), d(2026, 11, 12), d(2026, 11, 15), d(2026, 11, 16)]) {
-    assert.equal(hoursStreakAfter(cache, never, "monsat", today).current, hoursStreaks({ entries, targetMinutes: WEEK, startWeek: d(2026, 10, 18), today, vacations: never }).current);
+    assert.equal(hoursStreakAfter(cache, never, "monsat", today).current, hoursStreaks({ entries, targetMinutes: WEEK, startWeek: d(2026, 10, 19), today, vacations: never }).current);
     assert.equal(hoursStreakAfter(cache, never, "monsat", today).current, 0);
   }
 });
@@ -191,21 +207,22 @@ test("hoursStreakAfter: a Monday to Saturday vacation week keeps the run (3, not
   const entries = hit(d(2026, 10, 19), d(2026, 10, 26), d(2026, 11, 2));
   const cache = cacheOf(entries, d(2026, 11, 2), away);
   assert.deepEqual(cache, { current: 3, best: 3, asOf: d(2026, 11, 2) });
-  assert.equal(hoursStreakAfter(cache, away, "monsat", d(2026, 11, 15)).current, 3);
-  assert.equal(hoursStreakAfter(cache, never, "monsat", d(2026, 11, 15)).current, 0); // no vacation: the week broke it
-  assert.equal(hoursStreakAfter(cache, away, "every", d(2026, 11, 15)).current, 0); // "every" needs the Sunday covered too
+  assert.equal(hoursStreakAfter(cache, away, "monsat", d(2026, 11, 16)).current, 3);
+  assert.equal(hoursStreakAfter(cache, never, "monsat", d(2026, 11, 16)).current, 0); // no vacation: the week broke it
+  assert.equal(hoursStreakAfter(cache, away, "every", d(2026, 11, 16)).current, 0); // "every" needs the Sunday covered too
 });
 
 test("hoursStreakAfter: a met week keeps counting through the week and the next one stays open", () => {
   const cache = cacheOf(hit(d(2026, 10, 19), d(2026, 10, 26), d(2026, 11, 2)), d(2026, 11, 2));
   assert.equal(hoursStreakAfter(cache, never, "monsat", d(2026, 11, 7)).current, 3);
-  assert.equal(hoursStreakAfter(cache, never, "monsat", d(2026, 11, 8)).current, 3); // next week just began
-  assert.equal(hoursStreakAfter(cache, never, "monsat", d(2026, 11, 15)).current, 0); // the Nov 8 week passed with nothing
+  assert.equal(hoursStreakAfter(cache, never, "monsat", d(2026, 11, 8)).current, 3); // the Sunday that ends this week
+  assert.equal(hoursStreakAfter(cache, never, "monsat", d(2026, 11, 9)).current, 3); // next week just began
+  assert.equal(hoursStreakAfter(cache, never, "monsat", d(2026, 11, 16)).current, 0); // the Nov 9 week passed with nothing
 });
 
 test("hoursStreakAfter: never grows, keeps best, and passes a zero or uncached streak through", () => {
-  const aged = hoursStreakAfter({ current: 2, best: 5, asOf: d(2026, 10, 31) }, never, "monsat", d(2026, 11, 20));
+  const aged = hoursStreakAfter({ current: 2, best: 5, asOf: d(2026, 11, 1) }, never, "monsat", d(2026, 11, 20));
   assert.deepEqual([aged.current, aged.best], [0, 5]);
-  assert.equal(hoursStreakAfter({ current: 0, best: 4, asOf: d(2026, 10, 31) }, never, "monsat", d(2026, 11, 20)).current, 0);
+  assert.equal(hoursStreakAfter({ current: 0, best: 4, asOf: d(2026, 11, 1) }, never, "monsat", d(2026, 11, 20)).current, 0);
   assert.equal(hoursStreakAfter({ current: 3, best: 3, asOf: null }, never, "monsat", d(2026, 11, 20)).current, 3);
 });

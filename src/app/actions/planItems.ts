@@ -23,8 +23,9 @@ import { periodWindow } from "@/lib/habits/schedule";
 import type { ScheduleSpec } from "@/lib/habits/types";
 import { loadHabitsForPlan } from "@/lib/habitsRead";
 import { GOAL_NOT_ALLOWED, type GoalPolicyRow } from "@/lib/goalWrites";
-import { createPlanItem as createPlanItemRow, PLAN_ITEM_GONE, planItemRowOf, setStepDone, updatePlanItem as updatePlanItemRow } from "@/lib/planItemWrites";
-import { Prisma } from "@/generated/prisma/client";
+import { canEditHabit } from "@/lib/habits/access";
+import { attachHabitToGoal as attachHabitToGoalRow, createPlanItem as createPlanItemRow, PLAN_ITEM_GONE, planItemRowOf, setStepDone, updatePlanItem as updatePlanItemRow } from "@/lib/planItemWrites";
+import { isForeignKeyViolationError } from "@/lib/prismaErrors";
 
 export type PlanItemActionResult = { error?: string };
 export type CreatePlanItemResult = PlanItemActionResult & { id?: string };
@@ -35,11 +36,6 @@ const NOT_ALLOWED = GOAL_NOT_ALLOWED;
 const GONE = PLAN_ITEM_GONE;
 const TRACKS_HOURS = "That habit tracks hours.";
 const NOT_LINKED = "This habit needs to be saved once more before it can be checked. Tap Edit, then Save.";
-
-/** P2003: the goal or item was deleted on another phone between the check and the write. */
-function isMissingParentError(error: unknown): boolean {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003";
-}
 
 function refreshPlansViews() {
   revalidatePath("/plans", "layout");
@@ -84,6 +80,24 @@ export async function createPlanItem(goalId: string, raw: unknown): Promise<Crea
 
   refreshPlansViews();
   return { id: result.item.id };
+}
+
+/**
+ * Files a habit that already exists under a goal (the Weekly Planning step's "Habit or chore" form with a goal picked).
+ * Guards: session, the tablet refused, the goal judged by `allowed(..., "edit")`, the habit by `canEditHabit`.
+ */
+export async function attachHabitToGoal(goalId: string, habitId: string): Promise<PlanItemActionResult> {
+  const user = await getVerifiedUser();
+  if (!user) return { error: NOT_SIGNED_IN };
+  if (user.isDevice) return { error: DEVICE_REFUSED };
+  if (typeof goalId !== "string" || typeof habitId !== "string") return { error: NOT_ALLOWED };
+
+  const actor = { userId: user.userId, role: user.role };
+  const result = await attachHabitToGoalRow((goal) => allowed(goal, user, "edit"), (habit) => canEditHabit(actor, habit), goalId, habitId);
+  if ("error" in result) return { error: result.error };
+
+  refreshPlansViews();
+  return {};
 }
 
 /** Rewrites title, kind and repeat. Turning a step into anything else forgets that it was done. */
@@ -151,7 +165,7 @@ export async function logHabit(id: string): Promise<PlanItemActionResult> {
     );
     if (created === 0) return {};
   } catch (error) {
-    if (isMissingParentError(error)) return { error: GONE };
+    if (isForeignKeyViolationError(error)) return { error: GONE };
     throw error;
   }
 

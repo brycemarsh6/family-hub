@@ -21,6 +21,7 @@ import {
   toHabitSchedule,
 } from "@/lib/habitVocabulary";
 import type { HabitManagerItem } from "@/lib/habitsRead";
+import { TRACKING_WEEKDAYS } from "@/lib/householdDate";
 import { FULL_DAY_NAMES, SHORT_DAY_NAMES } from "@/lib/mealPlanDates";
 import { useOptimisticRun } from "@/lib/useOptimisticRun";
 
@@ -53,7 +54,7 @@ function scheduleText(item: HabitManagerItem): string {
   if (schedule === "weekdays") {
     const days = parseWeekdayMask(item.weekdays) ?? [];
     if (days.length === 1) return `${FULL_DAY_NAMES[days[0]]}s`;
-    if (days.length > 1) return days.map((day) => SHORT_DAY_NAMES[day]).join(", ");
+    if (days.length > 1) return TRACKING_WEEKDAYS.filter((day) => days.includes(day)).map((day) => SHORT_DAY_NAMES[day]).join(", ");
   }
   if (schedule === "weekly" && item.times) return `${item.times} ${item.times === 1 ? "time" : "times"} a week`;
   if (schedule === "monthly" && item.times) return `${item.times} ${item.times === 1 ? "time" : "times"} a month`;

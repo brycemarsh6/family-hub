@@ -2,54 +2,33 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Field, LifeAreaField, Segmented, TimeOfDayField } from "./HabitFormFields";
+import { Field, LifeAreaField, Segmented } from "./HabitFormFields";
 import { HabitEditActions } from "./HabitEditActions";
+import { HabitGoalField } from "./HabitGoalField";
+import { HABIT_GOAL_WORDS } from "@/lib/habitGoalFiling";
+import { HabitFormWhenWho } from "./HabitFormWhenWho";
 import { HabitIconPicker } from "./HabitIconPicker";
 import { HabitStarsField } from "./HabitStarsField";
-import { HoursFields, TrackField, initialWeeklyHours, initialWho, type HoursInitial } from "./HabitHoursFields";
+import { TrackField } from "./HabitHoursFields";
 import { IdeaChips } from "./IdeaChips";
-import { HabitScheduleField, type ScheduleValue } from "./HabitScheduleField";
-import { ParticipantPicker, type Person } from "./ParticipantPicker";
-import { ToggleSwitch } from "./ToggleSwitch";
+import type { Person } from "./ParticipantPicker";
+import { useHabitFormState, type HabitFormInitial } from "./useHabitFormState";
 import { createHabit, updateHabit, type HabitActionResult } from "@/app/actions/habits";
+import { attachHabitToGoal } from "@/app/actions/planItems";
 import { FORM_COLUMN_CLASSES, FORM_EYEBROW_CLASSES, FORM_GRID_CLASSES, FORM_SAVE_WIDE_CLASSES } from "@/lib/gridClasses";
-import type { HabitInput } from "@/lib/habitInput";
-import { toLifeArea } from "@/lib/goalVocabulary";
-import { toStarValue } from "@/lib/rewardVocabulary";
-import { toHabitTrack, toPaceDays, type HabitTrack, type PaceDays } from "@/lib/habitHoursVocabulary";
-import {
-  HABIT_TITLE_MAX,
-  HABIT_WHO_CHOICES,
-  SHARED_NEEDS_TWO_MESSAGE,
-  canBePrivate as canBePrivateWith,
-  canCarryOver,
-  parseWeekdayMask,
-  printWeekdayMask,
-  soloWhoChoice,
-  toHabitSchedule,
-  type HabitKind,
-  type HabitMode,
-  type HabitWho,
-  type TimeOfDay,
-} from "@/lib/habitVocabulary";
+import { HABIT_TITLE_MAX, SHARED_NEEDS_TWO_MESSAGE } from "@/lib/habitVocabulary";
 import {
   CHORE_IDEAS,
   CHORE_IDEAS_LABEL,
   HABIT_IDEAS,
   LIFE_AREA_HINT,
   LIFE_AREA_HINT_PICK,
-  findHabitIdea,
   habitIdeasLabel,
 } from "@/lib/habitIdeas";
-import type { HabitManagerItem } from "@/lib/habitsRead";
-import { sharedNeedsMorePeople, soloPersonId } from "@/lib/habitsToday";
-import { formatCalendarDate } from "@/lib/householdDate";
+import { sharedNeedsMorePeople } from "@/lib/habitsToday";
 
 const BUTTON_PRIMARY =
   "flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-accent px-4 text-sm font-semibold text-accent-fg disabled:opacity-40";
-
-/** The habit being edited; its Track fields come from the loader and are left out for a habit that never had them. */
-type FormInitial = HabitManagerItem & HoursInitial & { stars?: number | null };
 
 /**
  * The New and Edit form for a habit or chore (one component, so the two pages
@@ -69,139 +48,81 @@ type FormInitial = HabitManagerItem & HoursInitial & { stars?: number | null };
 export function HabitForm({
   people,
   viewerId,
-  thisSunday,
-  nextSunday,
+  thisWeekStart,
+  nextWeekStart,
   initial,
   canSetStars,
   returnHref = "/habits/manage",
   forPersonId,
+  defaultLifeArea,
+  privateHidden,
+  startTogetherWith,
+  goalChoices,
+  defaultGoalId,
+  onSaved,
 }: {
   people: Person[];
   viewerId: string;
-  /** The Sunday that starts this household week, "YYYY-MM-DD". */
-  thisSunday: string;
-  nextSunday: string;
-  initial?: FormInitial;
+  /** The Monday that starts this household week, "YYYY-MM-DD". */
+  thisWeekStart: string;
+  nextWeekStart: string;
+  initial?: HabitFormInitial;
   /** Parents and admins only (mission 79); for anyone else the field is hidden and a save leaves stars alone. */
   canSetStars: boolean;
   /** Where Save, Archive, Restore and Delete go next: the Manage list this form came from. */
   returnHref?: string;
   /** New only: the person whose list "Add" was tapped on, so "Just me" reads "Just Ledger" and they start picked. */
   forPersonId?: string;
+  /** New only: the life area that starts picked (the Weekly Planning step passes its topic's area). */
+  defaultLifeArea?: string;
+  /** Hides the Private switch and saves not private (the Weekly Planning step on a Together topic). */
+  privateHidden?: boolean;
+  /** New only (ignored with `initial`): other people's ids, those not on `people` dropped (a topic keeps a deactivated person's id); Who starts on Together with them picked (the Weekly Planning step passes a Together topic's other people). */
+  startTogetherWith?: string[];
+  /** New only: goals to offer in an optional "Goal" row (the Weekly Planning step passes its linked goals). Empty or missing: no row. A goal picked files the new habit under it after it is saved. */
+  goalChoices?: { id: string; title: string }[];
+  /** The goal that starts picked; none (or one not in `goalChoices`) starts on None. */
+  defaultGoalId?: string | null;
+  /** Called with the habit's id after a save, instead of going to `returnHref` (a sheet that uses the form). Archive and Delete are left out then. `notice` is set when the habit saved but filing it under the goal failed. */
+  onSaved?: (habitId: string, notice?: string) => void;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState<string | null>(null);
+  const goals = initial ? [] : (goalChoices ?? []);
+  const [goalId, setGoalId] = useState<string | null>(goals.some((goal) => goal.id === defaultGoalId) ? (defaultGoalId ?? null) : null);
 
-  const [kind, setKind] = useState<HabitKind>(initial?.kind ?? "habit");
-  const [title, setTitle] = useState(initial?.title ?? "");
-  const [icon, setIcon] = useState<string | null>(initial?.icon ?? null);
-  const [mode, setMode] = useState<HabitMode>(initial?.mode ?? "build");
-  const [who, setWho] = useState<HabitWho>(initialWho(initial));
-  // "Just me" means the item's own one person: a parent editing a kid's chore keeps it the kid's.
-  const soloId = soloPersonId(initial?.participantIds ?? (forPersonId ? [forPersonId] : undefined), viewerId);
-  const solo = soloWhoChoice(soloId === viewerId ? null : (people.find((person) => person.id === soloId)?.displayName ?? null));
-  const whoChoices = HABIT_WHO_CHOICES.map((choice) => (choice.key === "me" ? { ...choice, ...solo } : choice));
-  const [selectedIds, setSelectedIds] = useState<string[]>(initial?.participantIds ?? [soloId]);
-  const [everyone, setEveryone] = useState(initial?.everyone ?? false);
-  const [timeOfDay, setTimeOfDay] = useState<TimeOfDay | null>(initial?.timeOfDay ?? null);
-  const [lifeArea, setLifeArea] = useState<string | null>(initial ? toLifeArea(initial.lifeArea) : null);
-  const [carryOver, setCarryOver] = useState(initial?.carryOver ?? false);
-  const [isPrivate, setIsPrivate] = useState(initial?.isPrivate ?? false);
-  const [stars, setStars] = useState<number | null>(toStarValue(initial?.stars));
-  const [track, setTrack] = useState<HabitTrack>(toHabitTrack(initial?.track));
-  const [weeklyHours, setWeeklyHours] = useState(initialWeeklyHours(initial));
-  const [paceDays, setPaceDays] = useState<PaceDays>(toPaceDays(initial?.paceDays));
-  const [schedule, setSchedule] = useState<ScheduleValue>({
-    schedule: toHabitSchedule(initial?.schedule),
-    days: parseWeekdayMask(initial?.weekdays) ?? [],
-    times: initial?.times ?? 1,
-    anchorWeek: initial?.anchorWeek ? formatCalendarDate(initial.anchorWeek) : thisSunday,
-  });
-
-  const ideaArea = lifeArea ? toLifeArea(lifeArea) : null;
-  const peopleCount = who === "me" ? 1 : selectedIds.length;
-  const hours = track === "hours";
-  const canCarry = !hours && canCarryOver(schedule.schedule, schedule.days);
-  const canBePrivate = (who === "me" ? soloId === viewerId : selectedIds[0] === viewerId) && canBePrivateWith(peopleCount); // only the viewer's own item (mission 89, D6)
-
-  function pickWho(next: HabitWho) {
-    setWho(next);
-    if (next !== "me" && selectedIds.length === 0) setSelectedIds([soloId]);
-    if (hours) setIsPrivate(next === "me" && soloId === viewerId); // decision 194: Just me is private, Side by side is not
-  }
-
-  /** Hours is for habits, one person each (decisions 193, 194): Together becomes Side by side, and Just me turns Private on. */
-  function pickTrack(next: HabitTrack) {
-    setTrack(next);
-    if (next !== "hours") return;
-    if (who === "together") setWho("each");
-    if (who === "me") setIsPrivate(soloId === viewerId);
-    if (who === "each") setIsPrivate(false);
-  }
-
-  function pickKind(next: HabitKind) {
-    setKind(next);
-    if (next === "chore") setTrack("checks");
-  }
-
-  function toInput(): HabitInput {
-    const s = schedule.schedule;
-    const hasDays = s === "weekdays" || (s === "biweekly" && schedule.days.length > 0);
-    return {
-      title,
-      kind,
-      mode: hours ? "build" : mode,
-      icon,
-      lifeArea,
-      timeOfDay,
-      schedule: s,
-      weekdays: hasDays ? printWeekdayMask(schedule.days) : null,
-      times: s === "weekly" || s === "monthly" ? schedule.times : null,
-      anchorWeek: s === "biweekly" ? schedule.anchorWeek : null,
-      carryOver: canCarry && carryOver,
-      sharing: who === "together" && !hours ? "together" : "each",
-      isPrivate: canBePrivate && isPrivate,
-      participantIds: who === "me" ? [soloId] : selectedIds,
-      everyone: who !== "me" && everyone,
-      track,
-      weeklyHours: hours ? weeklyHours : null,
-      paceDays: hours ? paceDays : null,
-      stars: canSetStars ? (hours ? null : stars) : undefined,
-    };
-  }
+  const f = useHabitFormState({ people, viewerId, thisWeekStart, initial, canSetStars, forPersonId, defaultLifeArea, privateHidden, startTogetherWith });
+  const { kind, hours } = f;
+  // A private habit never goes under a goal others can see (the plan item carries its title), so the row is gone while Private is on.
+  const showGoalRow = goals.length > 0 && !f.savesPrivate;
 
   function run(action: () => Promise<HabitActionResult>) {
     setError(null);
     startTransition(async () => {
       try {
         const result = await action();
+        // Filing under the goal comes after the habit exists. If it fails the habit stays and still goes to `onSaved` (the step links it); the notice goes to `onSaved` so the step can show it after the sheet closes.
+        const filed = !result.error && result.id && goalId && showGoalRow ? await attachHabitToGoal(goalId, result.id) : null;
+        const notice = filed?.error ? `${HABIT_GOAL_WORDS.notFiled} ${filed.error}` : undefined;
+        if (notice) setError(notice);
         if (result.error) setError(result.error);
-        else router.push(returnHref);
+        else if (!onSaved) router.push(returnHref);
+        else if (result.id ?? initial?.id) onSaved((result.id ?? initial?.id)!, notice);
+        else setError("Couldn't save it. Try again.");
       } catch {
         setError("Couldn't save it. Try again.");
       }
     });
   }
 
-  /** One tap fills a whole idea: name, icon, how often, time of day, build or quit (decision 173). */
-  function pickIdea(ideaTitle: string) {
-    const idea = findHabitIdea(ideaTitle);
-    if (!idea) return;
-    setTitle(idea.title);
-    setIcon(idea.icon);
-    setMode(idea.mode);
-    setTimeOfDay(idea.timeOfDay);
-    setSchedule({ ...schedule, schedule: idea.schedule, days: [...idea.days], times: idea.times ?? schedule.times });
-  }
-
   function save() {
-    if (sharedNeedsMorePeople(who !== "me", peopleCount)) {
+    if (sharedNeedsMorePeople(f.who !== "me", f.peopleCount)) {
       setError(SHARED_NEEDS_TWO_MESSAGE);
       return;
     }
     setError(null);
-    run(() => (initial ? updateHabit(initial.id, toInput()) : createHabit(toInput())));
+    run(() => (initial ? updateHabit(initial.id, f.toInput()) : createHabit(f.toInput())));
   }
 
   return (
@@ -222,115 +143,52 @@ export function HabitForm({
               { key: "habit", label: "Habit" },
               { key: "chore", label: "Chore" },
             ]}
-            onChange={pickKind}
+            onChange={f.pickKind}
           />
 
-          {kind === "habit" && <TrackField value={track} onChange={pickTrack} />}
+          {kind === "habit" && <TrackField value={f.track} onChange={f.pickTrack} />}
 
           <label className="flex flex-col gap-2">
             <span className="text-sm font-semibold">Name</span>
             <input
               type="text"
-              value={title}
+              value={f.title}
               maxLength={HABIT_TITLE_MAX}
-              onChange={(event) => setTitle(event.target.value)}
+              onChange={(event) => f.setTitle(event.target.value)}
               className="min-h-12 rounded-xl border border-line bg-surface px-3.5 text-base text-fg"
             />
           </label>
 
+          {showGoalRow && <HabitGoalField goals={goals} value={goalId} onChange={setGoalId} />}
+
           {!initial && kind === "chore" && (
-            <IdeaChips label={CHORE_IDEAS_LABEL} ideas={CHORE_IDEAS.map((idea) => idea.title)} onPick={pickIdea} />
+            <IdeaChips label={CHORE_IDEAS_LABEL} ideas={CHORE_IDEAS.map((idea) => idea.title)} onPick={f.pickIdea} />
           )}
 
           <LifeAreaField
-            value={lifeArea}
-            hint={initial || kind === "chore" || lifeArea ? LIFE_AREA_HINT : LIFE_AREA_HINT_PICK}
-            onChange={setLifeArea}
+            value={f.lifeArea}
+            hint={initial || kind === "chore" || f.lifeArea ? LIFE_AREA_HINT : LIFE_AREA_HINT_PICK}
+            onChange={f.setLifeArea}
           />
 
-          {!initial && kind === "habit" && ideaArea && (
+          {!initial && kind === "habit" && f.ideaArea && (
             <IdeaChips
-              label={habitIdeasLabel(ideaArea)}
-              ideas={HABIT_IDEAS[ideaArea].map((idea) => idea.title)}
-              onPick={pickIdea}
+              label={habitIdeasLabel(f.ideaArea)}
+              ideas={HABIT_IDEAS[f.ideaArea].map((idea) => idea.title)}
+              onPick={f.pickIdea}
             />
           )}
 
           <Field label="Icon">
-            <HabitIconPicker value={icon} kind={kind} onChange={setIcon} />
+            <HabitIconPicker value={f.icon} kind={kind} onChange={f.setIcon} />
           </Field>
 
-          {canSetStars && !hours && <HabitStarsField value={stars} onChange={setStars} />}
+          {canSetStars && !hours && <HabitStarsField value={f.stars} onChange={f.setStars} />}
         </div>
 
         <div className={FORM_COLUMN_CLASSES}>
           <p className={FORM_EYEBROW_CLASSES}>When and who</p>
-          {!hours && (
-            <Field label="Kind" hint="Quit means a check is “I avoided it today”">
-              <Segmented
-                label="Build or quit"
-                value={mode}
-                options={[
-                  { key: "build", label: "Build" },
-                  { key: "quit", label: "Quit" },
-                ]}
-                onChange={setMode}
-              />
-            </Field>
-          )}
-
-          <Field label="Who" hint={whoChoices.find((choice) => choice.key === who)?.hint}>
-            <Segmented
-              label="Who it is for"
-              value={who}
-              options={whoChoices.filter(({ key }) => !hours || key !== "together").map(({ key, label }) => ({ key, label }))}
-              onChange={pickWho}
-            />
-          </Field>
-
-          {who !== "me" && (
-            <ParticipantPicker
-              people={people}
-              selectedIds={selectedIds}
-              everyone={everyone}
-              onChange={(next) => {
-                setSelectedIds(next.selectedIds);
-                setEveryone(next.everyone);
-              }}
-            />
-          )}
-
-          {hours ? (
-            <HoursFields hours={weeklyHours} paceDays={paceDays} onHours={setWeeklyHours} onPaceDays={setPaceDays} />
-          ) : (
-            <Field label="How often">
-              <HabitScheduleField value={schedule} onChange={setSchedule} thisSunday={thisSunday} nextSunday={nextSunday} />
-            </Field>
-          )}
-
-          <TimeOfDayField value={timeOfDay} onChange={setTimeOfDay} />
-
-          {canCarry && (
-            <div className="flex items-center gap-3">
-              <div className="flex flex-1 flex-col gap-0.5">
-                <span className="text-sm font-semibold">Carry over if unfinished</span>
-                <span className="text-[0.8125rem] text-muted">Shows once on the next day, counted as done late</span>
-              </div>
-              <ToggleSwitch checked={carryOver} onChange={setCarryOver} label="Carry over if unfinished" />
-            </div>
-          )}
-
-          {canBePrivate && (
-            <div className="flex items-center gap-3">
-              <div className="flex flex-1 flex-col gap-0.5">
-                <span className="text-sm font-semibold">Private</span>
-                <span className="text-[0.8125rem] text-muted">
-                  Only you see it: not on the family tablet, other screens or nudges
-                </span>
-              </div>
-              <ToggleSwitch checked={isPrivate} onChange={setIsPrivate} label="Private" />
-            </div>
-          )}
+          <HabitFormWhenWho f={f} people={people} thisWeekStart={thisWeekStart} nextWeekStart={nextWeekStart} />
 
           {error && (
             <p role="alert" className="rounded-xl bg-warn-soft px-4 py-3 text-sm font-medium text-warn">
@@ -342,7 +200,7 @@ export function HabitForm({
             Save
           </button>
 
-          {initial && <HabitEditActions initial={initial} pending={pending} run={run} />}
+          {initial && !onSaved && <HabitEditActions initial={initial} pending={pending} run={run} />}
         </div>
       </div>
     </form>

@@ -20,6 +20,9 @@ import "server-only";
 import { db } from "@/lib/db";
 import type { MealPlan, MealPlanEntry, Prisma } from "@/generated/prisma/client";
 import { toMealSlot } from "@/lib/constants";
+import { weekForDate } from "@/lib/assistant/serializeMealPlan";
+import { dayOfWeek, type CalendarDate } from "@/lib/householdDate";
+import { mealWeekStoredRanges } from "@/lib/mealPlanMondayWeeks";
 import { pickNearestPlan, planWindow } from "@/lib/mealPlanWeek";
 import { isUniqueViolationError } from "@/lib/prismaErrors";
 import { RECIPE_MISSING } from "@/lib/writeError";
@@ -193,5 +196,53 @@ export async function clearMealPlanEntryRow(input: {
     if (!existing) return null;
     await tx.mealPlanEntry.delete({ where: { id: existing.id } });
     return existing;
+  });
+}
+
+/**
+ * The family page's clear of one slot, by the week's instant (`weekForDate`).
+ * Same as `clearMealPlanEntryRow` plus the prune: a row emptied of its last meal
+ * by clearing a Sunday (`dayOffset` 0) is deleted, because a row holding no
+ * meals reads as an empty planned Monday week the day after that Sunday. Known
+ * cost: an empty Plan-a-week row that gains and loses a Sunday meal goes too.
+ * Pruning is for the family's page only; Winnie's day route keeps its row (its
+ * undo restores entries, not rows). No week, or an empty slot, is a no-op.
+ */
+export async function clearMealOnDayAndPrune(instant: Date, dayOffset: number, slot: string): Promise<void> {
+  await db.$transaction(async (tx) => {
+    const plan = await findWeekPlan(instant, tx);
+    if (!plan) return;
+    const where = { mealPlanId: plan.id, dayOffset, slot };
+    await lockSlot(tx, where);
+    const existing = await tx.mealPlanEntry.findUnique({ where: { mealPlanId_dayOffset_slot: where } });
+    if (!existing) return;
+    await tx.mealPlanEntry.delete({ where: { id: existing.id } });
+    if (dayOffset === 0 && (await tx.mealPlanEntry.count({ where: { mealPlanId: plan.id } })) === 0) {
+      await tx.mealPlan.deleteMany({ where: { id: plan.id } });
+    }
+  });
+}
+
+/**
+ * Delete a Monday to Sunday week (`monday` must be a Monday; the caller checks).
+ * Stored weeks are Sunday rows, so a week touches two: every meal on its Monday
+ * to Saturday is cleared from the row before it, its Sunday from the row after.
+ * The week's own row (the Sunday before it) is deleted when nothing else is left
+ * in it. The row holding its Sunday is deleted only when this delete emptied it
+ * (left empty it would read as an empty planned next week); a next week planned
+ * empty on purpose stays. One transaction. The page's optimistic view is
+ * `withoutMondayWeek` in `mealPlanMondayWeeks.ts`, which must stay the same rule.
+ */
+export async function deleteMealWeekRows(monday: CalendarDate): Promise<void> {
+  if (dayOfWeek(monday) !== 1) return;
+  const ranges = mealWeekStoredRanges(monday);
+  await db.$transaction(async (tx) => {
+    for (const [index, range] of ranges.entries()) {
+      const plan = await findWeekPlan(weekForDate(range.sunday).instant, tx);
+      if (!plan) continue;
+      const { count } = await tx.mealPlanEntry.deleteMany({ where: { mealPlanId: plan.id, dayOffset: { in: range.offsets } } });
+      const left = await tx.mealPlanEntry.count({ where: { mealPlanId: plan.id } });
+      if (left === 0 && (index === 0 || count > 0)) await tx.mealPlan.deleteMany({ where: { id: plan.id } });
+    }
   });
 }

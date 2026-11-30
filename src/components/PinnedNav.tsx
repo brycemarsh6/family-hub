@@ -41,9 +41,11 @@ const RAIL_BUTTON_CLASS =
 export function PinnedNav({
   mode,
   onSendFeedback,
+  showAdultsOnly,
 }: {
   mode: Exclude<NavMode, "hamburger">;
   onSendFeedback: () => void;
+  showAdultsOnly: boolean;
 }) {
   const rail = mode === "rail";
   const [open, setOpen] = useState(false);
@@ -76,12 +78,13 @@ export function PinnedNav({
           </button>
         </div>
         <div aria-hidden="true" className="mx-auto my-0.5 w-8 border-t border-line" />
-        <NavList compact onNavigate={() => {}} onSendFeedback={onSendFeedback} />
+        <NavList compact showAdultsOnly={showAdultsOnly} onNavigate={() => {}} onSendFeedback={onSendFeedback} />
       </div>
       <NavDrawer
         open={open}
         onClose={() => setOpen(false)}
         onSendFeedback={onSendFeedback}
+        showAdultsOnly={showAdultsOnly}
         id={RAIL_DRAWER_ID}
       />
     </>
@@ -113,7 +116,7 @@ export function PinnedNav({
       ) : (
         <>
           <div data-text-size-reset className="flex flex-1 flex-col [body:has([data-month-panel=open])_&]:hidden">
-            <NavList compact={false} onNavigate={() => {}} onSendFeedback={onSendFeedback} />
+            <NavList compact={false} showAdultsOnly={showAdultsOnly} onNavigate={() => {}} onSendFeedback={onSendFeedback} />
           </div>
           <div className="hidden flex-1 flex-col [body:has([data-month-panel=open])_&]:flex">{railBody}</div>
         </>

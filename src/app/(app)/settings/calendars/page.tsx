@@ -1,8 +1,10 @@
+import { headers } from "next/headers";
 import { BackLink } from "@/components/BackLink";
 import { SyncedCalendarsList } from "@/components/SyncedCalendarsList";
 import { requireRole } from "@/lib/dal";
 import { MANAGER_ROLES } from "@/lib/constants";
 import { SYNCED_CALENDARS_EXTRA_WORDS, SYNCED_CALENDARS_WORDS, linkErrorMessage, toLinkErrorCode } from "@/lib/calendarSyncVocabulary";
+import { guideAddress } from "@/lib/googleLinkGuide";
 import { isGoogleConfigured } from "@/lib/google/oauth";
 import { loadSyncedCalendarsPage } from "@/lib/linkedCalendarsRead";
 import { isTokenKeyConfigured } from "@/lib/tokenCrypto";
@@ -24,6 +26,7 @@ export default async function SyncedCalendarsPage({
   const { linked, error } = await searchParams;
   const accounts = await loadSyncedCalendarsPage();
   const configured = isGoogleConfigured() && isTokenKeyConfigured();
+  const address = guideAddress((await headers()).get("host"));
 
   return (
     <div className="py-2">
@@ -41,7 +44,7 @@ export default async function SyncedCalendarsPage({
         </p>
       ) : null}
 
-      <SyncedCalendarsList accounts={accounts} viewerId={user.userId} configured={configured} />
+      <SyncedCalendarsList accounts={accounts} viewerId={user.userId} configured={configured} address={address} />
     </div>
   );
 }

@@ -600,6 +600,23 @@ model User {
   rewardRedemptions     RewardRedemption[] @relation("rewardRedemptions")
   rewardRedemptionsMade RewardRedemption[] @relation("rewardRedemptionsMade")
 
+  /// Weekly Planning topics (mission 95): the topics this person added
+  /// (SetNull) and the topics they are on (Cascade).
+  weeklyPlanTopicsCreated WeeklyPlanTopic[]       @relation("weeklyPlanTopicsCreated")
+  weeklyPlanTopicPeople   WeeklyPlanTopicPerson[]
+
+  /// Weekly Planning sessions and Recommit ticks (mission 96): one session row
+  /// per week this person started, one tick row per topic they recommitted to.
+  weeklyPlanSessions  WeeklyPlanSession[]
+  weeklyPlanRecommits WeeklyPlanRecommit[]
+
+  /// What this person scheduled from a Weekly Planning step (mission 98).
+  weeklyPlanAdds WeeklyPlanAdd[]
+
+  /// Spouse feedback this person wrote, and what was written about them (mission 102).
+  weeklyPlanFeedbackWritten WeeklyPlanFeedback[] @relation("weeklyPlanFeedbackWritten")
+  weeklyPlanFeedbackAbout   WeeklyPlanFeedback[] @relation("weeklyPlanFeedbackAbout")
+
   /// Bonus or taken-away stars (mission 83): the ones given to this person
   /// (Cascade) and the ones they gave or took for someone else (SetNull).
   starAdjustments     StarAdjustment[] @relation("starAdjustments")
@@ -841,6 +858,7 @@ model Goal {
   createdBy   User?   @relation("goalsCreated", fields: [createdById], references: [id], onDelete: SetNull)
 
   planItems PlanItem[]
+  weeklyPlanLinks WeeklyPlanLink[]
 
   /// Every check-in ever recorded; currentValue / checkedInAt above mirror the newest.
   checkIns GoalCheckIn[]
@@ -975,10 +993,11 @@ model VisionStatement {
 /// `to*` narrowers repair anything odd. `schedule` decides what is due and
 /// when; `weekdays` is a 7-character mask of 0/1, Sunday first. `times` is the
 /// target for weekly (1..7) and monthly (1..31) and stays null for daily.
-/// `anchorWeek` is the Sunday of a biweekly habit's first due week, at UTC
-/// midnight. Every day column in the habit tables is a household (Denver) day
-/// stored at UTC midnight, the Task.dueDate convention. Who may see, edit or
-/// check a habit is decided in src/lib/habits/access.ts, never in a query.
+/// `anchorWeek` is the Monday of a biweekly habit's first due week, at UTC
+/// midnight (moved from Sundays by migration 20261130000000_monday_weeks).
+/// Every day column in the habit tables is a household (Denver) day stored at
+/// UTC midnight, the Task.dueDate convention. Who may see, edit or check a
+/// habit is decided in src/lib/habits/access.ts, never in a query.
 model Habit {
   id String @id @default(cuid())
 
@@ -1053,6 +1072,7 @@ model Habit {
   weekOverrides ChoreWeekOverride[]
   nudges        Nudge[]
   planItems     PlanItem[]
+  weeklyPlanLinks WeeklyPlanLink[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -1164,8 +1184,10 @@ model HabitPlannedDay {
 }
 
 /// A one-week change to a chore's schedule: move one weekday's turn to another
-/// weekday, or skip it. `weekStart` is that week's Sunday at UTC midnight;
-/// `fromWeekday` (and `toWeekday`) are 0 = Sunday to 6 = Saturday.
+/// weekday, or skip it. `weekStart` is that week's Monday at UTC midnight
+/// (moved from Sundays by migration 20261130000000_monday_weeks); `fromWeekday`
+/// and `toWeekday` stay 0 = Sunday to 6 = Saturday, so a move to 0 means the
+/// week's closing Sunday.
 model ChoreWeekOverride {
   id String @id @default(cuid())
 
@@ -1589,4 +1611,229 @@ model HouseholdSettings {
 
   updatedAt   DateTime @updatedAt
   updatedById String?
+}
+
+/// One topic of the Weekly Planning agenda (mission 95): "Prayers", "Follow
+/// ups". Household-wide data: every adult sees and manages every topic, and
+/// `people` decides who gets it in a session. `area` is a `LifeArea` key
+/// (src/lib/goalVocabulary.ts); `group` ("Work" | "Money") only labels the two
+/// kinds of `financial` topic. `sharing` uses the `Habit.sharing` words:
+/// "together" (one set of notes both see) | "each" (each person's own, private).
+/// `kind` picks the step's screen: "notes", "meals" or "feedback".
+/// `templateKey` marks a row made from the suggested list, so setup can never
+/// make one twice. Archived topics keep their rows (`archivedAt`), never deleted.
+model WeeklyPlanTopic {
+  id String @id @default(cuid())
+
+  title String
+  area  String
+  group String?
+  hint  String?
+
+  sharing    String  @default("each")
+  kind       String  @default("notes")
+  reviewPlan Boolean @default(true)
+  /// Which parts the session step shows (build 9). `reviewPlan` is the Notes
+  /// switch; these four are Goal, Plan, Last week's check-in and Recommit.
+  /// Turning a part off only hides it: nothing is deleted.
+  showGoal     Boolean @default(true)
+  showPlan     Boolean @default(true)
+  showLastWeek Boolean @default(true)
+  showRecommit Boolean @default(true)
+
+  sortOrder  Int       @default(0)
+  archivedAt DateTime?
+
+  templateKey String? @unique
+
+  createdById String?
+  createdBy   User?   @relation("weeklyPlanTopicsCreated", fields: [createdById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  people    WeeklyPlanTopicPerson[]
+  notes     WeeklyPlanNote[]
+  recommits WeeklyPlanRecommit[]
+  links     WeeklyPlanLink[]
+  adds      WeeklyPlanAdd[]
+  feedback  WeeklyPlanFeedback[]
+
+  @@index([area, sortOrder])
+  @@index([archivedAt])
+}
+
+/// Who is on a Weekly Planning topic (mission 95): one row per person. The
+/// `TaskPerson` pattern; a deleted topic or person drops the row.
+model WeeklyPlanTopicPerson {
+  id String @id @default(cuid())
+
+  topic   WeeklyPlanTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  topicId String
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  createdAt DateTime @default(now())
+
+  @@unique([topicId, userId])
+  @@index([userId])
+}
+
+/// One box of notes on a Weekly Planning topic for one week (mission 96): what
+/// happened last week (`review`) and the plan (`plan`). Recommit ticks live in
+/// `WeeklyPlanRecommit`, never here. `weekStart` is the week's Monday at UTC
+/// midnight (the all-day convention). `noteKey` is "together" for a Together
+/// topic, else the writer's user id; **deliberately no foreign key** (the
+/// `VisionStatement.boardKey` pattern), so a topic switched between Together
+/// and Separate keeps its old rows. Rows are never pruned: they are history.
+model WeeklyPlanNote {
+  id String @id @default(cuid())
+
+  topic   WeeklyPlanTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  topicId String
+
+  weekStart DateTime
+  noteKey   String
+
+  review String @default("")
+  plan   String @default("")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([topicId, weekStart, noteKey])
+  @@index([noteKey, weekStart])
+}
+
+/// A goal or a habit linked to a Weekly Planning topic (mission 97). Exactly one
+/// of `goalId` / `habitId` is set (the write enforces it, not the database).
+/// `linkKey` follows the `WeeklyPlanNote.noteKey` rule: "together" on a Together
+/// topic, else the linking person's user id; **deliberately no foreign key**, so
+/// a topic switched between Together and Separate keeps its old rows. Unlinking
+/// deletes only this row; a deleted topic, goal or habit drops it.
+model WeeklyPlanLink {
+  id String @id @default(cuid())
+
+  topic   WeeklyPlanTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  topicId String
+
+  linkKey String
+
+  goal   Goal?   @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  goalId String?
+
+  habit   Habit?  @relation(fields: [habitId], references: [id], onDelete: Cascade)
+  habitId String?
+
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@unique([topicId, linkKey, goalId])
+  @@unique([topicId, linkKey, habitId])
+  @@index([goalId])
+  @@index([habitId])
+}
+
+/// One person's Weekly Planning session for one week (mission 96): where they
+/// stopped (`lastTopicId`) and when they finished. **No foreign key on
+/// `lastTopicId`**: a topic is only ever archived, and the reader ignores an id
+/// it doesn't know. `topicCount` is how many topics were the person's that
+/// week, written by the step and Finish saves (null on older rows). A deleted
+/// person's sessions go with them.
+model WeeklyPlanSession {
+  id String @id @default(cuid())
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  weekStart   DateTime
+  lastTopicId String?
+  finishedAt  DateTime?
+  topicCount  Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([userId, weekStart])
+}
+
+/// A person's Recommit tick on a Weekly Planning topic for one week (mission
+/// 96). A row means "this person recommitted to this topic this week";
+/// unticking deletes the row. Per person even on a Together topic, and a
+/// person only ever reads their own rows. `weekStart` is the week's Monday at
+/// UTC midnight.
+model WeeklyPlanRecommit {
+  id String @id @default(cuid())
+
+  topic   WeeklyPlanTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  topicId String
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  weekStart DateTime
+
+  createdAt DateTime @default(now())
+
+  @@unique([topicId, weekStart, userId])
+  @@index([userId, weekStart])
+}
+
+/// Something a person scheduled from a Weekly Planning step for one week
+/// (mission 98): today a calendar event made by "Plan when to prep" (`kind`
+/// "event"; "task" arrives with build 5). `weekStart` is the planning Monday at
+/// UTC midnight. `refId` is the event's id, **deliberately no foreign key** (the
+/// `noteKey` pattern): an event deleted in Calendar just drops off the step's
+/// list. `mealKeys` are the prep's meals, each "YYYY-MM-DD:Slot", one key per
+/// line in a plain text column (never a Postgres list: the `Recipe` rule). Only the
+/// person who made it reads it back.
+model WeeklyPlanAdd {
+  id String @id @default(cuid())
+
+  topic   WeeklyPlanTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  topicId String
+
+  weekStart DateTime
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  kind     String
+  refId    String
+  mealKeys String @default("")
+
+  createdAt DateTime @default(now())
+
+  @@index([topicId, weekStart, userId])
+}
+
+/// One person's spouse feedback on a "feedback" Weekly Planning topic for one
+/// week (mission 102): five things done well (`wins`, JSON text of five
+/// strings) and one to improve. `authorId` wrote it, `aboutId` is who it is
+/// about. **Private to the author until both people have filled in all six
+/// boxes**: the other's words only ever leave through `spouseFeedbackView`
+/// (src/lib/weeklyPlanAccess.ts). `weekStart` is the planning Monday at UTC midnight.
+model WeeklyPlanFeedback {
+  id String @id @default(cuid())
+
+  topic   WeeklyPlanTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  topicId String
+
+  weekStart DateTime
+
+  author   User   @relation("weeklyPlanFeedbackWritten", fields: [authorId], references: [id], onDelete: Cascade)
+  authorId String
+
+  about   User   @relation("weeklyPlanFeedbackAbout", fields: [aboutId], references: [id], onDelete: Cascade)
+  aboutId String
+
+  wins    String @default("[]")
+  improve String @default("")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([topicId, weekStart, authorId])
+  @@index([aboutId, weekStart])
 }

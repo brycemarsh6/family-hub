@@ -126,7 +126,7 @@ test("buildStatsData: Side by side habits get the table and six weekly strips; T
   const each = buildStatsData(statsInput())!;
   assert.equal(each.sideBySide?.rows.length, 2);
   assert.equal(each.sideBySide?.weekly.weeks.length, 6);
-  assert.equal(each.sideBySide?.weekly.weeks[5], "2026-11-01");
+  assert.equal(each.sideBySide?.weekly.weeks[5], "2026-11-02");
   assert.equal(each.sideBySide?.weekly.people.length, 2);
   assert.equal(buildStatsData(statsInput({ habit: { ...statsInput().habit, sharing: "together" } }))!.sideBySide, null);
   assert.equal(buildStatsData(statsInput({ members: [joined("amy")] }))!.sideBySide, null);

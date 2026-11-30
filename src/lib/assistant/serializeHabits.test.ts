@@ -106,7 +106,7 @@ test("toHabitDetail: an hours habit's week per person with this week's entries; 
   assert.equal(week?.doneMinutes, 150);
   assert.equal(week?.leftMinutes, 450);
   assert.equal(week?.targetMinutes, 600);
-  assert.equal(week?.weekStart, "2026-11-01");
+  assert.equal(week?.weekStart, "2026-11-02");
   assert.deepEqual(week?.entries, [
     { id: "e1", day: "2026-11-05", minutes: 90, loggedByAssistant: false },
     { id: "e2", day: "2026-11-06", minutes: 60, loggedByAssistant: true },

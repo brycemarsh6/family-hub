@@ -7,7 +7,7 @@ import {
   addCalendarDays,
   calendarDaysBetween,
   parseDateParam,
-  startOfWeek,
+  storedMealSunday,
   utcMidnightInstant,
   zoneMidnightInstant,
   type CalendarDate,
@@ -39,7 +39,7 @@ export type BriefingShared = {
 
 /** The calendar, open tasks and meal plan for `today`, read once for the whole run. */
 export async function loadBriefingShared(today: CalendarDate): Promise<BriefingShared> {
-  const sunday = startOfWeek(today);
+  const sunday = storedMealSunday(today);
   const sundayInstant = zoneMidnightInstant(sunday, HOUSEHOLD_TIME_ZONE).getTime();
   const [events, taskRows, plans] = await Promise.all([
     getCalendarEventsInRange(

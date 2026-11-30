@@ -31,10 +31,12 @@ const PINNED_MEDIA_QUERY = "(min-width: 1024px)";
  */
 export function HamburgerButton({
   onSendFeedback,
+  showAdultsOnly,
   floating = false,
   pinned = false,
 }: {
   onSendFeedback: () => void;
+  showAdultsOnly: boolean;
   floating?: boolean;
   pinned?: boolean;
 }) {
@@ -96,6 +98,7 @@ export function HamburgerButton({
         open={open}
         onClose={() => setOpen(false)}
         onSendFeedback={onSendFeedback}
+        showAdultsOnly={showAdultsOnly}
       />
     </>
   );

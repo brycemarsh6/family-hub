@@ -14,12 +14,15 @@ export function NavDrawer({
   open,
   onClose,
   onSendFeedback,
+  showAdultsOnly,
   id = "app-nav-drawer",
 }: {
   open: boolean;
   onClose: () => void;
   /** Opens the Send feedback sheet; the drawer closes itself first. */
   onSendFeedback: () => void;
+  /** Shows the adults-only rows (Weekly Planning); passed on to `NavList`. */
+  showAdultsOnly: boolean;
   /** The drawer's DOM id, which its opener's `aria-controls` points at. Two
    * openers exist (HamburgerButton, PinnedNav's rail button), so each passes
    * its own and two mounted drawers never share one. */
@@ -68,7 +71,7 @@ export function NavDrawer({
           paddingLeft: "calc(0.75rem + env(safe-area-inset-left))",
         }}
       >
-        <NavList onNavigate={onClose} onSendFeedback={onSendFeedback} />
+        <NavList showAdultsOnly={showAdultsOnly} onNavigate={onClose} onSendFeedback={onSendFeedback} />
       </aside>
     </div>
   );

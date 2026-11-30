@@ -13,73 +13,52 @@ import { useHamburgerRowHeight } from "@/lib/appChrome";
 import { useToday } from "@/lib/useToday";
 import { useContainerWidth } from "@/lib/useContainerWidth";
 import { COLUMN_MIN_WIDTH_PX } from "@/lib/splitColumns";
-import { addDays, formatDayLabel, isSameDay, sundayOf } from "@/lib/mealPlanDates";
+import { addDays, formatDayLabel, isSameDay, localCalendarDate, mondayOf, toLocalDateString } from "@/lib/mealPlanDates";
+import {
+  mondayWeekViews,
+  tempMealRow,
+  withMealOnDay,
+  withoutMealOnDay,
+  withoutMondayWeek,
+} from "@/lib/mealPlanMondayWeeks";
 import type { MealSlot } from "@/lib/constants";
 import type { MealPlanView } from "@/lib/types";
-import type { RecipeListItem } from "./RecipeList";
+import type { RecipePickerData } from "@/lib/recipePicker";
 import {
   createMealPlan,
-  deleteMealPlan,
-  setMealPlanEntry,
-  clearMealPlanEntry,
+  deleteMealWeek,
+  setMealPlanEntryOnDay,
+  clearMealPlanEntryOnDay,
 } from "@/app/actions/mealPlans";
 
+// The page holds the STORED Sunday rows and shows them as Monday to Sunday
+// weeks (mealPlanMondayWeeks.ts). Slot edits go by calendar day, so a Sunday
+// meal lands in its own stored row without the page knowing about rows.
 type Change =
-  | { type: "createPlan"; tempId: string; weekStart: Date }
-  | { type: "deletePlan"; mealPlanId: string }
-  | {
-      type: "setEntry";
-      mealPlanId: string;
-      dayOffset: number;
-      slot: MealSlot;
-      title: string;
-      recipeId: string | null;
-    }
-  | { type: "clearEntry"; mealPlanId: string; dayOffset: number; slot: MealSlot };
+  | { type: "createPlan"; weekStart: Date }
+  | { type: "deleteWeek"; mondayKey: string }
+  | { type: "setEntry"; date: string; slot: MealSlot; title: string; recipeId: string | null }
+  | { type: "clearEntry"; date: string; slot: MealSlot };
 
 function applyChange(plans: MealPlanView[], change: Change): MealPlanView[] {
   switch (change.type) {
-    case "createPlan":
-      return [...plans, { id: change.tempId, weekStart: change.weekStart, entries: [] }];
-    case "deletePlan":
-      return plans.filter((p) => p.id !== change.mealPlanId);
+    case "createPlan": {
+      const sunday = localCalendarDate(change.weekStart);
+      const exists = plans.some((p) => isSameDay(p.weekStart, change.weekStart));
+      return exists ? plans : [...plans, tempMealRow(sunday)];
+    }
+    case "deleteWeek":
+      return withoutMondayWeek(plans, change.mondayKey);
     case "setEntry":
-      return plans.map((p) => {
-        if (p.id !== change.mealPlanId) return p;
-        const withoutOld = p.entries.filter(
-          (e) => !(e.dayOffset === change.dayOffset && e.slot === change.slot),
-        );
-        return {
-          ...p,
-          entries: [
-            ...withoutOld,
-            {
-              id: `optimistic-${change.mealPlanId}-${change.dayOffset}-${change.slot}`,
-              dayOffset: change.dayOffset,
-              slot: change.slot,
-              title: change.title,
-              recipeId: change.recipeId,
-            },
-          ],
-        };
-      });
+      return withMealOnDay(plans, change.date, change);
     case "clearEntry":
-      return plans.map((p) =>
-        p.id !== change.mealPlanId
-          ? p
-          : {
-              ...p,
-              entries: p.entries.filter(
-                (e) => !(e.dayOffset === change.dayOffset && e.slot === change.slot),
-              ),
-            },
-      );
+      return withoutMealOnDay(plans, change.date, change.slot);
   }
 }
 
 type EditingSlot = {
-  mealPlanId: string;
-  dayOffset: number;
+  /** The slot's calendar day, "YYYY-MM-DD". */
+  date: string;
   slot: MealSlot;
   dayLabel: string;
   currentTitle: string;
@@ -94,18 +73,20 @@ type EditingSlot = {
  */
 export function MealPlanList({
   plans,
-  recipes,
+  picker,
   canManage,
 }: {
   plans: MealPlanView[];
-  recipes: RecipeListItem[];
-  /** True for admin/parent sessions — deleteMealPlan refuses a kid's
+  picker: RecipePickerData;
+  /** True for admin/parent sessions — deleteMealWeek refuses a kid's
    * session server-side (mission-6's C1), so every WeekCard's delete
    * button is omitted entirely for one rather than shown-and-disabled.
    * Filling/clearing a slot stays available to everyone. */
   canManage: boolean;
 }) {
   const [optimisticPlans, applyOptimistic] = useOptimistic(plans, applyChange);
+  // The Monday to Sunday weeks the stored rows make; each view's id is its Monday.
+  const weeks = mondayWeekViews(optimisticPlans);
   const [, startTransition] = useTransition();
   const today = useToday();
 
@@ -145,42 +126,40 @@ export function MealPlanList({
     currentTitle: string,
     currentRecipeId: string | null,
   ) {
+    const day = addDays(plan.weekStart, dayOffset);
     setEditingSlot({
-      mealPlanId: plan.id,
-      dayOffset,
+      date: toLocalDateString(day),
       slot,
-      dayLabel: formatDayLabel(addDays(plan.weekStart, dayOffset)),
+      dayLabel: formatDayLabel(day),
       currentTitle,
       currentRecipeId,
     });
   }
 
-  function handleCreatePlan(weekStart: Date) {
-    run({ type: "createPlan", tempId: `temp-${weekStart.getTime()}`, weekStart }, () =>
-      createMealPlan(weekStart),
-    );
+  // `monday` is the chosen Monday; the stored row is the Sunday before it.
+  function handleCreatePlan(monday: Date) {
+    const weekStart = addDays(monday, -1);
+    run({ type: "createPlan", weekStart }, () => createMealPlan(weekStart));
     setCreatingPlan(false);
   }
 
-  function handleDeletePlan(mealPlanId: string) {
-    run({ type: "deletePlan", mealPlanId }, () => deleteMealPlan(mealPlanId));
+  function handleDeleteWeek(mondayKey: string) {
+    run({ type: "deleteWeek", mondayKey }, () => deleteMealWeek(mondayKey));
   }
 
   function handleSaveSlot(title: string, recipeId: string | null = null) {
     if (!editingSlot) return;
-    const { mealPlanId, dayOffset, slot } = editingSlot;
-    run({ type: "setEntry", mealPlanId, dayOffset, slot, title, recipeId }, () =>
-      setMealPlanEntry({ mealPlanId, dayOffset, slot, title, recipeId }),
+    const { date, slot } = editingSlot;
+    run({ type: "setEntry", date, slot, title, recipeId }, () =>
+      setMealPlanEntryOnDay({ date, slot, title, recipeId }),
     );
     setEditingSlot(null);
   }
 
   function handleClearSlot() {
     if (!editingSlot) return;
-    const { mealPlanId, dayOffset, slot } = editingSlot;
-    run({ type: "clearEntry", mealPlanId, dayOffset, slot }, () =>
-      clearMealPlanEntry({ mealPlanId, dayOffset, slot }),
-    );
+    const { date, slot } = editingSlot;
+    run({ type: "clearEntry", date, slot }, () => clearMealPlanEntryOnDay({ date, slot }));
     setEditingSlot(null);
   }
 
@@ -202,16 +181,12 @@ export function MealPlanList({
   // wrong "current week" for part of every evening. Rendering nothing that
   // depends on it for a moment is the honest tradeoff.
   function renderList(today: Date) {
-    const todaySunday = sundayOf(today);
-    const currentPlan = optimisticPlans.find((p) => isSameDay(p.weekStart, todaySunday));
-    const futurePlans = optimisticPlans
-      .filter((p) => p.weekStart.getTime() > todaySunday.getTime())
-      .sort((a, b) => a.weekStart.getTime() - b.weekStart.getTime());
-    const pastPlans = optimisticPlans
-      .filter((p) => p.weekStart.getTime() < todaySunday.getTime())
-      .sort((a, b) => b.weekStart.getTime() - a.weekStart.getTime());
+    const todayMonday = mondayOf(today);
+    const currentPlan = weeks.find((p) => isSameDay(p.weekStart, todayMonday));
+    const futurePlans = weeks.filter((p) => p.weekStart.getTime() > todayMonday.getTime());
+    const pastPlans = weeks.filter((p) => p.weekStart.getTime() < todayMonday.getTime()).reverse();
 
-    if (optimisticPlans.length === 0) {
+    if (weeks.length === 0) {
       return (
         <EmptyState
           emoji="🗓️"
@@ -226,10 +201,10 @@ export function MealPlanList({
       (dayOffset: number, slot: MealSlot, currentTitle: string, currentRecipeId: string | null) =>
         openSlot(plan, dayOffset, slot, currentTitle, currentRecipeId);
     const deleteFor = (plan: MealPlanView) =>
-      canManage ? () => handleDeletePlan(plan.id) : undefined;
+      canManage ? () => handleDeleteWeek(plan.id) : undefined;
     // Same props either way; only the wide layout swaps the card for the grid.
     const Week = wide ? WeekGrid : WeekCard;
-    const openPlan = wide ? optimisticPlans.find((p) => p.id === openWeekId) : undefined;
+    const openPlan = wide ? weeks.find((p) => p.id === openWeekId) : undefined;
 
     return (
       <div className="flex flex-col gap-6">
@@ -318,7 +293,7 @@ export function MealPlanList({
                 plans={pastPlans}
                 today={today}
                 onSlotTap={openSlot}
-                onDeletePlan={canManage ? handleDeletePlan : undefined}
+                onDeletePlan={canManage ? handleDeleteWeek : undefined}
               />
             )}
           </>
@@ -337,7 +312,7 @@ export function MealPlanList({
 
       {creatingPlan && (
         <CreatePlanSheet
-          existingWeekStarts={optimisticPlans.map((p) => p.weekStart)}
+          existingWeekStarts={weeks.map((p) => p.weekStart)}
           onClose={() => setCreatingPlan(false)}
           onChoose={handleCreatePlan}
         />
@@ -349,7 +324,7 @@ export function MealPlanList({
           slot={editingSlot.slot}
           currentTitle={editingSlot.currentTitle}
           currentRecipeId={editingSlot.currentRecipeId}
-          recipes={recipes}
+          picker={picker}
           onClose={() => setEditingSlot(null)}
           onSave={handleSaveSlot}
           onClear={handleClearSlot}

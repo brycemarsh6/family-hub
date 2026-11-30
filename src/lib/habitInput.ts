@@ -27,7 +27,7 @@ import type { HabitFields } from "./habits/habitRows";
 /** What a person is told when the habit they would leave behind is one they could no longer edit. */
 export const INCLUDE_YOURSELF = "Include yourself, or ask a parent.";
 
-/** The editor's whole form, as the page sends it. `anchorWeek` is a `YYYY-MM-DD` Sunday. */
+/** The editor's whole form, as the page sends it. `anchorWeek` is a `YYYY-MM-DD` Monday. */
 export type HabitInput = {
   title: string;
   kind: string;
@@ -112,7 +112,7 @@ export function checkHabitInput(input: HabitInput, household: readonly string[],
     times = input.times;
   } else if (schedule === "biweekly") {
     anchorWeek = typeof input.anchorWeek === "string" ? parseDateParam(input.anchorWeek) : null;
-    if (!anchorWeek || dayOfWeek(anchorWeek) !== 0) return { error: "Pick which week it starts." };
+    if (!anchorWeek || dayOfWeek(anchorWeek) !== 1) return { error: "Pick which week it starts." };
     weekdays = days && days.length > 0 ? input.weekdays : null;
   }
 

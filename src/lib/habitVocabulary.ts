@@ -49,6 +49,11 @@ export const HABIT_TITLE_MAX = 120;
 /** The most a weekly or monthly habit can ask for (a week has 7 days, a month at most 31). */
 export const HABIT_TIMES_LIMITS = { weekly: 7, monthly: 31 } as const;
 
+/** What a count outside 1 to `max` is told: "Pick how many times, from 1 to 7." The one sentence for the plan item rule and the target rule. */
+export function timesRangeMessage(max: number): string {
+  return `Pick how many times, from 1 to ${max}.`;
+}
+
 /** Anything unknown is "daily": a habit with a broken schedule still shows up. */
 export function toHabitSchedule(raw: unknown): HabitSchedule {
   return HABIT_SCHEDULES.find((schedule) => schedule === raw) ?? "daily";
@@ -253,7 +258,7 @@ export const VACATION_TODAY_LABEL = "You're on vacation today";
 /** Saving a vacation that overlaps one the person already has (decision 123). */
 export const VACATION_OVERLAP_MESSAGE = "These days overlap a vacation you already have.";
 
-/** The Sunday shout-out: on Today, and on the person's family card (decision 122). */
+/** The Monday shout-out: on Today, and on the person's family card (decision 122). */
 export const CHORES_LAST_WEEK_CARD = "You finished every chore last week. Way to go!";
 export const CHORES_LAST_WEEK_FAMILY = "Finished every chore last week";
 

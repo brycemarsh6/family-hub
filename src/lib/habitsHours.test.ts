@@ -35,6 +35,7 @@ const d = (year: number, month: number, day: number): CalendarDate => ({ year, m
 const friday = d(2026, 11, 6);
 const saturday = d(2026, 11, 7);
 const sunday = d(2026, 11, 8);
+const monday = d(2026, 11, 9);
 const spec: HoursSpec = { targetMinutes: 600, paceDays: "monsat", since: null };
 const entry = (day: CalendarDate, minutes: number, userId = "me"): TimeEntry => ({ day, minutes, userId });
 
@@ -81,10 +82,12 @@ test("the row view: the last counted day reads '· today' (decision 188), and '1
   assert.equal(one.leftText, "1 hour left · today");
 });
 
-test("the row view: a Sunday with Mon to Sat counts six days; Every day counts seven", () => {
-  assert.equal(hoursViewFor(spec, "me", [], sunday, []).daysLeft, 6, "the new week starts empty on Sunday the 8th: Mon to Sat");
-  assert.equal(hoursViewFor(spec, "me", [], sunday, []).leftText, "10 hours left · about 1¾ a day"); // 600 / 6 = 100, up to 105
-  assert.equal(hoursViewFor({ ...spec, paceDays: "every" }, "me", [], sunday, []).daysLeft, 7);
+test("the row view: a Monday with Mon to Sat counts six days; Every day counts seven; the Sunday ends the week", () => {
+  assert.equal(hoursViewFor(spec, "me", [], monday, []).daysLeft, 6, "the new week starts empty on Monday the 9th: Mon to Sat");
+  assert.equal(hoursViewFor(spec, "me", [], monday, []).leftText, "10 hours left · about 1¾ a day"); // 600 / 6 = 100, up to 105
+  assert.equal(hoursViewFor({ ...spec, paceDays: "every" }, "me", [], monday, []).daysLeft, 7);
+  assert.equal(hoursViewFor(spec, "me", [], sunday, []).daysLeft, 0, "Sunday the 8th is the last day of its week and Mon to Sat skips it");
+  assert.equal(hoursViewFor({ ...spec, paceDays: "every" }, "me", [], sunday, []).daysLeft, 1);
 });
 
 test("the row view: met reads done, with no left line (decision 189); over the goal keeps the real total", () => {
@@ -198,12 +201,12 @@ test("hours stats: 'Last 4 weeks: 6 · 7 · 6½ · 2 so far' and the Total hours
   assert.equal(data.view.doneText, "2 of 6 hours this week");
 });
 
-test("hours stats: the chart runs Sunday to Saturday with minutes per day", () => {
+test("hours stats: the chart runs Monday to Sunday with minutes per day", () => {
   const data = hoursStats([stored("a", d(2026, 11, 2), 60), stored("b", d(2026, 11, 2), 90), stored("c", d(2026, 11, 5), 30)]);
-  assert.deepEqual(data.chartDays.map((x) => x.label), ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]);
-  assert.deepEqual(data.chartDays.map((x) => x.minutes), [0, 150, 0, 0, 30, 0, 0]);
-  assert.equal(data.chartDays[0].day, "2026-11-01");
-  assert.equal(data.chartDays[6].day, "2026-11-07");
+  assert.deepEqual(data.chartDays.map((x) => x.label), ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]);
+  assert.deepEqual(data.chartDays.map((x) => x.minutes), [150, 0, 0, 30, 0, 0, 0]);
+  assert.equal(data.chartDays[0].day, "2026-11-02");
+  assert.equal(data.chartDays[6].day, "2026-11-08");
 });
 
 test("hours stats: entries newest first in 'This week' and 'Last week', labelled 'Thu · 1½ hours'", () => {
@@ -292,7 +295,7 @@ test("the recap carries an hours habit's last week as '6½ of 10 hours last week
   };
   const row: PlanItemRow = { id: "i1", goalId: "g1", title: "Calling", kind: "habit", timesPerPeriod: 1, period: "week", habitId: "h1", doneAt: null, sortOrder: 0, createdAt: new Date("2026-01-01T19:00:00Z") };
   const habit: PlanHabit = { spec: { schedule: "weekly", times: 1 }, schedule: { schedule: "weekly", times: 1 }, logs: [], hours: { targetMinutes: 600, paceDays: "monsat", forUserId: "me", entries: [entry(d(2026, 10, 27), 390)] } };
-  const recap = weekRecap([{ goal, items: [row], habits: new Map([["h1", habit]]), checkIns: [] }], d(2026, 10, 25))!;
+  const recap = weekRecap([{ goal, items: [row], habits: new Map([["h1", habit]]), checkIns: [] }], d(2026, 10, 26))!;
   assert.equal(recap.habits[0].hoursText, "6½ of 10 hours last week");
   assert.equal(recap.habits[0].met, false);
   assert.deepEqual([recap.done, recap.total], [0, 1]);

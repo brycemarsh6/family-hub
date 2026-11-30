@@ -86,8 +86,8 @@ test("certain days: only due days count; a non-due day never breaks or grows", (
 });
 
 test("biweekly with days: only the due week's days count, across the March clock change", () => {
-  // Sundays of due weeks: Feb 28, Mar 14. Tuesdays: Mar 2 and Mar 16.
-  const spec: ScheduleSpec = { schedule: "biweekly", days: [2], anchorWeek: d(2027, 2, 28) };
+  // Mondays of due weeks: Mar 1, Mar 15. Tuesdays: Mar 2 and Mar 16.
+  const spec: ScheduleSpec = { schedule: "biweekly", days: [2], anchorWeek: d(2027, 3, 1) };
   const logs = done(d(2027, 3, 2), d(2027, 3, 16));
   assert.deepEqual(summary(spec, logs, d(2027, 3, 20)), { current: 2, best: 2 });
   assert.deepEqual(summary(spec, done(d(2027, 3, 2)), d(2027, 3, 20)), { current: 0, best: 1 });
@@ -97,7 +97,7 @@ test("biweekly with days: only the due week's days count, across the March clock
 
 test("weekly: periods count once N is reached, the current period as soon as it is met", () => {
   const weekly: ScheduleSpec = { schedule: "weekly", times: 2 };
-  // Week Oct 25 met (2), week Nov 1 met (2) on Nov 3, today Nov 3.
+  // Week Oct 26 met (2), week Nov 2 met (2) on Nov 3, today Nov 3.
   const logs = done(d(2026, 10, 26), d(2026, 10, 30), d(2026, 11, 2), d(2026, 11, 3));
   assert.deepEqual(summary(weekly, logs, d(2026, 11, 3)), { current: 2, best: 2 });
   // Current week short of N: neutral, previous week still counted.
@@ -114,8 +114,8 @@ test("monthly: counts whole months, December into January", () => {
 });
 
 test("biweekly with no days: off weeks are neutral", () => {
-  const spec: ScheduleSpec = { schedule: "biweekly", days: [], anchorWeek: d(2027, 2, 28) };
-  const logs = done(d(2027, 3, 1), d(2027, 3, 15)); // one check in each due week; Mar 7 week is off
+  const spec: ScheduleSpec = { schedule: "biweekly", days: [], anchorWeek: d(2027, 3, 1) };
+  const logs = done(d(2027, 3, 1), d(2027, 3, 15)); // one check in each due week; Mar 8 week is off
   assert.deepEqual(summary(spec, logs, d(2027, 3, 18)), { current: 2, best: 2 });
 });
 
@@ -133,7 +133,7 @@ test("asOf: the day before an undone due today or an unmet current period, else 
   assert.deepEqual(computeStreaks(daily, done(d(2026, 11, 3)), none, d(2026, 11, 5)).asOf, d(2026, 11, 4));
   assert.deepEqual(computeStreaks(daily, done(d(2026, 11, 3), d(2026, 11, 5)), none, d(2026, 11, 5)).asOf, d(2026, 11, 5));
   const unmet = computeStreaks(weekly, done(d(2026, 11, 3)), none, d(2026, 11, 5));
-  assert.deepEqual(unmet.asOf, d(2026, 10, 31));
+  assert.deepEqual(unmet.asOf, d(2026, 11, 1)); // the Sunday before this week
   const met = computeStreaks(weekly, done(d(2026, 11, 3), d(2026, 11, 4)), none, d(2026, 11, 5));
   assert.deepEqual(met.asOf, d(2026, 11, 5));
 });

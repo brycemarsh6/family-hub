@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { HoursFields, TrackField, initialWeeklyHours, type HoursInitial } from "./HabitHoursFields";
 import { IdeaChips } from "./IdeaChips";
 import { QuantityStepper } from "./QuantityStepper";
@@ -33,6 +33,8 @@ export function PlanItemSheet({
   goalTitle,
   goalArea,
   initial,
+  header,
+  title: titleOverride,
   onClose,
   onSaved,
 }: {
@@ -40,6 +42,10 @@ export function PlanItemSheet({
   goalTitle: string;
   goalArea: LifeArea;
   initial?: PlanItemView;
+  /** Drawn above the fields, under the heading (the step's "For" chips). */
+  header?: ReactNode;
+  /** Replaces the heading ("Add to the plan" or "Edit plan item"). */
+  title?: string;
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -105,7 +111,7 @@ export function PlanItemSheet({
     });
   }
 
-  const heading = initial ? "Edit plan item" : "Add to the plan";
+  const heading = titleOverride ?? (initial ? "Edit plan item" : "Add to the plan");
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center md:items-center">
@@ -137,6 +143,8 @@ export function PlanItemSheet({
             ×
           </button>
         </div>
+
+        {header}
 
         <div className="flex flex-col gap-4">
           <label className="block text-sm text-muted">

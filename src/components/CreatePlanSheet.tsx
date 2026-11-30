@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect } from "react";
-import { addDays, formatWeekRange, isSameDay, sundayOf } from "@/lib/mealPlanDates";
+import { addDays, formatWeekRange, isSameDay, mondayOf } from "@/lib/mealPlanDates";
 
 const WEEKS_AHEAD = 5;
 
 /**
- * The + flow: never a typed date. A short list of upcoming Sundays as big
+ * The + flow: never a typed date. A short list of upcoming Mondays (weeks run Monday to Sunday) as big
  * chips, already-planned weeks visible but inert. The weeks themselves are
  * computed from `new Date()` right here, in a component that only ever
  * renders after a tap (never during SSR) — so unlike the page's own "what
@@ -30,7 +30,7 @@ export function CreatePlanSheet({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
 
-  const thisWeek = sundayOf(new Date());
+  const thisWeek = mondayOf(new Date());
   const weeks = Array.from({ length: WEEKS_AHEAD }, (_, i) => addDays(thisWeek, i * 7));
 
   return (

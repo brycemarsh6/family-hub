@@ -47,7 +47,7 @@ export function distinctDays(logs: readonly HabitLogDay[]): HabitLogDay[] {
  * "7 this week" target so Plans & Goals reads the same; monthly counts the
  * month and everything else the week. `startDay` is the day the habit was
  * made (decision 85): for a daily habit whose first week is this one, the
- * target counts only the days from then to Saturday ("1 of 3" on a
+ * target counts only the days from then to Sunday ("1 of 4" on a
  * Thursday); an older habit, or any other schedule, is unchanged.
  */
 export function windowProgress(

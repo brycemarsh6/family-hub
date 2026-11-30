@@ -115,7 +115,7 @@ export function RecipeFilterBar({
                 <Star
                   aria-hidden="true"
                   size={18}
-                  className={active ? "fill-warn text-warn" : "text-line"}
+                  className={active ? "fill-star text-star" : "text-line"}
                 />
               </button>
             );
@@ -125,7 +125,7 @@ export function RecipeFilterBar({
         <button
           type="button"
           onClick={() => setSortSheetOpen(true)}
-          className="ml-auto flex min-h-9 items-center gap-1.5 text-sm font-medium text-muted"
+          className="ml-auto flex min-h-11 items-center gap-1.5 text-sm font-medium text-muted"
         >
           <ArrowUpDown aria-hidden="true" size={14} />
           {SORT_OPTIONS.find((option) => option.value === filters.sort)?.label}

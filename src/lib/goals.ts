@@ -1,4 +1,4 @@
-import { HABIT_TIMES_LIMITS } from "./habitVocabulary";
+import { HABIT_TIMES_LIMITS, timesRangeMessage } from "./habitVocabulary";
 import { HABIT_TRACKS, checkHoursTarget, type HabitTrack, type PaceDays } from "./habitHoursVocabulary";
 import {
   GOAL_OWNERSHIPS,
@@ -249,7 +249,7 @@ export function validatePlanItemInput(raw: unknown): { ok: PlanItemInput } | { e
   if (!habitPeriod) return { error: "Pick every day, a week, or a month." };
   const max = HABIT_TIMES_MAX[habitPeriod];
   if (typeof times !== "number" || !Number.isInteger(times) || times < 1 || times > max) {
-    return { error: habitPeriod === "day" ? "A habit gets one check a day." : `Pick how many times, from 1 to ${max}.` };
+    return { error: habitPeriod === "day" ? "A habit gets one check a day." : timesRangeMessage(max) };
   }
   return { ok: { title, kind, timesPerPeriod: times, period: habitPeriod, ...(track === "checks" ? { track } : {}) } };
 }
@@ -279,6 +279,12 @@ export function habitInputFromPlan(
     ...(input.track === undefined ? {} : { track: input.track }),
     ...(hours ? { weeklyMinutes: input.weeklyMinutes, paceDays: input.paceDays } : {}),
   };
+}
+
+/** A plan item's repeat for an existing habit, the inverse of `habitInputFromPlan`: daily is "day", monthly "month", anything else "week"; no count is 1. */
+export function planRepeatForHabit(schedule: string, times: number | null): { timesPerPeriod: number; period: "day" | "week" | "month" } {
+  const period = schedule === "daily" ? "day" : schedule === "monthly" ? "month" : "week";
+  return { timesPerPeriod: period === "day" ? 1 : (times ?? 1), period };
 }
 
 /**
