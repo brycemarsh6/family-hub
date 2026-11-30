@@ -553,6 +553,95 @@ change.
   left on dev. Gates dispatched: Vision pass 2, Captain pass 1, Strange
   pass 1, side by side.
 
+- 2026-11-29 Fury: gate results. **Vision pass 2: BLOCK** (one blocker:
+  the comment at `useWeeklyPlanLinks.ts:10` contains the text "@/app", so
+  the Gauntlet's `grep -rn "@/app" src/lib/` is not empty; notes: the hook
+  should always redraw from the server copy when a topic's queue empties,
+  `key={line}` in WeeklyPlanWeekPlan can repeat, a link error hides behind
+  a note error). **Captain pass 1: BLOCK** (the same comment; the step
+  cards type the word "progress" and "Remove" themselves; `canPickGoal` /
+  `canPickHabit` test the device inline, a second copy of
+  `canUseWeeklyPlanning`'s rule; notes: pickables should take `today`, use
+  goalWrites' `GOAL_GONE`, move `progressLines` into a tested helper,
+  `actions/weeklyPlan.ts` at 369 lines after the sync). **Strange pass 1:
+  BLOCK** (This week and Next week both show the same live lines; "190 of
+  180 lb" for a falling goal; Remove is optimistic with the trash icon and
+  danger tone). Synced with main first (merge `d336d54`, build 7 meals):
+  tsc, eslint, 2555 tests, build all pass. The meals step does not draw
+  links (build 7's MealsStep layout has no links slot; recorded, not this
+  build's job).
+
+### F2 — gate fixes (Vision 2, Captain 1, Strange 1)
+
+**Objective.** Clear every blocker from the three gates, plus the notes
+listed, on the merged code.
+
+**Boundaries.** May touch: `src/lib/useWeeklyPlanLinks.ts`,
+`src/lib/weeklyPlanLinkVocabulary.ts` (+ test),
+`src/lib/weeklyPlanLinkResults.ts` (+ test), `src/lib/weeklyPlanAccess.ts`
+(+ test), `src/lib/weeklyPlanLinkRead.ts`, `src/lib/weeklyPlanWrites.ts`,
+`src/lib/weeklyPlanWeek.ts` (+ test),
+`src/app/(app)/weekly-planning/page.tsx`,
+`src/app/(app)/weekly-planning/session/page.tsx`,
+`src/components/WeeklyPlanStepLinks.tsx`,
+`src/components/WeeklyPlanWeekPlan.tsx`,
+`src/components/WeeklyPlanSession.tsx`. Must not touch: schema,
+migrations, DESIGN.md, STRUCTURE.md, `docs/`, CLAUDE.md, `.avengers/`
+(Fury writes the docs).
+
+**Work.**
+1. `useWeeklyPlanLinks.ts:10`: reword the comment so it no longer
+   contains the import path text ("never imports from the app folder").
+2. Hook: when a topic's queue empties, always redraw that topic from
+   `server.current[topicId]` (drop the `result?.links || result?.error`
+   condition).
+3. Words: add `linkProgressLabel(title)` → `"<title> progress"` and
+   `linkRemoveLabel(title)` → `"Remove <title>"` to
+   `weeklyPlanLinkVocabulary.ts` with tests; `WeeklyPlanStepLinks.tsx`
+   uses them, typing no words itself.
+4. Remove: icon `CircleMinus` (StoreListEditor precedent), tone neutral
+   (drop `tone: "danger"`). Still optimistic.
+5. `canPickGoal` / `canPickHabit`: remove the inline device checks (the
+   device never reaches them: `canUseWeeklyPlanning` refuses it at the
+   guard and the page). Replace their device test assertions with one test
+   that `canUseWeeklyPlanning` refuses the device. Update the two doc
+   comments.
+6. `goalNumberLine`: take `start` too. When start ≤ target keep
+   `"X of Y unit"`; when start > target (a falling goal) answer the
+   GoalCard shape `` `${formatMeasure(target, unit)} · now ${formatMeasure(current, unit)}` ``.
+   Test with start 200, target 180, current 190 and a rising case. The
+   reader passes `startValue`.
+7. `loadWeeklyPlanPickables(viewer, today)`: `today` comes in as a
+   parameter; the session page passes it.
+8. `weeklyPlanWrites.ts`: import `GOAL_GONE` from `./goalWrites` instead
+   of declaring a second copy (keep the export name working for callers,
+   for example by re-exporting).
+9. Live progress on the right week only: a pure, tested helper in
+   `weeklyPlanWeek.ts`, `liveHabitsWeek(today)` = the Monday of the
+   planning week the live Habits week (Sunday to Saturday) belongs to,
+   `mondayOf(addCalendarDays(startOfWeek(today), 1))`, with tests for a
+   Sunday, a Monday and a Saturday. The main page shows progress lines
+   only when `week` equals it; any other week passes `progress: []` and
+   skips the link read.
+10. Move `progressLines` out of the page into a pure, tested
+    `liveProgressLines(links)` in `weeklyPlanLinkResults.ts`.
+11. `WeeklyPlanWeekPlan.tsx`: key the progress lines by index, not by the
+    line text.
+12. `WeeklyPlanSession.tsx`: show every current error (note, tick, link),
+    each on its own line, so a link error is never hidden.
+
+**Verification.** `npx tsc --noEmit`, `npx eslint .`, `npm test` (count
+goes up), the direct `TZ=UTC node --import tsx --test ...` line from the
+Gauntlet, `npm run build`, `grep -rn "@/app" src/lib/` (empty), `wc -l` on
+touched files, `git status --short`.
+
+**Evidence required.** Each command's tail output; the new tests' names;
+the diff stat; one line per work item saying where it landed.
+
+**Done criteria.** All twelve items in place, every command passes, the
+grep is empty, only boundary files touched, committed by path with
+`git show --stat HEAD`.
+
 ## Follow-ups
 
 - **Monday week switch: decided, queued next** (Bryce, relayed by the
