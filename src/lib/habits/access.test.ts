@@ -2,7 +2,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { canChangeChore, canEditChart, canOpenManageOf, canReorderListOf, canEditHabit, canLogFor, canNudge, canSeeHabit, canSeeHabitReport, canSeeHabitStats, othersPrivateHidden, showsOnFamilyView, type NudgeHabit } from "./access";
+import { canChangeChore, canEditChart, canOpenManageOf, canReorderListOf, canEditHabit, canLogFor, canNudge, canSeeHabit, canSeeHabitReport, canSeeHabitStats, fitsPrivacyOf, othersPrivateHidden, showsOnFamilyView, type NudgeHabit } from "./access";
 import type { HabitAccess, HabitActor } from "./types";
 
 const admin: HabitActor = { userId: "admin", role: "admin" };
@@ -187,4 +187,11 @@ test("canReorderListOf: yourself; a parent or admin for a kid's list only; never
   assert.equal(canReorderListOf(device, "tablet", "device"), false);
   assert.equal(canReorderListOf(device, "kid", "kid"), false);
   assert.equal(canReorderListOf({ userId: "kid", role: "device" }, "kid", "kid"), false);
+});
+
+test("fitsPrivacyOf: a private habit only in a private place, a shared habit anywhere", () => {
+  assert.equal(fitsPrivacyOf(hidden, false), false);
+  assert.equal(fitsPrivacyOf(hidden, true), true);
+  assert.equal(fitsPrivacyOf(shared, false), true);
+  assert.equal(fitsPrivacyOf(shared, true), true);
 });

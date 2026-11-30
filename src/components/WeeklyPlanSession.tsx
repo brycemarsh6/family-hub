@@ -24,7 +24,7 @@ import { useWeeklyPlanLinks } from "@/lib/useWeeklyPlanLinks";
 import { useWeeklyPlanNotes } from "@/lib/useWeeklyPlanNotes";
 import type { WeeklyPlanScheduledItem } from "@/lib/weeklyPlanAddsRead";
 import type { ScheduleSeed } from "@/lib/weeklyPlanSchedule";
-import { applyTopicEditToStep, openRecommitSteps, recommitProgress, topicEditNeedsReload } from "@/lib/weeklyPlanStepSwitches";
+import { applyTopicEditToStep, openRecommitSteps, mayEditTopicNow, recommitProgress, topicEditNeedsReload } from "@/lib/weeklyPlanStepSwitches";
 import { WEEKLY_PLAN_WORDS } from "@/lib/weeklyPlanVocabulary";
 import {
   WEEKLY_PLAN_SESSION_WORDS as WORDS,
@@ -110,8 +110,12 @@ export function WeeklyPlanSession({
   const { done, total } = recommitProgress(steps);
   const nextIndex = steps.findIndex((entry, at) => at > index && !entry.recommitted);
 
+  const reloading = useRef(false);
+
   /** Save every box and the feedback (on any step) whose text differs from its last good save. Never throws. */
   function flushAll(button: Button): Promise<void> {
+    // After a sharing change the page is reloading: a late flush would file words under the wrong row.
+    if (reloading.current) return Promise.resolve();
     return Promise.all([notes.flush(button), feedbackState.flush()]).then(() => undefined);
   }
 
@@ -136,17 +140,23 @@ export function WeeklyPlanSession({
     };
   }, []);
 
-  // A change of sharing, people or kind changes which rows and data the step reads (the notes row, the feedback boxes, the meal plan), and those come from the server with the page. So the notes go out first, then the page reloads on the same step; a plain refresh would not re-seed the state held here.
-  async function reloadOnSameStep(topicId: string) {
-    await flushAll(null);
+  // A change of sharing, people or kind changes which rows and data the step reads (the notes row, the feedback boxes, the meal plan), and those come from the server with the page. The sheet already sent the notes (and refused to go on if any stayed unsaved), so the page reloads on the same step at once and no later flush runs; a plain refresh would not re-seed the state held here.
+  function reloadOnSameStep(topicId: string) {
+    reloading.current = true;
     window.location.assign(`/weekly-planning/session?week=${weekKey}&topic=${topicId}`);
+  }
+
+  /** Sends everything unsaved before a topic edit; true when nothing is left unsaved. */
+  async function flushBeforeTopicEdit(): Promise<boolean> {
+    await flushAll(null);
+    return mayEditTopicNow({ notes: notes.hasUnsaved(), feedback: feedbackState.hasUnsaved() });
   }
 
   function topicSaved(value: WeeklyPlanTopicInput) {
     const topicId = step.topicId;
     const before = topicViews[topicId];
     if (before && topicEditNeedsReload(before, value)) {
-      void reloadOnSameStep(topicId);
+      reloadOnSameStep(topicId);
       return;
     }
     setSteps((all) => all.map((entry) => (entry.topicId === topicId ? applyTopicEditToStep(entry, value, adults, eventForm.currentUserId) : entry)));
@@ -298,7 +308,7 @@ export function WeeklyPlanSession({
           adults={adults}
           onArchive={(id) => void archiveTopic(id)}
           onSaved={topicSaved}
-          beforeSave={() => flushAll(null)}
+          beforeSave={flushBeforeTopicEdit}
           onClose={() => setEditing(false)}
         />
       )}

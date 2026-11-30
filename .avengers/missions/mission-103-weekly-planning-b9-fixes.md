@@ -190,3 +190,20 @@ the full form.
   (privacy refusal + hidden Goal row while Private, words moved,
   planRepeatForHabit in goals.ts, attachHabitToGoal in planItemWrites.ts,
   habitGoalWrites.ts deleted, dead editItem path removed).
+
+## Gates, pass 2 (2026-11-30)
+
+- **Strange: PASS.** Both pass-1 blockers fixed in the running app (Spouse
+  feedback and Meal plan from the pencil reload on the same step; Separate
+  to Together leaks nothing), checked at 375 and 1180, light and dark.
+  Bryce's two answers are in place. Notes for Bryce: the Private helper
+  doesn't say it unfiles from the goal; the first of several goals is
+  preselected; Separate has no helper line; "0 of 0 recommitted" wording.
+- **Vision: BLOCKED.** (1) If the notes save fails, the pencil edit still
+  runs, and the retry writes private text to the shared note. (2) History's
+  N counts Recommit-off ticks while its M doesn't ("3 of 2").
+- **Captain: BLOCKED.** The habit privacy check sits outside
+  `src/lib/habits/` (STRUCTURE.md habit policy).
+- Fix contract F3 dispatched. Vision NOTE for follow-up: a habit already
+  under a shared goal can still be made private later from the habit editor
+  (already on main).

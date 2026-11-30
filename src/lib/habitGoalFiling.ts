@@ -23,14 +23,14 @@ export type HabitFilingFacts = {
   habitFound: boolean;
   habitEditable: boolean;
   alreadyUnderGoal: boolean;
-  habitIsPrivate: boolean;
-  goalIsPrivate: boolean;
+  /** `fitsPrivacyOf(habit, goal is private)`, from `habits/access.ts`. */
+  privacyFits: boolean;
 };
 
 /** The refusal for these facts, or null when the habit may be filed. (The goal's own checks come first, in the write.) A private habit never goes under a goal others can see: the plan item carries the habit's title. */
 export function habitFilingRefusal(facts: HabitFilingFacts): string | null {
   if (!facts.habitFound || !facts.habitEditable) return HABIT_GOAL_HABIT_GONE;
   if (facts.alreadyUnderGoal) return HABIT_ALREADY_UNDER_GOAL;
-  if (facts.habitIsPrivate && !facts.goalIsPrivate) return HABIT_PRIVATE_GOAL_SHARED;
+  if (!facts.privacyFits) return HABIT_PRIVATE_GOAL_SHARED;
   return null;
 }

@@ -33,6 +33,21 @@ export function topicEditNeedsReload(
   return before.sharing !== value.sharing || before.kind !== value.kind || !same;
 }
 
+/** Whether the session may save a topic edit now: only when no notes box and no feedback is left unsaved, or a retry would land under the new sharing. */
+export function mayEditTopicNow(unsaved: { notes: boolean; feedback: boolean }): boolean {
+  return !unsaved.notes && !unsaved.feedback;
+}
+
+/** Whether a tick belongs in History's "N of M": its topic is known and has Recommit on (M counts only those). */
+export function countsForHistory(topic: { showRecommit: boolean } | undefined): boolean {
+  return topic?.showRecommit === true;
+}
+
+/** N never exceeds M when the week's M is known (a topic switched off later can leave older ticks behind). */
+export function cappedTicks(ticks: number, topicCount: number | null): number {
+  return topicCount === null ? ticks : Math.min(ticks, topicCount);
+}
+
 /** The steps Finish lists as not recommitted yet: Recommit on and not ticked. */
 export function openRecommitSteps<T extends RecommitStep>(steps: readonly T[]): T[] {
   return steps.filter((step) => step.showRecommit && !step.recommitted);

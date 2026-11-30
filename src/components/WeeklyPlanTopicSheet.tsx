@@ -41,8 +41,8 @@ export function WeeklyPlanTopicSheet({
   onArchive: (id: string) => void;
   /** Called with the saved topic once the server accepted it (the session step uses it to update at once). */
   onSaved?: (value: WeeklyPlanTopicInput) => void;
-  /** Runs before the save goes out (the session step sends its unsaved notes first, so they land under the old sharing). */
-  beforeSave?: () => Promise<void>;
+  /** Runs before the save goes out (the session step sends its unsaved notes first, so they land under the old sharing). Resolves false when anything is still unsaved; the save then stops. */
+  beforeSave?: () => Promise<boolean>;
   onClose: () => void;
 }) {
   const [title, setTitle] = useState(initial?.title ?? "");
@@ -76,7 +76,10 @@ export function WeeklyPlanTopicSheet({
     startTransition(async () => {
       const value = { title, area, sharing, reviewPlan, showGoal, showPlan, showLastWeek, showRecommit, kind, personIds };
       try {
-        await beforeSave?.();
+        if (beforeSave && !(await beforeSave())) {
+          setError(WEEKLY_PLAN_WORDS.notesUnsavedError);
+          return;
+        }
         const result = initial ? await editWeeklyPlanTopic(initial.id, value) : await addWeeklyPlanTopic(value);
         if (result.error) setError(result.error);
         else {
@@ -156,9 +159,9 @@ export function WeeklyPlanTopicSheet({
             </div>
           </Field>
 
-          <Field label={WEEKLY_PLAN_WORDS.notesLabel}>
+          <Field label={WEEKLY_PLAN_WORDS.sharingLabel}>
             <Segmented
-              label={WEEKLY_PLAN_WORDS.notesLabel}
+              label={WEEKLY_PLAN_WORDS.sharingLabel}
               value={sharing}
               options={WEEKLY_PLAN_SHARINGS.map((key) => ({ key, label: WEEKLY_PLAN_SHARING_LABELS[key] }))}
               onChange={setSharing}

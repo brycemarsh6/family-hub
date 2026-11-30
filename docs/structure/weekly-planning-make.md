@@ -67,7 +67,7 @@ or "+ New plan" closes the picker and opens the form).
   habit is filed under it via `attachHabitToGoal` (`src/lib/planItemWrites.ts`, action in
   `src/app/actions/planItems.ts`); it is always linked to the step. If filing fails the habit
   stays and is still linked: `HabitForm` passes a notice as `onSaved(habitId, notice)` and the
-  step shows it in a `role="status"` line under the Plan section. A private habit is refused under a goal that is not private (the plan item carries the habit's title, and goals show every item), so the form hides the Goal row while Private is on. `HabitForm`'s
+  step shows it in a `role="status"` line under the Plan section. A private habit is refused under a goal that is not private (the rule is `fitsPrivacyOf` in `src/lib/habits/access.ts`, the one habit policy; the plan item carries the habit's title, and goals show every item), so the form hides the Goal row while Private is on. `HabitForm`'s
   `privateHidden` prop (hides Private and sends not private) is used on a Together topic only
   when making a habit, because the link refuses a private habit there. Edit everything never
   passes it: it would save a private habit as shared without the person seeing the switch. On

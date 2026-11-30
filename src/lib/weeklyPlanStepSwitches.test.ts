@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { WeeklyPlanTopicInput } from "./weeklyPlanAccess";
 import type { WeeklyPlanStep } from "./weeklyPlanSessionRead";
-import { applyTopicEditToStep, openRecommitSteps, recommitProgress, recommitTopicCount, topicEditNeedsReload } from "./weeklyPlanStepSwitches";
+import { applyTopicEditToStep, openRecommitSteps, recommitProgress, recommitTopicCount, topicEditNeedsReload, mayEditTopicNow, countsForHistory, cappedTicks } from "./weeklyPlanStepSwitches";
 
 const step = (over: Partial<WeeklyPlanStep> = {}): WeeklyPlanStep => ({
   topicId: "t1",
@@ -94,4 +94,20 @@ test("a pencil save reloads the page only for sharing, kind or people", () => {
   assert.equal(topicEditNeedsReload(before, { ...value, kind: "meals" }), true);
   assert.equal(topicEditNeedsReload(before, { ...value, personIds: ["a"] }), true);
   assert.equal(topicEditNeedsReload(before, { ...value, personIds: ["a", "c"] }), true);
+});
+
+test("mayEditTopicNow refuses while any notes box or feedback is unsaved", () => {
+  assert.equal(mayEditTopicNow({ notes: false, feedback: false }), true);
+  assert.equal(mayEditTopicNow({ notes: true, feedback: false }), false);
+  assert.equal(mayEditTopicNow({ notes: false, feedback: true }), false);
+  assert.equal(mayEditTopicNow({ notes: true, feedback: true }), false);
+});
+
+test("History counts only ticks on Recommit-on topics, and N never passes M", () => {
+  assert.equal(countsForHistory({ showRecommit: true }), true);
+  assert.equal(countsForHistory({ showRecommit: false }), false);
+  assert.equal(countsForHistory(undefined), false);
+  assert.equal(cappedTicks(3, 2), 2);
+  assert.equal(cappedTicks(1, 2), 1);
+  assert.equal(cappedTicks(3, null), 3);
 });

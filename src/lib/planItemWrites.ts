@@ -16,11 +16,13 @@ import "server-only";
 
 import { db } from "@/lib/db";
 import { Prisma, type Habit, type HabitParticipant, type PlanItem } from "@/generated/prisma/client";
-import { habitInputFromPlan, habitParticipantsFor, planRepeatForHabit, validatePlanItemInput, type PlanItemInput } from "./goals";
+import { habitInputFromPlan, isPrivateGoal, habitParticipantsFor, planRepeatForHabit, validatePlanItemInput, type PlanItemInput } from "./goals";
 import { toGoalVisibility, toHabitPeriod, toPlanKind } from "./goalVocabulary";
 import { GOAL_GONE, GOAL_NOT_ALLOWED, type GoalGuard, type GoalPolicyRow } from "./goalWrites";
 import { habitFilingRefusal } from "./habitGoalFiling";
+import { fitsPrivacyOf } from "./habits/access";
 import { createHabit, deleteHabit, updateHabit } from "./habits/habitWrites";
+import type { HabitAccess } from "./habits/types";
 import { atomically } from "./habits/participantWrites";
 import { loadHabitForAction } from "./habitsRead";
 import type { PlanItemRow } from "./goalsProgress";
@@ -164,7 +166,7 @@ export async function createPlanItem(
 }
 
 /** The habit's access facts, as `canEditHabit` reads them. */
-export type HabitGuard = (habit: { isPrivate: boolean; participantIds: string[] }) => boolean;
+export type HabitGuard = (habit: HabitAccess) => boolean;
 
 /**
  * Files a habit that already exists under a goal, as a plan item (Weekly
@@ -192,8 +194,7 @@ export async function attachHabitToGoal(
         habitFound: habit !== null,
         habitEditable: habit !== null && habitGuard({ isPrivate: habit.isPrivate, participantIds: habit.participants.map((p) => p.userId) }),
         alreadyUnderGoal: existing !== null,
-        habitIsPrivate: habit?.isPrivate === true,
-        goalIsPrivate: toGoalVisibility(goal.visibility) === "private",
+        privacyFits: habit !== null && fitsPrivacyOf(habit, isPrivateGoal({ visibility: toGoalVisibility(goal.visibility) })),
       });
       if (refusal || !habit) return invalid(refusal ?? "");
 

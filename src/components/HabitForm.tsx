@@ -95,7 +95,7 @@ export function HabitForm({
   const f = useHabitFormState({ people, viewerId, thisWeekStart, initial, canSetStars, forPersonId, defaultLifeArea, privateHidden, startTogetherWith });
   const { kind, hours } = f;
   // A private habit never goes under a goal others can see (the plan item carries its title), so the row is gone while Private is on.
-  const showGoalRow = goals.length > 0 && !(f.canBePrivate && f.isPrivate);
+  const showGoalRow = goals.length > 0 && !f.savesPrivate;
 
   function run(action: () => Promise<HabitActionResult>) {
     setError(null);

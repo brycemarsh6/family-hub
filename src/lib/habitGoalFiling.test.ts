@@ -4,7 +4,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { HABIT_ALREADY_UNDER_GOAL, HABIT_GOAL_HABIT_GONE, HABIT_PRIVATE_GOAL_SHARED, habitFilingRefusal } from "./habitGoalFiling";
 
-const ok = { habitFound: true, habitEditable: true, alreadyUnderGoal: false, habitIsPrivate: false, goalIsPrivate: false };
+const ok = { habitFound: true, habitEditable: true, alreadyUnderGoal: false, privacyFits: true };
 
 test("a habit you may edit and that is not yet under the goal can be filed", () => {
   assert.equal(habitFilingRefusal(ok), null);
@@ -20,10 +20,9 @@ test("a habit already under the goal is refused", () => {
 });
 
 test("a private habit is refused under a goal others can see", () => {
-  assert.equal(habitFilingRefusal({ ...ok, habitIsPrivate: true }), HABIT_PRIVATE_GOAL_SHARED);
+  assert.equal(habitFilingRefusal({ ...ok, privacyFits: false }), HABIT_PRIVATE_GOAL_SHARED);
 });
 
-test("a private habit may go under a private goal, and a shared habit under either", () => {
-  assert.equal(habitFilingRefusal({ ...ok, habitIsPrivate: true, goalIsPrivate: true }), null);
-  assert.equal(habitFilingRefusal({ ...ok, goalIsPrivate: true }), null);
+test("a habit whose privacy fits the goal is filed", () => {
+  assert.equal(habitFilingRefusal({ ...ok, privacyFits: true }), null);
 });
