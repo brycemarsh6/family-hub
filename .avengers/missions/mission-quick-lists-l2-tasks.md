@@ -283,7 +283,7 @@ Carried from the template; ticked per dispatch in the handoff log.
 
 ### C2 — The visible part: the form's two switch rows, the sheet's day lines, the Due mark, search's Anytime section, and the briefing's deadline-today line
 
-- **Status:** PENDING
+- **Status:** DISPATCHED (preflight: 0 hard failures)
 - **Boundaries:** may touch: `src/lib/taskVocabulary.ts`,
   `src/lib/taskVocabulary.test.ts`, `src/components/TaskForm.tsx`,
   `src/components/TaskDetailSheet.tsx`, `src/components/TaskCard.tsx`,
