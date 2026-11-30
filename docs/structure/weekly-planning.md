@@ -147,3 +147,16 @@ Mission 98. The Meals step shows the Meal Plan's real week and plans prep.
   The reader is `src/lib/weeklyPlanMealsRead.ts`.
 - **Quick picks** are `MEAL_PRESETS` in `src/lib/mealPresets.ts`, the one list;
   the prep list skips any meal titled with one (any case).
+- **The kind and the switch.** A topic's `kind` is "notes" or "meals"
+  (`WEEKLY_PLAN_TOPIC_KINDS`). The topic sheet's "Meal plan" switch (under
+  "Review and plan boxes") sets it; the suggested list's "Meal Plan" topic
+  starts as "meals". `validateTopicInput` treats a missing kind as "notes" and
+  refuses an unknown one. `canRecordPrep` also needs kind "meals".
+- **The meals step's layout.** `WeeklyPlanSessionStep` has a `meals` case built
+  from the notes step's own pieces (`stepParts`, never a second copy). Phone
+  order: header, last week, the week, the tools, the boxes, Recommit. When the
+  step's own measured width is at least `COLUMN_MIN_WIDTH_PX[3]`: header, the
+  week, then two equal columns (tools left; last week, boxes, Recommit right).
+  `WeeklyPlanSession` keeps its column at `max-w-2xl` for every kind but meals,
+  which takes the page's full width. The session page loads the meals,
+  the household roster and the sync targets only when a step is meals.

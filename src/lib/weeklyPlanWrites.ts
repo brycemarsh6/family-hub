@@ -70,6 +70,7 @@ async function runSetup(input: { createdById: string; adultIds: readonly string[
             area: topic.area,
             group: topic.group ?? null,
             sharing: topic.sharing,
+            kind: topic.kind,
             sortOrder,
             templateKey: topic.key,
             createdById: input.createdById,
@@ -93,6 +94,7 @@ export async function createWeeklyPlanTopic(input: { createdById: string; value:
         area: value.area,
         sharing: value.sharing,
         reviewPlan: value.reviewPlan,
+        kind: value.kind,
         sortOrder: await endOfArea(tx, value.area),
         createdById: input.createdById,
         people: { create: value.personIds.map((userId) => ({ userId })) },
@@ -119,6 +121,7 @@ export async function updateWeeklyPlanTopic(id: string, value: WeeklyPlanTopicIn
         ...(moved ? { group: null, ...(row.archivedAt ? {} : { sortOrder: await endOfArea(tx, value.area) }) } : {}),
         sharing: value.sharing,
         reviewPlan: value.reviewPlan,
+        kind: value.kind,
       },
     });
     await replacePeople(tx, id, value.personIds);
