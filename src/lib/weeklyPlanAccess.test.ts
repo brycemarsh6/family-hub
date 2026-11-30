@@ -5,6 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   canReadNote,
+  canRecordPrep,
   canRecommit,
   canUseWeeklyPlanning,
   canWriteNote,
@@ -187,4 +188,10 @@ test("on a Together topic each person has their own Recommit tick (keyed by user
   assert.equal(canRecommit(together, "bryce"), true);
   assert.equal(canRecommit(together, "emily"), true);
   assert.notEqual(noteKeyFor("together", "bryce"), "bryce");
+});
+
+test("a person on an active topic may record a prep; not on it, or archived, may not", () => {
+  assert.equal(canRecordPrep({ personIds: ["bryce"], archived: false }, "bryce"), true);
+  assert.equal(canRecordPrep({ personIds: ["bryce"], archived: false }, "emily"), false);
+  assert.equal(canRecordPrep({ personIds: ["bryce"], archived: true }, "bryce"), false);
 });

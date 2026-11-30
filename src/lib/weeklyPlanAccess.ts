@@ -118,6 +118,11 @@ export function canRecommit(topic: { personIds: readonly string[]; archived: boo
   return isTopicPerson(viewerId, topic.personIds) && !topic.archived;
 }
 
+/** Whether the viewer may record a prep on a topic: on it and not archived (the kind check arrives with the Meals step's screen). */
+export function canRecordPrep(topic: { personIds: readonly string[]; archived: boolean }, viewerId: string): boolean {
+  return isTopicPerson(viewerId, topic.personIds) && !topic.archived;
+}
+
 /**
  * Checks the submitted review and/or plan: only the boxes sent are returned (a
  * missing one means "not sent", so a save of one box never touches the other),

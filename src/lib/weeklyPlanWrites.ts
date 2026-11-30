@@ -255,3 +255,15 @@ export async function finishWeeklyPlanSession(input: { userId: string; weekStart
   );
   return { ok: true };
 }
+
+/** Remember something a person scheduled from a step (mission 98): today a prep's calendar event, by its id (no foreign key on `refId`). */
+export async function recordWeeklyPlanAdd(input: { topicId: string; weekStart: Date; userId: string; kind: "event"; refId: string; mealKeys: readonly string[] }): Promise<{ ok: true } | WriteError> {
+  const { topicId, weekStart, userId, kind, refId, mealKeys } = input;
+  try {
+    await db.weeklyPlanAdd.create({ data: { topicId, weekStart, userId, kind, refId, mealKeys: [...mealKeys] } });
+    return { ok: true };
+  } catch (error) {
+    if (isForeignKeyViolationError(error)) return missing(TOPIC_GONE);
+    throw error;
+  }
+}

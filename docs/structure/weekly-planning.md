@@ -123,3 +123,27 @@ Mission 96. The tables: `WeeklyPlanNote` (review and plan, by topic, week and
 
 Weekly Planning is not part of the Assistant API, so these writes have no
 audit or undo.
+
+### Meals step
+
+Mission 98. The Meals step shows the Meal Plan's real week and plans prep.
+
+- **A Monday to Sunday view over stored Sunday weeks.** The Meal Plan stores
+  Sunday to Saturday weeks; `src/lib/weeklyPlanMeals.ts` (pure) maps a planning
+  Monday to its seven days, each with the stored Sunday it lives in and its
+  `dayOffset` there (Monday to Saturday in one stored week, the planning Sunday
+  as offset 0 of the next). `stitchMealWeek` renumbers to Monday = 0. **No
+  stored meal ever moves**, and the Meal Plan page does not change.
+- **Writes go by calendar day**, never by stored week: `setMealPlanEntryOnDay` and
+  `clearMealPlanEntryOnDay` (`src/app/actions/mealPlans.ts`) take "YYYY-MM-DD",
+  turn it into the stored week with `weekForDate`, and write through
+  `setMealPlanEntryInWeekRow` / `clearMealPlanEntryRow`, the Assistant API's
+  path (finds the plan by distance, creates a missing one).
+- **`WeeklyPlanAdd`** records what a person scheduled from a step (today a prep's
+  calendar event, `kind` "event"; "task" comes with build 5): topic, planning
+  Monday, user, `refId` (the event id, no foreign key; a deleted event drops off
+  the list) and `mealKeys` ("YYYY-MM-DD:Slot"). Only the writer reads their own.
+  `recordWeeklyPlanPrep` records it after `createCalendarEvent` made the event.
+  The reader is `src/lib/weeklyPlanMealsRead.ts`.
+- **Quick picks** are `MEAL_PRESETS` in `src/lib/mealPresets.ts`, the one list;
+  the prep list skips any meal titled with one (any case).

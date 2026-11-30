@@ -11,6 +11,7 @@
 // Finish refreshes.
 
 import { revalidatePath } from "next/cache";
+import { db } from "@/lib/db";
 import { getVerifiedUser, type VerifiedUser } from "@/lib/dal";
 import { isOwnerCopy } from "@/lib/copyConfig";
 import { loadHouseholdAdults } from "@/lib/householdPeople";
@@ -18,6 +19,7 @@ import { toLifeArea } from "@/lib/goalVocabulary";
 import { householdToday } from "@/lib/assistant/today";
 import {
   canRecommit,
+  canRecordPrep,
   canUseWeeklyPlanning,
   canWriteNote,
   isTopicPerson,
@@ -29,11 +31,13 @@ import {
   TOPIC_INVALID,
 } from "@/lib/weeklyPlanAccess";
 import { parseSessionWeek, weekStartInstant } from "@/lib/weeklyPlanWeek";
+import { parseMealKeys } from "@/lib/weeklyPlanMeals";
 import {
   TOPIC_GONE,
   archiveWeeklyPlanTopic,
   createWeeklyPlanTopic,
   finishWeeklyPlanSession,
+  recordWeeklyPlanAdd,
   reorderWeeklyPlanTopics,
   restoreWeeklyPlanTopic,
   setWeeklyPlanRecommit,
@@ -50,6 +54,9 @@ const NOT_SIGNED_IN = "Not signed in.";
 const NOT_ALLOWED = "Weekly Planning isn't available to you.";
 const WEEK_REFUSED = "That week can't be changed here.";
 const NOTE_NOT_ALLOWED = "You can't change that topic's notes.";
+const PREP_NOT_ALLOWED = "You can't plan prep on that topic.";
+const PREP_EVENT_INVALID = "That prep event couldn't be found. Try again.";
+const PREP_MEALS_INVALID = "Pick at least one meal from this week to prep.";
 
 type ActionResult = { error?: string };
 
@@ -246,5 +253,37 @@ export async function finishWeeklyPlanWeek(raw: { week: string }): Promise<Actio
   const userId = allowed.user.userId;
   await finishWeeklyPlanSession({ userId, weekStart, topicCount: await countWeeklyPlanSteps(userId) });
   refreshWeeklyPlanViews();
+  return {};
+}
+
+/**
+ * Remember a prep event the viewer just made from the Meals step (mission 98):
+ * the event itself is made by `createCalendarEvent` (so it syncs like any other);
+ * this records that it belongs to this topic and week, so the step can list it.
+ * Skips the refresh for the same reason note saves do.
+ */
+export async function recordWeeklyPlanPrep(raw: { topicId: string; week: string; eventId: string; mealKeys: string[] }): Promise<ActionResult> {
+  const allowed = await guard();
+  if ("error" in allowed) return { error: allowed.error };
+
+  const week = parseSessionWeek(field(raw, "week"), householdToday(new Date())!);
+  if (!week) return { error: WEEK_REFUSED };
+  const topicId = field(raw, "topicId");
+  const eventId = field(raw, "eventId");
+  if (typeof topicId !== "string" || typeof eventId !== "string") return { error: TOPIC_INVALID };
+
+  const topic = await loadWeeklyPlanTopicAccess(topicId);
+  if (!topic) return { error: TOPIC_GONE };
+  const userId = allowed.user.userId;
+  if (!canRecordPrep(topic, userId)) return { error: PREP_NOT_ALLOWED };
+
+  const event = await db.calendarEvent.findUnique({ where: { id: eventId }, select: { createdById: true } });
+  if (!event || event.createdById !== userId) return { error: PREP_EVENT_INVALID };
+
+  const mealKeys = parseMealKeys(field(raw, "mealKeys"), week);
+  if (!mealKeys) return { error: PREP_MEALS_INVALID };
+
+  const result = await recordWeeklyPlanAdd({ topicId, weekStart: weekStartInstant(week), userId, kind: "event", refId: eventId, mealKeys });
+  if ("error" in result) return { error: result.error };
   return {};
 }
