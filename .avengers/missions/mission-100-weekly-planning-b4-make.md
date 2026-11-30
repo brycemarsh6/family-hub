@@ -591,3 +591,8 @@ session reader already returns). `/habits/new` and edit never pass it.
   actions refuse exactly as before with the shared guard (one extra read
   of household adults after the refusals). STRUCTURE.md count fixed to 274.
   F2 dispatched.
+- **F2 (a33efe2):** Vision BLOCKER: a topic keeps a deactivated person's
+  id, which would be ticked but not shown, and Save would fail.
+- **F2b (7745712):** `startTogetherWith` ids not on the form's roster are
+  dropped. Gauntlet: tsc 0, eslint 0, npm test 2590 pass, build 0.
+  **Vision pass 5: PASS** (notes only: no hook test, by design of the suite).
