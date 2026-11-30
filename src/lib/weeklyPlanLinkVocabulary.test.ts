@@ -17,9 +17,12 @@ import {
   pickerSections,
   pickerAreaLine,
   summaryLine,
+  targetFieldLabel,
+  targetStepperUnit,
   targetWas,
   thisMonthLine,
   thisWeekText,
+  timesUnit,
   underGoalLine,
 } from "./weeklyPlanLinkVocabulary";
 import { formatHours } from "./habitsHours";
@@ -51,6 +54,11 @@ test("the plain words are the mock's", () => {
     newThisWeek: "New this week",
     editEverything: "Edit everything",
     save: "Save",
+    closeLabel: "Close",
+    close: "Close",
+    loading: "Loading",
+    saving: "Saving…",
+    loadError: "Couldn't load that. Try again.",
     linkedButFailed: "Saved, but it couldn't be added to this topic. Add it from the list.",
   });
 });
@@ -129,7 +137,29 @@ test("the picker puts the topic's area first, then the others in agenda order, n
 });
 
 test("the target sheet's note carries the old number and says it stays every week", () => {
-  assert.equal(targetWas("10"), "Was 10. This stays the target every week until you change it.");
-  assert.equal(targetWas("6½"), "Was 6½. This stays the target every week until you change it.");
-  assert.equal(targetWas(formatHours(390)), "Was 6½. This stays the target every week until you change it.");
+  assert.equal(targetWas("10", "week"), "Was 10. This stays the target every week until you change it.");
+  assert.equal(targetWas("6½", "week"), "Was 6½. This stays the target every week until you change it.");
+  assert.equal(targetWas(formatHours(390), "week"), "Was 6½. This stays the target every week until you change it.");
+});
+
+test("a monthly habit's note says every month", () => {
+  assert.equal(targetWas("4", "month"), "Was 4. This stays the target every month until you change it.");
+});
+
+test("the count's plural is one function", () => {
+  assert.equal(timesUnit(1), "time");
+  assert.equal(timesUnit(2), "times");
+  assert.equal(timesUnit(7), "times");
+  assert.equal(habitTargetText({ weeklyMinutes: null, timesPerPeriod: 1, period: "month" }), "1 time a month");
+});
+
+test("the target sheet's label and stepper unit name the period", () => {
+  assert.equal(targetFieldLabel({ track: "checks", period: "week", times: 3 }), "Times a week");
+  assert.equal(targetFieldLabel({ track: "checks", period: "month", times: 4 }), "Times a month");
+  assert.equal(targetFieldLabel({ track: "hours", weeklyHours: 10 }), "Hours a week");
+  assert.equal(targetStepperUnit(3, { track: "checks", period: "week", times: 3 }), "times a week");
+  assert.equal(targetStepperUnit(1, { track: "checks", period: "week", times: 1 }), "time a week");
+  assert.equal(targetStepperUnit(4, { track: "checks", period: "month", times: 4 }), "times a month");
+  assert.equal(targetStepperUnit(1, { track: "hours", weeklyHours: 1 }), "hour a week");
+  assert.equal(targetStepperUnit(10, { track: "hours", weeklyHours: 10 }), "hours a week");
 });

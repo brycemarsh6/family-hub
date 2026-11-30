@@ -1,5 +1,5 @@
-import { HOURS_LIMITS, checkHoursTarget } from "./habitHoursVocabulary";
-import { HABIT_TIMES_LIMITS } from "./habitVocabulary";
+import { HOURS_LIMITS, checkWeeklyHours } from "./habitHoursVocabulary";
+import { HABIT_TIMES_LIMITS, timesRangeMessage } from "./habitVocabulary";
 import type { HabitPeriod } from "./goalVocabulary";
 import type { ScheduleSpec } from "./habits/types";
 
@@ -36,14 +36,14 @@ function isRecord(raw: unknown): raw is Record<string, unknown> {
  * Judges a target request against the habit it is for. A checks habit takes
  * `{ times }` (a whole number from 1 to the schedule's limit, weekly or monthly
  * only); an hours habit takes `{ weeklyHours }` (the same whole-hour limits as
- * the habit form, through `checkHoursTarget`). Anything else is refused in words.
+ * the habit form, through `checkWeeklyHours`). Anything else is refused in words.
  */
 export function checkHabitTarget(raw: unknown, habit: HabitTargetFacts): CheckedHabitTarget | { error: string } {
   if (!isRecord(raw)) return { error: TARGET_INVALID };
   if (habit.track === "hours") {
     if (!("weeklyHours" in raw)) return { error: TARGET_INVALID };
-    // The pace is not changed here; any known pace passes the shared check, only the hours are read.
-    const checked = checkHoursTarget(raw.weeklyHours, "monsat");
+    // The pace is not changed here, so only the hours are checked.
+    const checked = checkWeeklyHours(raw.weeklyHours);
     return "error" in checked ? { error: checked.error } : { weeklyMinutes: checked.weeklyMinutes };
   }
   if (!("times" in raw)) return { error: TARGET_INVALID };
@@ -51,7 +51,7 @@ export function checkHabitTarget(raw: unknown, habit: HabitTargetFacts): Checked
   if (schedule !== "weekly" && schedule !== "monthly") return { error: TARGET_NOT_CHANGEABLE };
   const max = HABIT_TIMES_LIMITS[schedule];
   const { times } = raw;
-  if (typeof times !== "number" || !Number.isInteger(times) || times < 1 || times > max) return { error: `Pick how many times, from 1 to ${max}.` };
+  if (typeof times !== "number" || !Number.isInteger(times) || times < 1 || times > max) return { error: timesRangeMessage(max) };
   return { times };
 }
 

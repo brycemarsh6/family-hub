@@ -1,6 +1,7 @@
 import { ONGOING_LABEL, PERIOD_LABELS, type HabitPeriod, type LifeArea } from "./goalVocabulary";
 import { formatMeasure } from "./goalsProgress";
 import { unitFor } from "./habitHoursVocabulary";
+import type { HabitTargetView } from "./habitTarget";
 import { formatHours, hoursAWeek } from "./habitsHours";
 import { formatShortCalendarDate, formatWeekTitle, type CalendarDate } from "./householdDate";
 import { WEEKLY_PLAN_AREA_ORDER } from "./weeklyPlanVocabulary";
@@ -39,15 +40,37 @@ export const WEEKLY_PLAN_LINK_WORDS = {
   newThisWeek: "New this week",
   editEverything: "Edit everything",
   save: "Save",
+  /** The sheets' own close controls and states, so no step component types a word. */
+  closeLabel: "Close",
+  close: "Close",
+  loading: "Loading",
+  saving: "Saving…",
+  /** A sheet's data could not be fetched (Bryce, 2026-11-29). A refused load keeps the server's own words. */
+  loadError: "Couldn't load that. Try again.",
   /** A goal or plan was made, but linking it to the topic failed. */
   linkedButFailed: "Saved, but it couldn't be added to this topic. Add it from the list.",
 } as const;
 
 export { ONGOING_LABEL };
 
-/** The target sheet's note under the stepper: "Was 10. This stays the target every week until you change it." `old` is the number as the stepper shows it ("10", "6½"). */
-export function targetWas(old: string): string {
-  return `Was ${old}. This stays the target every week until you change it.`;
+/** "time" for one, else "times". The one plural for a count of checks. */
+export function timesUnit(count: number): "time" | "times" {
+  return count === 1 ? "time" : "times";
+}
+
+/** The label above the target sheet's stepper: "Times a week", "Times a month", "Hours a week". A daily habit has no stepper, so no label. */
+export function targetFieldLabel(target: HabitTargetView): string {
+  return target.track === "hours" ? `Hours ${PERIOD_LABELS.week}` : `Times ${PERIOD_LABELS[target.period]}`;
+}
+
+/** The stepper's unit as one phrase after the number, so "3 times a week" reads as one: "time a week", "times a month", "hours a week". */
+export function targetStepperUnit(value: number, target: HabitTargetView): string {
+  return target.track === "hours" ? `${unitFor(value * 60)} ${PERIOD_LABELS.week}` : `${timesUnit(value)} ${PERIOD_LABELS[target.period]}`;
+}
+
+/** The target sheet's note under the stepper: "Was 10. This stays the target every week until you change it." A monthly habit says "every month". `old` is the number as the stepper shows it ("10", "6½"). */
+export function targetWas(old: string, period: HabitPeriod): string {
+  return `Was ${old}. This stays the target every ${period === "month" ? "month" : "week"} until you change it.`;
 }
 
 /** A goal's date on a card: "By Dec 31", or "Ongoing" with no date. */
@@ -77,7 +100,7 @@ export function goalNumberLine(start: number, current: number, target: number, u
 export function habitTargetText(target: { weeklyMinutes: number | null; timesPerPeriod: number; period: HabitPeriod }): string {
   if (target.weeklyMinutes !== null) return hoursAWeek(target.weeklyMinutes);
   if (target.period === "day") return PERIOD_LABELS.day;
-  return `${target.timesPerPeriod} ${target.timesPerPeriod === 1 ? "time" : "times"} ${PERIOD_LABELS[target.period]}`;
+  return `${target.timesPerPeriod} ${timesUnit(target.timesPerPeriod)} ${PERIOD_LABELS[target.period]}`;
 }
 
 /** An hours habit's result with no "this week" or "last week" after it: "6½ of 10 hours". */

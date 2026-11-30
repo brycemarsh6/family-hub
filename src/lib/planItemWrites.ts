@@ -26,11 +26,11 @@ import type { PlanItemRow } from "./goalsProgress";
 import type { CalendarDate } from "./householdDate";
 import { isMissingRowError } from "./prismaErrors";
 import type { CheckedHabitTarget } from "./habitTarget";
+import { HABIT_GONE } from "./weeklyPlanWrites";
 import { invalid, missing, type WriteError } from "./writeError";
 
 export const PLAN_ITEM_GONE = "That plan no longer exists.";
 export const ONLY_STEP_CHECKED = "Only a step can be checked off.";
-export const HABIT_TARGET_GONE = "That habit no longer exists.";
 
 /** The item as the plan's views read it (`PlanItemRow`): what a caller needs to tell a habit from a step before writing. */
 export type PlanItemForWrite = PlanItemRow;
@@ -58,6 +58,8 @@ async function newHabit(tx: Client, input: PlanItemInput, goal: GoalPolicyRow, c
  * Brings the linked Habit in step with an edited item. An edit that names no
  * Track never changes it (decision 198): an hours habit (`keepsHours`) then
  * only takes the new title, because the item's repeat fields stand for checks.
+ * The count is stored twice (the item's `timesPerPeriod`, the habit's `times`);
+ * `setHabitTarget` (below) writes the pair from the habit, so change both together.
  */
 async function updateLinkedHabit(
   tx: Client,
@@ -262,7 +264,8 @@ export async function setHabitTarget(
 ): Promise<{ ok: true } | WriteError> {
   return atomically(client, async (tx) => {
     const habit = await updateHabit(habitId, "times" in target ? { times: target.times } : { weeklyMinutes: target.weeklyMinutes }, today, tx);
-    if (!habit) return missing(HABIT_TARGET_GONE);
+    if (!habit) return missing(HABIT_GONE);
+    // The count is stored twice (the habit's `times`, the item's `timesPerPeriod`); `updateLinkedHabit` (above) writes the same pair from the plan item, so change both together.
     if ("times" in target) await tx.planItem.updateMany({ where: { habitId }, data: { timesPerPeriod: target.times } });
     return { ok: true as const };
   });

@@ -1,17 +1,18 @@
 "use client";
 
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { CheckInSheet } from "./CheckInSheet";
 import { GoalForm } from "./GoalForm";
 import { HabitForm } from "./HabitForm";
 import { PlanItemSheet } from "./PlanItemSheet";
 import { WeeklyPlanLinkPicker } from "./WeeklyPlanLinkPicker";
-import { Loaded, StepFormSheet, WeeklyPlanNewPlanSheet } from "./WeeklyPlanNewPlanSheet";
+import { WeeklyPlanNewPlanSheet } from "./WeeklyPlanNewPlanSheet";
+import { StepFormSheet, StepSheetLoader } from "./WeeklyPlanStepFormSheet";
 import { WeeklyPlanTargetSheet } from "./WeeklyPlanTargetSheet";
 import { loadHabitFormData } from "@/app/actions/habits";
 import { loadGoalFormValues } from "@/app/actions/goals";
 import { loadPlanItemForEdit } from "@/app/actions/planItems";
-import { linkWeeklyPlanItem, refreshWeeklyPlanLinks } from "@/app/actions/weeklyPlanLinks";
 import { HOUSEHOLD_TIME_ZONE } from "@/lib/constants";
 import type { LifeArea } from "@/lib/goalVocabulary";
 import { calendarDateInZone } from "@/lib/householdDate";
@@ -34,58 +35,50 @@ export type StepSheet =
  * Every sheet a step opens (mission 100): the picker, a new goal, a new plan, a
  * plan's target, Edit goal, Check in, and Edit everything for a plan. `sheet` is
  * the step's one open sheet; this draws it. What a sheet changes is read again
- * with `refreshWeeklyPlanLinks` (the links are state in the session, so a page
- * refresh would not show it) and handed up through `onFresh`.
+ * through the hook's queue (`onReload`; the links are state in the session, so a
+ * page refresh alone would not show it), and what a sheet makes is linked the same
+ * way (`onMade`). Either also refreshes the page, so the picker's lists
+ * (`pickables`, props of the session) hold the new goal or habit; the session's
+ * boxes and step are state and survive that.
  */
 export function WeeklyPlanStepSheets({
   sheet,
   onSheet,
-  topicId,
-  week,
   area,
   together,
   links,
   pickables,
   onToggle,
-  onFresh,
-  onFail,
+  onMade,
+  onReload,
 }: {
   sheet: StepSheet | null;
   onSheet: (next: StepSheet | null) => void;
-  topicId: string;
-  week: string;
   area: LifeArea;
   /** A Together topic: a new goal or habit made here is shared, never private. */
   together: boolean;
   links: WeeklyPlanTopicLinks;
   pickables: Pickables;
   onToggle: (target: LinkTarget, draft: LinkDraft) => void;
-  onFresh: (links: WeeklyPlanTopicLinks) => void;
-  onFail: (message: string) => void;
+  /** A goal or habit was made here: link it to the topic. */
+  onMade: (target: { goalId: string } | { habitId: string }) => void;
+  /** Read the topic's links again. */
+  onReload: () => void;
 }) {
+  const router = useRouter();
   const [today] = useState(() => calendarDateInZone(new Date(), HOUSEHOLD_TIME_ZONE));
   const close = () => onSheet(null);
 
   /** Reads the topic's links again after a change made elsewhere (a goal, a number, a target, a plan). */
-  async function refresh() {
-    try {
-      const result = await refreshWeeklyPlanLinks({ topicId, week });
-      if (result.links) onFresh(result.links);
-      else if (result.error) onFail(result.error);
-    } catch {
-      onFail(WORDS.saveError);
-    }
+  function refresh() {
+    router.refresh();
+    onReload();
   }
 
-  /** Links what a sheet just made to this topic. The make worked, so a failed link says so and points at the list. */
-  async function linkMade(target: { goalId: string } | { habitId: string }) {
-    try {
-      const result = await linkWeeklyPlanItem({ topicId, week, ...target });
-      if (result.links) onFresh(result.links);
-      else onFail(WORDS.linkedButFailed);
-    } catch {
-      onFail(WORDS.linkedButFailed);
-    }
+  /** Links what a sheet just made to this topic. */
+  function linkMade(target: { goalId: string } | { habitId: string }) {
+    router.refresh();
+    onMade(target);
   }
 
   if (!sheet) return null;
@@ -116,7 +109,7 @@ export function WeeklyPlanStepSheets({
           privateHidden={together}
           onSaved={(goalId) => {
             close();
-            void linkMade({ goalId });
+            linkMade({ goalId });
           }}
         />
       </StepFormSheet>
@@ -131,10 +124,10 @@ export function WeeklyPlanStepSheets({
         area={area}
         together={together}
         onClose={close}
-        onItemSaved={() => void refresh()}
+        onItemSaved={() => refresh()}
         onHabitMade={(habitId) => {
           close();
-          void linkMade({ habitId });
+          linkMade({ habitId });
         }}
       />
     );
@@ -151,7 +144,7 @@ export function WeeklyPlanStepSheets({
         onClose={close}
         onSaved={() => {
           close();
-          void refresh();
+          refresh();
         }}
         onEditEverything={() => onSheet(plan.planItemId ? { kind: "editItem", planItemId: plan.planItemId } : { kind: "editHabit", habitId: plan.habitId })}
       />
@@ -160,7 +153,7 @@ export function WeeklyPlanStepSheets({
 
   if (sheet.kind === "editGoal") {
     return (
-      <Loaded key={sheet.goalId} title={WORDS.editGoalTitle} load={() => loadGoalFormValues(sheet.goalId)} onClose={close}>
+      <StepSheetLoader key={sheet.goalId} title={WORDS.editGoalTitle} load={() => loadGoalFormValues(sheet.goalId)} onClose={close}>
         {(data) => (
           <StepFormSheet title={WORDS.editGoalTitle} onClose={close}>
             <GoalForm
@@ -170,12 +163,12 @@ export function WeeklyPlanStepSheets({
               today={data.today}
               onSaved={() => {
                 close();
-                void refresh();
+                refresh();
               }}
             />
           </StepFormSheet>
         )}
-      </Loaded>
+      </StepSheetLoader>
     );
   }
 
@@ -183,19 +176,19 @@ export function WeeklyPlanStepSheets({
     const goal = links.goals.find((entry) => entry.goalId === sheet.goalId);
     if (!goal?.checkIn) return null;
     const { unit, start, target, current } = goal.checkIn;
-    return <CheckInSheet goal={{ id: goal.goalId, measureUnit: unit, startValue: start, targetValue: target, currentValue: current }} onClose={close} onSaved={() => void refresh()} />;
+    return <CheckInSheet goal={{ id: goal.goalId, measureUnit: unit, startValue: start, targetValue: target, currentValue: current }} onClose={close} onSaved={onReload} />;
   }
 
   if (sheet.kind === "editItem") {
     return (
-      <Loaded key={sheet.planItemId} title={WORDS.editEverything} load={() => loadPlanItemForEdit(sheet.planItemId)} onClose={close}>
-        {(data) => <PlanItemSheet goalId={data.goalId} goalTitle={data.goalTitle} goalArea={data.goalArea} initial={data.item} habitOnly onClose={close} onSaved={() => void refresh()} />}
-      </Loaded>
+      <StepSheetLoader key={sheet.planItemId} title={WORDS.editEverything} load={() => loadPlanItemForEdit(sheet.planItemId)} onClose={close}>
+        {(data) => <PlanItemSheet goalId={data.goalId} goalTitle={data.goalTitle} goalArea={data.goalArea} initial={data.item} habitOnly onClose={close} onSaved={() => refresh()} />}
+      </StepSheetLoader>
     );
   }
 
   return (
-    <Loaded key={sheet.habitId} title={WORDS.editEverything} load={() => loadHabitFormData(sheet.habitId)} onClose={close}>
+    <StepSheetLoader key={sheet.habitId} title={WORDS.editEverything} load={() => loadHabitFormData(sheet.habitId)} onClose={close}>
       {(data) => (
         <StepFormSheet title={WORDS.editEverything} onClose={close}>
           <HabitForm
@@ -205,14 +198,13 @@ export function WeeklyPlanStepSheets({
             nextSunday={data.nextSunday}
             initial={data.initial}
             canSetStars={data.canSetStars}
-            privateHidden={together}
             onSaved={() => {
               close();
-              void refresh();
+              refresh();
             }}
           />
         </StepFormSheet>
       )}
-    </Loaded>
+    </StepSheetLoader>
   );
 }

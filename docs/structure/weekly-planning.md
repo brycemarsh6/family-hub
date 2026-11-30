@@ -129,7 +129,7 @@ Mission 96. The tables: `WeeklyPlanNote` (review and plan, by topic, week and
 ### Links (mission 97)
 
 Mission 97. A step can link the viewer's goals (Plans & Goals) and habits
-(Habits & Chores). Read only: nothing here creates or edits a goal or habit.
+(Habits & Chores). Linking itself writes only `WeeklyPlanLink` rows; making and changing goals and habits from a step is build 4, below, and goes through the Plans & Goals and Habits & Chores actions.
 The table is `WeeklyPlanLink` (a topic, a `linkKey`, and exactly one of
 `goalId` / `habitId`, enforced by the write).
 
@@ -218,6 +218,12 @@ The sheets (C3). `WeeklyPlanStepLinks` keeps one `StepSheet` state per step
 closes one; a new sheet replaces the one before it (the picker's "+ New goal"
 or "+ New plan" closes the picker and opens the form).
 
+- **The frame** is `WeeklyPlanStepFormSheet.tsx`: `StepFormSheet` (title, one close
+  control, a scrolling body, the one Escape listener) and `StepSheetLoader` (asks a
+  load action for a sheet's data, `lead` drawn above its loading and failed states).
+  The target sheet, New goal, New plan's own-habit path and the edit sheets all use
+  it. No step component types a word: closes, "Loading", "Saving…" and `loadError`
+  are in `WEEKLY_PLAN_LINK_WORDS`.
 - **New goal:** `GoalForm` create in a `StepFormSheet`, starting on the topic's
   area and on Mine (Separate) or Together (Together topic, where "Keep private"
   is hidden and the goal saved shared). On save the sheet closes and
@@ -226,21 +232,42 @@ or "+ New plan" closes the picker and opens the form).
   viewer may edit, then "On its own"; it starts on the goal it was opened from,
   else the first goal, else on its own. A goal picked: `PlanItemSheet` (habit
   only, no delete) then `refreshWeeklyPlanLinks`. On its own: `HabitForm` from
-  `loadHabitFormData()`, then the link. `HabitForm`'s `privateHidden` prop (hides
-  Private and sends not private) is used on a Together topic, because the link
-  refuses a private habit there. Switching a chip starts the other form fresh.
+  `loadHabitFormData()`, then the link. The chips stay drawn while that form loads
+  (`lead`), and both paths read "New plan". `PlanItemSheet` is not on the frame, so
+  its "for <goal>" line and its × (not Cancel) stay. `HabitForm`'s `privateHidden` prop (hides
+  Private and sends not private) is used on a Together topic only when making a habit,
+  because the link refuses a private habit there. Edit everything never passes it: it
+  would save a private habit as shared without the person seeing the switch. Switching a chip starts the other form fresh.
 - **Failure words:** a make that worked but whose link failed shows
   `linkedButFailed` in the step's error line and closes.
 - **Tap targets:** a goal's name (when `editable`) opens Edit goal; "Log" (when
   it has a number) opens Check in; "+ Plan for this goal" opens New plan with
   that goal picked; a plan (when its `target` is set) opens
-  `WeeklyPlanTargetSheet` (stepper, `targetWas`, Save through `setHabitTarget`,
+  `WeeklyPlanTargetSheet` (a label line, "Times a week", "Times a month" or
+  "Hours a week"; a stepper whose unit is the whole phrase, "3 times a week"; `targetWas(old,
+  period)`, "every month" for a monthly habit; Save through `setHabitTarget`,
   "Edit everything", which swaps to `PlanItemSheet` for a goal's plan or `HabitForm`
-  for a direct one). A daily habit shows no stepper there. After any save the step
-  reads the links again (`refreshWeeklyPlanLinks`) and the session hook's
-  `replace` puts them on screen unless a tap is still on its way.
-- **Loading:** the edit sheets open through `Loaded`, which shows grey blocks
-  while the form's data loads and its refusal or a failure with a Close.
+  for a direct one). A daily habit shows no stepper there. Save compares with
+  the stored value (a 6½ hours habit shows 7 and can be saved at 7). `setHabitTarget`
+  refuses an archived habit.
+- **Freshness (F1):** after a sheet changes or makes something, the step calls the
+  session hook's `reload(topicId)` or `made(topicId, target)`. Both go through the
+  hook's per-topic queue like a tap, so an older answer never draws over a newer
+  one, and both also call `router.refresh()` so the picker's lists (props of the
+  session) hold the new goal or habit. That refresh does not reset the session: the
+  boxes, the step and the links are `useState` initial values.
+- **Focus:** closing a sheet puts focus back on the control that opened it
+  (`WeeklyPlanStepLinks` notes the tapped button, only while no sheet is open).
+- **Loading:** the edit sheets open through `StepSheetLoader`, which shows grey
+  blocks while the form's data loads. A refusal shows the server's words, a failed or
+  thrown call shows `loadError` ("Couldn't load that. Try again."), each with one
+  Close in the title row.
+- **One rule each:** the "Pick how many times" sentence is `timesRangeMessage`
+  (`habitVocabulary.ts`); the hours limits are `checkWeeklyHours` (hours alone) and
+  `clampWeeklyHours`, used by the target sheet and the habit form; "time" or "times"
+  is `timesUnit`, hours' "hour" or "hours" is `unitFor`. A habit's count is stored on
+  the habit and on its plan item; `setHabitTarget` and `updateLinkedHabit` (both in
+  `planItemWrites.ts`) carry cross comments, so change both together.
 
 ### Meals step
 

@@ -2,7 +2,7 @@
 
 import { Field, Segmented } from "./HabitFormFields";
 import { QuantityStepper } from "./QuantityStepper";
-import { HABIT_TRACKS, HOURS_LIMITS, PACE_DAYS, PACE_LABELS, TRACK_LABELS, toHabitTrack, type HabitTrack, type PaceDays } from "@/lib/habitHoursVocabulary";
+import { HABIT_TRACKS, HOURS_LIMITS, PACE_DAYS, PACE_LABELS, TRACK_LABELS, clampWeeklyHours, toHabitTrack, unitFor, type HabitTrack, type PaceDays } from "@/lib/habitHoursVocabulary";
 import type { HabitWho } from "@/lib/habitVocabulary";
 
 /**
@@ -19,9 +19,7 @@ export function initialWho(initial: { participantIds: string[]; sharing: string;
 
 /** The starting whole hours for the stepper: the habit's own goal, else the default. */
 export function initialWeeklyHours(initial: HoursInitial | undefined): number {
-  const { targetMinHours, targetMaxHours, targetDefaultHours } = HOURS_LIMITS;
-  const hours = initial?.weeklyMinutes ? Math.round(initial.weeklyMinutes / 60) : targetDefaultHours;
-  return Math.min(Math.max(hours, targetMinHours), targetMaxHours);
+  return clampWeeklyHours(initial?.weeklyMinutes ? Math.round(initial.weeklyMinutes / 60) : HOURS_LIMITS.targetDefaultHours);
 }
 
 /** "Track": Checks or Hours, one lit, with the words for the lit one under the label (decision 193). */
@@ -56,7 +54,7 @@ export function HoursFields({
         <div className="self-start">
           <QuantityStepper
             value={hours}
-            unit={hours === 1 ? "hour" : "hours"}
+            unit={unitFor(hours * 60)}
             min={HOURS_LIMITS.targetMinHours}
             max={HOURS_LIMITS.targetMaxHours}
             onChange={onHours}

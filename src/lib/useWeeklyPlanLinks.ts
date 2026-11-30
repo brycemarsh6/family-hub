@@ -20,6 +20,8 @@ type ActionResult = { error?: string; links?: WeeklyPlanTopicLinks };
 export type WeeklyPlanLinkActions = {
   link: (raw: { topicId: string; week: string } & LinkTarget) => Promise<ActionResult>;
   unlink: (raw: { linkId: string; week: string }) => Promise<ActionResult>;
+  /** Reads a topic's links again, changing nothing. */
+  refresh: (raw: { topicId: string; week: string }) => Promise<ActionResult>;
 };
 
 const isGoal = (target: LinkTarget): target is { goalId: string } => "goalId" in target;
@@ -111,17 +113,26 @@ export function useWeeklyPlanLinks(initial: Record<string, WeeklyPlanTopicLinks>
     else link(topicId, target, draft);
   }
 
-  /** Fresh links for a topic from an action (a goal edited, a number logged, a plan made): they become the server copy, and are drawn unless a tap is still on its way. */
-  function replace(topicId: string, fresh: WeeklyPlanTopicLinks) {
-    setError(null);
-    server.current = { ...server.current, [topicId]: fresh };
-    if ((waiting.current.get(topicId) ?? 0) === 0) setLinks((all) => ({ ...all, [topicId]: fresh }));
+  /** A goal or habit was just made in a sheet: link it to the topic. It goes through the topic's queue, so an older answer never draws over it. The make worked, so any failure says so and points at the list. */
+  function made(topicId: string, target: LinkTarget) {
+    run(
+      topicId,
+      (current) => current,
+      async () => {
+        try {
+          const result = await actions.link({ topicId, week, ...target });
+          return result.links ? result : { error: WEEKLY_PLAN_LINK_WORDS.linkedButFailed };
+        } catch {
+          return { error: WEEKLY_PLAN_LINK_WORDS.linkedButFailed };
+        }
+      },
+    );
   }
 
-  /** Shows a failure in the step's error line (a sheet's own save worked, but what followed did not). */
-  function fail(message: string) {
-    setError(message);
+  /** Reads a topic's links again after a sheet changed something (a goal, a number, a target, a plan). The links are state here, so a page refresh would not show it. Queued like a tap. */
+  function reload(topicId: string) {
+    run(topicId, (current) => current, () => actions.refresh({ topicId, week }));
   }
 
-  return { links, error, link, unlink, toggle, replace, fail };
+  return { links, error, link, unlink, toggle, made, reload };
 }

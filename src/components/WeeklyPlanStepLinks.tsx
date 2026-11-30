@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Check, Plus, CircleMinus } from "lucide-react";
 import { ProgressBar } from "./ProgressBar";
 import { SwipeActions } from "./SwipeActions";
@@ -78,19 +78,15 @@ function AddCard({ label, onClick }: { label: string; onClick: () => void }) {
  * change is on its way); every change goes back up through the callbacks.
  */
 export function WeeklyPlanStepLinks({
-  topicId,
-  week,
   together,
   area,
   links = EMPTY,
   pickables,
   onToggle,
   onRemove,
-  onFresh,
-  onFail,
+  onMade,
+  onReload,
 }: {
-  topicId: string;
-  week: string;
   /** A Together topic: what is made here is shared, never private. */
   together: boolean;
   area: LifeArea;
@@ -99,16 +95,25 @@ export function WeeklyPlanStepLinks({
   pickables: Pickables;
   onToggle: (target: LinkTarget, draft: LinkDraft) => void;
   onRemove: (target: LinkTarget) => void;
-  /** Fresh links for this topic, after a sheet changed something. */
-  onFresh: (links: WeeklyPlanTopicLinks) => void;
-  /** A failure for the step's error line. */
-  onFail: (message: string) => void;
+  /** A goal or habit was made in a sheet: link it to this topic. */
+  onMade: (target: LinkTarget) => void;
+  /** A sheet changed something: read this topic's links again. */
+  onReload: () => void;
 }) {
   const [sheet, setSheet] = useState<StepSheet | null>(null);
+  // The control that opened the sheet, so closing puts focus back on it. Taken from the tap (a button tapped in Safari is never "focused"), only while no sheet is open.
+  const opener = useRef<HTMLElement | null>(null);
+  useEffect(() => {
+    const back = opener.current;
+    if (sheet === null && back) {
+      opener.current = null;
+      if (back.isConnected) back.focus();
+    }
+  }, [sheet]);
   const openTarget = (plan: PlanLinkView) => setSheet({ kind: "target", plan });
 
   return (
-    <>
+    <div className="contents" onClickCapture={(event) => sheet === null && (opener.current = (event.target as HTMLElement).closest("button"))}>
       <div className="flex flex-col gap-2">
         <h3 className="text-xs font-semibold tracking-wider text-muted uppercase">{WORDS.goalsHeading}</h3>
         {links.goals.map((goal) => (
@@ -165,16 +170,14 @@ export function WeeklyPlanStepLinks({
       <WeeklyPlanStepSheets
         sheet={sheet}
         onSheet={setSheet}
-        topicId={topicId}
-        week={week}
         area={area}
         together={together}
         links={links}
         pickables={pickables}
         onToggle={onToggle}
-        onFresh={onFresh}
-        onFail={onFail}
+        onMade={onMade}
+        onReload={onReload}
       />
-    </>
+    </div>
   );
 }

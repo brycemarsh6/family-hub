@@ -90,8 +90,8 @@ export async function createPlanItem(goalId: string, raw: unknown): Promise<Crea
 /**
  * What `PlanItemSheet` needs to edit one item in a sheet: the item as the goal
  * page shows it, and its goal's id, title and life area. Guards: session, the
- * tablet refused, then the item's goal judged by `allowed(..., "edit")` (the
- * same words for missing and forbidden).
+ * tablet refused, then the item's goal judged by `allowed(..., "edit")` (a
+ * missing item and a goal that may not be edited answer in different words).
  */
 export async function loadPlanItemForEdit(
   id: string,

@@ -3,8 +3,8 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { HABIT_TIMES_LIMITS } from "./habitVocabulary";
-import { HOURS_LIMITS } from "./habitHoursVocabulary";
+import { HABIT_TIMES_LIMITS, timesRangeMessage } from "./habitVocabulary";
+import { HOURS_LIMITS, checkHoursTarget, checkWeeklyHours, clampWeeklyHours } from "./habitHoursVocabulary";
 import { TARGET_INVALID, TARGET_NOT_CHANGEABLE, WEEKLY_HOURS_RANGE, checkHabitTarget, habitTargetOf, type HabitTargetFacts } from "./habitTarget";
 
 const weekly: HabitTargetFacts = { track: "checks", spec: { schedule: "weekly", times: 3 } };
@@ -51,4 +51,23 @@ test("habitTargetOf reads the stepper's start from the schedule or the hours goa
 
 test("the stepper range is the habit form's whole-hour range", () => {
   assert.deepEqual(WEEKLY_HOURS_RANGE, { min: 1, max: 80 });
+});
+
+test("the count's range message is one sentence for both rules", () => {
+  assert.equal(timesRangeMessage(7), "Pick how many times, from 1 to 7.");
+  assert.deepEqual(checkHabitTarget({ times: 8 }, weekly), { error: timesRangeMessage(7) });
+  assert.deepEqual(checkHabitTarget({ times: 32 }, monthly), { error: timesRangeMessage(31) });
+});
+
+test("the weekly hours check stands alone and the pace check builds on it", () => {
+  assert.deepEqual(checkWeeklyHours(6), { weeklyMinutes: 360 });
+  for (const bad of [0, 81, 2.5, "6", null]) assert.deepEqual(checkWeeklyHours(bad), { error: "Pick 1 to 80 hours a week." }, String(bad));
+  assert.deepEqual(checkHoursTarget(6, "every"), { weeklyMinutes: 360, paceDays: "every" });
+  assert.deepEqual(checkHoursTarget(0, "daily"), { error: "Pick 1 to 80 hours a week." });
+});
+
+test("the hours clamp holds a number inside 1 to 80", () => {
+  assert.equal(clampWeeklyHours(0), 1);
+  assert.equal(clampWeeklyHours(6.5), 6.5);
+  assert.equal(clampWeeklyHours(100), 80);
 });
