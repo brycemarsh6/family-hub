@@ -333,3 +333,9 @@ unexported `planShape`), so no new copy of that shape rule. "Add goal" /
   the new table's foreign keys. Committed. `.env` copied from the main
   checkout (host `ep-hidden-pine`, the dev branch) and the migration applied
   with `prisma migrate deploy`. C2 dispatched.
+- 2026-11-29 Fury: C2 done (Stark). The contract said "three actions" but
+  listed two; two is right (the page reads pickables through the reader).
+  Stark's own calls, for Vision: no last week for a habit made after that
+  week; no "0 of 0" in an off week; a goal habit item without a Habit row
+  is skipped; a goal's habit shows the plan item's title. Re-ran tsc and
+  `npm test` (2528 pass). Committed.

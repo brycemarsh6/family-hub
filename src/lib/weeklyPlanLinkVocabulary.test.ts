@@ -12,6 +12,7 @@ import {
   habitTargetText,
   hoursResultText,
   lastWeekLine,
+  pickerSections,
   pickerAreaLine,
   summaryLine,
   thisMonthLine,
@@ -81,4 +82,20 @@ test("the month, summary, under-goal and picker lines", () => {
   assert.equal(pickerAreaLine("Health", "4 times a week"), "Health · 4 times a week");
   assert.equal(pickerAreaLine("Spiritual", goalDateLabel(null)), "Spiritual · Ongoing");
   assert.equal(pickerAreaLine("10 hours a week", underGoalLine("3 sales this month")), '10 hours a week · Under "3 sales this month"');
+});
+
+test("the picker puts the topic's area first, then the others in agenda order, no-area last", () => {
+  const items = [
+    { id: "a", area: "relationships" as const },
+    { id: "b", area: null },
+    { id: "c", area: "health" as const },
+    { id: "d", area: "spiritual" as const },
+    { id: "e", area: "health" as const },
+    { id: "f", area: "growth" as const },
+    { id: "g", area: null },
+  ];
+  const sections = pickerSections("health", items);
+  assert.deepEqual(sections.topic.map((item) => item.id), ["c", "e"]);
+  assert.deepEqual(sections.other.map((item) => item.id), ["d", "f", "a", "b", "g"]);
+  assert.deepEqual(pickerSections("fun", []), { topic: [], other: [] });
 });

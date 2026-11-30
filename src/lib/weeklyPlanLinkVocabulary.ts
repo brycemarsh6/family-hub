@@ -1,8 +1,9 @@
-import { ONGOING_LABEL, PERIOD_LABELS, type HabitPeriod } from "./goalVocabulary";
+import { ONGOING_LABEL, PERIOD_LABELS, type HabitPeriod, type LifeArea } from "./goalVocabulary";
 import { formatMeasure } from "./goalsProgress";
 import { unitFor } from "./habitHoursVocabulary";
 import { formatHours, hoursAWeek } from "./habitsHours";
 import { formatShortCalendarDate, formatWeekTitle, type CalendarDate } from "./householdDate";
+import { WEEKLY_PLAN_AREA_ORDER } from "./weeklyPlanVocabulary";
 
 // The words Weekly Planning build 3 shows when a step links goals and habits
 // (mission 97). Pure: no db, no React, so a client component may import it.
@@ -84,4 +85,20 @@ export function underGoalLine(goalTitle: string): string {
 /** The picker's small line: "Health · 4 times a week", "Spiritual · Ongoing", "10 hours a week · Under ...". */
 export function pickerAreaLine(areaLabel: string, detail: string): string {
   return `${areaLabel} · ${detail}`;
+}
+
+/**
+ * The picker's two groups: the topic's own area first, then "Other areas" in
+ * `WEEKLY_PLAN_AREA_ORDER`, an item with no area (or one not in the list) last.
+ * Each group keeps the order given.
+ */
+export function pickerSections<T extends { area: LifeArea | null }>(topicArea: LifeArea, items: readonly T[]): { topic: T[]; other: T[] } {
+  const rank = (item: T): number => {
+    const index = item.area === null ? -1 : WEEKLY_PLAN_AREA_ORDER.indexOf(item.area);
+    return index < 0 ? WEEKLY_PLAN_AREA_ORDER.length : index;
+  };
+  const topic = items.filter((item) => item.area === topicArea);
+  const other = items.filter((item) => item.area !== topicArea).map((item, order) => ({ item, order }));
+  other.sort((a, b) => rank(a.item) - rank(b.item) || a.order - b.order);
+  return { topic, other: other.map((entry) => entry.item) };
 }
