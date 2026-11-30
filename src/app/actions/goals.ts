@@ -14,10 +14,10 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { getVerifiedUser, type VerifiedUser } from "@/lib/dal";
 import { householdToday } from "@/lib/assistant/today";
-import type { GoalFormValues } from "@/components/GoalForm";
-import { canEdit, canSee, goalOwnership, isOngoingGoal } from "@/lib/goals";
+import { goalFormValuesOf, type GoalFormValues } from "@/lib/goalFormValues";
+import { canEdit, canSee } from "@/lib/goals";
 import { loadGoal } from "@/lib/goalsRead";
-import { calendarDateFromUtcMidnight, formatCalendarDate, type CalendarDate } from "@/lib/householdDate";
+import type { CalendarDate } from "@/lib/householdDate";
 import { toGoalVisibility } from "@/lib/goalVocabulary";
 import {
   addCheckIn,
@@ -78,8 +78,8 @@ export async function updateGoal(id: string, raw: unknown): Promise<GoalActionRe
 }
 
 /**
- * What the goal form needs to open in a sheet: the goal's values as the edit
- * page builds them (the page keeps its own copy of this mapping) and today.
+ * What the goal form needs to open in a sheet: the goal's values, built by the
+ * same `goalFormValuesOf` the edit page uses, and today.
  * Guards: session, the tablet refused, then the goal exists, is visible and the
  * person may edit it; hidden and forbidden answer with the same words.
  */
@@ -93,17 +93,7 @@ export async function loadGoalFormValues(id: string): Promise<{ error: string } 
   const goal = await loadGoal(id, { userId: user.userId, isDevice: user.isDevice }, today);
   if (!goal || !goal.canEdit) return { error: GOAL_NOT_ALLOWED };
 
-  const { measureUnit: unit, startValue: start, targetValue: target } = goal;
-  const values: GoalFormValues = {
-    title: goal.title,
-    area: goal.area,
-    ownership: goalOwnership(goal),
-    visibility: goal.visibility,
-    why: goal.why ?? "",
-    targetDate: goal.targetDate ? formatCalendarDate(calendarDateFromUtcMidnight(goal.targetDate)) : "",
-    ongoing: isOngoingGoal(goal),
-    measure: unit !== null && start !== null && target !== null ? { unit, start: String(start), target: String(target) } : null,
-  };
+  const values = goalFormValuesOf(goal);
   return { values, today };
 }
 

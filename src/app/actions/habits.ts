@@ -27,11 +27,10 @@ import {
 } from "@/lib/habits/habitWrites";
 import { checkHabitTarget } from "@/lib/habitTarget";
 import { setHabitTarget as setHabitTargetRow } from "@/lib/planItemWrites";
-import { hoursInitialOf } from "@/lib/habitHoursVocabulary";
-import { addCalendarDays, formatCalendarDate, startOfWeek } from "@/lib/householdDate";
+import { buildHabitFormData } from "@/lib/habitFormData";
 import { recomputeAllStreaks as rebuildAllStreaks } from "@/lib/habits/streakWrites";
 import { householdParticipantIds, reorderHabits as reorderHabitRows } from "@/lib/habits/participantWrites";
-import { loadHabitForAction, loadHabitForEdit, loadHabitRoster } from "@/lib/habitsRead";
+import { loadHabitForAction } from "@/lib/habitsRead";
 import { loadHouseholdPersonRole } from "@/lib/householdPeople";
 
 export type RecomputeResult = { error?: string; habits?: number };
@@ -153,8 +152,8 @@ export async function setHabitTarget(habitId: string, raw: unknown): Promise<Hab
 }
 
 /**
- * What the habit form needs when it opens in a sheet (the pages build the same
- * from their own reads): the roster, who is looking, the Sundays, and for an id
+ * What the habit form needs when it opens in a sheet (the pages call the same
+ * `buildHabitFormData`): the roster, who is looking, the Sundays, and for an id
  * the habit as the edit page passes it. Guards: session, the tablet refused,
  * and for an id the habit's row and edit policy (a missing and a refused habit
  * answer the same words).
@@ -164,17 +163,8 @@ export async function loadHabitFormData(habitId?: string) {
   if (!user) return { error: NOT_SIGNED_IN };
   if (user.isDevice) return { error: DEVICE_REFUSAL };
   if (habitId !== undefined && typeof habitId !== "string") return { error: NOT_FOUND };
-  const habit = habitId === undefined ? null : await loadHabitForEdit({ userId: user.userId, role: user.role }, habitId);
-  if (habitId !== undefined && !habit) return { error: NOT_FOUND };
-  const thisSunday = startOfWeek(householdToday(new Date())!);
-  return {
-    people: await loadHabitRoster(),
-    viewerId: user.userId,
-    canSetStars: canSetStars(user.role),
-    thisSunday: formatCalendarDate(thisSunday),
-    nextSunday: formatCalendarDate(addCalendarDays(thisSunday, 7)),
-    initial: habit ? { ...habit, ...hoursInitialOf(habit.hours) } : undefined,
-  };
+  const data = await buildHabitFormData({ userId: user.userId, role: user.role }, habitId);
+  return data ?? { error: NOT_FOUND };
 }
 
 /** The shared guard for archive, restore and delete: session, row, edit policy. */

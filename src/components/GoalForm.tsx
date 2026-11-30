@@ -20,26 +20,12 @@ import {
   ONGOING_LABEL,
   lifeAreaInfo,
   type GoalOwnership,
-  type GoalVisibility,
   type LifeArea,
 } from "@/lib/goalVocabulary";
 import { formatCalendarDate, parseDateParam, type CalendarDate } from "@/lib/householdDate";
 import { createGoal, updateGoal } from "@/app/actions/goals";
+import type { GoalFormValues } from "@/lib/goalFormValues";
 import { FORM_COLUMN_CLASSES, FORM_EYEBROW_CLASSES, FORM_GRID_CLASSES, FORM_SAVE_WIDE_CLASSES } from "@/lib/gridClasses";
-
-/** The form's fields as the inputs hold them: text, not numbers, until submit. */
-export type GoalFormValues = {
-  title: string;
-  area: LifeArea | null;
-  ownership: GoalOwnership;
-  visibility: GoalVisibility;
-  why: string;
-  /** "YYYY-MM-DD", or "" when none is picked. */
-  targetDate: string;
-  /** True when the goal has no end date; the date is then ignored. */
-  ongoing: boolean;
-  measure: { unit: string; start: string; target: string } | null;
-};
 
 const EMPTY_VALUES: GoalFormValues = {
   title: "",

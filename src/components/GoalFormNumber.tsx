@@ -2,7 +2,7 @@
 
 import { ToggleSwitch } from "./ToggleSwitch";
 import { MEASURE_UNIT_MAX } from "@/lib/goals";
-import type { GoalFormValues } from "./GoalForm";
+import type { GoalFormValues } from "@/lib/goalFormValues";
 
 export const INPUT_CLASSES = "min-h-12 w-full rounded-xl bg-surface-2 px-4 text-base text-fg outline-none placeholder:text-muted";
 
