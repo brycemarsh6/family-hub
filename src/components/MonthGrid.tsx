@@ -16,6 +16,7 @@ import {
 } from "@/lib/calendarDates";
 import { addDays, isSameMonth, SHORT_DAY_NAMES } from "@/lib/mealPlanDates";
 import { taskCalendarDay } from "@/lib/taskDays";
+import { TASK_DUE_MARK } from "@/lib/taskVocabulary";
 import { MonthCell, type MonthCellSlot } from "./MonthCell";
 import type { CalendarEventView, CalendarHabitDayView, CalendarTaskView } from "@/lib/types";
 
@@ -39,7 +40,8 @@ function taskAsMonthEvent(task: CalendarTaskView): CalendarEventView | null {
   const localDay = allDayInstantToLocalDay(placed.day);
   return {
     id: task.id,
-    title: task.title,
+    // The Due mark rides on the title the pill draws (a deadline-only task).
+    title: placed.isDue ? `${TASK_DUE_MARK} ${task.title}` : task.title,
     notes: null,
     location: null,
     startAt: placed.day,

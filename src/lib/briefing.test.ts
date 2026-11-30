@@ -219,3 +219,14 @@ test("tasks with both days: Do it on today shows plainly, passed Do it on with t
   );
   assert.deepEqual(out, ["On today", "Missed (1 day overdue)"]);
 });
+
+test("a task whose deadline is today but whose Do it on day passed reads Due, never 0 days overdue", () => {
+  const out = briefingTasks(
+    [
+      { title: "Passed, due today", dueDate: utcDay(2026, 11, 10), deadline: utcDay(2026, 11, 13) },
+      { title: "Both today", dueDate: utcDay(2026, 11, 13), deadline: utcDay(2026, 11, 13) },
+    ],
+    FRI,
+  );
+  assert.deepEqual(out, ["Due: Passed, due today", "Both today"]);
+});

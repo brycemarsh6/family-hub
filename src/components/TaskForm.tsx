@@ -2,11 +2,13 @@
 
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Repeat } from "lucide-react";
+import { CalendarDays, Flag, Repeat, type LucideIcon } from "lucide-react";
 import { createTask, updateTask, type CreateTaskResult, type TaskInput } from "@/app/actions/tasks";
 import { allDayInstantToLocalDay, localDayToAllDayInstant } from "@/lib/calendarDates";
 import { parseLocalDateString } from "./EventDateTimeFields";
 import { EventPeopleField } from "./EventPeopleField";
+import { ToggleSwitch } from "./ToggleSwitch";
+import { TASK_DEADLINE_LABEL, TASK_DO_IT_ON_LABEL } from "@/lib/taskVocabulary";
 import { useToday } from "@/lib/useToday";
 import type { CalendarPersonView } from "@/lib/types";
 
@@ -32,7 +34,7 @@ export type TaskFormDefaults = {
    * allDayInstantToLocalDay. Never read with local getters directly. Null
    * for a task with no "Do it on" day (Quick Lists L2). */
   dueDate: Date | null;
-  /** The task's Deadline, kept as-is on save until the form edits it. */
+  /** The task's Hard deadline (stored UTC-midnight instant, converted like dueDate). Null for none. */
   deadline: Date | null;
   userIds: string[];
 };
@@ -108,8 +110,15 @@ export function TaskForm({
 
   const [title, setTitle] = useState(defaultValues?.title ?? initialTitle ?? "");
   const [details, setDetails] = useState(defaultValues?.details ?? "");
+  // Two optional days, each behind its own switch. A new task starts with
+  // "Do it on" ON (seeded below) and "Hard deadline" OFF; an edit shows what is stored.
+  const [doItOn, setDoItOn] = useState(isEdit ? defaultValues.dueDate !== null : true);
   const [dueDay, setDueDay] = useState<Date | null>(
     defaultValues?.dueDate ? allDayInstantToLocalDay(defaultValues.dueDate) : null,
+  );
+  const [hasDeadline, setHasDeadline] = useState(defaultValues?.deadline != null);
+  const [deadlineDay, setDeadlineDay] = useState<Date | null>(
+    defaultValues?.deadline ? allDayInstantToLocalDay(defaultValues.deadline) : null,
   );
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>(
     defaultValues?.userIds ?? initialUserIds ?? (currentUserId ? [currentUserId] : []),
@@ -123,12 +132,12 @@ export function TaskForm({
   // seeding, which a task doesn't need.
   const today = useToday();
 
-  // Fires once (guarded by dueDay === null), then never overwrites the
+  // Fires once (guarded by dueDay === null and the switch being on), then never overwrites the
   // user's own pick — same "adjust state during render" pattern EventForm
   // uses for its start/end seed, for the same reason (a plain
   // useEffect+setState trips this repo's lint rule; see EventForm.tsx's
   // subscribeToClock comment).
-  if (!isEdit && dueDay === null && today !== null) {
+  if (!isEdit && doItOn && dueDay === null && today !== null) {
     setDueDay(initialDateISO ? parseLocalDateString(initialDateISO) : today);
   }
 
@@ -138,17 +147,20 @@ export function TaskForm({
     );
   }
 
+  // A switch that is on needs its day set before saving.
+  const daysReady = (!doItOn || dueDay !== null) && (!hasDeadline || deadlineDay !== null);
+
   function handleSubmit(formEvent: React.FormEvent) {
     formEvent.preventDefault();
-    if (!dueDay) return;
+    if (!daysReady) return;
     if (!title.trim()) return setError("Give the task a title.");
     if (selectedUserIds.length === 0) return setError("Add at least one person.");
 
     const input: TaskInput = {
       title: title.trim(),
       details: details.trim() || null,
-      dueDate: localDayToAllDayInstant(dueDay),
-      deadline: defaultValues?.deadline ?? null,
+      dueDate: doItOn && dueDay ? localDayToAllDayInstant(dueDay) : null,
+      deadline: hasDeadline && deadlineDay ? localDayToAllDayInstant(deadlineDay) : null,
       userIds: selectedUserIds,
     };
 
@@ -199,17 +211,32 @@ export function TaskForm({
 
       <EventPeopleField people={people} selectedUserIds={selectedUserIds} onToggle={togglePerson} />
 
-      <Field label="Due date">
-        <input
-          type="date"
-          value={dueDay ? toDateInputValue(dueDay) : ""}
-          onChange={(e) => {
-            if (!e.target.value) return;
-            setDueDay(parseLocalDateString(e.target.value));
+      <div className="rounded-xl bg-surface-2">
+        <DayRow
+          icon={CalendarDays}
+          label={TASK_DO_IT_ON_LABEL}
+          on={doItOn}
+          day={dueDay}
+          onToggle={(next) => {
+            setDoItOn(next);
+            if (next && dueDay === null) setDueDay(today);
           }}
-          className="min-h-12 w-full rounded-xl bg-surface-2 px-4 text-base outline-none"
+          onDay={setDueDay}
         />
-      </Field>
+        <div className="mx-4 border-t border-line" />
+        <DayRow
+          icon={Flag}
+          label={TASK_DEADLINE_LABEL}
+          on={hasDeadline}
+          day={deadlineDay}
+          onToggle={(next) => {
+            setHasDeadline(next);
+            // Starts on the "Do it on" day when that is on, else today.
+            if (next && deadlineDay === null) setDeadlineDay(doItOn && dueDay ? dueDay : today);
+          }}
+          onDay={setDeadlineDay}
+        />
+      </div>
 
       <button
         type="button"
@@ -228,7 +255,7 @@ export function TaskForm({
 
       <button
         type="submit"
-        disabled={pending || !dueDay}
+        disabled={pending || !daysReady}
         className="min-h-12 w-full rounded-xl bg-accent text-base font-semibold text-accent-fg transition-opacity active:opacity-80 disabled:opacity-50"
       >
         {pending ? "Saving…" : isEdit ? "Save changes" : "Add task"}
@@ -246,5 +273,44 @@ function Field({ label, hint, children }: { label: string; hint?: string; childr
       </span>
       {children}
     </label>
+  );
+}
+
+/** One switch row of the days card: icon, label, the day (native date input) when on, the switch at the right. */
+function DayRow({
+  icon: Icon,
+  label,
+  on,
+  day,
+  onToggle,
+  onDay,
+}: {
+  icon: LucideIcon;
+  label: string;
+  on: boolean;
+  day: Date | null;
+  onToggle: (next: boolean) => void;
+  onDay: (day: Date) => void;
+}) {
+  return (
+    <div className="flex min-h-12 items-center gap-3 px-4 py-2">
+      <Icon aria-hidden="true" size={18} className="shrink-0 text-muted" />
+      <div className="min-w-0 flex-1">
+        <p className="text-base font-medium text-fg">{label}</p>
+        {on && (
+          <input
+            type="date"
+            aria-label={`${label} day`}
+            value={day ? toDateInputValue(day) : ""}
+            onChange={(e) => {
+              if (!e.target.value) return;
+              onDay(parseLocalDateString(e.target.value));
+            }}
+            className="mt-1 min-h-12 w-full rounded-xl bg-surface px-4 text-base outline-none"
+          />
+        )}
+      </div>
+      <ToggleSwitch checked={on} onChange={onToggle} label={label} />
+    </div>
   );
 }

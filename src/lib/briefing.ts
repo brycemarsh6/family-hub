@@ -49,7 +49,8 @@ export function joinNames(names: string[]): string {
  * Tasks on the calendar today (a deadline-only one reads "Due: title"), then
  * overdue ones (most recently late first, counted from the deadline, else the
  * "Do it on" day); future ones, tasks with no day, and a task whose "Do it on"
- * day has passed but whose deadline is still ahead are dropped.
+ * day has passed but whose deadline is still ahead are dropped. A task whose
+ * deadline is today but whose "Do it on" day passed also reads "Due: title".
  */
 export function briefingTasks(
   tasks: { title: string; dueDate: Date | null; deadline: Date | null }[],
@@ -69,6 +70,9 @@ export function briefingTasks(
     const placed = taskCalendarDay(task);
     if (placed && calendarDaysBetween(calendarDateFromUtcMidnight(placed.day), today) === 0) {
       dueToday.push(placed.isDue ? taskDueTitle(task.title) : task.title);
+    } else if (late === 0 && task.deadline) {
+      // Both days set, the "Do it on" day already passed, the deadline is today.
+      dueToday.push(taskDueTitle(task.title));
     }
   });
   overdue.sort((a, b) => a.late - b.late || a.index - b.index);

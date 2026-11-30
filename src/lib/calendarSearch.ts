@@ -66,6 +66,8 @@ export type CalendarSearchResult = {
   upcoming: SearchResultDay[];
   past: SearchResultDay[];
   repeatingEventIds: string[];
+  /** Matching tasks with no calendar day, in title order. */
+  anytime: CalendarTaskView[];
   hasMoreUpcoming: boolean;
   hasMorePast: boolean;
 };

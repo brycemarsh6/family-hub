@@ -283,7 +283,7 @@ Carried from the template; ticked per dispatch in the handoff log.
 
 ### C2 — The visible part: the form's two switch rows, the sheet's day lines, the Due mark, search's Anytime section, and the briefing's deadline-today line
 
-- **Status:** DISPATCHED (preflight: 0 hard failures)
+- **Status:** DONE (preflight: 0 hard failures)
 - **Boundaries:** may touch: `src/lib/taskVocabulary.ts`,
   `src/lib/taskVocabulary.test.ts`, `src/components/TaskForm.tsx`,
   `src/components/TaskDetailSheet.tsx`, `src/components/TaskCard.tsx`,
@@ -361,7 +361,17 @@ Carried from the template; ticked per dispatch in the handoff log.
   inside the boundary; Strange then screenshots the form, the sheet, the
   Due mark on Month, Schedule and the timeline, and search's Anytime
   section, in light and dark at 375px and iPad landscape.
-- **Report:** —
+- **Report:** DONE. Stark: 12 files (+159/-31), all inside the boundary.
+  Form: one `bg-surface-2` card, two rows (local `DayRow`), `CalendarDays` /
+  `Flag`, `ToggleSwitch`, the date input in `bg-surface` inside the card.
+  Due mark: `TaskCard.tsx:91` (Schedule, search, widget), `TimelineAllDayBar.tsx:95`,
+  `MonthGrid.tsx:44` (rides on the pill title, "Due title", so `MonthCell.tsx`
+  untouched). Search: `CalendarSearchResult.anytime: CalendarTaskView[]`,
+  drawn after upcoming, before Past. Briefing: deadline today with "Do it on"
+  passed reads "Due: title". Line counts: `TaskForm.tsx` 316 / 226 code,
+  `TaskDetailSheet.tsx` 369 / 255 code. Fury re-ran: tsc, eslint clean;
+  tests 2677/2677 Denver, 2667 + 10 zone skips UTC, 2677/2677 Los Angeles;
+  build exit 0.
 
 ## Questions to the planning chat
 
@@ -407,6 +417,9 @@ that one constant (and its test) to "Hard deadline".
 - 2026-11-30 — C1 DONE; Fury reviewed and applied the migration to dev and
   re-ran the gauntlet (see C1's report). C2 written. Next: preflight C2,
   dispatch Stark.
+- 2026-11-30 — C2 DONE, Fury re-ran the gauntlet (see C2's report). Fury
+  added "Which day a task sits on" to `docs/structure/calendar-tasks-search.md`.
+  Next: Vision and Strange.
 
 ## Delivery
 

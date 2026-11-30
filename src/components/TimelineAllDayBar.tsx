@@ -12,6 +12,8 @@ import { avatarColorHex } from "@/lib/constants";
 import { isPast } from "@/lib/calendarDates";
 import { personFill } from "@/lib/color";
 import { useToday } from "@/lib/useToday";
+import { taskCalendarDay } from "@/lib/taskDays";
+import { TASK_DUE_MARK, taskDueTitle } from "@/lib/taskVocabulary";
 import type { CalendarEventView, CalendarTaskView } from "@/lib/types";
 
 const ZOOM = "var(--zoom-text-scale, 1)";
@@ -44,6 +46,8 @@ export function AllDayTaskBar({
   onOpen: () => void;
 }) {
   const completed = task.completedAt !== null;
+  const isDue = taskCalendarDay(task)?.isDue ?? false;
+  const name = isDue ? taskDueTitle(task.title) : task.title;
   const colors = task.people.slice(0, 3).map((p) => avatarColorHex(p.avatarColor));
   const fill = personFill(colors, completed, 3);
   // A task is always single-day (CalendarTaskView's own comment:
@@ -59,7 +63,7 @@ export function AllDayTaskBar({
       // words here via aria-label — the same reasoning
       // TaskCard.tsx's own aria-label already documents for the
       // identical fact.
-      aria-label={completed ? `${task.title}, completed` : task.title}
+      aria-label={completed ? `${name}, completed` : name}
       className={`truncate rounded border px-1 text-left font-semibold ${
         fill.look === "none"
           ? completed ? "border-muted text-muted" : "border-fg text-fg"
@@ -88,7 +92,7 @@ export function AllDayTaskBar({
           follows directly rather than replicating MonthCell's
           separate `past` check. */}
       <span aria-hidden="true">{completed ? "✓ " : "☐ "}</span>
-      <span className={completed ? "line-through" : ""}>{task.title}</span>
+      <span className={completed ? "line-through" : ""}>{isDue ? `${TASK_DUE_MARK} ${task.title}` : task.title}</span>
     </button>
   );
 }

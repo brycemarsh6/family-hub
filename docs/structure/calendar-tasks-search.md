@@ -79,3 +79,18 @@ text here binds exactly like STRUCTURE.md.
   `removeEventCopies`, so a refused delete leaves Google's copies alone.
 - The views carry `deleteBlockedMessage`, built from the verified viewer in
   the mappers; both sheets show it as a warn note in place of Delete.
+
+## Which day a task sits on (Quick Lists L2)
+
+- **One rule.** `src/lib/taskDays.ts` alone decides a task's calendar day:
+  `taskCalendarDay` (the "Do it on" day, else the deadline marked Due, else
+  not on the calendar) and `taskOverdueDay` (the deadline, else the "Do it on"
+  day). Every reader (the window query's `taskWindowWhere` in
+  `calendarTaskQuery.ts`, month dots, Schedule, the all-day strip, Month
+  pills, the widget, search, the briefing, Weekly Planning's task line) asks
+  it. Reading `task.dueDate` to place a task on a day anywhere else is a
+  BLOCKER: a task's `dueDate` may be null.
+- **Words** ("Do it on", "Hard deadline", the "Due" mark, "Anytime") live
+  only in `src/lib/taskVocabulary.ts`.
+- **A task with no day** is on no calendar day. Search shows it under
+  "Anytime"; L3's to-do list is its home.
