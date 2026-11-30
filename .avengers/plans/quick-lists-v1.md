@@ -124,7 +124,7 @@ into a list (Shopping stays its own page).
   `ALTER TABLE "Task" ADD COLUMN "deadline" TIMESTAMP(3);`
   `CREATE INDEX "Task_deadline_idx" ON "Task"("deadline");`
   Dropping NOT NULL is not strictly additive, so it is called out here:
-  it loosens a rule, removes no data, and Bryce approved it (decision 12).
+  it loosens a rule, removes no data, and Bryce approved it (the "task database change is approved" decision above).
 - **Every file that reads a task's day must be checked for a task with no
   day.** The list today (`grep -rl dueDate src`), 19 app files:
   `src/app/(app)/calendar/page.tsx`, `src/app/actions/tasks.ts`,
@@ -231,7 +231,7 @@ into a list (Shopping stays its own page).
   positive control that the owner's own call works). The Tablet can check
   off. Gauntlet green.
 - **L2:** a task saves with no day, with only a deadline, with both; each
-  shows where decision 9 says; every existing task still shows exactly where
+  shows where the "Where a task shows" decision says; every existing task still shows exactly where
   it did; the morning briefing and the calendar widget do not crash or
   mis-file a no-day task. The direct both-time-zones test command in
   AGENTS.md passes, not only `npm test`.
