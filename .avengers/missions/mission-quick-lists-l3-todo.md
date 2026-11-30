@@ -54,6 +54,10 @@ with "Do it on" ON unless given a prop.
    is unchanged.
 6. **Tapping a task's name opens the Calendar's task sheet**
    (`CalendarTaskSheet`): edit, delete and complete live there once.
+8. **A passed "Do it on" day is hidden when the task is not overdue**
+   (Bryce's decision, 2026-11-30: "A, hide it", relayed by the planning
+   chat). "Do it on" Nov 27 with Hard deadline Friday reads "Bryce · Due
+   Fri". An overdue task keeps showing its late date.
 7. **A task the viewer may not check** (a kid looking at a parent's task)
    draws its circle disabled; the server guard stays the real gate.
 
@@ -331,6 +335,15 @@ From AGENTS.md (absolute for every agent):
 - **Evidence required:** the diff, command outputs.
 - **Done criteria:** Vision pass 3 PASS.
 
+### C6 - Bryce's call 8: hide a passed "Do it on" day on a task that is not overdue
+- **Status:** PENDING (after C5)
+- **Objective:** `todoRowParts` leaves out `doItOn` when the "Do it on" day has passed and the task is not overdue.
+- **Boundaries:** may touch: `src/lib/lists/todoGroups.ts` (`todoRowParts` only), `src/lib/lists/todoGroups.test.ts`. Must not touch: everything else.
+- **Spec:** `doItOn` is null when `dueDate` is null, is today, or has passed while the task is not overdue. An overdue task with a passed "Do it on" day still shows it (and `doItOnLate` stays as now). Update the existing test for "a passed Do it on with a deadline still ahead" to expect no `doItOn`, and keep a test proving an overdue task still shows its passed day.
+- **Verification:** the Gauntlet (tsc, eslint, Denver, UTC, LA, build).
+- **Evidence required:** the diff, command outputs.
+- **Done criteria:** Vision pass 3 PASS (with C5).
+
 ## Gate ledger
 
 | Pass | Gate | Verdict | Blockers | Notes |
@@ -358,3 +371,8 @@ From AGENTS.md (absolute for every agent):
 - **Shipped:** (pending)
 - **Shipped check:** (pending)
 - **Deliberate leftovers:** (pending)
+
+### Paused 2026-11-30 (Bryce near his usage limit)
+- C5 is built and committed (Stark's evidence: tsc clean, eslint 0 errors, Denver 2809 pass, UTC 2799 pass with 10 old skips, LA 2809 pass, build passes).
+- Resume here: dispatch C6 to Stark, then Vision pass 3 on C5 and C6, then `recordcheck.mjs`, sync with main, push, open the PR, Gauntlet, merge, check production.
+- Nothing is pushed yet: `git log origin/main..HEAD` lists every L3 commit.

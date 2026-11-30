@@ -108,6 +108,9 @@ there is no second table and no second write path.
     `startWithNoDay`; Calendar is unchanged.
   - Tapping a task's name opens the Calendar's `CalendarTaskSheet`, so edit,
     delete and complete live in one place.
+  - A passed "Do it on" day is left off the row when the task is not
+    overdue ("Bryce · Due Fri", Bryce's decision); an overdue task keeps its
+    late date.
   - A task the viewer may not check draws a disabled circle; the server
     guard stays the real gate.
 - **Who sees and checks:** Calendar's rule, reused. Every verified login

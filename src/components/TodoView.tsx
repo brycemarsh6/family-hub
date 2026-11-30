@@ -86,6 +86,8 @@ export function TodoView({
   }
 
   function uncheck(task: CalendarTaskView) {
+    // Closes this task's "Task completed" bar; the null override set next still wins.
+    clearTaskDone(task.id);
     markNotDone(task.id);
     run(null, () => uncompleteTask(task.id), refresh, (message) => {
       clearTaskDone(task.id);

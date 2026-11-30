@@ -12,13 +12,12 @@ import {
   formatWeekdayShortDate,
   type CalendarDate,
 } from "../householdDate";
-import { TODO_DAY_WORDS } from "../listVocabulary";
+import { TODO_DAY_WORDS, TODO_GROUP_ORDER, type TodoGroupKey } from "../listVocabulary";
 import { SHORT_DAY_NAMES } from "../mealPlanDates";
 import { TASK_DUE_MARK } from "../taskVocabulary";
 
-export type TodoGroupKey = "overdue" | "today" | "week" | "later" | "anytime";
-
-export const TODO_GROUP_ORDER: TodoGroupKey[] = ["overdue", "today", "week", "later", "anytime"];
+// The group names and their order live in listVocabulary.ts; re-exported so importers stay put.
+export { TODO_GROUP_ORDER, type TodoGroupKey };
 
 /** A finished task stays in the "Show" list for this many days. */
 export const TODO_DONE_WINDOW_DAYS = 7;
