@@ -309,3 +309,10 @@ files; `git status --short`.
 
 **Done criteria.** All pass; both calendar pages and TaskDetailSheet behave
 as before (no new props passed there); boundary held.
+
+**Result:** DONE (Stark, 2026-11-29). Gauntlet green (2572 tests, build exit
+0). Notes: done tasks use `text-accent` (no ok token found); TaskForm reads
+the create id with a type cast rather than touching `actions/tasks.ts`;
+`WeeklyPlanSession.tsx` is 339 lines (was 314). Not run in a browser yet.
+
+## Gate results
