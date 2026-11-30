@@ -135,9 +135,24 @@ export function canRecommit(topic: { personIds: readonly string[]; archived: boo
   return isTopicPerson(viewerId, topic.personIds) && !topic.archived;
 }
 
+/** Whether the viewer may record something they scheduled on a topic (any kind): on it and not archived. */
+export function canRecordAdd(topic: { personIds: readonly string[]; archived: boolean }, viewerId: string): boolean {
+  return isTopicPerson(viewerId, topic.personIds) && !topic.archived;
+}
+
 /** Whether the viewer may record a prep on a topic: a meals topic they are on, not archived. */
 export function canRecordPrep(topic: { personIds: readonly string[]; archived: boolean; kind: string }, viewerId: string): boolean {
-  return topic.kind === "meals" && isTopicPerson(viewerId, topic.personIds) && !topic.archived;
+  return topic.kind === "meals" && canRecordAdd(topic, viewerId);
+}
+
+/**
+ * Whether the viewer may read something scheduled on a topic: the person who
+ * scheduled it always (history survives being taken off a topic); anyone else
+ * only on a Together topic they are on.
+ */
+export function canReadAdd(topic: { sharing: WeeklyPlanSharing; personIds: readonly string[] }, authorId: string, viewerId: string): boolean {
+  if (authorId === viewerId) return true;
+  return topic.sharing === "together" && isTopicPerson(viewerId, topic.personIds);
 }
 
 /**

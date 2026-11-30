@@ -43,6 +43,20 @@ export const WEEKLY_PLAN_SESSION_WORDS = {
   historyEmptyTitle: "No past weeks yet.",
   historyEmptyHint: "Weeks show here once you've planned one.",
   nothingWritten: "Nothing was written this week.",
+  addEventButton: "Event",
+  addTaskButton: "Task",
+  addEventLabel: "Add an event",
+  addTaskLabel: "Add a task",
+  scheduleSheetTitle: "Add to this week",
+  scheduleCancel: "Cancel",
+  scheduleEventTab: "Event",
+  scheduleTaskTab: "Task",
+  scheduledHeading: "Scheduled this week",
+  taskDone: "Done",
+  quickAddHeading: "Quick add",
+  scheduleSaving: "Saving…",
+  scheduleClose: "Close",
+  scheduleRecordFailed: "Check your connection.",
 } as const;
 
 /** The one area whose short name is not `lifeAreaInfo().short`: financial shows "Work" (its headings elsewhere stay "Work & Money"). */
@@ -179,4 +193,48 @@ export function weeklyPlanGroupRuns<T extends { group: string | null }>(area: Li
     { heading: money, topics: topics.filter((topic) => topic.group === money) },
   ];
   return runs.filter((run) => run.topics.length > 0);
+}
+
+/** A scheduled task's when line: "Due Mon, Nov 30" (`dayLabel` is already formatted). */
+export function taskDueLabel(dayLabel: string): string {
+  return `Due ${dayLabel}`;
+}
+
+/** The line under a scheduled item someone else added on a Together topic. */
+export function scheduledByLine(name: string): string {
+  return `Added by ${name}`;
+}
+
+/** This week's plan: what is left after the first few scheduled items of a topic. */
+export function scheduledMore(n: number): string {
+  return `+ ${n} more`;
+}
+
+/** This week's plan: one scheduled line, "Call Mom · Due Mon, Nov 30". */
+export function scheduledSummaryLine(title: string, when: string): string {
+  return `${title} · ${when}`;
+}
+
+/** The sheet's error when Calendar saved the item but the step could not record it. */
+export function scheduleRecordError(actionError: string): string {
+  return `It's in Calendar, but it was not added to this step. ${actionError}`;
+}
+
+/** A scheduled row's screen-reader name: "Open Hangout with Sam". */
+export function openScheduledLabel(title: string): string {
+  return `Open ${title}`;
+}
+
+/** A quick pick in the schedule sheet: a title to start the form with, in the kind it makes. */
+export type WeeklyPlanQuickPick = { key: string; label: string; kind: "event" | "task"; title: string };
+
+export const WEEKLY_PLAN_QUICK_PICKS: readonly WeeklyPlanQuickPick[] = [
+  { key: "text", label: "Text someone", kind: "task", title: "Text " },
+  { key: "call", label: "Call someone", kind: "task", title: "Call " },
+  { key: "hangout", label: "Hangout", kind: "event", title: "Hangout with " },
+];
+
+/** The quick picks for a topic's area: Fun and Relationships only. */
+export function quickPicksFor(area: LifeArea): readonly WeeklyPlanQuickPick[] {
+  return area === "fun" || area === "relationships" ? WEEKLY_PLAN_QUICK_PICKS : [];
 }
