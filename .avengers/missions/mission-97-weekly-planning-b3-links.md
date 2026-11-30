@@ -682,6 +682,26 @@ empty; `npx tsc --noEmit`, `npx eslint .`, `npm test` (2560),
 
 **Done criteria.** All pass, two files touched, committed by path.
 
+- 2026-11-29 Fury: F3 done (Stark: the cycle is broken with a structural
+  type in `liveProgressLines`; error lines deduplicated and keyed by
+  index). **Captain pass 3: PASS.** Final Gauntlet by Fury: prisma valid,
+  tsc, eslint, 2560 tests, UTC 2550 pass / 10 skipped, build, `@/app` grep
+  empty, CLAUDE.md 250. All three gates PASS.
+
+## Delivery
+
+- Gates: Vision PASS (pass 3), Strange PASS (pass 2), Captain PASS (pass 3).
+- Migration `20261129400000_weekly_plan_links` (additive, one table) is
+  applied on dev; production gets it from the Vercel build on merge.
+- Tell Bryce: a falling goal's number reads like its Plans & Goals card
+  ("180 lb · now 190 lb"), not "190 of 180 lb"; Remove on a link is the
+  neutral CircleMinus, not the red trash his mock drew (DESIGN.md named
+  exception, mission 97).
+- Left on dev: Fury's "zz m31 goal" link on Spiritual "Goals & Habits".
+- Phone test: `.avengers/status.md`.
+- Deliberately not done: the Meals step draws no links; making a goal or
+  plan from the picker and editing a goal are build 4.
+
 ## Follow-ups
 
 - **Monday week switch: decided, queued next** (Bryce, relayed by the
@@ -694,3 +714,8 @@ empty; `npx tsc --noEmit`, `npx eslint .`, `npm test` (2560),
   with no change here.
 - Build 4: "make a new goal or plan right there" from the picker (Bryce),
   and tap a goal to edit it inside Weekly Planning.
+- Monday week switch build: check `liveHabitsWeek` (built on
+  `householdDate.startOfWeek`) and its test, and the Next week tab's "this
+  week" wording on Sundays (Vision and Strange notes).
+- `actions/weeklyPlan.ts` is 369 lines: its next action moves the link
+  actions into their own file first.
