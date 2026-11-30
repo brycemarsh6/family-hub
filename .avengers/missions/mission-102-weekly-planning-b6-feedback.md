@@ -422,8 +422,13 @@ redirect, action error). Archive the scratch topic after.
 
 ## Delivery
 
-**Status: gates passed, PR opening** (2026-11-29). The merge commit and the
-production check go in a short delivery PR after merge (mission 101's pattern).
+**Status: merged and deployed** (2026-11-29).
+
+- PR #158 merged into `main` as 521a2d6 (merge commit), after Bryce's "yes
+  to both" relayed by the planning chat.
+- Gauntlet check green on the PR (4m21s). Production deploy: Vercel status
+  "Deployment has completed" on 521a2d6; the build hook applied the
+  migration.
 
 - Branch `claude/weekly-planning-b6-feedback-7cf566`: fcc7a76 (C1), bcaba73
   (C2), 5fa296f (F1), cf8dc8e (merge build 5), 3f5df5c (merge build 4), the
