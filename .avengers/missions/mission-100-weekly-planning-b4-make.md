@@ -492,3 +492,11 @@ HabitForm files, `package.json`.
 **Verification:** the full gauntlet including `npm run build`; `wc -l`.
 **Evidence:** tails, line counts, a line per item with file:line.
 **Done:** all ten items, gauntlet green.
+- **F1 reported (Stark):** all ten items done, committed. Gauntlet: tsc,
+  eslint clean; 2576 tests pass (Denver, UTC, Los Angeles); build passes.
+  `WeeklyPlanStepFormSheet.tsx` (new) holds `StepFormSheet` and
+  `StepSheetLoader`. Not done (outside bounds): the reader still gives an
+  archived habit a `target` (the action refuses it, so the sheet shows the
+  error); PlanItemSheet's own frame ("for <goal>", ×) stays on the goal
+  path of New plan. Unverified in a browser: focus return, refresh not
+  disturbing the session, chips during load. Gates pass 2 dispatched.
