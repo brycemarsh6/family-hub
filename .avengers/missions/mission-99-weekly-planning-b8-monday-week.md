@@ -1,7 +1,7 @@
 # Mission 99: Weekly Planning build 8, Monday starts the week
 
 **Project:** family-hub (Marshee)
-**Status:** GATES-PASSED, delivering
+**Status:** DELIVERED
 **Started:** 2026-11-29 · **Updated:** 2026-11-29
 **Branch:** `claude/weekly-planning-b8-monday-week-576b36` (from origin/main 5a903c8)
 **Plan:** `.avengers/plans/weekly-planning-v1.md` (decision 12: the week runs Monday to Sunday)
@@ -662,4 +662,18 @@ where a date or day order changes (Bryce's pick 7).
 
 ## Delivery
 
-(Not yet.)
+- **Merged** 2026-11-29 as PR #160, merge commit e833955. Production deploy
+  dpl_E6f4JKupCA9kmVNmZoE13yP71jSi READY on marshee.themarshandco.com; the
+  build hook applied `20261130000000_monday_weeks`. `git log
+  origin/main..HEAD` was empty after merge.
+- **Gates:** Vision PASS (pass 2), Captain PASS (pass 2), Strange PASS
+  (pass 1). Gauntlet green on CI (5m12s).
+- **Data:** dev before the move had 0 biweekly anchors and 3 Sunday-keyed
+  chore overrides, all moved to Monday with the same real days; 0
+  Sunday-keyed rows after. No stored meal moved.
+- **Waiting on Bryce:** the phone test and "Recompute streaks once" in
+  `.avengers/status.md`; review of STRUCTURE.md's tracking-week rule
+  (added on Captain's ruling).
+- **Left on purpose** (status.md "Open, not scheduled"): lock the
+  `MealPlan` row before prune and week delete; the Add to meal plan
+  "Planned" tag misses a Sunday-only week; the 36px delete-week button.
