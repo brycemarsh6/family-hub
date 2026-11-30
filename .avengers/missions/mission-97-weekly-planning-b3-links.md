@@ -649,6 +649,39 @@ grep is empty, only boundary files touched, committed by path with
   weekly-planning.md size record 213). Re-gates dispatched: Vision pass 3,
   Captain pass 2, Strange pass 2.
 
+- 2026-11-29 Fury: re-gates. **Vision pass 3: PASS** (merge checked line by
+  line against both parents; notes: duplicate `key={message}` in the
+  session error bar; `liveHabitsWeek` uses `householdDate.startOfWeek`, so
+  the Monday switch build must check it). **Strange pass 2: PASS** (live
+  lines only on the Nov 30 tab, falling goal "180 lb · now 190 lb" matches
+  its card, neutral CircleMinus Remove, Meals step renders, two error
+  lines; notes: on a Sunday the Next week tab says "this week", fixed by
+  the Monday switch; a stale preview needed a restart after the merge;
+  dev data left: only Fury's "zz m31 goal" link). **Captain pass 2:
+  BLOCK** (one blocker: `weeklyPlanLinkResults.ts` takes a type from
+  `weeklyPlanLinkRead.ts`, which imports it at runtime: a cycle, and
+  STRUCTURE.md counts type-only edges; notes: same `key={message}`;
+  record `actions/weeklyPlan.ts` 369 in the soft-cap trend list).
+
+### F3 — Captain pass 2 fix
+
+**Objective.** Break the import cycle and key the error lines safely.
+
+**Boundaries.** May touch: `src/lib/weeklyPlanLinkResults.ts` (+ test),
+`src/components/WeeklyPlanSession.tsx`. Must not touch anything else.
+
+**Work.** (1) In `weeklyPlanLinkResults.ts` drop the import from
+`./weeklyPlanLinkRead`; give `liveProgressLines` a structural parameter
+type built from the file's own types (Captain's option a). (2) In
+`WeeklyPlanSession.tsx` remove duplicate error messages before rendering
+(`[...new Set(errors)]`) and key by index.
+
+**Verification.** `grep -n "weeklyPlanLinkRead" src/lib/weeklyPlanLinkResults.ts`
+empty; `npx tsc --noEmit`, `npx eslint .`, `npm test` (2560),
+`npm run build`, `grep -rn "@/app" src/lib/` empty.
+
+**Done criteria.** All pass, two files touched, committed by path.
+
 ## Follow-ups
 
 - **Monday week switch: decided, queued next** (Bryce, relayed by the
