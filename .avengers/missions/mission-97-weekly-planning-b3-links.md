@@ -313,3 +313,23 @@ function each result test compares against; the query count of
 
 **Done criteria.** All pass; boundary held; no counting outside the engine;
 every action guarded and re-checks the target on the server.
+
+**C2 notes from C1 (Fury):** `lastWeekLine(weekStart, currentYear,
+resultText)` takes the Habits week's Sunday (it reuses `formatWeekTitle`).
+A directly linked habit's `timesPerPeriod` / `period` for
+`habitTargetText` come from `buildPlanItemView`'s output (it spreads the
+unexported `planShape`), so no new copy of that shape rule. "Add goal" /
+"Add plan" are words; the screen adds a Lucide `Plus`.
+
+## Log
+
+- 2026-11-29 Fury: read the plan, missions 95 and 96, the structure doc and
+  build 2's code; Banner brief on the goals and habits engine. Mock
+  published (https://claude.ai/artifact/KotbF6LMrD96gHwzWLAn4Y) and sent to
+  the planning chat with seven questions.
+- 2026-11-29 Fury: C1 done (Stark). Re-ran tsc and `npm test` (2516 pass).
+  The migration is the offline `prisma migrate diff` output (Prisma 7.9
+  flags `--from-schema` / `--to-schema`); its only `ALTER TABLE` lines add
+  the new table's foreign keys. Committed. `.env` copied from the main
+  checkout (host `ep-hidden-pine`, the dev branch) and the migration applied
+  with `prisma migrate deploy`. C2 dispatched.
