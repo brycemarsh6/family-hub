@@ -654,6 +654,18 @@ types only.
   the server" (Strange NOTE) go to Bryce as a follow-up; L1 keeps
   Grocery's behavior. C4 dispatched.
 
+- 2026-11-30: C4 and C5 committed together (C4 alone failed tsc on the
+  new required `canMakePrivate`, Fury's contract error). Fury's record
+  fixes in the same commit: DESIGN.md (Dusty Blue's one job, the list
+  colors entry, Strange's measured draft), lists.md (scoped claims, new
+  homes, restore attribution line), slideshow.md start page line,
+  AGENTS.md direct TZ command (+ lists, no directory count), STRUCTURE.md
+  (`useOptimisticRun` callers, Layout map client-helper rule, Quick Lists
+  size trend, lists.md 86). Synced with `origin/main` (5cb26f8): clean
+  merge, no conflict; L2 not on main yet; `prisma migrate status` on the
+  dev host: up to date. Gate pass 2 dispatched (Vision, Strange, Captain)
+  on the merged tree.
+
 ## Delivery
 
 - **Shipped:** (pending)
