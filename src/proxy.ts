@@ -77,7 +77,7 @@ const PUBLIC_ROUTES = ["/login", "/privacy", "/setup", "/api/voice", "/api/alexa
 // it is a versioned API subtree for Bryce's bot, which has no session cookie.
 // A prefix is right here because every handler under it is built from the same
 // assistantRoute wrapper (src/lib/assistant/assistantRoute.ts), whose first steps are
-// the env-hash switch and the bearer check — that wrapper is the gate, proxy
+// the owner-copy check, the env-hash switch and the bearer check — that wrapper is the gate, proxy
 // is only UX. The trailing slash matters for the same R4 reason: without it,
 // "/api/assistantX/..." would bypass the login gate. A /v2/ subtree must be
 // added deliberately, not inherited.

@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { couldAnswerUnderV1, routePattern, wrapperViolations } from "../testing/assistantRouteGate";
+import { readFileSync } from "node:fs";
+import { couldAnswerUnderV1, ownerGateViolations, routePattern, wrapperViolations } from "../testing/assistantRouteGate";
 
 const OK =
   'import { assistantRoute } from "@/lib/assistant/assistantRoute";\n' +
@@ -99,4 +100,27 @@ test("discovery: which route paths could answer under /api/assistant/v1/", () =>
     assert.ok(pattern && !couldAnswerUnderV1(pattern), `should be out of scope: ${p}`);
   }
   assert.equal(routePattern("api/assistant/v1/x/page.tsx"), null);
+});
+
+test("the wrapper's first step is the owner-copy check, before the bearer check", () => {
+  const source = readFileSync(new URL("./assistantRoute.ts", import.meta.url), "utf8");
+  assert.deepEqual(ownerGateViolations(source), []);
+});
+
+test("the owner-gate check rejects a dropped, reordered or merely-mentioned gate", () => {
+  const good =
+    "const g = { ownerCopy: isOwnerCopy(), tokenHash: h };\nif (!assistantApiOpen(g)) return a;\nconst t = parseBearer(x);\n";
+  assert.deepEqual(ownerGateViolations(good), []);
+  assert.notDeepEqual(ownerGateViolations(good.replace("isOwnerCopy()", "true")), [], "owner call dropped");
+  assert.notDeepEqual(ownerGateViolations(good.replace("assistantApiOpen(g)", "g")), [], "open call dropped");
+  assert.notDeepEqual(
+    ownerGateViolations("const t = parseBearer(x);\n" + good.replace("const t = parseBearer(x);\n", "")),
+    [],
+    "gate after bearer",
+  );
+  assert.notDeepEqual(
+    ownerGateViolations("// isOwnerCopy() assistantApiOpen(g)\nconst s = 'isOwnerCopy()';\nconst t = parseBearer(x);\n"),
+    [],
+    "only in a comment or string",
+  );
 });

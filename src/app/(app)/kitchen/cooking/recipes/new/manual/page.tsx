@@ -1,4 +1,5 @@
 import { BackLink } from "@/components/BackLink";
+import { requireVerifiedUser } from "@/lib/dal";
 import { RecipeForm } from "@/components/RecipeForm";
 import { createRecipe } from "@/app/actions/recipes";
 
@@ -7,6 +8,7 @@ export default async function ManualNewRecipePage({
 }: {
   searchParams: Promise<{ cookbookId?: string }>;
 }) {
+  await requireVerifiedUser();
   const { cookbookId } = await searchParams;
   const backHref = cookbookId
     ? `/kitchen/cooking/recipes/new?cookbookId=${cookbookId}`

@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { requireVerifiedUser } from "@/lib/dal";
 import { BackLink } from "@/components/BackLink";
 import { RecipeForm } from "@/components/RecipeForm";
 import { updateRecipe } from "@/app/actions/recipes";
@@ -11,6 +12,7 @@ export default async function EditRecipePage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireVerifiedUser();
   const { id } = await params;
   const recipe = await db.recipe.findUnique({ where: { id } });
   if (!recipe) notFound();

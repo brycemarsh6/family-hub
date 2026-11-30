@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Keyboard, ClipboardPaste, Camera, Link2 } from "lucide-react";
 import { BackLink } from "@/components/BackLink";
 import { db } from "@/lib/db";
+import { requireVerifiedUser } from "@/lib/dal";
 import { NARROW_PAGE_CLASSES } from "@/lib/gridClasses";
 
 // Every import path — typed, pasted, photo, link — lands here first. Photo
@@ -18,6 +19,7 @@ export default async function NewRecipeChooserPage({
 }: {
   searchParams: Promise<{ cookbookId?: string }>;
 }) {
+  await requireVerifiedUser();
   const { cookbookId } = await searchParams;
 
   // The back link points at the cookbook that sent you here, when there is
