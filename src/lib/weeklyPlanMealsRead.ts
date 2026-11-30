@@ -5,6 +5,7 @@ import { weekForDate } from "@/lib/assistant/serializeMealPlan";
 import { findWeekPlan } from "@/lib/mealPlanWrites";
 import type { CalendarDate } from "./householdDate";
 import { eventWhenLabel } from "./weeklyPlanAddsRead";
+import { isPrepAdd } from "./weeklyPlanSchedule";
 import { mealWeekDays, readStoredMealKeys, stitchMealWeek, type MealEntry } from "./weeklyPlanMeals";
 import { weekKey, weekStartInstant } from "./weeklyPlanWeek";
 
@@ -55,6 +56,8 @@ export async function loadWeeklyPlanMeals(viewerId: string, topicId: string, mon
   });
   const preps: WeeklyPlanPrep[] = [];
   for (const add of adds) {
+    // A plain scheduled event is also kind "event" (mission 101); only rows with meal keys are preps.
+    if (!isPrepAdd(add)) continue;
     const event = events.find((candidate) => candidate.id === add.refId);
     if (event) preps.push({ eventId: event.id, title: event.title, whenLabel: eventWhenLabel(event), mealKeys: readStoredMealKeys(add.mealKeys) });
   }

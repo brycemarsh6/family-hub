@@ -12,6 +12,7 @@ import { requireVerifiedUser } from "@/lib/dal";
 import { calendarDaysBetween, formatWeekdayShortDate, formatWeekTitle, parseDateParam } from "@/lib/householdDate";
 import { loadHouseholdAdults } from "@/lib/householdPeople";
 import { canUseWeeklyPlanning } from "@/lib/weeklyPlanAccess";
+import { loadWeeklyPlanScheduled } from "@/lib/weeklyPlanAddsRead";
 import { loadWeeklyPlanLinks } from "@/lib/weeklyPlanLinkRead";
 import { loadWeeklyPlanTopics } from "@/lib/weeklyPlanRead";
 import { loadWeeklyPlanSession } from "@/lib/weeklyPlanSessionRead";
@@ -41,6 +42,7 @@ export default async function WeeklyPlanningPage({ searchParams }: { searchParam
   // Live progress lines under each plan, only once the week has started and only on the week the live Habits week belongs to (the overview needs none; another week would show the wrong numbers).
   const showProgress = started && session !== null && calendarDaysBetween(week, liveHabitsWeek(today)) === 0;
   const links = showProgress && session ? await loadWeeklyPlanLinks(user, session.steps.map((step) => step.topicId), week, today) : {};
+  const scheduled = started && session ? await loadWeeklyPlanScheduled(user.userId, session.steps.map((step) => step.topicId), week) : {};
   const resumeStep = session?.steps[session.resumeIndex];
   const finishedDay = session?.finishedDay ? parseDateParam(session.finishedDay) : null;
   const state = total === 0 ? "none" : finishedDay ? "finished" : started ? "started" : "notStarted";
@@ -90,6 +92,7 @@ export default async function WeeklyPlanningPage({ searchParams }: { searchParam
                 area: step.area,
                 areaLabel: step.areaLabel,
                 progress: liveProgressLines(links[step.topicId]),
+                scheduled: scheduled[step.topicId] ?? [],
               }))}
             />
           ) : (

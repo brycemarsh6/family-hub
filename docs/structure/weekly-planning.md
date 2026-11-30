@@ -187,7 +187,7 @@ Mission 98. The Meals step shows the Meal Plan's real week and plans prep.
   `setMealPlanEntryInWeekRow` / `clearMealPlanEntryRow`, the Assistant API's
   path (finds the plan by distance, creates a missing one).
 - **`WeeklyPlanAdd`** records what a person scheduled from a step (today a prep's
-  calendar event, `kind` "event"; "task" comes with build 5): topic, planning
+  calendar event, `kind` "event"; a plain event or a task from build 5): topic, planning
   Monday, user, `refId` (the event id, no foreign key; a deleted event drops off
   the list) and `mealKeys` ("YYYY-MM-DD:Slot"). Only the writer reads their own.
   `recordWeeklyPlanPrep` records it after `createCalendarEvent` made the event.
@@ -211,3 +211,32 @@ Mission 98. The Meals step shows the Meal Plan's real week and plans prep.
   `WeeklyPlanSession` keeps its column at `max-w-2xl` for every kind but meals,
   which takes the page's full width. The session page loads the meals,
   the household roster and the sync targets only when a step is meals.
+
+## Scheduling from a step (mission 101)
+
+- **Two kinds.** "+ Event" and "+ Task" sit on every step (after the boxes,
+  before Recommit; on Meals, in the tools column). They open
+  `WeeklyPlanScheduleSheet`, which holds Calendar's real `EventForm` and
+  `TaskForm`. The wizard never writes a `CalendarEvent` or `Task` itself:
+  `createCalendarEvent` and `createTask` do, so the Google push holds. Only
+  after that does `recordWeeklyPlanScheduled` (`src/app/actions/weeklyPlanAdds.ts`)
+  add the `WeeklyPlanAdd` row (kind "event" or "task", no meal keys). If the
+  record fails the item still exists in Calendar and the sheet says so.
+- **A prep is an add with meal keys** (`isPrepAdd`, `weeklyPlanSchedule.ts`),
+  the one rule. The Meals reader keeps only those as preps; the step's
+  "Scheduled this week" leaves them out, the summary includes them.
+- **Who records:** `canRecordAdd` (on the topic, not archived, any kind;
+  `canRecordPrep` adds kind "meals"). **Who reads:** `canReadAdd` (the author
+  always; anyone else only on a Together topic they are on).
+- **One reader:** `src/lib/weeklyPlanAddsRead.ts` (`loadWeeklyPlanScheduled`)
+  feeds both the step and This week's plan (up to three per topic, then "+ N more").
+- **Where the forms start** (`scheduleSeed`): planning a week that has not
+  begun, its Monday at 9:00 AM for an hour (a task due Monday); the current
+  week, today (the event at the next hour). `scheduleSeedPeople`: everyone on a
+  Together topic starts ticked, only the viewer on a Separate one.
+- **Quick picks** ("Text someone", "Call someone", "Hangout") are
+  `WEEKLY_PLAN_QUICK_PICKS` in the session vocabulary, shown on Fun and
+  Relationships topics only (`quickPicksFor`).
+- **The guard** both action files share is `src/lib/weeklyPlanGuard.ts`.
+- **Opening an item:** an event opens `/calendar/{id}/edit`; a task has no page,
+  so it opens `/calendar?date=<due day>`.
