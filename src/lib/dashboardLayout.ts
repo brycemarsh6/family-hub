@@ -5,9 +5,12 @@ import {
   MAX_DASHBOARD_WIDGETS,
   MAX_WIDGET_ITEMS,
   WIDGET_SIZES,
+  defaultStyle,
   isPickableWidget,
+  stylesFor,
   type DashboardWidgetKind,
   type WidgetSize,
+  type WidgetStyle,
 } from "@/lib/dashboardWidgets";
 
 // Pure logic for one person's dashboard layout: turning any stored value
@@ -28,6 +31,8 @@ export type DashboardWidget = {
   uid: string;
   kind: DashboardWidgetKind;
   size: WidgetSize;
+  /** How the widget draws at its size (W3); only kinds with styles carry it, and only an allowed one. Absent means the size's default. */
+  style?: WidgetStyle;
   /** The ids the person picked, in picked order; only `habits` and `goals` carry it. Shape only: the page checks the ids are theirs. */
   items?: string[];
   /** Per-widget settings; only `calendar` carries them. Always cleaned, so a stored key outside the kind's options never survives. */
@@ -77,6 +82,16 @@ function snapSize(kind: DashboardWidgetKind, size: WidgetSize): WidgetSize {
     if (Math.abs(WIDGET_SIZES.indexOf(candidate) - at) < Math.abs(WIDGET_SIZES.indexOf(best) - at)) best = candidate;
   }
   return best;
+}
+
+/** `style` when `kind` allows it at `size`, else undefined. */
+function allowedStyle(kind: DashboardWidgetKind, size: WidgetSize, style: unknown): WidgetStyle | undefined {
+  return (stylesFor(kind, size) as readonly unknown[]).includes(style) ? (style as WidgetStyle) : undefined;
+}
+
+/** The style a widget draws: its stored one when still allowed, else the size's default (undefined for a kind without styles). */
+export function widgetStyleOf(widget: { kind: DashboardWidgetKind; size: WidgetSize; style?: WidgetStyle }): WidgetStyle | undefined {
+  return allowedStyle(widget.kind, widget.size, widget.style) ?? defaultStyle(widget.kind, widget.size);
 }
 
 /** Unique non-empty strings, in order, at most MAX_WIDGET_ITEMS; null when the value is not a non-empty list of them. */
@@ -158,10 +173,11 @@ function parseV2(entries: unknown[]): DashboardLayout {
   for (const entry of entries) {
     if (widgets.length >= MAX_DASHBOARD_WIDGETS) break;
     if (typeof entry !== "object" || entry === null) continue;
-    const { uid, kind, size, items, options } = entry as {
+    const { uid, kind, size, style, items, options } = entry as {
       uid?: unknown;
       kind?: unknown;
       size?: unknown;
+      style?: unknown;
       items?: unknown;
       options?: unknown;
     };
@@ -171,10 +187,13 @@ function parseV2(entries: unknown[]): DashboardLayout {
     taken.add(finalUid);
     const picked = isPickableWidget(kind) ? cleanItems(items) : null;
     const kept = cleanWidgetOptions(kind, options);
+    const finalSize = isWidgetSize(size) ? snapSize(kind, size) : DASHBOARD_WIDGETS[kind].defaultSize;
+    const keptStyle = allowedStyle(kind, finalSize, style);
     widgets.push({
       uid: finalUid,
       kind,
-      size: isWidgetSize(size) ? snapSize(kind, size) : DASHBOARD_WIDGETS[kind].defaultSize,
+      size: finalSize,
+      ...(keptStyle ? { style: keptStyle } : {}),
       ...(picked ? { items: picked } : {}),
       ...(kept ? { options: kept } : {}),
     });
@@ -214,11 +233,13 @@ export function serializeDashboardLayout(layout: DashboardLayout): string {
   return JSON.stringify(layout);
 }
 
-/** A new widget of `kind` at the end, with the next free uid; the size snaps to one the kind allows. At the cap, the layout is returned unchanged. */
-export function addWidget(layout: DashboardLayout, kind: DashboardWidgetKind, size: WidgetSize): DashboardLayout {
+/** A new widget of `kind` at the end, with the next free uid; the size snaps to one the kind allows and the style is kept only if allowed there. At the cap, the layout is returned unchanged. */
+export function addWidget(layout: DashboardLayout, kind: DashboardWidgetKind, size: WidgetSize, style?: WidgetStyle): DashboardLayout {
   if (layout.widgets.length >= MAX_DASHBOARD_WIDGETS) return layout;
   const uid = nextWidgetUid(layout.widgets.map((w) => w.uid), kind);
-  return { version: 2, widgets: [...layout.widgets.map((w) => ({ ...w })), { uid, kind, size: snapSize(kind, size) }] };
+  const snapped = snapSize(kind, size);
+  const kept = allowedStyle(kind, snapped, style);
+  return { version: 2, widgets: [...layout.widgets.map((w) => ({ ...w })), { uid, kind, size: snapped, ...(kept ? { style: kept } : {}) }] };
 }
 
 /** The layout without the widget `uid`. An unknown uid changes nothing. Returns a new layout. */
@@ -226,11 +247,23 @@ export function removeWidget(layout: DashboardLayout, uid: string): DashboardLay
   return { version: 2, widgets: layout.widgets.filter((w) => w.uid !== uid).map((w) => ({ ...w })) };
 }
 
-/** One widget at a new size (snapped to a size its kind allows). Returns a new layout. */
+/** One widget at a new size (snapped to a size its kind allows); its style stays when still allowed there, else goes. Returns a new layout. */
 export function resizeWidget(layout: DashboardLayout, uid: string, size: WidgetSize): DashboardLayout {
+  return setWidgetLook(layout, uid, size, layout.widgets.find((w) => w.uid === uid)?.style);
+}
+
+/** One widget at a new size and style: the size snaps as `resizeWidget` does, and the style is kept only if allowed at the snapped size. Returns a new layout. */
+export function setWidgetLook(layout: DashboardLayout, uid: string, size: WidgetSize, style?: WidgetStyle): DashboardLayout {
   return {
     version: 2,
-    widgets: layout.widgets.map((w) => (w.uid === uid ? { ...w, size: snapSize(w.kind, size) } : { ...w })),
+    widgets: layout.widgets.map((w) => {
+      if (w.uid !== uid) return { ...w };
+      const snapped = snapSize(w.kind, size);
+      const next = { ...w, size: snapped };
+      delete next.style;
+      const kept = allowedStyle(w.kind, snapped, style);
+      return kept ? { ...next, style: kept } : next;
+    }),
   };
 }
 

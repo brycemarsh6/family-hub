@@ -11,6 +11,7 @@ import {
   DEFAULT_DASHBOARD_LAYOUT,
   parseDashboardLayout,
   serializeDashboardLayout,
+  widgetStyleOf,
   type DashboardLayout,
 } from "./dashboardLayout";
 import { MAX_DASHBOARD_WIDGETS } from "./dashboardWidgets";
@@ -95,8 +96,10 @@ test("parse v2: a size the kind does not allow snaps to the nearest allowed one"
     parseDashboardLayout(v2([{ uid: "a", kind, size }])).widgets[0].size;
   assert.equal(sizeOf("inventory", "xl"), "m");
   assert.equal(sizeOf("inventory", "l"), "m");
-  assert.equal(sizeOf("habits", "s"), "m");
-  assert.equal(sizeOf("habits", "xl"), "l");
+  assert.equal(sizeOf("chores", "s"), "m");
+  assert.equal(sizeOf("chores", "xl"), "l");
+  assert.equal(sizeOf("habits", "s"), "s");
+  assert.equal(sizeOf("habits", "xl"), "xl");
   assert.equal(sizeOf("todayMeals", "s"), "m");
   assert.equal(sizeOf("todayMeals", "xl"), "m");
   assert.equal(sizeOf("recipes", "l"), "m");
@@ -144,4 +147,42 @@ test("parse v2: missing kinds are not added back and an empty list stays empty",
   assert.deepEqual(uids(out), ["recipes"]);
   assert.deepEqual(parseDashboardLayout(v2([])), { version: 2, widgets: [] });
   assert.deepEqual(parseDashboardLayout(JSON.stringify(v2([]))), { version: 2, widgets: [] });
+});
+
+// --- styles (W3) ---------------------------------------------------------
+
+const habitsOf = (size: string, style?: unknown) => v2([{ uid: "habits", kind: "habits", size, ...(style === undefined ? {} : { style }) }]);
+
+test("parse: keeps an allowed style, drops a disallowed one", () => {
+  assert.equal(parseDashboardLayout(habitsOf("l", "week")).widgets[0].style, "week");
+  assert.equal(parseDashboardLayout(habitsOf("m", "week")).widgets[0].style, undefined);
+  assert.equal(parseDashboardLayout(habitsOf("l", "nonsense")).widgets[0].style, undefined);
+  assert.equal(parseDashboardLayout(habitsOf("l", 5)).widgets[0].style, undefined);
+});
+
+test("parse: drops a style on a kind without styles", () => {
+  const out = parseDashboardLayout(v2([{ uid: "recipes", kind: "recipes", size: "m", style: "list" }]));
+  assert.equal("style" in out.widgets[0], false);
+});
+
+test("parse: a style survives a size snap only when still allowed", () => {
+  // inventory has no styles; habits snaps nowhere (all sizes), chores snaps xl to l where "list" is allowed.
+  assert.equal(parseDashboardLayout(v2([{ uid: "chores", kind: "chores", size: "xl", style: "list" }])).widgets[0].style, "list");
+  assert.equal(parseDashboardLayout(v2([{ uid: "chores", kind: "chores", size: "xl", style: "rings" }])).widgets[0].style, undefined);
+  assert.equal(parseDashboardLayout(v2([{ uid: "chores", kind: "chores", size: "s", style: "list" }])).widgets[0].size, "m");
+});
+
+test("parse: a v1 upgrade sets no style, and a style round-trips through serialize", () => {
+  const up = parseDashboardLayout({ version: 1, widgets: [{ id: "habits", enabled: true }] });
+  assert.equal(up.widgets.some((w) => "style" in w), false);
+  const layout = parseDashboardLayout(habitsOf("xl", "weekReport"));
+  assert.deepEqual(parseDashboardLayout(serializeDashboardLayout(layout)), layout);
+});
+
+test("widgetStyleOf: the stored style if allowed, else the size's default, else undefined", () => {
+  assert.equal(widgetStyleOf({ kind: "habits", size: "l", style: "bars" }), "bars");
+  assert.equal(widgetStyleOf({ kind: "habits", size: "l" }), "list");
+  assert.equal(widgetStyleOf({ kind: "habits", size: "m", style: "week" }), "list");
+  assert.equal(widgetStyleOf({ kind: "habits", size: "xl" }), "barsGrid");
+  assert.equal(widgetStyleOf({ kind: "recipes", size: "m" }), undefined);
 });

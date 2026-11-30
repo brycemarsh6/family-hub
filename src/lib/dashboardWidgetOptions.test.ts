@@ -9,6 +9,7 @@ import {
   calendarOptionsOf,
   cleanWidgetOptions,
   widgetRowDetail,
+  widgetRowNames,
 } from "./dashboardWidgetOptions";
 import {
   DEFAULT_DASHBOARD_LAYOUT,
@@ -55,7 +56,7 @@ test("widgetRowDetail: size, plus Tasks only on a Calendar that has it on", () =
   assert.equal(widgetRowDetail({ kind: "calendar", size: "l" }), "Large");
   assert.equal(widgetRowDetail({ kind: "calendar", size: "l", options: { wholeDay: true } }), "Large");
   assert.equal(widgetRowDetail({ kind: "calendar", size: "l", options: { tasksOnly: true } }), "Large, Tasks only");
-  assert.equal(widgetRowDetail({ kind: "habits", size: "m" }), "Medium");
+  assert.equal(widgetRowDetail({ kind: "habits", size: "m" }), "Medium, List");
 });
 
 test("parse: calendar options are kept and cleaned, other kinds lose theirs", () => {
@@ -90,4 +91,24 @@ test("options survive resize, add, reorder and setWidgetItems", () => {
   assert.deepEqual(calendarOf(setWidgetItems(set, "habits", ["h1"]))?.options, want);
   assert.equal(addWidget(set, "calendar", "m").widgets.at(-1)?.uid, "calendar-2");
   assert.ok(!("options" in addWidget(set, "calendar", "m").widgets.at(-1)!));
+});
+
+// --- styles in the Customize row (W3, decisions 212 and 289) ---------------
+
+test("widgetRowDetail: size, then style for a kind with styles, then Tasks only", () => {
+  assert.equal(widgetRowDetail({ kind: "habits", size: "m" }), "Medium, List");
+  assert.equal(widgetRowDetail({ kind: "habits", size: "l", style: "week" }), "Large, Week");
+  assert.equal(widgetRowDetail({ kind: "habits", size: "m", style: "week" }), "Medium, List");
+  assert.equal(widgetRowDetail({ kind: "habits", size: "xl", style: "weekReport" }), "Extra large, Week report");
+  assert.equal(widgetRowDetail({ kind: "chores", size: "m" }), "Medium, List");
+  assert.equal(widgetRowDetail({ kind: "calendar", size: "l", options: { tasksOnly: true } }), "Large, Tasks only");
+  assert.equal(widgetRowDetail({ kind: "inventory", size: "s" }), "Small");
+});
+
+test("widgetRowNames: numbers only widgets that read the same (decision 212)", () => {
+  const w = (uid: string, size: "s" | "m" | "l", style?: "ring" | "week") => ({ uid, kind: "habits" as const, size, ...(style ? { style } : {}) });
+  assert.deepEqual(widgetRowNames([w("a", "s", "ring"), w("b", "s", "ring")]), { a: "Habits", b: "Habits 2" });
+  assert.deepEqual(widgetRowNames([w("a", "s", "ring"), w("b", "l", "week")]), { a: "Habits", b: "Habits" });
+  assert.deepEqual(widgetRowNames([w("a", "s", "ring"), w("b", "s", "ring"), w("c", "s", "ring")]), { a: "Habits", b: "Habits 2", c: "Habits 3" });
+  assert.deepEqual(widgetRowNames([{ uid: "x", kind: "recipes", size: "m" }]), { x: "Recipes" });
 });

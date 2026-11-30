@@ -223,3 +223,50 @@ test("habits: with only a met hours habit the tile says all done, with only an o
   assert.equal(habitsTileRows([row("done", { dueState: "open", doneToday: true, hours: { met: true } })], []).empty, HABITS_TILE_ALL_DONE);
   assert.equal(habitsTileRows([row("c", { dueState: "open" })], []).empty, HABITS_TILE_NOTHING_DUE);
 });
+
+// --- style tiles (W3, decisions 284 to 289) ------------------------------
+
+import { doneCount, habitBarLabel, habitFill, habitStyleRows } from "./habitsDashboard";
+import { HABIT_WIDGET_WORDS } from "./habitVocabulary";
+
+test("habitStyleRows: habits only, planned-today out, picked order, no limit or due filter", () => {
+  const rows = [row("a"), row("b", { dueState: "open" }), row("c", { dueState: "none" }), row("d", { kind: "chore" }), row("e", { plannedToday: true }), row("f"), row("g"), row("h")];
+  assert.deepEqual(ids(habitStyleRows(rows, [])), ["a", "b", "c", "f", "g", "h"]);
+  assert.deepEqual(ids(habitStyleRows(rows, ["f", "a", "d", "e", "f", "zz"])), ["f", "a"]);
+});
+
+type FillRow = Parameters<typeof habitFill>[0];
+const fr = (o: Partial<FillRow> = {}): FillRow => ({ doneToday: false, skippedToday: false, progress: null, ...o });
+const prog = (count: number, target: number, label: "this week" | "this month" = "this week") => ({ count, target, label });
+
+test("habitFill: daily done or not, N a week by count of target, capped, hours by fraction", () => {
+  assert.equal(habitFill(fr({ doneToday: true, progress: prog(1, 1) })), 1);
+  assert.equal(habitFill(fr({ progress: prog(0, 1) })), 0);
+  assert.equal(habitFill(fr({ doneToday: true })), 1);
+  assert.equal(habitFill(fr({ progress: prog(2, 3) })), 2 / 3);
+  assert.equal(habitFill(fr({ progress: prog(5, 3) })), 1);
+  assert.equal(habitFill(fr({ progress: prog(2, 3), hours: { fraction: 0.65, doneText: "x" } })), 0.65);
+});
+
+test("habitBarLabel: hours text, count of target, then done, skipped, not yet", () => {
+  assert.equal(habitBarLabel(fr({ hours: { fraction: 0.65, doneText: "6½ of 10 hours this week" } })), "6½ of 10 hours this week");
+  assert.equal(habitBarLabel(fr({ progress: prog(2, 3) })), "2 of 3 this week");
+  assert.equal(habitBarLabel(fr({ progress: prog(1, 4, "this month") })), "1 of 4 this month");
+  assert.equal(habitBarLabel(fr({ doneToday: true, progress: prog(1, 1) })), HABIT_WIDGET_WORDS.doneToday);
+  assert.equal(habitBarLabel(fr({ skippedToday: true })), HABIT_WIDGET_WORDS.skippedToday);
+  assert.equal(habitBarLabel(fr()), HABIT_WIDGET_WORDS.notYetToday);
+});
+
+test("doneCount: full rows and skipped rows", () => {
+  assert.equal(doneCount([fr({ doneToday: true }), fr({ skippedToday: true }), fr(), fr({ progress: prog(3, 3) })]), 3);
+});
+
+test("habit widget words: exact text and no em or en dashes", () => {
+  assert.equal(HABIT_WIDGET_WORDS.doneOfToday(2, 4), "2 of 4 today");
+  assert.equal(HABIT_WIDGET_WORDS.doneOfTodayGrid(5, 12), "5 of 12 done today");
+  assert.equal(HABIT_WIDGET_WORDS.reportTitle, "Habits this week");
+  assert.equal(HABIT_WIDGET_WORDS.perfectDays(0), "No perfect days yet this week");
+  assert.equal(HABIT_WIDGET_WORDS.perfectDays(1), "1 perfect day so far this week");
+  assert.equal(HABIT_WIDGET_WORDS.perfectDays(3), "3 perfect days so far this week");
+  for (const w of [HABIT_WIDGET_WORDS.reportTitle, HABIT_WIDGET_WORDS.doneToday, HABIT_WIDGET_WORDS.notYetToday, HABIT_WIDGET_WORDS.skippedToday]) assert.ok(!/[\u2013\u2014]/.test(w), w);
+});

@@ -1,5 +1,6 @@
 import {
   CHORES_TILE_EMPTY,
+  HABIT_WIDGET_WORDS,
   HABITS_TILE_ALL_DONE,
   HABITS_TILE_DEFAULT_LIMIT,
   HABITS_TILE_NOTHING_DUE,
@@ -104,4 +105,40 @@ export function keepShownRows<T extends { id: string }>(shownIds: string[], fres
     const row = fresh.find((r) => r.id === id) ?? today.find((r) => r.id === id) ?? held.find((r) => r.id === id);
     return row ? [row] : [];
   });
+}
+
+/**
+ * The rows the style tiles draw (W3): the viewer's habits (never chores), not
+ * the ones on Planned today, no due filter and no row limit. With picks: only
+ * the picked ones, in picked order; without: Today's order.
+ */
+export function habitStyleRows<T extends TileRow>(rows: T[], picks: string[]): T[] {
+  const habits = rows.filter((row) => row.kind === "habit" && !row.plannedToday);
+  if (picks.length === 0) return habits;
+  return [...new Set(picks)].flatMap((id) => habits.filter((row) => row.id === id));
+}
+
+type FillRow = Pick<HabitRowView, "doneToday" | "skippedToday"> & {
+  progress: Pick<NonNullable<HabitRowView["progress"]>, "count" | "target" | "label"> | null;
+  hours?: { fraction: number; doneText: string } | null;
+};
+
+/** How full a row's ring or bar is, 0 to 1 (decision 286): hours by the week's fraction, "N a week" by count of target, a daily habit empty or full. */
+export function habitFill(row: FillRow): number {
+  if (row.hours) return Math.max(0, Math.min(1, row.hours.fraction));
+  if (row.progress && row.progress.target > 1) return Math.min(1, row.progress.count / row.progress.target);
+  return row.doneToday ? 1 : 0;
+}
+
+/** The small text by a bar: "6½ of 10 hours this week", "2 of 3 this week", or Done, Skipped or Not yet today. */
+export function habitBarLabel(row: FillRow): string {
+  if (row.hours) return row.hours.doneText;
+  if (row.progress && row.progress.target > 1) return `${row.progress.count} of ${row.progress.target} ${row.progress.label}`;
+  if (row.doneToday) return HABIT_WIDGET_WORDS.doneToday;
+  return row.skippedToday ? HABIT_WIDGET_WORDS.skippedToday : HABIT_WIDGET_WORDS.notYetToday;
+}
+
+/** How many rows count as done for the tile's aside: full, or skipped today. */
+export function doneCount(rows: FillRow[]): number {
+  return rows.filter((row) => habitFill(row) === 1 || row.skippedToday).length;
 }
