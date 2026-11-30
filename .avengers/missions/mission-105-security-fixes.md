@@ -1,4 +1,6 @@
-# Mission 104: Security fixes 1, 2 and 4
+# Mission 105: Security fixes 1, 2 and 4
+
+(Started as "Mission 104"; the Winnie API announce mission merged first under 104, so this one was renumbered to 105 at merge. Commit messages still say "Mission 104 C1" to "C4".)
 
 **Project:** family-hub (Marshee)
 **Status:** DELIVERED (PR open; merge and deploy check reported to the planning chat)
@@ -201,6 +203,7 @@ Notes kept for later (not this mission):
 - 2026-11-30 Fury: C2 and C3 done and committed. Vision and Captain pass 1 dispatched.
 - 2026-11-30 Fury: both gates PASS. C4 (comments and rules from the NOTEs) dispatched; Vision pass 2 after.
 - 2026-11-30 Fury: Vision pass 2 PASS; three STRUCTURE.md wording NOTEs fixed; phone test added to status.md; merged origin/main; pushing.
+- 2026-11-30 Fury: PR 171 Gauntlet green, then main gained another mission 104 (Winnie API announce). Renumbered this mission to 105, merged main again, added `/api/cron/api-announce` to the owner-only rule instances.
 
 ## Delivery
 
@@ -210,5 +213,5 @@ Notes kept for later (not this mission):
   `MARSHEE_OWNER_COPY=1` (`assistantApiOpen`, tests in `authPolicy.test.ts`
   and `routeGate.test.ts`); STRUCTURE.md page-guard and owner-only rules.
 - **Changed from the brief:** no redirect in the `(app)` layout (see Brief, Decision).
-- **Phone test:** `.avengers/status.md`, "Security fixes 1, 2, 4 (mission 104)".
+- **Phone test:** `.avengers/status.md`, "Security fixes 1, 2, 4 (mission 105)".
 - **Deliberate leftovers:** the NOTEs under the Gate ledger; review fixes 3 and 5.

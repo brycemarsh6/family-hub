@@ -1,0 +1,160 @@
+<title>Winnie API Announcement</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one narrow column; each scenario is a chat bubble as Winnie would receive it, with Fury's pick marked. */
+:root {
+  --bg: #f5f6f8; --surface: #ffffff; --ink: #1c2230; --muted: #5d6677; --line: #dde1e8;
+  --bubble: #eef2fb; --accent: #2f5bd3; --pick: #1f7a4d; --pick-bg: #e7f4ec;
+  --display: "Space Grotesk", system-ui, sans-serif;
+  --body: "Inter", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12151c; --surface: #1a1f29; --ink: #e8ebf2; --muted: #9aa3b5; --line: #2c3342;
+  --bubble: #222b3d; --accent: #8fb0ff; --pick: #6fd3a0; --pick-bg: #183327; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12151c; --surface: #1a1f29; --ink: #e8ebf2; --muted: #9aa3b5; --line: #2c3342;
+  --bubble: #222b3d; --accent: #8fb0ff; --pick: #6fd3a0; --pick-bg: #183327; color-scheme: dark }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 24px 48px; }
+main { max-width: 680px; margin: 0 auto; display: grid; gap: 28px; }
+h1 { font-family: var(--display); font-size: 1.6rem; margin: 0; text-wrap: balance; }
+h2 { font-family: var(--display); font-size: 1.15rem; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.lede { color: var(--muted); max-width: 62ch; }
+section { display: grid; gap: 12px; }
+.q { font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+.options { display: grid; gap: 14px; }
+.opt { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 10px; min-width: 0; }
+.opt.pick { border-color: var(--pick); }
+.opt header { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.opt header strong { font-weight: 600; }
+.badge { font-size: .75rem; font-weight: 600; color: var(--pick); background: var(--pick-bg); padding: 2px 8px; border-radius: 999px; }
+.bubble { background: var(--bubble); border-radius: 14px 14px 14px 4px; padding: 12px 14px; display: grid; gap: 6px; min-width: 0; }
+.bubble .t { font-weight: 600; }
+.bubble .b { font-family: var(--mono); font-size: .86rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.from { font-size: .78rem; color: var(--muted); }
+.why { color: var(--muted); font-size: .9rem; }
+.note { background: var(--surface); border: 1px dashed var(--line); border-radius: 12px; padding: 14px; color: var(--muted); font-size: .9rem; }
+code { font-family: var(--mono); font-size: .88em; }
+</style>
+
+<main>
+  <header style="display:grid;gap:8px">
+    <h1>What Winnie gets when her API grows</h1>
+    <p class="lede">Once a day Marshee compares its list of API calls with the last list it told Winnie about. If anything was added or removed, it sends her one message of type <code>api.updated</code>. Below is how that message could read. Pick a version for each question, or tell me new words.</p>
+  </header>
+
+  <section>
+    <div class="q">Question 1</div>
+    <h2>The first message (the 7 Rewards calls from W1 and W2)</h2>
+    <div class="options">
+      <div class="opt pick">
+        <header><strong>A. One per line</strong><span class="badge">My pick</span></header>
+        <div class="bubble">
+          <div class="from">Marshee · api.updated</div>
+          <div class="t">Marshee has new things you can do</div>
+          <div class="b">Re-read /api/assistant/v1/openapi.json before you use these.
+New (7):
+GET /rewards
+GET /rewards/history
+GET /rewards/recent
+POST /rewards
+PATCH /rewards/{id}
+DELETE /rewards/{id}
+POST /rewards/adjustments</div>
+        </div>
+        <p class="why">Instruction first, so she acts on it even if she skims. One call per line is easy to read in a chat and stays readable at any length.</p>
+      </div>
+      <div class="opt">
+        <header><strong>B. Your draft, one sentence</strong></header>
+        <div class="bubble">
+          <div class="from">Marshee · api.updated</div>
+          <div class="t">Marshee has new things you can do</div>
+          <div class="b">New: GET /rewards, GET /rewards/history, GET /rewards/recent, POST /rewards, PATCH /rewards/{id}, DELETE /rewards/{id}, POST /rewards/adjustments. Re-read /api/assistant/v1/openapi.json before you use them.</div>
+        </div>
+        <p class="why">Fine for a few calls, but a wall of text once there are ten or more.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="q">Question 2</div>
+    <h2>When many are new at once</h2>
+    <p class="lede">Example only: what a future Calendar and Tasks PR for Winnie might add (12 calls, made up for the mock).</p>
+    <div class="options">
+      <div class="opt pick">
+        <header><strong>A. List every one, no limit</strong><span class="badge">My pick</span></header>
+        <div class="bubble">
+          <div class="from">Marshee · api.updated</div>
+          <div class="t">Marshee has new things you can do</div>
+          <div class="b">Re-read /api/assistant/v1/openapi.json before you use these.
+New (12):
+GET /calendar/events
+GET /calendar/events/{id}
+POST /calendar/events
+PATCH /calendar/events/{id}
+DELETE /calendar/events/{id}
+GET /calendar/calendars
+GET /tasks
+GET /tasks/{id}
+POST /tasks
+PATCH /tasks/{id}
+DELETE /tasks/{id}
+POST /tasks/{id}/complete</div>
+        </div>
+        <p class="why">You asked for each new call to be named. Winnie is a bot, so a long list costs her nothing, and a cap would hide some.</p>
+      </div>
+      <div class="opt">
+        <header><strong>B. First 10, then a count</strong></header>
+        <div class="bubble">
+          <div class="from">Marshee · api.updated</div>
+          <div class="t">Marshee has new things you can do</div>
+          <div class="b">Re-read /api/assistant/v1/openapi.json before you use these.
+New (12):
+GET /calendar/events
+...8 more lines...
+PATCH /tasks/{id}
+And 2 more. They're all in openapi.json.</div>
+        </div>
+        <p class="why">Shorter, but breaks "names each new endpoint".</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="q">Question 3</div>
+    <h2>When a call is removed</h2>
+    <p class="lede">Rare, but if a call goes away Winnie would get errors using it, so I'd tell her. Example only.</p>
+    <div class="options">
+      <div class="opt pick">
+        <header><strong>A. Added and removed in one message</strong><span class="badge">My pick</span></header>
+        <div class="bubble">
+          <div class="from">Marshee · api.updated</div>
+          <div class="t">Marshee has new things you can do</div>
+          <div class="b">Re-read /api/assistant/v1/openapi.json before you use these.
+New (1):
+GET /tasks
+No longer available (1), stop using it:
+GET /todos</div>
+        </div>
+      </div>
+      <div class="opt pick">
+        <header><strong>A, when only removals happen</strong><span class="badge">My pick</span></header>
+        <div class="bubble">
+          <div class="from">Marshee · api.updated</div>
+          <div class="t">Some Marshee calls were removed</div>
+          <div class="b">Re-read /api/assistant/v1/openapi.json.
+No longer available (1), stop using it:
+GET /todos</div>
+        </div>
+        <p class="why">A different title, so "new things you can do" is never wrong.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="note">
+    <strong>Not in the message:</strong> a new field on a call she already has (like W2's star value on habits). Marshee watches only for whole calls added or removed. The first message still covers W2's habit stars, because it tells her to re-read the whole openapi.json, which has them.
+  </div>
+</main>
