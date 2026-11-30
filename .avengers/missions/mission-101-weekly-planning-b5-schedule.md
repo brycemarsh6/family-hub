@@ -67,6 +67,13 @@ each with a recommendation.
   8. This week's plan: up to three per topic, then "+ N more"; preps count.
   9. The words as drawn.
 
+- 2026-11-29 (relayed by the planning chat, Bryce's words quoted there) on
+  the live Google copy test: "skip it". The dev branch has no linked Google
+  account (0 accounts, 0 synced calendars, checked read-only). Instead Vision
+  confirms the code path (step EventForm, `createCalendarEvent`,
+  `pushEventCopies`, real `loadSyncTargets`), and Bryce's phone test checks
+  a real copy.
+
 ## Fury's calls (inside Bryce's decisions)
 
 - A task has no page of its own (`/calendar/[id]/edit` is events only; the
@@ -439,3 +446,25 @@ EventForm, TaskForm, the schema, any database.
 
 **F1 result:** DONE (Stark, 2026-11-29). 2574 tests, build exit 0.
 `actions/weeklyPlan.ts` 355, `WeeklyPlanSession.tsx` 338, companion 252.
+
+### Captain pass 2: PASS
+
+All three blockers cleared; taken notes done. Notes (left): the
+`scheduleSeed` doc comment sits above the `ScheduleSeed` type; the summary
+calls `scheduledSummaryLine("", when)` (a `scheduledWhenSuffix` helper
+later); `WeeklyPlanSession.tsx` 338 and `actions/weeklyPlan.ts` 355 must
+split before their next addition; companion 252.
+
+### Vision pass 2: PASS
+
+Gauntlet re-run green (2574 tests in Denver, UTC with 10 DST skips, and Los
+Angeles; build exit 0); F1 boundary clean; the pass 1 blocker cleared with
+a test. **Google path (Bryce's "skip it" substitute): PASS.** The step sheet
+renders the same `EventForm` (`WeeklyPlanScheduleSheet.tsx:169-178`), which
+sends `syncCalendarIds` to `createCalendarEvent` (`EventForm.tsx:173,185`),
+which calls `pushEventCopies` (`actions/calendar.ts:189-190`); the session
+page loads `loadSyncTargets(user.userId)` for every session
+(`session/page.tsx:41-50`), the same call `/calendar/new` makes.
+Notes (left): the header Close works while recording (harmless, in spec);
+the doc comment placement (Captain's note). The companion's `refId`
+wording was fixed by Fury.

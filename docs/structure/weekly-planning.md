@@ -188,8 +188,8 @@ Mission 98. The Meals step shows the Meal Plan's real week and plans prep.
   path (finds the plan by distance, creates a missing one).
 - **`WeeklyPlanAdd`** records what a person scheduled from a step (today a prep's
   calendar event, `kind` "event"; a plain event or a task from build 5): topic, planning
-  Monday, user, `refId` (the event id, no foreign key; a deleted event drops off
-  the list) and `mealKeys` ("YYYY-MM-DD:Slot"). `refId` is the event or task id.
+  Monday, user, `refId` (the event or task id, no foreign key; a deleted one drops
+  off the list) and `mealKeys` ("YYYY-MM-DD:Slot", preps only).
   `recordWeeklyPlanPrep` records it after `createCalendarEvent` made the event.
   The table has two readers: `src/lib/weeklyPlanMealsRead.ts` reads only the
   viewer's own prep rows (`isPrepAdd`) for the Meals step's prep list, and
