@@ -4,8 +4,7 @@ import { db } from "@/lib/db";
 import { weekForDate } from "@/lib/assistant/serializeMealPlan";
 import { findWeekPlan } from "@/lib/mealPlanWrites";
 import type { CalendarDate } from "./householdDate";
-import { eventWhenLabel } from "./weeklyPlanAddsRead";
-import { isPrepAdd } from "./weeklyPlanSchedule";
+import { eventWhenLabel, isPrepAdd } from "./weeklyPlanSchedule";
 import { mealWeekDays, readStoredMealKeys, stitchMealWeek, type MealEntry } from "./weeklyPlanMeals";
 import { weekKey, weekStartInstant } from "./weeklyPlanWeek";
 

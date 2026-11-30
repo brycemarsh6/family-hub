@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { CalendarDays, Square, SquareCheck } from "lucide-react";
 import type { LifeArea } from "@/lib/goalVocabulary";
 import { WEEKLY_PLAN_AREA_ORDER } from "@/lib/weeklyPlanVocabulary";
 import type { WeeklyPlanScheduledItem } from "@/lib/weeklyPlanAddsRead";
 import { summaryScheduled } from "@/lib/weeklyPlanSchedule";
 import { WEEKLY_PLAN_SESSION_WORDS, scheduledMore, scheduledSummaryLine, weeklyPlanGroupRuns } from "@/lib/weeklyPlanSessionVocabulary";
+import { ScheduledItemIcon } from "./ScheduledItemIcon";
 import { WeeklyPlanSubHeading, WeeklyPlanTickMark } from "./WeeklyPlanWeekGroups";
 
 type PlanTopic = { topicId: string; title: string; group: string | null; plan: string; recommitted: boolean; reviewPlan: boolean; area: LifeArea; areaLabel: string; progress: string[]; scheduled: WeeklyPlanScheduledItem[] };
@@ -73,12 +73,12 @@ function ScheduledLines({ items }: { items: readonly WeeklyPlanScheduledItem[] }
     <>
       {shown.map((item) => {
         const doneTask = item.kind === "task" && item.done;
-        const Icon = item.kind === "event" ? CalendarDays : doneTask ? SquareCheck : Square;
         return (
           <span key={item.addId} className="flex items-start gap-1.5 text-sm text-muted">
-            <Icon aria-hidden="true" size={14} className="mt-1 shrink-0" />
-            <span className={`min-w-0 break-words ${doneTask ? "line-through" : ""}`}>
-              {scheduledSummaryLine(item.title, item.whenLabel)}
+            <ScheduledItemIcon kind={item.kind} done={doneTask} size={14} className="mt-1" />
+            <span className="min-w-0 break-words">
+              <span className={doneTask ? "line-through" : ""}>{item.title}</span>
+              {scheduledSummaryLine("", item.whenLabel)}
               {doneTask && ` · ${WEEKLY_PLAN_SESSION_WORDS.taskDone}`}
             </span>
           </span>

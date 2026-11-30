@@ -2,10 +2,9 @@ import "server-only";
 
 import { db } from "@/lib/db";
 import { calendarDateFromUtcMidnight, formatCalendarDate, formatWeekdayShortDate, type CalendarDate } from "./householdDate";
-import { feedbackTimeLabel } from "./feedbackTime";
-import { toWeeklyPlanSharing } from "./weeklyPlanVocabulary";
 import { canReadAdd } from "./weeklyPlanAccess";
-import { isPrepAdd } from "./weeklyPlanSchedule";
+import { loadWeeklyPlanTopicSharing } from "./weeklyPlanRead";
+import { eventWhenLabel, isPrepAdd } from "./weeklyPlanSchedule";
 import { taskDueLabel } from "./weeklyPlanSessionVocabulary";
 import { weekStartInstant } from "./weeklyPlanWeek";
 
@@ -27,29 +26,19 @@ export type WeeklyPlanScheduledItem = {
   openHref: string;
 };
 
-/** "Mon, Nov 30, 2:00 PM", or just "Mon, Nov 30" for an all-day event, in the household zone. */
-export function eventWhenLabel(event: { startAt: Date; allDay: boolean }): string {
-  if (event.allDay) return formatWeekdayShortDate(calendarDateFromUtcMidnight(event.startAt));
-  return feedbackTimeLabel(event.startAt);
-}
-
 /** Each topic's scheduled items for the week, oldest first; every topic id is present (empty when none). */
 export async function loadWeeklyPlanScheduled(viewerId: string, topicIds: string[], monday: CalendarDate): Promise<Record<string, WeeklyPlanScheduledItem[]>> {
   const result: Record<string, WeeklyPlanScheduledItem[]> = {};
   for (const id of topicIds) result[id] = [];
   if (topicIds.length === 0) return result;
 
-  const [adds, topics] = await Promise.all([
+  const [adds, topicById] = await Promise.all([
     db.weeklyPlanAdd.findMany({
       where: { topicId: { in: topicIds }, weekStart: weekStartInstant(monday) },
       orderBy: { createdAt: "asc" },
     }),
-    db.weeklyPlanTopic.findMany({
-      where: { id: { in: topicIds } },
-      select: { id: true, sharing: true, people: { select: { userId: true } } },
-    }),
+    loadWeeklyPlanTopicSharing(topicIds),
   ]);
-  const topicById = new Map(topics.map((topic) => [topic.id, { sharing: toWeeklyPlanSharing(topic.sharing), personIds: topic.people.map((person) => person.userId) }]));
   const readable = adds.filter((add) => {
     const topic = topicById.get(add.topicId);
     return topic !== undefined && canReadAdd(topic, add.userId, viewerId);

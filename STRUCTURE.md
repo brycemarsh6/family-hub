@@ -608,7 +608,7 @@ amendment id.
   mission 98, on Captain's note.)
 - **Feedback time labels: `src/lib/feedbackTime.ts`** is the only home of
   `feedbackTimeAgo(createdAt, now)` and `feedbackTimeLabel(createdAt)`
-  ("Tue, Nov 3, 11:30 PM"; Weekly Planning's prep list reuses the label). It imports only `constants.ts`,
+  ("Tue, Nov 3, 11:30 PM"; Weekly Planning's prep list and scheduled list reuse the label through `eventWhenLabel` in `weeklyPlanSchedule.ts`). It imports only `constants.ts`,
   `householdDate.ts` and `mealPlanDates.ts`; day, month and weekday words
   come from those helpers, never from `toLocale*` options. Its clock uses
   `formatHouseholdClock` from `householdDate.ts`. A list that shows "time ago" takes one `now` from
@@ -1027,9 +1027,8 @@ amendment id.
   code (was 322 before the rail moved to `RecipeLetterRail.tsx`).
   `groceryWrites.ts` 381 / about 262 code (family copies PR 4, was 367; not
   a split candidate while its code stays under the cap).
-  `actions/weeklyPlan.ts` 369 / 274 code (mission-97 after syncing with
-  mission-98, was 330; its next action moves the link actions into their
-  own file first).
+  `actions/weeklyPlan.ts` 355 (mission-101, was 369; its next action moves the link actions into their
+  own file first), `WeeklyPlanSession.tsx` 338 (mission-101; its next addition moves a block out first), `weekly-planning.md` 252 (mission-101).
   Forms trend (mission-54, A-L6-13): `GoalForm.tsx` 349 total / about 308
   code (was 334; the next goal field moves the Track a number block into
   its own component), `HabitForm.tsx` 350 / 296 code (mission-89 grew it from 344 to 350, now at the soft cap, so its next field moves a block into its own component first; mission-79 added the Stars field, was 329; before that 350; the

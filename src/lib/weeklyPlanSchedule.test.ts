@@ -3,7 +3,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { SCHEDULE_START_HOUR, isPrepAdd, parseAddKind, scheduleSeed, scheduleSeedPeople, summaryScheduled } from "./weeklyPlanSchedule";
+import { SCHEDULE_START_HOUR, eventWhenLabel, isPrepAdd, parseAddKind, scheduleSeed, scheduleSeedPeople, summaryScheduled } from "./weeklyPlanSchedule";
 
 test("kinds parse and refuse", () => {
   assert.equal(parseAddKind("event"), "event");
@@ -41,8 +41,19 @@ test("the daylight saving week and a year end seed by calendar day", () => {
 
 test("people: Together ticks everyone with the viewer first, Separate only the viewer", () => {
   const others = [{ id: "emily" }, { id: "sam" }];
-  assert.deepEqual(scheduleSeedPeople({ sharing: "together", others }, "bryce"), ["bryce", "emily", "sam"]);
-  assert.deepEqual(scheduleSeedPeople({ sharing: "each", others }, "bryce"), ["bryce"]);
+  const roster = ["bryce", "emily", "sam"];
+  assert.deepEqual(scheduleSeedPeople({ sharing: "together", others }, "bryce", roster), ["bryce", "emily", "sam"]);
+  assert.deepEqual(scheduleSeedPeople({ sharing: "each", others }, "bryce", roster), ["bryce"]);
+});
+
+test("people: someone not on the roster (deactivated) is left out, the viewer stays first", () => {
+  const others = [{ id: "bryce" }, { id: "gone" }, { id: "emily" }];
+  assert.deepEqual(scheduleSeedPeople({ sharing: "together", others }, "bryce", ["bryce", "emily"]), ["bryce", "emily"]);
+});
+
+test("an event's label: all-day is date only, timed has the clock (household zone)", () => {
+  assert.equal(eventWhenLabel({ startAt: new Date("2026-11-30T00:00:00.000Z"), allDay: true }), "Mon, Nov 30");
+  assert.equal(eventWhenLabel({ startAt: new Date("2026-11-30T21:00:00.000Z"), allDay: false }), "Mon, Nov 30, 2:00 PM");
 });
 
 test("the summary shows up to three and counts the rest", () => {

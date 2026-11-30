@@ -2,17 +2,13 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { X } from "lucide-react";
 import { EventForm } from "./EventForm";
 import { TaskForm } from "./TaskForm";
 import type { PrepEventForm } from "./WeeklyPlanPrepSheet";
 import type { LifeArea } from "@/lib/goalVocabulary";
-import type { WeeklyPlanAddKind } from "@/lib/weeklyPlanSchedule";
+import { WEEKLY_PLAN_ADD_KINDS, type ScheduleSeed, type WeeklyPlanAddKind } from "@/lib/weeklyPlanSchedule";
 import { WEEKLY_PLAN_SESSION_WORDS as WORDS, quickPicksFor, scheduleRecordError } from "@/lib/weeklyPlanSessionVocabulary";
 import { recordWeeklyPlanScheduled } from "@/app/actions/weeklyPlanAdds";
-
-/** Where the forms start: a day and an hour, or null for "today" (Calendar's own start). */
-export type ScheduleSeed = { dateISO: string | null; startHour: number | null };
 
 /**
  * "Add to this week": Calendar's real event form or task form in one sheet,
@@ -51,16 +47,17 @@ export function WeeklyPlanScheduleSheet({
   const [recordError, setRecordError] = useState<string | null>(null);
   const picks = quickPicksFor(area);
 
+  // Once the item exists there is nothing to go back to: no switch, no picks, "Close".
+  const recorded = recording || recordError !== null;
+
+  // Escape and the backdrop do nothing while the step records the item.
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
-      if (event.key === "Escape") onClose();
+      if (event.key === "Escape" && !recording) onClose();
     }
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [onClose]);
-
-  // Once the item exists there is nothing to go back to: no switch, no picks, "Close".
-  const recorded = recording || recordError !== null;
+  }, [onClose, recording]);
 
   function handleSaved(kind: WeeklyPlanAddKind, refId: string) {
     setRecordError(null);
@@ -86,7 +83,12 @@ export function WeeklyPlanScheduleSheet({
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center md:items-center">
-      <button type="button" aria-label={WORDS.scheduleCancel} onClick={onClose} className="absolute inset-0 bg-black/40" />
+      <button
+        type="button"
+        aria-label={recorded ? WORDS.scheduleClose : WORDS.scheduleCancel}
+        onClick={() => !recording && onClose()}
+        className="absolute inset-0 bg-black/40"
+      />
 
       <div
         role="dialog"
@@ -100,10 +102,9 @@ export function WeeklyPlanScheduleSheet({
           <button
             type="button"
             onClick={onClose}
-            aria-label={recorded ? WORDS.scheduleClose : WORDS.scheduleCancel}
-            className="flex h-11 w-11 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-2"
+            className="min-h-12 rounded-lg px-3 text-base font-semibold text-muted transition-colors active:bg-surface-2"
           >
-            <X aria-hidden="true" size={20} />
+            {recorded ? WORDS.scheduleClose : WORDS.scheduleCancel}
           </button>
         </div>
 
@@ -126,20 +127,6 @@ export function WeeklyPlanScheduleSheet({
           </div>
         ) : (
           <>
-            <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1">
-              {(["event", "task"] as const).map((kind) => (
-                <button
-                  key={kind}
-                  type="button"
-                  aria-pressed={mode === kind}
-                  onClick={() => switchTo(kind)}
-                  className={`min-h-12 rounded-lg text-base font-semibold transition-colors ${mode === kind ? "bg-surface text-fg shadow-sm" : "text-muted"}`}
-                >
-                  {kind === "event" ? WORDS.scheduleEventTab : WORDS.scheduleTaskTab}
-                </button>
-              ))}
-            </div>
-
             {picks.length > 0 && (
               <div className="mb-4">
                 <p className="mb-2 text-sm text-muted">{WORDS.quickAddHeading}</p>
@@ -163,6 +150,20 @@ export function WeeklyPlanScheduleSheet({
                 </div>
               </div>
             )}
+
+            <div className="mb-4 grid grid-cols-2 gap-1 rounded-xl bg-surface-2 p-1">
+              {WEEKLY_PLAN_ADD_KINDS.map((kind) => (
+                <button
+                  key={kind}
+                  type="button"
+                  aria-pressed={mode === kind}
+                  onClick={() => switchTo(kind)}
+                  className={`min-h-12 rounded-lg text-base font-semibold transition-colors ${mode === kind ? "bg-surface text-fg shadow-sm" : "text-muted"}`}
+                >
+                  {kind === "event" ? WORDS.scheduleEventTab : WORDS.scheduleTaskTab}
+                </button>
+              ))}
+            </div>
 
             {mode === "event" ? (
               <EventForm

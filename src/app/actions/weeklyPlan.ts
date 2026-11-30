@@ -34,7 +34,7 @@ import {
   TOPIC_AREA_INVALID,
   TOPIC_INVALID,
 } from "@/lib/weeklyPlanAccess";
-import { weeklyPlanGuard as guard } from "@/lib/weeklyPlanGuard";
+import { WEEK_REFUSED, weeklyPlanGuard as guard } from "@/lib/weeklyPlanGuard";
 import { parseSessionWeek, weekStartInstant } from "@/lib/weeklyPlanWeek";
 import { parseMealKeys } from "@/lib/weeklyPlanMeals";
 import {
@@ -60,7 +60,6 @@ import { countWeeklyPlanSteps } from "@/lib/weeklyPlanSessionRead";
 import { loadWeeklyPlanGoalToPick, loadWeeklyPlanHabitToPick, loadWeeklyPlanLinkOwner, loadWeeklyPlanLinks, type WeeklyPlanTopicLinks } from "@/lib/weeklyPlanLinkRead";
 import { loadWeeklyPlanTopicAccess, loadWeeklyPlanTopicPersonIds } from "@/lib/weeklyPlanRead";
 
-const WEEK_REFUSED = "That week can't be changed here.";
 const NOTE_NOT_ALLOWED = "You can't change that topic's notes.";
 const LINK_NOT_ALLOWED = "You can't change that topic's links.";
 const TARGET_NOT_ALLOWED = "You can't add that to this topic.";

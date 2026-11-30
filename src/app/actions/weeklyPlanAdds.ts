@@ -9,13 +9,12 @@
 import { db } from "@/lib/db";
 import { householdToday } from "@/lib/assistant/today";
 import { canRecordAdd, TOPIC_INVALID } from "@/lib/weeklyPlanAccess";
-import { weeklyPlanGuard } from "@/lib/weeklyPlanGuard";
+import { WEEK_REFUSED, weeklyPlanGuard } from "@/lib/weeklyPlanGuard";
 import { loadWeeklyPlanTopicAccess } from "@/lib/weeklyPlanRead";
 import { parseAddKind } from "@/lib/weeklyPlanSchedule";
 import { parseSessionWeek, weekStartInstant } from "@/lib/weeklyPlanWeek";
 import { TOPIC_GONE, recordWeeklyPlanAdd } from "@/lib/weeklyPlanWrites";
 
-const WEEK_REFUSED = "That week can't be changed here.";
 const ADD_NOT_ALLOWED = "You can't add to that topic.";
 const ADD_ITEM_INVALID = "That item couldn't be found. Try again.";
 

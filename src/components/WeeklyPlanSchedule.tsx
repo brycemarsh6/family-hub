@@ -2,12 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { CalendarDays, ChevronRight, Plus, Square, SquareCheck } from "lucide-react";
-import { WeeklyPlanScheduleSheet, type ScheduleSeed } from "./WeeklyPlanScheduleSheet";
+import { ChevronRight, Plus } from "lucide-react";
+import { ScheduledItemIcon } from "./ScheduledItemIcon";
+import { WeeklyPlanScheduleSheet } from "./WeeklyPlanScheduleSheet";
 import type { PrepEventForm } from "./WeeklyPlanPrepSheet";
 import type { LifeArea } from "@/lib/goalVocabulary";
 import type { WeeklyPlanScheduledItem } from "@/lib/weeklyPlanAddsRead";
-import type { WeeklyPlanAddKind } from "@/lib/weeklyPlanSchedule";
+import type { ScheduleSeed, WeeklyPlanAddKind } from "@/lib/weeklyPlanSchedule";
 import { WEEKLY_PLAN_SESSION_WORDS as WORDS, openScheduledLabel, scheduledByLine } from "@/lib/weeklyPlanSessionVocabulary";
 
 const BUTTON_CLASSES =
@@ -64,15 +65,9 @@ export function WeeklyPlanSchedule({
                     aria-label={openScheduledLabel(item.title)}
                     className="flex min-h-12 items-center gap-3 py-2 transition-colors active:bg-surface-2"
                   >
-                    {item.kind === "event" ? (
-                      <CalendarDays aria-hidden="true" size={20} className="shrink-0 text-muted" />
-                    ) : doneTask ? (
-                      <SquareCheck aria-hidden="true" size={20} className="shrink-0 text-accent" />
-                    ) : (
-                      <Square aria-hidden="true" size={20} className="shrink-0 text-muted" />
-                    )}
+                    <ScheduledItemIcon kind={item.kind} done={doneTask} size={20} />
                     <span className="flex min-w-0 flex-1 flex-col">
-                      <span className={`break-words text-base font-semibold ${doneTask ? "line-through" : ""}`}>{item.title}</span>
+                      <span className={`break-words text-base ${doneTask ? "font-medium text-muted line-through" : "font-semibold"}`}>{item.title}</span>
                       <span className="break-words text-sm text-muted">
                         {item.whenLabel}
                         {doneTask && ` · ${WORDS.taskDone}`}

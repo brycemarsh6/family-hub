@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BackLink } from "./BackLink";
 import { WeeklyPlanSchedule } from "./WeeklyPlanSchedule";
-import type { ScheduleSeed } from "./WeeklyPlanScheduleSheet";
 import type { PrepEventForm } from "./WeeklyPlanPrepSheet";
 import { WeeklyPlanSessionAreas } from "./WeeklyPlanSessionAreas";
 import { WeeklyPlanSessionFinish } from "./WeeklyPlanSessionFinish";
@@ -16,7 +15,7 @@ import type { WeeklyPlanStep } from "@/lib/weeklyPlanSessionRead";
 import type { Pickables, WeeklyPlanTopicLinks } from "@/lib/weeklyPlanLinkRead";
 import { useWeeklyPlanLinks } from "@/lib/useWeeklyPlanLinks";
 import type { WeeklyPlanScheduledItem } from "@/lib/weeklyPlanAddsRead";
-import { scheduleSeedPeople } from "@/lib/weeklyPlanSchedule";
+import { scheduleSeedPeople, type ScheduleSeed } from "@/lib/weeklyPlanSchedule";
 import { WEEKLY_PLAN_WORDS } from "@/lib/weeklyPlanVocabulary";
 import {
   WEEKLY_PLAN_SESSION_WORDS as WORDS,
@@ -271,7 +270,7 @@ export function WeeklyPlanSession({
                   topicId={step.topicId}
                   weekKey={weekKey}
                   area={step.area}
-                  seedPeople={scheduleSeedPeople(step, eventForm.currentUserId)}
+                  seedPeople={scheduleSeedPeople(step, eventForm.currentUserId, eventForm.people.map((person) => person.userId))}
                   seed={seed}
                   eventForm={eventForm}
                   items={scheduled[step.topicId] ?? []}

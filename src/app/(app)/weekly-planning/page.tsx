@@ -41,8 +41,11 @@ export default async function WeeklyPlanningPage({ searchParams }: { searchParam
   const topicNames = weeklyPlanTopicNames((session?.steps ?? []).map((step) => ({ id: step.topicId, title: step.title, area: step.area })));
   // Live progress lines under each plan, only once the week has started and only on the week the live Habits week belongs to (the overview needs none; another week would show the wrong numbers).
   const showProgress = started && session !== null && calendarDaysBetween(week, liveHabitsWeek(today)) === 0;
-  const links = showProgress && session ? await loadWeeklyPlanLinks(user, session.steps.map((step) => step.topicId), week, today) : {};
-  const scheduled = started && session ? await loadWeeklyPlanScheduled(user.userId, session.steps.map((step) => step.topicId), week) : {};
+  const topicIds = session?.steps.map((step) => step.topicId) ?? [];
+  const [links, scheduled] = await Promise.all([
+    showProgress ? loadWeeklyPlanLinks(user, topicIds, week, today) : Promise.resolve<Awaited<ReturnType<typeof loadWeeklyPlanLinks>>>({}),
+    started ? loadWeeklyPlanScheduled(user.userId, topicIds, week) : Promise.resolve<Awaited<ReturnType<typeof loadWeeklyPlanScheduled>>>({}),
+  ]);
   const resumeStep = session?.steps[session.resumeIndex];
   const finishedDay = session?.finishedDay ? parseDateParam(session.finishedDay) : null;
   const state = total === 0 ? "none" : finishedDay ? "finished" : started ? "started" : "notStarted";

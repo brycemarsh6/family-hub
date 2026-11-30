@@ -1,4 +1,5 @@
-import { calendarDaysBetween, type CalendarDate } from "./householdDate";
+import { calendarDateFromUtcMidnight, calendarDaysBetween, formatWeekdayShortDate, type CalendarDate } from "./householdDate";
+import { feedbackTimeLabel } from "./feedbackTime";
 import { readStoredMealKeys } from "./weeklyPlanMeals";
 import { weekKey } from "./weeklyPlanWeek";
 import type { WeeklyPlanSharing } from "./weeklyPlanVocabulary";
@@ -26,15 +27,28 @@ export const SCHEDULE_START_HOUR = 9;
  * (the task is due Monday). Planning the current week: nothing set, so the
  * forms start today (the event at the next hour).
  */
-export function scheduleSeed(monday: CalendarDate, today: CalendarDate): { dateISO: string | null; startHour: number | null } {
+export type ScheduleSeed = { dateISO: string | null; startHour: number | null };
+
+export function scheduleSeed(monday: CalendarDate, today: CalendarDate): ScheduleSeed {
   if (calendarDaysBetween(today, monday) > 0) return { dateISO: weekKey(monday), startHour: SCHEDULE_START_HOUR };
   return { dateISO: null, startHour: null };
 }
 
-/** Who starts ticked: everyone on a Together topic (the viewer first), only the viewer on a Separate one. */
-export function scheduleSeedPeople(step: { sharing: WeeklyPlanSharing; others: readonly { id: string }[] }, viewerId: string): string[] {
+/**
+ * Who starts ticked: everyone on a Together topic (the viewer first), only the
+ * viewer on a Separate one. Anyone not on the form's roster (`rosterIds`, the
+ * active people) is left out: a topic keeps a deactivated person's id, and a
+ * tick the form cannot show would fail every save.
+ */
+export function scheduleSeedPeople(step: { sharing: WeeklyPlanSharing; others: readonly { id: string }[] }, viewerId: string, rosterIds: readonly string[]): string[] {
   if (step.sharing !== "together") return [viewerId];
-  return [viewerId, ...step.others.map((other) => other.id).filter((id) => id !== viewerId)];
+  return [viewerId, ...step.others.map((other) => other.id).filter((id) => id !== viewerId && rosterIds.includes(id))];
+}
+
+/** "Mon, Nov 30, 2:00 PM", or just "Mon, Nov 30" for an all-day event, in the household zone. */
+export function eventWhenLabel(event: { startAt: Date; allDay: boolean }): string {
+  if (event.allDay) return formatWeekdayShortDate(calendarDateFromUtcMidnight(event.startAt));
+  return feedbackTimeLabel(event.startAt);
 }
 
 /** The first few items for the summary and how many are left. */
