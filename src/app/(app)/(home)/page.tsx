@@ -13,7 +13,7 @@ import CalendarWidgetTile from "@/components/CalendarWidgetTile";
 import DashboardWidgetList from "@/components/DashboardWidgetList";
 import { SetupChecklistCard } from "@/components/SetupChecklistCard";
 import { db } from "@/lib/db";
-import { getVerifiedUser } from "@/lib/dal";
+import { requireVerifiedUser } from "@/lib/dal";
 import { DEFAULT_DASHBOARD_LAYOUT, parseDashboardLayout, type DashboardWidget } from "@/lib/dashboardLayout";
 import { calendarOptionsOf } from "@/lib/dashboardWidgetOptions";
 import { layoutForViewer, picksOf } from "@/lib/dashboardPicks";
@@ -51,8 +51,10 @@ export default async function DashboardPage() {
   // decision); see loadMealPlans for why the server clock may not decide the week.
   const serverNow = new Date();
 
-  const user = await getVerifiedUser();
-  const isDevice = user?.isDevice ?? true;
+  // First, before any read: a signed-out visitor is sent to /login here, not
+  // shown the tablet's dashboard (pageGuards.test.ts fails a page without it).
+  const user = await requireVerifiedUser();
+  const isDevice = user.isDevice;
 
   // The Goals and Habits reads are the server-side "what day is it" decisions
   // on this page, so they use the household (Denver) date, the same helper the
@@ -64,7 +66,7 @@ export default async function DashboardPage() {
   // (decision 138). The layout is read first because it decides which kinds
   // are loaded below: a dashboard with no Recipes widget never counts recipes.
   const stored =
-    user && !user.isDevice
+    !user.isDevice
       ? await db.userPreferences.findUnique({
           where: { userId: user.userId },
           select: { dashboardLayout: true },
@@ -86,13 +88,13 @@ export default async function DashboardPage() {
     kinds.has("inventory") ? loadInventorySummary(serverNow) : null,
     kinds.has("grocery") ? loadGrocerySummary() : null,
     kinds.has("recipes") ? loadRecipesSummary() : null,
-    user ? loadGoalsTile({ userId: user.userId, isDevice: user.isDevice }, goalsToday) : null,
-    user && !user.isDevice ? loadDashboardHabits({ userId: user.userId, role: user.role }, goalsToday) : null,
+    loadGoalsTile({ userId: user.userId, isDevice: user.isDevice }, goalsToday),
+    !user.isDevice ? loadDashboardHabits({ userId: user.userId, role: user.role }, goalsToday) : null,
     // Every Calendar widget shares this one padded read; the browser decides today (see loadCalendarWidget).
-    user && kinds.has("calendar") ? loadCalendarWidget({ userId: user.userId, role: user.role }, goalsToday) : null,
+    kinds.has("calendar") ? loadCalendarWidget({ userId: user.userId, role: user.role }, goalsToday) : null,
     loadLateStars(),
     // Null unless an admin on a set-up copy still has the card (the loader checks everything else).
-    user && !user.isDevice ? loadSetupChecklist(user.role) : null,
+    !user.isDevice ? loadSetupChecklist(user.role) : null,
   ]);
 
   // One tile per widget, keyed by its uid. A widget whose data is missing
@@ -103,7 +105,7 @@ export default async function DashboardPage() {
     const limit = widget.size === "m" ? 3 : undefined;
     switch (widget.kind) {
       case "habits": {
-        if (!habitsData || !user) return null;
+        if (!habitsData) return null;
         const { tile, todayRows } = habitsTileFor(habitsData, picks);
         return (
           <HabitsTile
@@ -119,7 +121,7 @@ export default async function DashboardPage() {
         );
       }
       case "chores":
-        if (!habitsData || !user) return null;
+        if (!habitsData) return null;
         return (
           <ChoresTile
             rows={habitsData.chores.rows}
@@ -223,7 +225,7 @@ export default async function DashboardPage() {
   }
   // The client saves this filtered list when a person customizes. That is safe:
   // a widget loses its tile only when its data is missing (Habits and Chores
-  // with no signed-in user, already removed for devices, who cannot customize),
+  // are loaded for every non-device viewer and devices cannot customize),
   // so today nothing is dropped from a layout that can be saved.
   const renderable = { ...layout, widgets: layout.widgets.filter((widget) => widget.uid in tiles) };
 
@@ -234,7 +236,7 @@ export default async function DashboardPage() {
     habitsData &&
     (habitsData.nudges.length > 0 || habitsData.shoutOut || habitsData.plannedToday.length > 0 || habitsData.prompts.length > 0);
   const notes =
-    habitsData && user && hasNotes ? (
+    habitsData && hasNotes ? (
       <>
         <NudgeCards nudges={habitsData.nudges} />
         {habitsData.shoutOut && <ChoreShoutOutCard />}

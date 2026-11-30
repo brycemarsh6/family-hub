@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
-import { getVerifiedUser } from "@/lib/dal";
+import { requireVerifiedUser } from "@/lib/dal";
 import { MANAGER_ROLES } from "@/lib/constants";
 import { RecipeDetailHeader } from "@/components/RecipeDetailHeader";
 import { RecipeHero } from "@/components/RecipeHero";
@@ -45,8 +45,8 @@ export default async function RecipeDetailPage({
 
   // Only to decide whether Edit/Delete render below — updateRecipe and
   // deleteRecipe are the real, server-side gates (mission-6's C1).
-  const user = await getVerifiedUser();
-  const canManage = user !== null && MANAGER_ROLES.includes(user.role);
+  const user = await requireVerifiedUser();
+  const canManage = MANAGER_ROLES.includes(user.role);
 
   const [recipe, allTagsRaw, allCookbooksRaw, plannedWeeks] = await Promise.all([
     db.recipe.findUnique({

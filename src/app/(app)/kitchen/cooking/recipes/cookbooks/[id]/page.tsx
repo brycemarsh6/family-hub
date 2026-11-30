@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { requireVerifiedUser } from "@/lib/dal";
 import { CookbookDetail } from "@/components/CookbookDetail";
 
 export const dynamic = "force-dynamic";
@@ -47,6 +48,7 @@ export default async function CookbookPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireVerifiedUser();
   const { id } = await params;
 
   const [cookbook, allRecipesRaw, allTags] = await Promise.all([

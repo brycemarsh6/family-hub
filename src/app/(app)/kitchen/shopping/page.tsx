@@ -3,7 +3,7 @@ import { GroceryList } from "@/components/GroceryList";
 import { PutAwayButton } from "@/components/PutAwayButton";
 import { AddItemBar, AddItemSelect } from "@/components/AddItemBar";
 import { StoreSelect } from "@/components/StoreSelect";
-import { getVerifiedUser } from "@/lib/dal";
+import { requireVerifiedUser } from "@/lib/dal";
 import { householdStores } from "@/lib/householdSettingsRead";
 import { CATEGORY_NAMES, DEFAULT_CATEGORY, MANAGER_ROLES } from "@/lib/constants";
 import { addGroceryItem, clearCheckedGroceryItems } from "@/app/actions/groceries";
@@ -14,8 +14,8 @@ export default async function GroceriesPage() {
   // Only to decide whether "Just clear" renders below — clearCheckedGroceryItems
   // itself is the real, server-side gate (mission-6's C1). A kid session can
   // still check items off and Put away; only the bulk discard is hidden.
-  const user = await getVerifiedUser();
-  const canManage = user !== null && MANAGER_ROLES.includes(user.role);
+  const user = await requireVerifiedUser();
+  const canManage = MANAGER_ROLES.includes(user.role);
 
   // `select` lists exactly the fields we need. Asking for less means less data
   // travelling to the browser, and it's self-documenting.

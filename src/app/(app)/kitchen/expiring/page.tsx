@@ -2,7 +2,7 @@ import { db } from "@/lib/db";
 import { effectiveExpiry, daysUntil, urgencyFor } from "@/lib/expiring";
 import { ExpiringList, type ExpiringEntry } from "@/components/ExpiringList";
 import { LogLeftoverButton } from "@/components/LogLeftoverButton";
-import { getVerifiedUser } from "@/lib/dal";
+import { requireVerifiedUser } from "@/lib/dal";
 import { householdStores } from "@/lib/householdSettingsRead";
 import { MANAGER_ROLES, type Category, type Location } from "@/lib/constants";
 import type { PantryItemView } from "@/lib/types";
@@ -27,8 +27,8 @@ function labelFor(daysLeft: number): string {
 export default async function ExpiringPage() {
   // Same purpose as Inventory's own copy of this check — see that page's
   // comment. deletePantryItem is the real, server-side gate.
-  const user = await getVerifiedUser();
-  const canManage = user !== null && MANAGER_ROLES.includes(user.role);
+  const user = await requireVerifiedUser();
+  const canManage = MANAGER_ROLES.includes(user.role);
 
   const [pantryItems, openGroceryLinks, stores] = await Promise.all([
     db.pantryItem.findMany({

@@ -1,7 +1,7 @@
 import { db } from "@/lib/db";
 import { MealPlanList } from "@/components/MealPlanList";
 import { loadRecipePickerData } from "@/lib/recipePickerRead";
-import { getVerifiedUser } from "@/lib/dal";
+import { requireVerifiedUser } from "@/lib/dal";
 import { MANAGER_ROLES } from "@/lib/constants";
 import type { MealPlanView } from "@/lib/types";
 
@@ -15,8 +15,8 @@ export const dynamic = "force-dynamic";
 export default async function MealPlanPage() {
   // Only to decide whether each week's delete button renders below —
   // deleteMealWeek is the real, server-side gate (mission-6's C1).
-  const user = await getVerifiedUser();
-  const canManage = user !== null && MANAGER_ROLES.includes(user.role);
+  const user = await requireVerifiedUser();
+  const canManage = MANAGER_ROLES.includes(user.role);
 
   const [plans, picker] = await Promise.all([
     db.mealPlan.findMany({

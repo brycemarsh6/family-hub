@@ -4,7 +4,7 @@ import { PantryAddFlow } from "@/components/PantryAddFlow";
 import { AddLowItemsButton } from "@/components/AddLowItemsButton";
 import { ReviewQueueButton } from "@/components/ReviewQueueButton";
 import { buildReviewQueue, type DuplicateCandidate } from "@/lib/duplicates";
-import { getVerifiedUser } from "@/lib/dal";
+import { requireVerifiedUser } from "@/lib/dal";
 import { householdStores } from "@/lib/householdSettingsRead";
 import { isLow, MANAGER_ROLES } from "@/lib/constants";
 import type { PantryItemView } from "@/lib/types";
@@ -15,8 +15,8 @@ export default async function PantryPage() {
   // Only to decide whether to show delete controls below — deletePantryItem
   // itself is the real, server-side gate (mission-6's C1). Read once here,
   // not per-row, since it's the same answer for the whole page.
-  const user = await getVerifiedUser();
-  const canManage = user !== null && MANAGER_ROLES.includes(user.role);
+  const user = await requireVerifiedUser();
+  const canManage = MANAGER_ROLES.includes(user.role);
 
   // One parallel batch, deliberately. The functions and the database sit
   // in different regions, so each *sequential* await is another

@@ -1,4 +1,5 @@
 import { db } from "@/lib/db";
+import { requireVerifiedUser } from "@/lib/dal";
 import { RecipesBrowser } from "@/components/RecipesBrowser";
 
 export const dynamic = "force-dynamic";
@@ -8,6 +9,7 @@ export const dynamic = "force-dynamic";
 // need client state. This page just fetches everything and hands it over.
 // See the Recipes v2 plan's C1 (cookbooks) and C2 (tags) phases.
 export default async function RecipesPage() {
+  await requireVerifiedUser();
   const [recipesRaw, cookbooksRaw, tags] = await Promise.all([
     db.recipe.findMany({
       select: {

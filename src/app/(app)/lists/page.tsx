@@ -1,4 +1,7 @@
-export default function ListsPage() {
+import { requireVerifiedUser } from "@/lib/dal";
+
+export default async function ListsPage() {
+  await requireVerifiedUser();
   return (
     <div className="py-2">
       <h1 className="text-2xl font-bold tracking-tight md:text-3xl">Lists</h1>
