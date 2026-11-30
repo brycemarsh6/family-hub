@@ -610,6 +610,9 @@ model User {
   weeklyPlanSessions  WeeklyPlanSession[]
   weeklyPlanRecommits WeeklyPlanRecommit[]
 
+  /// What this person scheduled from a Weekly Planning step (mission 98).
+  weeklyPlanAdds WeeklyPlanAdd[]
+
   /// Bonus or taken-away stars (mission 83): the ones given to this person
   /// (Cascade) and the ones they gave or took for someone else (SetNull).
   starAdjustments     StarAdjustment[] @relation("starAdjustments")
@@ -1636,6 +1639,7 @@ model WeeklyPlanTopic {
   people    WeeklyPlanTopicPerson[]
   notes     WeeklyPlanNote[]
   recommits WeeklyPlanRecommit[]
+  adds      WeeklyPlanAdd[]
 
   @@index([area, sortOrder])
   @@index([archivedAt])
@@ -1727,4 +1731,32 @@ model WeeklyPlanRecommit {
 
   @@unique([topicId, weekStart, userId])
   @@index([userId, weekStart])
+}
+
+/// Something a person scheduled from a Weekly Planning step for one week
+/// (mission 98): today a calendar event made by "Plan when to prep" (`kind`
+/// "event"; "task" arrives with build 5). `weekStart` is the planning Monday at
+/// UTC midnight. `refId` is the event's id, **deliberately no foreign key** (the
+/// `noteKey` pattern): an event deleted in Calendar just drops off the step's
+/// list. `mealKeys` are the prep's meals, each "YYYY-MM-DD:Slot", one key per
+/// line in a plain text column (never a Postgres list: the `Recipe` rule). Only the
+/// person who made it reads it back.
+model WeeklyPlanAdd {
+  id String @id @default(cuid())
+
+  topic   WeeklyPlanTopic @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  topicId String
+
+  weekStart DateTime
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+
+  kind     String
+  refId    String
+  mealKeys String @default("")
+
+  createdAt DateTime @default(now())
+
+  @@index([topicId, weekStart, userId])
 }

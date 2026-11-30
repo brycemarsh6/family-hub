@@ -5,6 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   canReadNote,
+  canRecordPrep,
   canRecommit,
   canUseWeeklyPlanning,
   canWriteNote,
@@ -43,8 +44,17 @@ test("isTopicPerson", () => {
 test("a good topic passes, trimmed, with people deduped", () => {
   const result = validateTopicInput({ ...good, title: "  Follow ups  ", personIds: ["bryce", "bryce", "emily"] }, ADULTS);
   assert.deepEqual(result, {
-    value: { title: "Follow ups", area: "financial", sharing: "each", reviewPlan: true, personIds: ["bryce", "emily"] },
+    value: { title: "Follow ups", area: "financial", sharing: "each", reviewPlan: true, kind: "notes", personIds: ["bryce", "emily"] },
   });
+});
+
+test("the kind is checked: missing is notes, meals passes, anything else is refused", () => {
+  assert.deepEqual(validateTopicInput({ ...good, kind: "meals" }, ADULTS), {
+    value: { title: "Follow ups", area: "financial", sharing: "each", reviewPlan: true, kind: "meals", personIds: ["bryce"] },
+  });
+  assert.ok("value" in validateTopicInput({ ...good, kind: "notes" }, ADULTS));
+  assert.ok("error" in validateTopicInput({ ...good, kind: "habits" }, ADULTS));
+  assert.ok("error" in validateTopicInput({ ...good, kind: 5 }, ADULTS));
 });
 
 test("nobody on a topic is allowed", () => {
@@ -187,4 +197,11 @@ test("on a Together topic each person has their own Recommit tick (keyed by user
   assert.equal(canRecommit(together, "bryce"), true);
   assert.equal(canRecommit(together, "emily"), true);
   assert.notEqual(noteKeyFor("together", "bryce"), "bryce");
+});
+
+test("a person on an active meals topic may record a prep; not on it, archived, or another kind, may not", () => {
+  assert.equal(canRecordPrep({ personIds: ["bryce"], archived: false, kind: "meals" }, "bryce"), true);
+  assert.equal(canRecordPrep({ personIds: ["bryce"], archived: false, kind: "meals" }, "emily"), false);
+  assert.equal(canRecordPrep({ personIds: ["bryce"], archived: true, kind: "meals" }, "bryce"), false);
+  assert.equal(canRecordPrep({ personIds: ["bryce"], archived: false, kind: "notes" }, "bryce"), false);
 });

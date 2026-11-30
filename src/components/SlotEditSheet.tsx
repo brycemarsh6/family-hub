@@ -4,18 +4,13 @@ import { useEffect, useState, useTransition } from "react";
 import Link from "next/link";
 import { BookOpen, ChevronLeft, Search, Sparkles } from "lucide-react";
 import type { MealSlot } from "@/lib/constants";
+import { MEAL_PRESETS } from "@/lib/mealPresets";
 import { searchRecipes } from "@/lib/match";
 import type { RecipeListItem } from "./RecipeList";
 import { suggestMealsForSlot } from "@/app/actions/mealPlans";
 import type { MealSuggestion } from "@/lib/mealSuggest";
 import { AiAllowanceNotice } from "./AiAllowanceNotice";
 import type { AiBlocked } from "@/lib/aiBlocked";
-
-// Real-life frequent answers, one tap each — the whole point of these is
-// that a preset tap *is* the save, no second confirmation needed. Free text
-// still needs a deliberate Save tap, since "review before it lands" applies
-// to anything not explicitly chosen from a fixed list.
-const PRESETS = ["Leftovers", "Takeout", "Eating out"] as const;
 
 /**
  * Fill (or clear) one meal slot. Three ways in, per the Meal Plan plan:
@@ -249,7 +244,7 @@ export function SlotEditSheet({
               <div>
                 <span className="mb-2 block text-sm text-muted">Quick pick</span>
                 <div className="grid grid-cols-3 gap-2">
-                  {PRESETS.map((preset) => (
+                  {MEAL_PRESETS.map((preset) => (
                     <button
                       key={preset}
                       type="button"

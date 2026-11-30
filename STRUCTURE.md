@@ -602,9 +602,13 @@ amendment id.
   only insert, and forwarding between copies is `feedbackForward.ts` (pure)
   plus `feedbackInbox.ts` (server-only). (Rules: docs/structure/feedback.md,
   "Send feedback".)
+- **Meal quick picks: `src/lib/mealPresets.ts`** is the one list of
+  `MEAL_PRESETS` ("Leftovers", "Takeout", "Eating out"): the Meal Plan's
+  slot sheet shows them and Weekly Planning's prep list skips them. (Added
+  mission 98, on Captain's note.)
 - **Feedback time labels: `src/lib/feedbackTime.ts`** is the only home of
   `feedbackTimeAgo(createdAt, now)` and `feedbackTimeLabel(createdAt)`
-  ("Tue, Nov 3, 11:30 PM"). It imports only `constants.ts`,
+  ("Tue, Nov 3, 11:30 PM"; Weekly Planning's prep list reuses the label). It imports only `constants.ts`,
   `householdDate.ts` and `mealPlanDates.ts`; day, month and weekday words
   come from those helpers, never from `toLocale*` options. Its clock uses
   `formatHouseholdClock` from `householdDate.ts`. A list that shows "time ago" takes one `now` from

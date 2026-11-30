@@ -18,6 +18,7 @@ import { isForeignKeyViolationError, isMissingRowError, isUniqueViolationError }
 import { invalid, missing, type WriteError } from "./writeError";
 import type { WeeklyPlanTopicInput } from "./weeklyPlanAccess";
 import { WEEKLY_PLAN_TEMPLATE } from "./weeklyPlanVocabulary";
+import { storeMealKeys } from "./weeklyPlanMeals";
 
 export const TOPIC_GONE = "That topic no longer exists.";
 export const SETUP_ALREADY_DONE = "The topics are already set up. Open Topics to change them.";
@@ -70,6 +71,7 @@ async function runSetup(input: { createdById: string; adultIds: readonly string[
             area: topic.area,
             group: topic.group ?? null,
             sharing: topic.sharing,
+            kind: topic.kind,
             sortOrder,
             templateKey: topic.key,
             createdById: input.createdById,
@@ -93,6 +95,7 @@ export async function createWeeklyPlanTopic(input: { createdById: string; value:
         area: value.area,
         sharing: value.sharing,
         reviewPlan: value.reviewPlan,
+        kind: value.kind,
         sortOrder: await endOfArea(tx, value.area),
         createdById: input.createdById,
         people: { create: value.personIds.map((userId) => ({ userId })) },
@@ -119,6 +122,7 @@ export async function updateWeeklyPlanTopic(id: string, value: WeeklyPlanTopicIn
         ...(moved ? { group: null, ...(row.archivedAt ? {} : { sortOrder: await endOfArea(tx, value.area) }) } : {}),
         sharing: value.sharing,
         reviewPlan: value.reviewPlan,
+        kind: value.kind,
       },
     });
     await replacePeople(tx, id, value.personIds);
@@ -254,4 +258,16 @@ export async function finishWeeklyPlanSession(input: { userId: string; weekStart
     }),
   );
   return { ok: true };
+}
+
+/** Remember something a person scheduled from a step (mission 98): today a prep's calendar event, by its id (no foreign key on `refId`). */
+export async function recordWeeklyPlanAdd(input: { topicId: string; weekStart: Date; userId: string; kind: "event"; refId: string; mealKeys: readonly string[] }): Promise<{ ok: true } | WriteError> {
+  const { topicId, weekStart, userId, kind, refId, mealKeys } = input;
+  try {
+    await db.weeklyPlanAdd.create({ data: { topicId, weekStart, userId, kind, refId, mealKeys: storeMealKeys(mealKeys) } });
+    return { ok: true };
+  } catch (error) {
+    if (isForeignKeyViolationError(error)) return missing(TOPIC_GONE);
+    throw error;
+  }
 }

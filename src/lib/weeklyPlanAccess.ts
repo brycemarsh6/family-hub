@@ -1,6 +1,14 @@
 import { MANAGER_ROLES, type Role } from "./constants";
 import { toLifeArea, type LifeArea } from "./goalVocabulary";
-import { WEEKLY_PLAN_NOTE_MAX, WEEKLY_PLAN_SHARINGS, WEEKLY_PLAN_TITLE_MAX, toWeeklyPlanSharing, type WeeklyPlanSharing } from "./weeklyPlanVocabulary";
+import {
+  WEEKLY_PLAN_NOTE_MAX,
+  WEEKLY_PLAN_SHARINGS,
+  WEEKLY_PLAN_TITLE_MAX,
+  toWeeklyPlanSharing,
+  toWeeklyPlanTopicKind,
+  type WeeklyPlanSharing,
+  type WeeklyPlanTopicKind,
+} from "./weeklyPlanVocabulary";
 
 // Who may use Weekly Planning and what a topic may be (mission 95). Pure: no
 // db, no session, so the rules are tested here and the actions only ask.
@@ -26,6 +34,7 @@ export type WeeklyPlanTopicInput = {
   area: LifeArea;
   sharing: WeeklyPlanSharing;
   reviewPlan: boolean;
+  kind: WeeklyPlanTopicKind;
   personIds: string[];
 };
 
@@ -33,6 +42,7 @@ export const TOPIC_TITLE_REQUIRED = "Give the topic a name.";
 export const TOPIC_TITLE_TOO_LONG = `Keep the topic name to ${WEEKLY_PLAN_TITLE_MAX} characters or fewer.`;
 export const TOPIC_AREA_INVALID = "Pick a life area for the topic.";
 export const TOPIC_SHARING_INVALID = "Pick Together or Separate for the notes.";
+export const TOPIC_KIND_INVALID = "Pick a kind for the topic.";
 export const TOPIC_PERSON_INVALID = "Pick people from the family list.";
 export const TOPIC_INVALID = "Something is wrong with that topic. Check it and try again.";
 
@@ -74,10 +84,14 @@ export function validateTopicInput(raw: unknown, adultIds: readonly string[], al
 
   if (typeof input.reviewPlan !== "boolean") return { error: TOPIC_INVALID };
 
+  // A missing kind is "notes" (an old client never sent one); a present but unknown one is refused.
+  const kind = input.kind === undefined ? "notes" : toWeeklyPlanTopicKind(input.kind);
+  if (!kind) return { error: TOPIC_KIND_INVALID };
+
   const people = validateTopicPeople(input.personIds, adultIds, alreadyOnTopicIds);
   if ("error" in people) return { error: people.error };
 
-  return { value: { title, area, sharing, reviewPlan: input.reviewPlan, personIds: people.personIds } };
+  return { value: { title, area, sharing, reviewPlan: input.reviewPlan, kind, personIds: people.personIds } };
 }
 
 /** The `noteKey` of a Together topic's one shared set of notes. */
@@ -116,6 +130,11 @@ export function canWriteNote(topic: NoteTopic & { archived: boolean }, noteKey: 
  */
 export function canRecommit(topic: { personIds: readonly string[]; archived: boolean }, viewerId: string): boolean {
   return isTopicPerson(viewerId, topic.personIds) && !topic.archived;
+}
+
+/** Whether the viewer may record a prep on a topic: a meals topic they are on, not archived. */
+export function canRecordPrep(topic: { personIds: readonly string[]; archived: boolean; kind: string }, viewerId: string): boolean {
+  return topic.kind === "meals" && isTopicPerson(viewerId, topic.personIds) && !topic.archived;
 }
 
 /**

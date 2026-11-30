@@ -5,7 +5,7 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BackLink } from "./BackLink";
 import { WeeklyPlanSessionAreas } from "./WeeklyPlanSessionAreas";
 import { WeeklyPlanSessionFinish } from "./WeeklyPlanSessionFinish";
-import { WeeklyPlanSessionStep, type WeeklyPlanNoteField } from "./WeeklyPlanSessionStep";
+import { WeeklyPlanSessionStep, type WeeklyPlanMealsStepData, type WeeklyPlanNoteField } from "./WeeklyPlanSessionStep";
 import { finishWeeklyPlanWeek, saveWeeklyPlanNote, saveWeeklyPlanStep, setWeeklyPlanRecommitAction } from "@/app/actions/weeklyPlan";
 import type { LifeArea } from "@/lib/goalVocabulary";
 import type { WeeklyPlanStep } from "@/lib/weeklyPlanSessionRead";
@@ -40,11 +40,14 @@ export function WeeklyPlanSession({
   weekKey,
   weekTitle,
   startIndex,
+  mealsByTopic,
 }: {
   steps: WeeklyPlanStep[];
   weekKey: string;
   weekTitle: string;
   startIndex: number;
+  /** The meals steps' data by topic id (empty when no step is meals). */
+  mealsByTopic: Record<string, WeeklyPlanMealsStepData>;
 }) {
   const [steps, setSteps] = useState(initialSteps);
   const [index, setIndex] = useState(startIndex);
@@ -207,7 +210,8 @@ export function WeeklyPlanSession({
 
   return (
     <>
-      <div className="mx-auto max-w-2xl">
+      {/* The column is narrow for every step but a meals step (the week needs the room); the top line and bottom bar follow it. */}
+      <div className={`mx-auto ${view === "step" && step.kind === "meals" ? "" : "max-w-2xl"}`}>
         <div className="flex items-start justify-between gap-3">
           <BackLink href={`/weekly-planning?week=${weekKey}`} label={WEEKLY_PLAN_WORDS.pageTitle} />
           <p className="flex min-h-11 items-center text-sm font-medium text-muted">{weeklyPlanRecommittedLine(done, steps.length)}</p>
@@ -228,6 +232,8 @@ export function WeeklyPlanSession({
             <WeeklyPlanSessionStep
               key={step.topicId}
               step={step}
+              weekKey={weekKey}
+              mealsData={mealsByTopic[step.topicId]}
               text={texts[step.topicId]}
               unsaved={boxUnsaved}
               onText={changeText}
