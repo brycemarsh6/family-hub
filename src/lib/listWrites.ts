@@ -14,18 +14,20 @@ import "server-only";
 // `{ ok: true, ... }` or `{ error }`; a refusal never throws.
 
 import { db } from "@/lib/db";
-import { canSeeList, mayChangePrivacy, type ListViewer } from "./lists/access";
+import { canSeeList, mayChangePrivacy, mayRestorePrivate, visibleListsWhere, type ListViewer } from "./lists/access";
 import { toListColor, toListIcon } from "./lists/listLook";
 import {
-  ITEM_TEXT_MAX,
-  LIST_NAME_MAX,
+  LIST_ROW_ORDER,
   MAX_ITEMS_PER_LIST,
   MAX_LISTS,
   cleanItemNote,
   cleanItemText,
   cleanListName,
+  itemTextProblem,
+  listNameProblem,
   nextSortOrder,
 } from "./lists/listRules";
+import { readItemSnapshots, type ListItemSnapshot, type ListSnapshot } from "./lists/listSnapshot";
 import {
   ITEM_NOTE_TOO_LONG,
   ITEM_TEXT_EMPTY,
@@ -40,26 +42,7 @@ import {
 
 export type ListWriteResult<T extends object = object> = ({ ok: true } & T) | { error: string };
 
-/** A deleted or cleared item, whole enough to put back. */
-export type ListItemSnapshot = {
-  text: string;
-  note: string | null;
-  checkedAt: Date | null;
-  checkedById: string | null;
-  sortOrder: number;
-  createdById: string | null;
-};
-
-/** A deleted list and its items, whole enough to put back. */
-export type ListSnapshot = {
-  name: string;
-  color: string;
-  icon: string;
-  isPrivate: boolean;
-  sortOrder: number;
-  createdById: string | null;
-  items: ListItemSnapshot[];
-};
+export type { ListItemSnapshot, ListSnapshot };
 
 export type ListFields = { name: unknown; color?: unknown; icon?: unknown; isPrivate?: unknown };
 
@@ -68,15 +51,16 @@ const refused = { error: LIST_NOT_ALLOWED } as const;
 const ACCESS_SELECT = { id: true, isPrivate: true, createdById: true } as const;
 
 function nameProblem(raw: unknown): string {
-  return typeof raw === "string" && raw.trim().replace(/\s+/g, " ").length > LIST_NAME_MAX
-    ? LIST_NAME_TOO_LONG
-    : LIST_NAME_EMPTY;
+  return listNameProblem(raw) === "tooLong" ? LIST_NAME_TOO_LONG : LIST_NAME_EMPTY;
 }
 
 function textProblem(raw: unknown): string {
-  return typeof raw === "string" && raw.trim().replace(/\s+/g, " ").length > ITEM_TEXT_MAX
-    ? ITEM_TEXT_TOO_LONG
-    : ITEM_TEXT_EMPTY;
+  return itemTextProblem(raw) === "tooLong" ? ITEM_TEXT_TOO_LONG : ITEM_TEXT_EMPTY;
+}
+
+/** Anything a client could send as a bag of fields: a real object, not null. */
+function isObject(raw: unknown): boolean {
+  return typeof raw === "object" && raw !== null;
 }
 
 /** The list, or null when it is unknown or the viewer may not see it. */
@@ -106,12 +90,14 @@ async function existingUserIds(ids: (string | null)[]): Promise<Set<string>> {
 
 /** A new list, put last. A kid or the Tablet sending `isPrivate: true` is refused. */
 export async function createList(viewer: ListViewer, fields: ListFields): Promise<ListWriteResult<{ id: string }>> {
+  if (!isObject(fields)) return { error: LIST_NAME_EMPTY };
   const name = cleanListName(fields.name);
   if (name === null) return { error: nameProblem(fields.name) };
   const isPrivate = fields.isPrivate === true;
   if (!mayChangePrivacy(viewer, null, isPrivate)) return refused;
   const all = await db.quickList.findMany({ select: { sortOrder: true } });
-  if (all.length >= MAX_LISTS) return { error: TOO_MANY_LISTS };
+  // The cap counts only lists the viewer may see, so it cannot reveal hidden private ones.
+  if ((await db.quickList.count({ where: visibleListsWhere(viewer) })) >= MAX_LISTS) return { error: TOO_MANY_LISTS };
   const list = await db.quickList.create({
     data: {
       name,
@@ -134,6 +120,7 @@ export async function updateList(
 ): Promise<ListWriteResult> {
   const list = await visibleList(viewer, listId);
   if (!list) return refused;
+  if (!isObject(fields)) return { error: LIST_NAME_EMPTY };
   const data: { name?: string; color?: string; icon?: string; isPrivate?: boolean } = {};
   if (fields.name !== undefined) {
     const name = cleanListName(fields.name);
@@ -165,7 +152,7 @@ export async function deleteList(viewer: ListViewer, listId: string): Promise<Li
       sortOrder: true,
       createdById: true,
       items: {
-        orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+        orderBy: [...LIST_ROW_ORDER],
         select: { text: true, note: true, checkedAt: true, checkedById: true, sortOrder: true, createdById: true },
       },
     },
@@ -175,48 +162,25 @@ export async function deleteList(viewer: ListViewer, listId: string): Promise<Li
   return { ok: true, snapshot: full };
 }
 
-/** What a client sent back as a snapshot, narrowed; null when it is not one. Never trusted as is. */
-function readItemSnapshot(raw: unknown): ListItemSnapshot | null {
-  if (typeof raw !== "object" || raw === null) return null;
-  const row = raw as Record<string, unknown>;
-  const text = cleanItemText(row.text);
-  const note = cleanItemNote(row.note);
-  if (text === null || note === undefined) return null;
-  const checkedAt = row.checkedAt === null || row.checkedAt === undefined ? null : new Date(row.checkedAt as string | Date);
-  if (checkedAt !== null && Number.isNaN(checkedAt.getTime())) return null;
-  const id = (value: unknown) => (typeof value === "string" && value !== "" ? value : null);
-  return {
-    text,
-    note,
-    checkedAt,
-    checkedById: id(row.checkedById),
-    sortOrder: typeof row.sortOrder === "number" && Number.isFinite(row.sortOrder) ? Math.trunc(row.sortOrder) : 0,
-    createdById: id(row.createdById),
-  };
-}
-
-function readItemSnapshots(raw: unknown): ListItemSnapshot[] {
-  if (!Array.isArray(raw)) return [];
-  return raw.map(readItemSnapshot).filter((row): row is ListItemSnapshot => row !== null);
-}
-
 /**
  * Put a deleted list back, with NEW ids. Caps are applied again; a private
  * snapshot comes back private only for its own maker (and only if they still
  * may use Private), otherwise it is refused rather than made shared.
  */
 export async function restoreList(viewer: ListViewer, snapshot: unknown): Promise<ListWriteResult<{ id: string }>> {
-  if (typeof snapshot !== "object" || snapshot === null) return { error: NOTHING_TO_RESTORE };
+  if (!isObject(snapshot)) return { error: NOTHING_TO_RESTORE };
   const raw = snapshot as Record<string, unknown>;
   const name = cleanListName(raw.name);
   if (name === null) return { error: nameProblem(raw.name) };
   const isPrivate = raw.isPrivate === true;
   const makerId = typeof raw.createdById === "string" && raw.createdById !== "" ? raw.createdById : null;
-  if (isPrivate && (makerId !== viewer.userId || !mayChangePrivacy(viewer, null, true))) return refused;
+  if (isPrivate && !mayRestorePrivate(viewer, makerId)) return refused;
   const items = readItemSnapshots(raw.items).slice(0, MAX_ITEMS_PER_LIST);
   const known = await existingUserIds([makerId, ...items.flatMap((item) => [item.createdById, item.checkedById])]);
   const all = await db.quickList.findMany({ select: { sortOrder: true } });
-  if (all.length >= MAX_LISTS) return { error: TOO_MANY_LISTS };
+  if ((await db.quickList.count({ where: visibleListsWhere(viewer) })) >= MAX_LISTS) return { error: TOO_MANY_LISTS };
+  // The snapshot's maker and checker are kept when those accounts exist: it records who made or
+  // checked, it never grants anything private (`mayRestorePrivate` needs the viewer to be the maker).
   const keep = (id: string | null) => (id !== null && known.has(id) ? id : null);
   const list = await db.quickList.create({
     data: {
@@ -322,7 +286,7 @@ export async function clearDone(viewer: ListViewer, listId: string): Promise<Lis
   if (!list) return refused;
   const done = await db.quickListItem.findMany({
     where: { listId: list.id, checkedAt: { not: null } },
-    orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+    orderBy: [...LIST_ROW_ORDER],
     select: { id: true, ...ITEM_SNAPSHOT_SELECT },
   });
   const snapshots: ListItemSnapshot[] = done.map((item) => ({

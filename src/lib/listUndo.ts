@@ -4,8 +4,8 @@
 // it. The restoring action comes in as an argument, so this file never imports
 // from app/ (the same shape as showTaskCompleted in useUndoBar.ts).
 
-import type { ShowBar } from "@/lib/useUndoBar";
-import { UNDO, UNDO_FAILED } from "@/lib/listVocabulary";
+import { UNDO_FAILED, type ShowBar } from "@/lib/useUndoBar";
+import { UNDO } from "@/lib/listVocabulary";
 
 /** Shows "<message>" with Undo. Undo closes the bar and calls `restore`; a refusal or a thrown error shows a warn bar. The action's own revalidate redraws the page. */
 export function showListUndoBar({

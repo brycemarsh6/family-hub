@@ -6,7 +6,8 @@ import "server-only";
 // calls it guards. Stored color and icon are repaired by the narrowers.
 
 import { db } from "@/lib/db";
-import { canSeeList, visibleListsWhere, type ListViewer } from "./lists/access";
+import { canSeeList, showsPrivateSwitch, visibleListsWhere, type ListViewer } from "./lists/access";
+import { LIST_ROW_ORDER } from "./lists/listRules";
 import { toListColor, toListIcon, type ListColor, type ListIcon } from "./lists/listLook";
 
 export type ListSummary = {
@@ -15,7 +16,7 @@ export type ListSummary = {
   color: ListColor;
   icon: ListIcon;
   isPrivate: boolean;
-  createdById: string | null;
+  canMakePrivate: boolean;
   itemsLeft: number;
 };
 
@@ -31,13 +32,11 @@ export type ListItemRow = {
 
 export type ListDetail = Omit<ListSummary, "itemsLeft"> & { items: ListItemRow[] };
 
-const ORDER = [{ sortOrder: "asc" }, { createdAt: "asc" }] as const;
-
 /** The lists the viewer may see, in order, each with how many items are left. */
 export async function loadListsForViewer(viewer: ListViewer): Promise<ListSummary[]> {
   const rows = await db.quickList.findMany({
     where: visibleListsWhere(viewer),
-    orderBy: [...ORDER],
+    orderBy: [...LIST_ROW_ORDER],
     select: {
       id: true,
       name: true,
@@ -48,10 +47,11 @@ export async function loadListsForViewer(viewer: ListViewer): Promise<ListSummar
       _count: { select: { items: { where: { checkedAt: null } } } },
     },
   });
-  return rows.map(({ _count, color, icon, ...row }) => ({
+  return rows.map(({ _count, color, icon, createdById, ...row }) => ({
     ...row,
     color: toListColor(color),
     icon: toListIcon(icon),
+    canMakePrivate: showsPrivateSwitch(viewer, { isPrivate: row.isPrivate, createdById }),
     itemsLeft: _count.items,
   }));
 }
@@ -68,11 +68,18 @@ export async function loadListForViewer(viewer: ListViewer, id: string): Promise
       isPrivate: true,
       createdById: true,
       items: {
-        orderBy: [...ORDER],
+        orderBy: [...LIST_ROW_ORDER],
         select: { id: true, text: true, note: true, checkedAt: true, checkedById: true, sortOrder: true, createdAt: true },
       },
     },
   });
   if (!row || !canSeeList(row, viewer)) return null;
-  return { ...row, color: toListColor(row.color), icon: toListIcon(row.icon) };
+  // The maker's id stays on the server: the client gets only the booleans it needs.
+  const { createdById, ...rest } = row;
+  return {
+    ...rest,
+    color: toListColor(row.color),
+    icon: toListIcon(row.icon),
+    canMakePrivate: showsPrivateSwitch(viewer, { isPrivate: row.isPrivate, createdById }),
+  };
 }

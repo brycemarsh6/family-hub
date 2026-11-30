@@ -11,7 +11,10 @@ import {
   cleanItemNote,
   cleanItemText,
   cleanListName,
+  LIST_ROW_ORDER,
+  itemTextProblem,
   itemsLeft,
+  listNameProblem,
   nextSortOrder,
   splitItems,
 } from "./listRules";
@@ -88,4 +91,26 @@ test("nextSortOrder is one past the biggest, 0 for an empty list", () => {
   assert.equal(nextSortOrder([]), 0);
   assert.equal(nextSortOrder([{ sortOrder: 0 }]), 1);
   assert.equal(nextSortOrder([{ sortOrder: 4 }, { sortOrder: 9 }, { sortOrder: 2 }]), 10);
+});
+
+test("listNameProblem says empty, tooLong or nothing", () => {
+  assert.equal(listNameProblem(""), "empty");
+  assert.equal(listNameProblem("   "), "empty");
+  assert.equal(listNameProblem(42), "empty");
+  assert.equal(listNameProblem("a".repeat(LIST_NAME_MAX)), null);
+  assert.equal(listNameProblem("a".repeat(LIST_NAME_MAX + 1)), "tooLong");
+  assert.equal(listNameProblem("Groceries"), null);
+});
+
+test("itemTextProblem says empty, tooLong or nothing", () => {
+  assert.equal(itemTextProblem(""), "empty");
+  assert.equal(itemTextProblem("  \n "), "empty");
+  assert.equal(itemTextProblem(null), "empty");
+  assert.equal(itemTextProblem("a".repeat(ITEM_TEXT_MAX)), null);
+  assert.equal(itemTextProblem("a".repeat(ITEM_TEXT_MAX + 1)), "tooLong");
+  assert.equal(itemTextProblem("Milk"), null);
+});
+
+test("LIST_ROW_ORDER is sortOrder then createdAt, ascending", () => {
+  assert.deepEqual([...LIST_ROW_ORDER], [{ sortOrder: "asc" }, { createdAt: "asc" }]);
 });

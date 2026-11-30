@@ -7,6 +7,7 @@ import {
   canSeeList,
   canUsePrivate,
   mayChangePrivacy,
+  mayRestorePrivate,
   showsPrivateSwitch,
   visibleListsWhere,
   type ListViewer,
@@ -99,4 +100,16 @@ test("visibleListsWhere is shared lists or the viewer's own private ones", () =>
     OR: [{ isPrivate: false }, { isPrivate: true, createdById: "u-kid" }],
   });
   assert.deepEqual(visibleListsWhere(tablet).OR[1], { isPrivate: true, createdById: "u-tablet" });
+});
+
+test("mayRestorePrivate is true only for the maker, a parent or admin", () => {
+  assert.equal(mayRestorePrivate(maker, maker.userId), true);
+  assert.equal(mayRestorePrivate(admin, admin.userId), true);
+});
+
+test("mayRestorePrivate refuses another parent, a kid, the Tablet and a missing maker", () => {
+  assert.equal(mayRestorePrivate(otherParent, maker.userId), false);
+  assert.equal(mayRestorePrivate(kid, kid.userId), false);
+  assert.equal(mayRestorePrivate(tablet, tablet.userId), false);
+  for (const viewer of everyone) assert.equal(mayRestorePrivate(viewer, null), false);
 });

@@ -317,10 +317,12 @@ Inter / Cormorant Garamond). Two rules govern how it enters the codebase:
   and the comments there record each derivation. **Do not "correct" a token
   back to its raw brand hex** — that reintroduces a real accessibility bug,
   and the comment beside it says so.
-- **Dusty Blue (#8EAFC0) is reserved and currently has no job.** It is part
-  of the brand but no screen needs it yet. Leave it unassigned rather than
-  inventing a use — a token exists when a screen needs it, per the rule
-  above.
+- **Dusty Blue (#8EAFC0) has one job: the Blue list color** (Quick Lists
+  L1). `--list-blue` is Dusty Blue deepened for readability (light `#4f7489`,
+  the same hue, 5.01:1 on white), the way `--accent` deepens Sage, and its
+  dark twin `#7fa5bb` sits close to the raw brand hex. Nothing else uses it:
+  it is not a link, info or "calm" color. A second job needs its own token
+  and its own measurement, per the rule above.
 - **Typography has three faces, each with one job.** Manrope (`--font-display`)
   for headings, applied globally to `h1`–`h3` rather than per-component.
   Inter (`--font-sans`) for body. Cormorant Garamond italic (`--font-accent`)
@@ -367,6 +369,34 @@ Inter / Cormorant Garamond). Two rules govern how it enters the codebase:
   for nothing else. The card's text is `--fg`: 6.93:1 light, 11.83:1 dark
   (measured). The `--star` ring is 3.55:1 on it in light, 9.11:1 in dark.
   Never put `--muted` text on it (4.5:1 is not guaranteed there).
+- **The six list colors are an identity palette, not job tokens**
+  (Quick Lists L1, Bryce's approved mock 2026-11-30). `--list-sage`,
+  `--list-blue`, `--list-brick`, `--list-rust`, `--list-gold` and
+  `--list-plum` are what a list's stored color key draws
+  (`src/lib/lists/listLook.ts`), like the person colors: they say "this
+  list" and nothing else. Their jobs are only: the filled icon circle (with
+  `--list-ink` on it), a checked item's filled circle and tick, the color
+  swatches in the list sheet, the list's big title and the typed name in
+  the sheet (both large bold text), and the open list's row tint on iPad
+  (14% of the color over `--surface`, from a 52rem container only). **Never
+  small text, never a control's label**: Show, Clear, Add list and the
+  options circle are `--accent`. `--list-ink` is white in light mode and
+  the dark `--bg` (`#1c1b16`) in dark mode. Graphics and large text, so the
+  floor is 3:1. Measured, light (ink on circle = on --surface / title on
+  --bg / name on --surface-2): sage 5.75 / 5.08 / 4.64, blue 5.01 / 4.42 /
+  4.04, brick 6.44 / 5.69 / 5.19, rust 6.76 / 5.97 / 5.45, gold 4.03 /
+  3.56 / 3.25, plum 6.94 / 6.13 / 5.59. Dark (ink on circle = title on
+  --bg / on --surface / name on --surface-2): sage 7.44 / 6.69 / 5.92, blue
+  6.57 / 5.90 / 5.23, brick 5.87 / 5.27 / 4.67, rust 6.28 / 5.64 / 5.00,
+  gold 8.70 / 7.82 / 6.93, plum 6.64 / 5.97 / 5.29. Gold is the tightest
+  (3.25:1 light as the typed name), which is why no list color may ever
+  carry small text. Text on the open row's tint is `--fg` or
+  `--muted-strong` (4.73:1 or more light, 5.50 or more dark); plain
+  `--muted` fails there in light (brick 4.32). Three list colors share a
+  hex with a job token (brick = `--danger`, rust = `--streak`, gold =
+  `--star`). They stay separate tokens, so retuning one never moves the
+  other, and in a list they mean only the list: a Brick list is not an
+  error, and `--list-brick` is never used for a delete or a warning.
 - **The redeem star rain is allowed motion** (mission-81): about two seconds
   of gold stars falling behind the redeem sheet's celebration, drawn by
   `StarRain` beside the daily confetti, never taking taps. Reduce Motion

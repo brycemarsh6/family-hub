@@ -1,7 +1,7 @@
 # Mission: Quick Lists L1, Lists
 
 **Project:** family-hub (Marshee)
-**Status:** FIXING (gate pass 1 blocked; C4, C5)
+**Status:** GATING (pass 2)
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 
 Plan: `.avengers/plans/quick-lists-v1.md` (the source of truth; its
@@ -384,7 +384,7 @@ Access rules (structure, Fury's call within the plan's defaults):
 - **Report:** (pending)
 
 ### C4 - fix batch, server side: access, rules, snapshot parser, writes, reader
-- **Status:** CONTRACTED
+- **Status:** DONE (uncommitted; lands in one commit with C5)
 - **Objective:** clear Captain's three server-side BLOCKERs and the chosen
   server NOTES from gate pass 1, with tests, without changing any refusal.
 - **Boundaries:** may touch: `src/lib/lists/access.ts`,
@@ -449,10 +449,20 @@ Access rules (structure, Fury's call within the plan's defaults):
   line counts (`listWrites.ts` must end under 350).
 - **Done criteria:** gauntlet green, proof 49/49, `grep -n "trim()"
   src/lib/listWrites.ts` empty, `grep -n "makerId !== viewer" src/lib/listWrites.ts` empty.
-- **Report:** (pending)
+- **Report:** BLOCKED-ON-CONTRACT on one line only: the new required
+  `canMakePrivate` breaks `ListsHome.tsx`'s hand-built optimistic row
+  (tsc TS2741), a must-not-touch file. Fury's contract error; C5 item 2
+  already sets it, so C4 and C5 commit together. Everything else done:
+  `npm test` 2697 pass, lists tests 37 pass, proof 49/49 with 0 left,
+  no `trim()` and no inline maker test left in `listWrites.ts`; sizes
+  `listWrites.ts` 326, `listSnapshot.ts` 56 (+ test 63), `access.ts` 56,
+  `listRules.ts` 78, `listsRead.ts` 84. Deviation accepted: `restoreList`
+  with a non-object snapshot keeps `NOTHING_TO_RESTORE` (the rule "keep
+  every refusal's words" wins over the spec's `LIST_NAME_EMPTY`).
+
 
 ### C5 - fix batch, screens: one optimistic wrapper, booleans not roles, the wide-screen fixes
-- **Status:** CONTRACTED (after C4 lands)
+- **Status:** DONE (committed with C4)
 - **Objective:** clear Vision's BLOCKER, Captain's client BLOCKERs and
   Strange's three BLOCKERs, plus the chosen screen NOTES, with no visible
   change beyond the fixes named here.
@@ -537,7 +547,21 @@ Access rules (structure, Fury's call within the plan's defaults):
 - **Done criteria:** Vision re-gates the blocker and the wrapper; Strange
   re-shoots 390 home and list, 820, 1180 two panes (light and dark) and
   measures the active row's count; Captain re-checks the one-home rules.
-- **Report:** (pending)
+- **Report:** DONE. tsc and whole-repo eslint clean, `npm test` 2705
+  pass, lists tests 45 pass, build ok; no `try` in ListsHome or
+  QuickListView, no `viewer` in any list component; `TEMP_PREFIX` only in
+  `listItemChanges.ts`, `UNDO_FAILED` only in `useUndoBar.ts`. Sizes:
+  `QuickListView.tsx` 341 (was 381), `ListsHome.tsx` 189,
+  `QuickListSheet.tsx` 202, the rest under 140. Judgment calls: the
+  `createdById` field dropped from `ListSummary`/`ListDetail` (still read,
+  stripped before return); the focus ring needs the `!` modifier because
+  `globals.css`'s `:focus-visible` rule is unlayered; the tint class sits
+  only on the active row so the pressed state still works; "restore" and
+  "temp replaced" are tested through `add` plus `splitItems` (the reducer
+  has no restore type: Undo calls the server and revalidates). Left as
+  NOTES: two Undo bars on wide, handover edge cases, a temp list's
+  `Date.now()` id.
+
 
 ## Gate ledger
 

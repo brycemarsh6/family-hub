@@ -2,6 +2,7 @@ import { ListsHome } from "@/components/ListsHome";
 import { ListsSplit } from "@/components/ListsSplit";
 import { QuickListView } from "@/components/QuickListView";
 import { requireVerifiedUser } from "@/lib/dal";
+import { canUsePrivate } from "@/lib/lists/access";
 import { loadListForViewer, loadListsForViewer } from "@/lib/listsRead";
 import { LISTS_PAGE_TITLE } from "@/lib/listVocabulary";
 
@@ -22,10 +23,10 @@ export default async function ListsPage() {
       left={
         <>
           <h1 className="mb-4 text-2xl font-bold tracking-tight">{LISTS_PAGE_TITLE}</h1>
-          <ListsHome lists={lists} viewer={viewer} activeId={first?.id} />
+          <ListsHome lists={lists} canUsePrivate={canUsePrivate(user.role)} activeId={first?.id} />
         </>
       }
-      right={first && <QuickListView key={first.id} list={first} viewer={viewer} />}
+      right={first && <QuickListView key={first.id} list={first} />}
     />
   );
 }

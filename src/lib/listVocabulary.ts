@@ -17,7 +17,6 @@ export const LISTS_SECTION_TITLE = "My lists";
 export const ADD_LIST = "Add list";
 export const NEW_LIST_TITLE = "New list";
 export const EDIT_LIST_TITLE = "Edit list";
-export const NEW_ITEM_TITLE = "New item";
 export const EDIT_ITEM_TITLE = "Edit item";
 export const DONE = "Done";
 export const CANCEL = "Cancel";
@@ -41,14 +40,10 @@ export function doneCount(count: number): string {
   return `${count} done`;
 }
 
-export function leftCount(count: number): string {
-  return `${count} left`;
-}
-
 export const EMPTY_LISTS_TITLE = "No lists yet";
 export const EMPTY_LISTS_BODY = "Make a list for the honey-do jobs, a trip or anything you want to tick off.";
 export const EMPTY_ITEMS_TITLE = "Nothing on this list";
-export const EMPTY_ITEMS_BODY = "Add the first thing below.";
+export const EMPTY_ITEMS_BODY = "Add the first thing above.";
 
 export const LIST_DELETED_MESSAGE = "List deleted";
 export const ITEM_DELETED_MESSAGE = "Item deleted";
@@ -94,8 +89,6 @@ export const SAVING = "Saving…";
 export const CLOSE = "Close";
 export const PRIVATE_ICON_LABEL = "Private";
 export const LEFT_SUFFIX = "left";
-export const SAVE_FAILED = "Couldn't save. Try again.";
-export const UNDO_FAILED = "Couldn't undo. Try again.";
 
 export function editListLabel(name: string): string {
   return `Edit ${name}`;

@@ -1,7 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
-import { useEffect, useOptimistic, useState, useSyncExternalStore, useTransition } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useEffect, useOptimistic, useState, useSyncExternalStore } from "react";
 import { Plus } from "lucide-react";
 import { EmptyState } from "./EmptyState";
 import { ListsPortal } from "./ListsSplit";
@@ -9,9 +9,18 @@ import { QuickListRow } from "./QuickListRow";
 import { QuickListSheet, type ListSheetFields } from "./QuickListSheet";
 import { UndoBar } from "./UndoBar";
 import { createList, deleteList, restoreList, updateList } from "@/app/actions/lists";
-import type { ListViewer } from "@/lib/lists/access";
+import { TEMP_PREFIX, isTempId } from "@/lib/lists/listItemChanges";
+import type { ListSnapshot } from "@/lib/lists/listSnapshot";
 import type { ListSummary } from "@/lib/listsRead";
-import type { ListSnapshot } from "@/lib/listWrites";
+import {
+  handOverListDelete,
+  peekListDelete,
+  peekListDeleteOnServer,
+  showListUndoBar,
+  subscribeListUndo,
+  takeListDelete,
+} from "@/lib/listUndo";
+import { useOptimisticRun } from "@/lib/useOptimisticRun";
 import { useUndoBar } from "@/lib/useUndoBar";
 import {
   ADD_LIST,
@@ -19,9 +28,7 @@ import {
   EMPTY_LISTS_TITLE,
   LISTS_SECTION_TITLE,
   LIST_DELETED_MESSAGE,
-  SAVE_FAILED,
 } from "@/lib/listVocabulary";
-import { peekListDelete, peekListDeleteOnServer, showListUndoBar, subscribeListUndo, takeListDelete } from "./listUndo";
 
 type Change =
   | { type: "add"; list: ListSummary }
@@ -39,20 +46,24 @@ function applyChange(lists: ListSummary[], change: Change): ListSummary[] {
   }
 }
 
-const TEMP_PREFIX = "temp-";
-
 /** The Lists home body: the "My lists" card (or the empty state) and Add list. The page owns the h1. */
 export function ListsHome({
   lists,
-  viewer,
+  canUsePrivate,
   activeId,
+  currentId,
 }: {
   lists: ListSummary[];
-  viewer: ListViewer;
+  /** Whether this login may switch Private on for a new list (the page works it out; no role comes here). */
+  canUsePrivate: boolean;
+  /** The list the right pane shows (tints its row on a wide screen). */
   activeId?: string;
+  /** The list whose own page this is (/lists/[id] only): aria-current, and deleting it leaves the page. */
+  currentId?: string;
 }) {
   const [optimisticLists, applyOptimistic] = useOptimistic(lists, applyChange);
-  const [, startTransition] = useTransition();
+  const { run } = useOptimisticRun(applyOptimistic);
+  const router = useRouter();
   // null = closed, "new" = the New list sheet, else the id being edited.
   const [sheet, setSheet] = useState<"new" | string | null>(null);
   const { bar, showBar, closeBar } = useUndoBar();
@@ -70,55 +81,52 @@ export function ListsHome({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [handedOver, onListsPage]);
 
-  function showUndoFor(snapshot: ListSnapshot) {
-    showListUndoBar({
-      showBar,
-      closeBar,
-      message: LIST_DELETED_MESSAGE,
-      restore: () => restoreList(snapshot),
-    });
-  }
-
   function save(fields: ListSheetFields, id: string | null): Promise<string | null> {
     return new Promise((resolve) => {
-      startTransition(async () => {
-        if (id) {
-          applyOptimistic({ type: "edit", id, fields });
-        } else {
-          applyOptimistic({
-            type: "add",
-            list: {
-              id: `${TEMP_PREFIX}${Date.now()}`,
-              name: fields.name,
-              color: fields.color,
-              icon: fields.icon,
-              isPrivate: fields.isPrivate ?? false,
-              createdById: viewer.userId,
-              itemsLeft: 0,
+      run(
+        id
+          ? { type: "edit", id, fields }
+          : {
+              type: "add",
+              list: {
+                id: `${TEMP_PREFIX}${Date.now()}`,
+                name: fields.name,
+                color: fields.color,
+                icon: fields.icon,
+                isPrivate: fields.isPrivate ?? false,
+                canMakePrivate: canUsePrivate,
+                itemsLeft: 0,
+              },
             },
-          });
-        }
-        try {
-          const result = id ? await updateList(id, fields) : await createList(fields);
-          resolve(result.error ?? null);
-        } catch {
-          resolve(SAVE_FAILED);
-        }
-      });
+        () => (id ? updateList(id, fields) : createList(fields)),
+        () => resolve(null),
+        resolve,
+      );
     });
   }
 
   function remove(id: string) {
-    startTransition(async () => {
-      applyOptimistic({ type: "delete", id });
-      try {
+    // The open list's own page would 404 once it is gone: leave it first, the way its own Delete does.
+    if (id === currentId) {
+      handOverListDelete(id);
+      router.push("/lists");
+      return;
+    }
+    let snapshot: ListSnapshot | undefined;
+    run(
+      { type: "delete", id },
+      async () => {
         const result = await deleteList(id);
-        if (result.error) showBar({ message: result.error, tone: "warn" });
-        else if (result.snapshot) showUndoFor(result.snapshot);
-      } catch {
-        showBar({ message: SAVE_FAILED, tone: "warn" });
-      }
-    });
+        snapshot = result.snapshot;
+        return result;
+      },
+      () => {
+        if (!snapshot) return;
+        const saved = snapshot;
+        showListUndoBar({ showBar, closeBar, message: LIST_DELETED_MESSAGE, restore: () => restoreList(saved) });
+      },
+      (message) => showBar({ message, tone: "warn" }),
+    );
   }
 
   return (
@@ -135,8 +143,9 @@ export function ListsHome({
               <QuickListRow
                 key={list.id}
                 list={list}
-                saving={list.id.startsWith(TEMP_PREFIX)}
+                saving={isTempId(list.id)}
                 active={list.id === activeId}
+                current={list.id === currentId}
                 onEdit={() => setSheet(list.id)}
                 onDelete={() => remove(list.id)}
               />
@@ -159,7 +168,7 @@ export function ListsHome({
           {sheet === "new" && (
             <QuickListSheet
               list={null}
-              viewer={viewer}
+              showPrivate={canUsePrivate}
               onSubmit={(fields) => save(fields, null)}
               onClose={() => setSheet(null)}
             />
@@ -167,7 +176,7 @@ export function ListsHome({
           {editing && (
             <QuickListSheet
               list={editing}
-              viewer={viewer}
+              showPrivate={editing.canMakePrivate}
               onSubmit={(fields) => save(fields, editing.id)}
               onClose={() => setSheet(null)}
             />

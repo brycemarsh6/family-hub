@@ -4,11 +4,19 @@ import { useEffect, useState } from "react";
 import { Check, Lock } from "lucide-react";
 import { ListGlyph, ListIconCircle } from "./ListIcon";
 import { ToggleSwitch } from "./ToggleSwitch";
-import { showsPrivateSwitch, type ListViewer } from "@/lib/lists/access";
-import { LIST_COLORS, LIST_ICONS, listColorVar, type ListColor, type ListIcon } from "@/lib/lists/listLook";
+import {
+  DEFAULT_LIST_COLOR,
+  DEFAULT_LIST_ICON,
+  LIST_COLORS,
+  LIST_ICONS,
+  listColorVar,
+  type ListColor,
+  type ListIcon,
+} from "@/lib/lists/listLook";
 import { LIST_NAME_MAX } from "@/lib/lists/listRules";
 import {
   CANCEL,
+  CLOSE,
   COLOR_LABEL,
   DONE,
   EDIT_LIST_TITLE,
@@ -32,7 +40,6 @@ export type ListSheetList = {
   color: ListColor;
   icon: ListIcon;
   isPrivate: boolean;
-  createdById: string | null;
 };
 
 const LABEL = "text-sm font-semibold uppercase tracking-wide text-muted";
@@ -40,30 +47,29 @@ const LABEL = "text-sm font-semibold uppercase tracking-wide text-muted";
 /**
  * The New list / Edit list sheet (one component): Cancel, a title and Done on
  * top, a big icon preview, the name, six colours, the icons, and Private for
- * a parent or admin on a new list or one they made (`showsPrivateSwitch`, the
- * same rule the server applies). `onSubmit` resolves with the server's error
+ * a parent or admin on a new list or one they made (`showPrivate`, a boolean the
+ * page works out from the same rule the server applies; the sheet never sees a role). `onSubmit` resolves with the server's error
  * words, or null when it saved; the sheet closes itself on null and shows the
  * words and stays open otherwise.
  */
 export function QuickListSheet({
   list,
-  viewer,
+  showPrivate,
   onSubmit,
   onClose,
 }: {
   list: ListSheetList | null;
-  viewer: ListViewer;
+  showPrivate: boolean;
   onSubmit: (fields: ListSheetFields) => Promise<string | null>;
   onClose: () => void;
 }) {
   const [name, setName] = useState(list?.name ?? "");
-  const [color, setColor] = useState<ListColor>(list?.color ?? "sage");
-  const [icon, setIcon] = useState<ListIcon>(list?.icon ?? "list");
+  const [color, setColor] = useState<ListColor>(list?.color ?? DEFAULT_LIST_COLOR);
+  const [icon, setIcon] = useState<ListIcon>(list?.icon ?? DEFAULT_LIST_ICON);
   const [isPrivate, setIsPrivate] = useState(list?.isPrivate ?? false);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
 
-  const showPrivate = showsPrivateSwitch(viewer, list);
   const title = list ? EDIT_LIST_TITLE : NEW_LIST_TITLE;
   const canSave = name.trim() !== "" && !pending;
 
@@ -90,7 +96,7 @@ export function QuickListSheet({
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center md:items-center">
-      <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-black/40" />
+      <button type="button" aria-label={CLOSE} onClick={onClose} className="absolute inset-0 bg-black/40" />
 
       <div
         role="dialog"

@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ChevronRight, Lock, Pencil, Trash2 } from "lucide-react";
 import { ListIconCircle } from "./ListIcon";
@@ -13,14 +14,17 @@ export function QuickListRow({
   list,
   saving,
   active = false,
+  current = false,
   onEdit,
   onDelete,
 }: {
   list: ListSummary;
   /** True for a list the server has not confirmed yet: no page to open, no swipe actions. */
   saving: boolean;
-  /** True for the list open in the right pane on a wide screen: aria-current and a soft tint of its color. */
+  /** True for the list shown in the right pane: a soft tint of its color, drawn only on a wide screen (one screen shows no tint). */
   active?: boolean;
+  /** True only for the list whose own page this is (/lists/[id]): aria-current. /lists marks no row. */
+  current?: boolean;
   onEdit: () => void;
   onDelete: () => void;
 }) {
@@ -33,7 +37,7 @@ export function QuickListRow({
           <Lock role="img" aria-label={PRIVATE_ICON_LABEL} size={14} className="shrink-0 text-muted" />
         )}
       </span>
-      <span className="flex shrink-0 items-center gap-1.5 text-base text-muted">
+      <span className={`flex shrink-0 items-center gap-1.5 text-base ${active ? "text-muted-strong" : "text-muted"}`}>
         <span>
           {list.itemsLeft}
           <span className="sr-only"> {LEFT_SUFFIX}</span>
@@ -71,15 +75,13 @@ export function QuickListRow({
         >
           <Link
             href={`/lists/${list.id}`}
-            aria-current={active ? "page" : undefined}
+            aria-current={current ? "page" : undefined}
             style={
               active
-                ? {
-                    backgroundColor: `color-mix(in srgb, ${listColorVar(list.color)} 14%, var(--surface))`,
-                  }
+                ? ({ "--row-tint": `color-mix(in srgb, ${listColorVar(list.color)} 14%, var(--surface))` } as CSSProperties)
                 : undefined
             }
-            className={`${rowClass} transition-colors active:bg-surface-2`}
+            className={`${rowClass} transition-colors active:bg-surface-2 ${active ? "@min-[52rem]:bg-[var(--row-tint)]" : ""}`}
           >
             {body}
           </Link>

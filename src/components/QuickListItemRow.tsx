@@ -13,7 +13,7 @@ export type ItemRowData = { id: string; text: string; note: string | null; check
  * its note under it (tap opens the item sheet), and a swipe for Delete. A
  * checked item is struck through AND shows a tick, so done never rides on the
  * line alone (DESIGN.md). `saving` is an item the server has not confirmed:
- * drawn, but not tappable yet.
+ * drawn, but not tappable yet and with no swipe actions.
  */
 export function QuickListItemRow({
   item,
@@ -30,50 +30,58 @@ export function QuickListItemRow({
   onOpen: () => void;
   onDelete: () => void;
 }) {
+  const content = (
+    <div className={`flex min-h-14 items-center pr-4 ${saving ? "opacity-60" : ""}`}>
+      <button
+        type="button"
+        onClick={onToggle}
+        disabled={saving}
+        aria-pressed={item.checked}
+        aria-label={item.text}
+        className="flex h-12 w-12 shrink-0 items-center justify-center"
+      >
+        <span
+          aria-hidden="true"
+          className={`flex h-6 w-6 items-center justify-center rounded-full border-2 transition-colors ${
+            item.checked ? "border-transparent text-list-ink" : "border-muted"
+          }`}
+          style={item.checked ? { background: listColorVar(color) } : undefined}
+        >
+          {item.checked && <Check size={16} strokeWidth={3} />}
+        </span>
+      </button>
+      <button
+        type="button"
+        onClick={onOpen}
+        disabled={saving}
+        aria-label={editItemLabel(item.text)}
+        className="flex min-h-14 min-w-0 flex-1 flex-col justify-center py-2 text-left"
+      >
+        <span className={`block text-base ${item.checked ? "text-muted line-through" : ""}`}>{item.text}</span>
+        {item.note && <span className="block text-sm text-muted">{item.note}</span>}
+      </button>
+    </div>
+  );
+
   return (
     <li>
-      <SwipeActions
-        actions={[
-          {
-            label: DELETE,
-            accessibleLabel: deleteItemLabel(item.text),
-            icon: <Trash2 aria-hidden="true" size={18} />,
-            onAction: onDelete,
-            tone: "danger",
-          },
-        ]}
-      >
-        <div className={`flex min-h-14 items-center pr-4 ${saving ? "opacity-60" : ""}`}>
-          <button
-            type="button"
-            onClick={onToggle}
-            disabled={saving}
-            aria-pressed={item.checked}
-            aria-label={item.text}
-            className="flex h-12 w-12 shrink-0 items-center justify-center"
-          >
-            <span
-              aria-hidden="true"
-              className={`flex h-6 w-6 items-center justify-center rounded-full border-2 transition-colors ${
-                item.checked ? "border-transparent text-list-ink" : "border-muted"
-              }`}
-              style={item.checked ? { background: listColorVar(color) } : undefined}
-            >
-              {item.checked && <Check size={16} strokeWidth={3} />}
-            </span>
-          </button>
-          <button
-            type="button"
-            onClick={onOpen}
-            disabled={saving}
-            aria-label={editItemLabel(item.text)}
-            className="flex min-h-14 min-w-0 flex-1 flex-col justify-center py-2 text-left"
-          >
-            <span className={`block text-base ${item.checked ? "text-muted line-through" : ""}`}>{item.text}</span>
-            {item.note && <span className="block text-sm text-muted">{item.note}</span>}
-          </button>
-        </div>
-      </SwipeActions>
+      {saving ? (
+        content
+      ) : (
+        <SwipeActions
+          actions={[
+            {
+              label: DELETE,
+              accessibleLabel: deleteItemLabel(item.text),
+              icon: <Trash2 aria-hidden="true" size={18} />,
+              onAction: onDelete,
+              tone: "danger",
+            },
+          ]}
+        >
+          {content}
+        </SwipeActions>
+      )}
     </li>
   );
 }
@@ -115,7 +123,7 @@ export function NewItemLine({
             enterKeyHint="done"
             autoComplete="off"
             placeholder={NEW_ITEM_PLACEHOLDER}
-            className="min-h-14 w-full bg-transparent text-base outline-none placeholder:text-muted"
+            className="min-h-14 w-full bg-transparent text-base outline-none focus-visible:outline-offset-[-2px]! placeholder:text-muted"
           />
         </label>
       </div>

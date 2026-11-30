@@ -1,6 +1,6 @@
 "use client";
 
-import { useOptimistic, useRef, useState, useTransition } from "react";
+import { useOptimistic, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Ellipsis, Lock, Pencil, Trash2 } from "lucide-react";
 import { ActionSheet } from "./ActionSheet";
@@ -10,7 +10,6 @@ import { NewItemLine, QuickListItemRow } from "./QuickListItemRow";
 import { QuickListItemSheet } from "./QuickListItemSheet";
 import { QuickListSheet, type ListSheetFields } from "./QuickListSheet";
 import { UndoBar } from "./UndoBar";
-import { handOverListDelete, showListUndoBar } from "./listUndo";
 import {
   addItem,
   clearDone,
@@ -20,10 +19,12 @@ import {
   updateItem,
   updateList,
 } from "@/app/actions/lists";
-import type { ListViewer } from "@/lib/lists/access";
+import { applyItemChange, isTempId, TEMP_PREFIX } from "@/lib/lists/listItemChanges";
 import { listColorVar } from "@/lib/lists/listLook";
 import { nextSortOrder, splitItems } from "@/lib/lists/listRules";
 import type { ListDetail, ListItemRow } from "@/lib/listsRead";
+import { handOverListDelete, showListUndoBar } from "@/lib/listUndo";
+import { useOptimisticRun } from "@/lib/useOptimisticRun";
 import { useUndoBar } from "@/lib/useUndoBar";
 import {
   CLEAR,
@@ -37,39 +38,14 @@ import {
   LISTS_PAGE_TITLE,
   LIST_OPTIONS_LABEL,
   PRIVATE_ICON_LABEL,
-  SAVE_FAILED,
   SHOW,
   doneCount,
 } from "@/lib/listVocabulary";
 
 type Meta = Pick<ListDetail, "name" | "color" | "icon" | "isPrivate">;
 
-type ItemChange =
-  | { type: "add"; item: ListItemRow }
-  | { type: "toggle"; id: string; checkedAt: Date | null }
-  | { type: "edit"; id: string; text: string; note: string | null }
-  | { type: "delete"; id: string }
-  | { type: "clear" };
-
-function applyItemChange(items: ListItemRow[], change: ItemChange): ListItemRow[] {
-  switch (change.type) {
-    case "add":
-      return [...items, change.item];
-    case "toggle":
-      return items.map((item) => (item.id === change.id ? { ...item, checkedAt: change.checkedAt } : item));
-    case "edit":
-      return items.map((item) => (item.id === change.id ? { ...item, text: change.text, note: change.note } : item));
-    case "delete":
-      return items.filter((item) => item.id !== change.id);
-    case "clear":
-      return items.filter((item) => item.checkedAt === null);
-  }
-}
-
-const TEMP_PREFIX = "temp-";
-
 /** One list's page body (the page owns the guard and the read): header, title, items, the New item line and the done bar. */
-export function QuickListView({ list, viewer }: { list: ListDetail; viewer: ListViewer }) {
+export function QuickListView({ list }: { list: ListDetail }) {
   const router = useRouter();
   const [meta, applyMeta] = useOptimistic<Meta, ListSheetFields>(
     {
@@ -81,7 +57,9 @@ export function QuickListView({ list, viewer }: { list: ListDetail; viewer: List
     (current, fields) => ({ ...current, ...fields }),
   );
   const [items, applyItems] = useOptimistic(list.items, applyItemChange);
-  const [, startTransition] = useTransition();
+  // Every save below goes through these two: show now, ask the server, warn on a refusal.
+  const itemRun = useOptimisticRun(applyItems).run;
+  const metaRun = useOptimisticRun(applyMeta).run;
   const { bar, showBar, closeBar } = useUndoBar();
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -110,56 +88,57 @@ export function QuickListView({ list, viewer }: { list: ListDetail; viewer: List
     showBar({ message, tone: "warn" });
   }
 
-  /** Runs a write; a refusal or a thrown error shows a warn bar and gives null. */
-  async function attempt<T extends { error?: string }>(call: () => Promise<T>): Promise<T | null> {
-    try {
-      const result = await call();
-      if (!result.error) return result;
-      fail(result.error);
-    } catch {
-      fail(SAVE_FAILED);
-    }
-    return null;
-  }
-
   function toggle(item: ListItemRow) {
     const checkedAt = item.checkedAt === null ? new Date() : null;
     if (checkedAt) setStay((current) => new Set(current).add(item.id));
-    startTransition(async () => {
-      applyItems({ type: "toggle", id: item.id, checkedAt });
-      await attempt(() => setItemChecked(item.id, checkedAt !== null));
-    });
+    itemRun({ type: "toggle", id: item.id, checkedAt }, () => setItemChecked(item.id, checkedAt !== null), undefined, fail);
   }
 
   function remove(item: ListItemRow) {
-    startTransition(async () => {
-      applyItems({ type: "delete", id: item.id });
-      const snapshot = (await attempt(() => deleteItem(item.id)))?.snapshot;
-      if (snapshot) {
+    let snapshot: Awaited<ReturnType<typeof deleteItem>>["snapshot"];
+    itemRun(
+      { type: "delete", id: item.id },
+      async () => {
+        const result = await deleteItem(item.id);
+        snapshot = result.snapshot;
+        return result;
+      },
+      () => {
+        if (!snapshot) return;
+        const saved = snapshot;
         showListUndoBar({
           showBar,
           closeBar,
           message: ITEM_DELETED_MESSAGE,
-          restore: () => restoreItems(list.id, [snapshot]),
+          restore: () => restoreItems(list.id, [saved]),
         });
-      }
-    });
+      },
+      fail,
+    );
   }
 
   function clear() {
     setStay(new Set());
-    startTransition(async () => {
-      applyItems({ type: "clear" });
-      const snapshots = (await attempt(() => clearDone(list.id)))?.snapshots;
-      if (snapshots && snapshots.length > 0) {
+    let snapshots: Awaited<ReturnType<typeof clearDone>>["snapshots"];
+    itemRun(
+      { type: "clear" },
+      async () => {
+        const result = await clearDone(list.id);
+        snapshots = result.snapshots;
+        return result;
+      },
+      () => {
+        if (!snapshots || snapshots.length === 0) return;
+        const saved = snapshots;
         showListUndoBar({
           showBar,
           closeBar,
           message: DONE_CLEARED_MESSAGE,
-          restore: () => restoreItems(list.id, snapshots),
+          restore: () => restoreItems(list.id, saved),
         });
-      }
-    });
+      },
+      fail,
+    );
   }
 
   function submitDraft() {
@@ -168,12 +147,11 @@ export function QuickListView({ list, viewer }: { list: ListDetail; viewer: List
     setDraft("");
     setAddError(null);
     tempCount.current += 1;
-    const tempId = `${TEMP_PREFIX}${tempCount.current}`;
-    startTransition(async () => {
-      applyItems({
+    itemRun(
+      {
         type: "add",
         item: {
-          id: tempId,
+          id: `${TEMP_PREFIX}${tempCount.current}`,
           text,
           note: null,
           checkedAt: null,
@@ -181,44 +159,26 @@ export function QuickListView({ list, viewer }: { list: ListDetail; viewer: List
           sortOrder: nextSortOrder(items),
           createdAt: new Date(),
         },
-      });
-      let problem: string | undefined;
-      try {
-        problem = (await addItem(list.id, { text })).error;
-      } catch {
-        problem = SAVE_FAILED;
-      }
-      if (problem) {
-        setAddError(problem);
+      },
+      () => addItem(list.id, { text }),
+      undefined,
+      (message) => {
+        setAddError(message);
         // Give the words back so nothing typed is lost (unless the next item is already typing).
         setDraft((current) => (current === "" ? text : current));
-      }
-    });
+      },
+    );
   }
 
   function saveItem(id: string, fields: { text: string; note: string | null }): Promise<string | null> {
     return new Promise((resolve) => {
-      startTransition(async () => {
-        applyItems({ type: "edit", id, ...fields });
-        try {
-          resolve((await updateItem(id, fields)).error ?? null);
-        } catch {
-          resolve(SAVE_FAILED);
-        }
-      });
+      itemRun({ type: "edit", id, ...fields }, () => updateItem(id, fields), () => resolve(null), resolve);
     });
   }
 
   function saveList(fields: ListSheetFields): Promise<string | null> {
     return new Promise((resolve) => {
-      startTransition(async () => {
-        applyMeta(fields);
-        try {
-          resolve((await updateList(list.id, fields)).error ?? null);
-        } catch {
-          resolve(SAVE_FAILED);
-        }
-      });
+      metaRun(fields, () => updateList(list.id, fields), () => resolve(null), resolve);
     });
   }
 
@@ -237,7 +197,7 @@ export function QuickListView({ list, viewer }: { list: ListDetail; viewer: List
         key={item.id}
         item={{ id: item.id, text: item.text, note: item.note, checked }}
         color={meta.color}
-        saving={item.id.startsWith(TEMP_PREFIX)}
+        saving={isTempId(item.id)}
         onToggle={() => toggle(item)}
         onOpen={() => setEditingItemId(item.id)}
         onDelete={() => remove(item)}
@@ -358,8 +318,8 @@ export function QuickListView({ list, viewer }: { list: ListDetail; viewer: List
           )}
           {editingList && (
             <QuickListSheet
-              list={{ ...meta, createdById: list.createdById }}
-              viewer={viewer}
+              list={meta}
+              showPrivate={list.canMakePrivate}
               onSubmit={saveList}
               onClose={() => setEditingList(false)}
             />

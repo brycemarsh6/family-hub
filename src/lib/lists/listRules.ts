@@ -7,6 +7,9 @@ export const ITEM_NOTE_MAX = 200;
 export const MAX_LISTS = 200;
 export const MAX_ITEMS_PER_LIST = 500;
 
+/** The one written row order for lists and items: `sortOrder`, then oldest first. */
+export const LIST_ROW_ORDER = [{ sortOrder: "asc" }, { createdAt: "asc" }] as const;
+
 /** Trim and collapse runs of white space into one space. */
 function tidy(raw: unknown): string {
   return typeof raw === "string" ? raw.trim().replace(/\s+/g, " ") : "";
@@ -16,6 +19,20 @@ function tidy(raw: unknown): string {
 export function cleanListName(raw: unknown): string | null {
   const name = tidy(raw);
   return name === "" || name.length > LIST_NAME_MAX ? null : name;
+}
+
+/** Why a list name was refused: nothing typed, or over the cap; null when it is fine. */
+export function listNameProblem(raw: unknown): "empty" | "tooLong" | null {
+  const name = tidy(raw);
+  if (name === "") return "empty";
+  return name.length > LIST_NAME_MAX ? "tooLong" : null;
+}
+
+/** Why an item's text was refused (same shape as `listNameProblem`). */
+export function itemTextProblem(raw: unknown): "empty" | "tooLong" | null {
+  const text = tidy(raw);
+  if (text === "") return "empty";
+  return text.length > ITEM_TEXT_MAX ? "tooLong" : null;
 }
 
 /** An item's text, tidied; null when empty or over the cap. */
@@ -41,6 +58,7 @@ export function itemsLeft(items: readonly { checkedAt: Date | null }[]): number 
 
 type OrderedItem = { checkedAt: Date | null; sortOrder: number; createdAt: Date };
 
+/** `LIST_ROW_ORDER` in memory. */
 function byOrder(a: OrderedItem, b: OrderedItem): number {
   return a.sortOrder - b.sortOrder || a.createdAt.getTime() - b.createdAt.getTime();
 }

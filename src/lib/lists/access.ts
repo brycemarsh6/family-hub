@@ -43,6 +43,11 @@ export function mayChangePrivacy(viewer: ListViewer, list: ListAccessRow | null,
   return showsPrivateSwitch(viewer, list);
 }
 
+/** Whether a private snapshot may come back private: the viewer is its maker and may still use Private. */
+export function mayRestorePrivate(viewer: ListViewer, makerId: string | null): boolean {
+  return canUsePrivate(viewer.role) && makerId !== null && makerId === viewer.userId;
+}
+
 /** The where-clause for every query that returns lists: shared ones, and the viewer's own private ones. */
 export function visibleListsWhere(viewer: ListViewer) {
   return {

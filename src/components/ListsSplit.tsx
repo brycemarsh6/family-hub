@@ -31,7 +31,7 @@ export function ListsSplit({
       <div className="@container">
         <div className="flex items-start gap-6">
           <div
-            className={`min-w-0 flex-1 @min-[52rem]:block @min-[52rem]:w-96 @min-[52rem]:flex-none ${
+            className={`min-w-0 max-w-3xl flex-1 @min-[52rem]:block @min-[52rem]:max-w-none @min-[52rem]:w-96 @min-[52rem]:flex-none ${
               phone === "left" ? "block" : "hidden"
             }`}
           >
@@ -39,7 +39,7 @@ export function ListsSplit({
           </div>
           {right && (
             <div
-              className={`min-w-0 flex-1 @min-[52rem]:block @min-[52rem]:rounded-2xl @min-[52rem]:bg-surface @min-[52rem]:px-8 @min-[52rem]:pt-2 @min-[52rem]:pb-6 ${
+              className={`min-w-0 max-w-3xl flex-1 @min-[52rem]:block @min-[52rem]:max-w-none @min-[52rem]:rounded-2xl @min-[52rem]:bg-surface @min-[52rem]:px-8 @min-[52rem]:pt-2 @min-[52rem]:pb-6 ${
                 phone === "right" ? "block" : "hidden"
               }`}
             >
