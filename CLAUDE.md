@@ -182,12 +182,12 @@ files named beside it.
 - **Winnie notifications**: Marshee pushes events to Winnie's Grok webhook
   (one way). `src/lib/winnieNotify.ts` is the only sender; it reads
   `WINNIE_WEBHOOK_URL` and `WINNIE_WEBHOOK_KEY` (Vercel only, both set) and
-  sends nothing if either is missing. Connected and proven. Winnie's own
-  9 AM to 9 PM Denver quiet window is her routine's setting, not Marshee's.
-  **Morning briefing**: each adult gets their day in the 9 o'clock hour
-  Denver, from two Vercel crons calling `/api/cron/briefing`, which checks
-  `CRON_SECRET` first; the `WinnieBriefingSent` table stops a second send.
-  Words in `src/lib/briefing.ts`.
+  sends nothing if either is missing. Winnie shows events 9 AM to 9 PM
+  Denver (her setting) and drops earlier ones. Each cron checks `CRON_SECRET`
+  first. **Morning briefing**: `/api/cron/briefing`, each adult's day in the
+  9 o'clock hour; `WinnieBriefingSent` stops a second send. **API
+  announcements**: `/api/cron/api-announce`, daily about noon, sends
+  `api.updated` naming endpoints added or removed; nothing to do by hand.
 
 ## Tech stack, and why
 
