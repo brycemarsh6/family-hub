@@ -1,7 +1,7 @@
 # Mission: Quick Lists L1, Lists
 
 **Project:** family-hub (Marshee)
-**Status:** CONTRACTED
+**Status:** FIXING (gate pass 1 blocked; C4, C5)
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 
 Plan: `.avengers/plans/quick-lists-v1.md` (the source of truth; its
@@ -383,10 +383,177 @@ Access rules (structure, Fury's call within the plan's defaults):
   Vision checks the layout rules and the start-page change.
 - **Report:** (pending)
 
+### C4 - fix batch, server side: access, rules, snapshot parser, writes, reader
+- **Status:** CONTRACTED
+- **Objective:** clear Captain's three server-side BLOCKERs and the chosen
+  server NOTES from gate pass 1, with tests, without changing any refusal.
+- **Boundaries:** may touch: `src/lib/lists/access.ts`,
+  `src/lib/lists/access.test.ts`, `src/lib/lists/listRules.ts`,
+  `src/lib/lists/listRules.test.ts`, new `src/lib/lists/listSnapshot.ts`,
+  new `src/lib/lists/listSnapshot.test.ts`, `src/lib/listWrites.ts`,
+  `src/lib/listsRead.ts`. Must not touch: components, pages,
+  `src/app/actions/lists.ts`, `src/lib/listVocabulary.ts`, `prisma/`,
+  `package.json`, `ci.yml` (the `src/lib/lists/*.test.ts` glob already
+  covers the new test), any doc.
+- **Spec:**
+  - `access.ts`: add `mayRestorePrivate(viewer, makerId: string | null)`:
+    `canUsePrivate(viewer.role) && makerId !== null && makerId ===
+    viewer.userId`. Tests: maker (parent and admin) true; another parent,
+    a kid, the Tablet, a null maker false. `listWrites.ts` `restoreList`
+    uses it in place of its inline test (`if (isPrivate &&
+    !mayRestorePrivate(viewer, makerId)) return refused;`).
+  - `listRules.ts`: add `listNameProblem(raw): "empty" | "tooLong" | null`
+    and `itemTextProblem(raw)` (same shape), both built on the private
+    `tidy`, with tests (empty, spaces only, not a string, at the cap, one
+    over, null for a good value). Delete `nameProblem` / `textProblem` from
+    `listWrites.ts`; it maps `"tooLong"` and `"empty"` to the existing
+    vocabulary words. Add `export const LIST_ROW_ORDER = [{ sortOrder:
+    "asc" }, { createdAt: "asc" }] as const;` (the one written row order)
+    and use it in `listsRead.ts` and both `orderBy`s in `listWrites.ts`.
+    `byOrder` stays (it sorts in memory) with a one-line comment that it
+    is `LIST_ROW_ORDER` in memory.
+  - New `listSnapshot.ts` (pure, no db): move `ListItemSnapshot`,
+    `ListSnapshot`, `readItemSnapshot` and `readItemSnapshots` here from
+    `listWrites.ts`, and re-export the two types from `listWrites.ts`
+    (`src/app/actions/lists.ts` and `ListsHome.tsx` import them from there
+    and are outside this boundary). Harden:
+    `sortOrder` outside the Postgres int range (or not finite) becomes 0,
+    so a forged 1e12 cannot make Prisma throw. Tests: a good row; text
+    empty or too long rejected; note too long rejected; bad date
+    rejected; a 1e12 and a -1e12 sortOrder clamp to 0; a non-array gives
+    `[]`; ids that are not strings become null.
+  - `listWrites.ts`: `createList`, `updateList` and `restoreList` answer
+    `LIST_NAME_EMPTY` (not throw) when `fields` / `snapshot` is null or not
+    an object. The `MAX_LISTS` count in `createList` and `restoreList`
+    counts only `visibleListsWhere(viewer)` lists, so the cap cannot be
+    used to count hidden private lists (Vision NOTE 1); `nextSortOrder`
+    may still read every list's `sortOrder` (order only, no count leaks to
+    the client). Keep every refusal's words and order exactly as now: the
+    access check stays first.
+  - `listsRead.ts`: `ListSummary` and `ListDetail` gain `canMakePrivate:
+    boolean` from `showsPrivateSwitch(viewer, row)` (the house per-row
+    boolean, like `canEdit`). Keep `createdById` on the types for now (C5
+    removes the client's use of it; dropping the field is C5's call).
+  - Restore attribution stays as is (Vision NOTE 2, Captain's note): the
+    snapshot's maker and checker are kept when those accounts exist. Add a
+    one-line comment at `restoreList` saying so and why (it records who
+    made or checked, it never grants anyone anything private, since
+    `mayRestorePrivate` requires the viewer to be the maker).
+- **Verification:** `npx tsc --noEmit`, `npx eslint .`, `npm test`,
+  `TZ=UTC node --import tsx --test src/lib/lists/*.test.ts`; then Fury's
+  proof script from the repo root: `node --env-file=.env --import tsx
+  /private/tmp/claude-501/-Users-brycemarsh-Developer-family-hub--claude-worktrees-quick-lists-l1-lists-3fc25b/23da99eb-c23d-49ed-b0be-30dd63b228ca/scratchpad/proof/private-list-proof.ts`
+  (it checks the dev host itself and cleans up after itself) must still
+  print 49/49 and 0 leftovers. `wc -l` on every touched file.
+- **Evidence required:** outputs of each command; the new test names; the
+  line counts (`listWrites.ts` must end under 350).
+- **Done criteria:** gauntlet green, proof 49/49, `grep -n "trim()"
+  src/lib/listWrites.ts` empty, `grep -n "makerId !== viewer" src/lib/listWrites.ts` empty.
+- **Report:** (pending)
+
+### C5 - fix batch, screens: one optimistic wrapper, booleans not roles, the wide-screen fixes
+- **Status:** CONTRACTED (after C4 lands)
+- **Objective:** clear Vision's BLOCKER, Captain's client BLOCKERs and
+  Strange's three BLOCKERs, plus the chosen screen NOTES, with no visible
+  change beyond the fixes named here.
+- **Boundaries:** may touch: `src/app/(app)/lists/page.tsx`,
+  `src/app/(app)/lists/[id]/page.tsx`, `src/app/(app)/lists/loading.tsx`,
+  `src/app/(app)/lists/[id]/loading.tsx`,
+  `src/components/ListsHome.tsx`, `src/components/ListsSplit.tsx`,
+  `src/components/QuickListRow.tsx`, `src/components/QuickListView.tsx`,
+  `src/components/QuickListItemRow.tsx`, `src/components/QuickListSheet.tsx`,
+  `src/components/QuickListItemSheet.tsx`, `src/components/ListIcon.tsx`,
+  `src/components/listUndo.ts` (moved to new `src/lib/listUndo.ts`, the old
+  path deleted), new `src/lib/lists/listItemChanges.ts` and its test,
+  `src/lib/listVocabulary.ts`, `src/lib/useUndoBar.ts` (one export only),
+  `src/lib/listsRead.ts` (only to drop the `createdById` field if nothing
+  needs it).
+  Must not touch: `src/lib/useOptimisticRun.ts`, `src/lib/listWrites.ts`,
+  `src/lib/lists/access.ts`, `src/lib/lists/listRules.ts`,
+  `src/lib/lists/listSnapshot.ts` (C4 makes it), `src/app/actions/lists.ts`,
+  `prisma/`, `globals.css`, other shared components, any doc.
+- **Spec:**
+  1. **One optimistic wrapper (Captain BLOCKER 1).** Delete `SAVE_FAILED`
+     from `listVocabulary.ts`. `QuickListView` uses `useOptimisticRun` for
+     its item changes and its list-meta changes; `ListsHome` uses it for
+     its list changes. Every save goes through `run(change, action,
+     onSuccess, onError)`. A warn bar is raised from `onError`. Writes that
+     hand back a snapshot capture it inside the action closure and raise
+     `showListUndoBar` from `onSuccess`. Sheet saves that resolve
+     `string | null` resolve null from `onSuccess` and the message from
+     `onError`. The New item line's `onError` sets its error and gives the
+     typed words back. No `try`/`catch` around an action stays in these
+     files.
+  2. **Booleans, not roles (Captain BLOCKER 2).** No client component
+     receives `viewer`. Rows use C4's `canMakePrivate`; both pages pass
+     `canUsePrivate={canUsePrivate(user.role)}` for the New list sheet;
+     `QuickListSheet` takes `showPrivate: boolean`. The optimistic new row
+     sets `canMakePrivate` from that page boolean.
+  3. **Delete the open list from the left pane (Vision BLOCKER).**
+     `ListsHome` takes `currentId?: string` (set only by
+     `/lists/[id]/page.tsx`). When the row deleted is `currentId`, call
+     `handOverListDelete(id)` then `router.push("/lists")`, as
+     `QuickListView`'s own delete does; every other row deletes in place.
+  4. **Tint and aria-current only where true (Strange BLOCKER 1).**
+     `aria-current="page"` comes from `currentId` only (so `/lists` marks
+     no row). `activeId` keeps driving the tint, which is written as a CSS
+     variable (`style={{ "--row-tint": "color-mix(in srgb, <listColorVar>
+     14%, var(--surface))" }}`) and shown only by
+     `@min-[52rem]:bg-[var(--row-tint)]`, so one screen never shows it.
+  5. **Count text on the tint (Strange BLOCKER 2).** When the row is the
+     active one, its items-left count uses `text-muted-strong`; the lock
+     stays `text-muted`.
+  6. **Empty list words (Strange BLOCKER 3).** `EMPTY_ITEMS_BODY = "Add
+     the first thing above."`
+  7. **Item reducer and temp ids.** Move the pure item reducer
+     (`applyItemChange` or its equivalent) and the `"temp-"` prefix to new
+     `src/lib/lists/listItemChanges.ts` (`TEMP_PREFIX`, `isTempId`, the
+     reducer), with tests (add, check, uncheck, edit, delete, clear done,
+     restore, a temp row replaced). `ListsHome` and `QuickListView` import
+     `TEMP_PREFIX` from there; no second copy. A temp (unsaved) item row
+     has no swipe actions, like a saving list row (Vision NOTE 5).
+  8. **Move `listUndo.ts`** to `src/lib/listUndo.ts` (it imports only
+     `lib`), update every import, delete the old file.
+  9. **One `UNDO_FAILED`.** `useUndoBar.ts` exports `UNDO_FAILED = "Couldn't
+     undo. Try again."` and uses it at its line 73; delete the vocabulary
+     copy; `listUndo.ts` imports it from `useUndoBar`.
+  10. **Small ones.** `QuickListSheet` uses `DEFAULT_LIST_COLOR` /
+      `DEFAULT_LIST_ICON` and `CLOSE` instead of typed literals. Delete
+      `NEW_ITEM_TITLE` and `leftCount` from the vocabulary (no caller).
+      The New item input gets `focus-visible:outline-offset-[-2px]` so
+      its focus ring is not clipped. In `ListsSplit.tsx`, both panes get
+      `max-w-3xl @min-[52rem]:max-w-none` so the one-screen fallback is
+      as wide as every other page (Strange's note).
+  11. Every touched file ends under 350 lines; `QuickListView.tsx` must.
+- **Verification:** `npx tsc --noEmit`, `npx eslint .`, `npm test`,
+  `TZ=UTC node --import tsx --test src/lib/lists/*.test.ts`, `npm run
+  build`; `grep -rn "try {" src/components/ListsHome.tsx
+  src/components/QuickListView.tsx` empty; `grep -rn "viewer"
+  src/components/ListsHome.tsx src/components/QuickList*.tsx` empty;
+  `grep -rn "SAVE_FAILED\|UNDO_FAILED\|temp-" src/lib/listVocabulary.ts
+  src/components/` shows no second home; `wc -l` per touched file.
+- **Evidence required:** command outputs; for each numbered item the
+  file:line that does it; line counts.
+- **Done criteria:** Vision re-gates the blocker and the wrapper; Strange
+  re-shoots 390 home and list, 820, 1180 two panes (light and dark) and
+  measures the active row's count; Captain re-checks the one-home rules.
+- **Report:** (pending)
+
 ## Gate ledger
 
 | Pass | Gate | Verdict | Blockers | Notes |
 |---|---|---|---|---|
+| 1 | Vision (c73becb) | BLOCKED | 1: left-pane swipe Delete of the open list on wide lands on the 404 and loses Undo (`ListsHome.tsx` `remove`) | 7: MAX_LISTS counts hidden private lists (a count channel); restore trusts client maker/checker ids; out-of-range sortOrder and null fields throw; phone `/lists` marks the first row current; temp item swipe Delete; handover edge cases and two Undo bars on wide; merge prep (main's newer migration) and `QuickListView.tsx` 381 lines |
+| 1 | Captain (c73becb) | BLOCKED | 4: six hand copies of the optimistic save shape plus a second `SAVE_FAILED` (rule: `useOptimisticRun.ts` is the only home); client sheets get `viewer` (role) to hide Private (rule: pass a boolean); `listWrites.ts:215` inline private-restore test outside `access.ts`; `nameProblem`/`textProblem` re-type the cleaners' tidy step | `QuickListView.tsx` 381/345 and `listWrites.ts` 362/304 (seams named: item reducer, snapshot parser); docs overclaims in lists.md; DESIGN.md has no list colors entry yet; slideshow.md and AGENTS.md stale about Lists and the test glob; defaults and `Close` typed; dead exports; `TEMP_PREFIX`, row order, `UNDO_FAILED` second homes; `listUndo.ts` belongs in `src/lib/`; branch behind main |
+| 1 | Strange (c73becb) | BLOCKED | 3: on one screen the first list is tinted and `aria-current` though no list is open; the active row's items-left count fails 4.5:1 in light (`--muted` on the tint, 4.32 to 4.44); empty list says "below" but the New item line is above | Accepted the builders' calls (check circle, swatch ring, 4-column icons, emoji empty state, Add list placement, right pane card, cream page). Optimistic deletes break DESIGN.md's "Delete waits for the server" (same as Grocery; needs Bryce: named exception or wait); list colors share hexes with `--danger`/`--streak`/`--star`; one-screen panes wider than 768; Larger text at 1180 is near the 52rem switch; focus ring clipped; `Close` typed; placeholder contrast app-wide; DESIGN.md amendment drafted |
+
+Vision pass 1 evidence: gauntlet re-run green (Denver 2684, UTC 2674 + 10
+skipped, LA 2684, build); the 10 UTC skips are DST tests that skip the same
+way on `origin/main` (pre-existing); migration rebuilt from the schema diff
+matches; boundaries clean per commit (C3's commit also carries Fury's docs,
+a NOTE); proof script re-run 49/49, 0 left; all 10 actions take the viewer
+only from `getVerifiedUser()`; client code imports server-only files as
+types only.
 
 ## Handoff log
 
@@ -450,6 +617,18 @@ Access rules (structure, Fury's call within the plan's defaults):
   bullets first; 250 lines). Committed; gates dispatched: Vision, Strange,
   Captain in parallel (Strange's temporary harness, if any, lives only in
   the working tree and is removed before the next commit).
+
+- 2026-11-30: gate pass 1 back: Vision BLOCKED (1), Captain BLOCKED (4),
+  Strange BLOCKED (3); all in the ledger. One fix batch written as two
+  serial contracts, C4 (server side) then C5 (screens). Preflight: the
+  cross-contract overlaps are serial dispatches (C1 to C5 never run
+  together); C5's one other failure is `src/lib/lists/listSnapshot.ts`,
+  which C4 creates. Accepted. Fury writes the record fixes (DESIGN.md
+  amendment from Strange's draft, lists.md wording, slideshow.md,
+  AGENTS.md's direct TZ command, STRUCTURE.md callers list and size log)
+  while Stark builds. Optimistic deletes vs DESIGN.md's "Delete waits for
+  the server" (Strange NOTE) go to Bryce as a follow-up; L1 keeps
+  Grocery's behavior. C4 dispatched.
 
 ## Delivery
 
