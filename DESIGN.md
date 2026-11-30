@@ -193,11 +193,14 @@ tell when a rule's reason has expired.
   outlines either. (Decorative one-off emoji in empty states are outside the
   icon system and tolerated.)
   A third exception (mission 79, Bryce 2026-11-24): the **star** is one
-  filled Lucide `Star` (`fill="currentColor"`) in `--star`, used only for
+  filled Lucide `Star` (`fill="currentColor"` or the `fill-star` class) in `--star`, used only for
   stars: the row chip (`StarChip`), the star bank (`StarBank`), the
   star flight's ring (`StarFlightLayer`, mission 80) and the small star
-  beside the word Earned on an earned reward card (mission 81). No other
-  icon is filled.
+  beside the word Earned on an earned reward card (mission 81). Recipe
+  ratings use the same gold star (Bryce, 2026-11-30, mission
+  recipe-stars-polish): the rating on a recipe page (`RecipeStars`), the
+  Recipes filter's rating stars (`RecipeFilterBar`) and the small star in a
+  recipe picker row (`RecipePicker`). No other icon is filled.
   A fourth exception (mission 81, Bryce 2026-11-24): **colour emoji**, chosen
   from `REWARD_EMOJI_GROUPS` or the device's emoji keyboard ("Any emoji"),
   shown only on reward cards, the redeem sheet and the reward picture picker,
@@ -357,7 +360,8 @@ Inter / Cormorant Garamond). Two rules govern how it enters the codebase:
   `#a87500` is 4.03:1 on `--surface`, 3.56:1 on `--bg`, 3.25:1 on
   `--surface-2`; dark `#f4d26b` (brand Butter) is 10.53:1 on `--surface`,
   11.72:1 on `--bg`, 9.33:1 on `--surface-2` (measured). Never use it for
-  text, and never for anything but stars.
+  text, and never for anything but stars (Rewards stars and recipe
+  ratings). A star is never `--warn`: amber means a warning.
 - **`--star-soft` is an earned reward's background** (mission-81/C3): a pale
   Butter (light `#fbf0d0`, dark `#382e12`) inside a 2px `--star` ring and used
   for nothing else. The card's text is `--fg`: 6.93:1 light, 11.83:1 dark
