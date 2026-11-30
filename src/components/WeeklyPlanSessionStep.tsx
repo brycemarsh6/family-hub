@@ -33,6 +33,8 @@ type StepProps = {
   mealsData?: WeeklyPlanMealsStepData;
   /** The session week, sent back when a prep is recorded. */
   weekKey: string;
+  /** The step's linked goals and plans (mission 97); the notes layout draws them under the header. */
+  links?: ReactNode;
 };
 
 /** The pieces every kind shares, built once so the kinds only choose their order. */
@@ -195,6 +197,7 @@ function NotesStep(props: StepProps) {
   return (
     <section className="flex flex-col gap-4" aria-labelledby="weekly-plan-step-title">
       {header}
+      {props.links}
       {lastWeek}
       {boxes}
       {recommit}

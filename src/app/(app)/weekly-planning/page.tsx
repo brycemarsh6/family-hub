@@ -9,14 +9,16 @@ import { WeeklyPlanWhoStep } from "@/components/WeeklyPlanWhoStep";
 import { householdToday } from "@/lib/assistant/today";
 import { isOwnerCopy } from "@/lib/copyConfig";
 import { requireVerifiedUser } from "@/lib/dal";
-import { formatWeekdayShortDate, formatWeekTitle, parseDateParam } from "@/lib/householdDate";
+import { calendarDaysBetween, formatWeekdayShortDate, formatWeekTitle, parseDateParam } from "@/lib/householdDate";
 import { loadHouseholdAdults } from "@/lib/householdPeople";
 import { canUseWeeklyPlanning } from "@/lib/weeklyPlanAccess";
+import { loadWeeklyPlanLinks } from "@/lib/weeklyPlanLinkRead";
 import { loadWeeklyPlanTopics } from "@/lib/weeklyPlanRead";
 import { loadWeeklyPlanSession } from "@/lib/weeklyPlanSessionRead";
+import { liveProgressLines } from "@/lib/weeklyPlanLinkResults";
 import { WEEKLY_PLAN_SESSION_WORDS, weeklyPlanTopicNames } from "@/lib/weeklyPlanSessionVocabulary";
 import { WEEKLY_PLAN_WORDS } from "@/lib/weeklyPlanVocabulary";
-import { choiceForWeek, defaultWeekChoice, parseSessionWeek, weekForChoice, weekKey, type WeeklyPlanWeekChoice } from "@/lib/weeklyPlanWeek";
+import { choiceForWeek, defaultWeekChoice, liveHabitsWeek, parseSessionWeek, weekForChoice, weekKey, type WeeklyPlanWeekChoice } from "@/lib/weeklyPlanWeek";
 
 export const dynamic = "force-dynamic";
 
@@ -36,6 +38,9 @@ export default async function WeeklyPlanningPage({ searchParams }: { searchParam
   const total = session?.steps.length ?? 0;
   const started = session?.started ?? false;
   const topicNames = weeklyPlanTopicNames((session?.steps ?? []).map((step) => ({ id: step.topicId, title: step.title, area: step.area })));
+  // Live progress lines under each plan, only once the week has started and only on the week the live Habits week belongs to (the overview needs none; another week would show the wrong numbers).
+  const showProgress = started && session !== null && calendarDaysBetween(week, liveHabitsWeek(today)) === 0;
+  const links = showProgress && session ? await loadWeeklyPlanLinks(user, session.steps.map((step) => step.topicId), week, today) : {};
   const resumeStep = session?.steps[session.resumeIndex];
   const finishedDay = session?.finishedDay ? parseDateParam(session.finishedDay) : null;
   const state = total === 0 ? "none" : finishedDay ? "finished" : started ? "started" : "notStarted";
@@ -84,6 +89,7 @@ export default async function WeeklyPlanningPage({ searchParams }: { searchParam
                 reviewPlan: step.reviewPlan,
                 area: step.area,
                 areaLabel: step.areaLabel,
+                progress: liveProgressLines(links[step.topicId]),
               }))}
             />
           ) : (

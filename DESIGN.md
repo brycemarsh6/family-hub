@@ -164,6 +164,11 @@ tell when a rule's reason has expired.
   optimistic: the row leaves at once, and a failed undo brings it back with
   the warn alert, which reads as a correction. The bank and the redemption,
   bonus or take-away behind it are exactly as they were.
+  **Named exception (mission 97):** Remove on a Weekly Planning step's
+  linked goal or plan is optimistic, with the neutral `CircleMinus` (as in
+  the store list). It removes only the link: the goal or habit and all its
+  history are untouched, Add goal or Add plan puts it back, and a failed
+  save returns the card with the error, which reads as a correction.
 - **Delete is a single tap, no confirmation** — everywhere, for consistency.
   Exactly two sanctioned exceptions, both because they silently touch many
   rows' relationships: deleting a **cookbook** and deleting a **tag**, each
@@ -712,7 +717,7 @@ A new one-off that duplicates one of these jobs is a design violation:
   server** instead of being optimistic, like the other destructive verbs.
   The Delete label names the value ("Delete 183 lb check-in from Nov 4"),
   because two rows can share a date
-- `ProgressBar` — the only way to show a fraction
+- `ProgressBar` — the only way to show a fraction; `size="thick"` (h-3) is only for the Weekly Planning session's area sections (a sectioned progress row), everything else uses the default thin bar
 - `ToggleSwitch`: the only on/off switch (`DashboardItemPicker`, `HabitForm`, `GoalForm` and `HabitsChoresSettings` use it)
 - `LogButton` — the round log/undo control for habits (a 30px circle in a 44px tap target, Bryce 2026-11-24); `CheckMarker` is its read-only twin
 - The sheet family: `RadioSheet` (pick one), `ActionSheet` (⋯ menus),
