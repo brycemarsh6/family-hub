@@ -183,7 +183,7 @@ export async function restoreWeeklyPlanTopic(id: string): Promise<{ ok: true } |
 }
 
 /** Run an upsert; two phones creating the same row at once means the second hits the unique key, so it runs once more (now an update). */
-async function retryOnCreateRace<T>(run: () => Promise<T>): Promise<T> {
+export async function retryOnCreateRace<T>(run: () => Promise<T>): Promise<T> {
   try {
     return await run();
   } catch (error) {

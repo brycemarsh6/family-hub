@@ -10,6 +10,8 @@ import {
   WEEKLY_PLAN_SHARING_LABELS,
   WEEKLY_PLAN_TEMPLATE,
   WEEKLY_PLAN_NOTE_MAX,
+  WEEKLY_PLAN_FEEDBACK_MAX,
+  WEEKLY_PLAN_WORDS,
   WEEKLY_PLAN_TOPIC_GROUPS,
   toWeeklyPlanSharing,
   toWeeklyPlanTopicKind,
@@ -77,9 +79,10 @@ test("the restore button names its topic", () => {
   assert.equal(weeklyPlanRestoreLabel("Prayers"), "Restore Prayers");
 });
 
-test("the kind narrower knows notes and meals and returns null for anything else", () => {
+test("the kind narrower knows notes, meals and feedback and returns null for anything else", () => {
   assert.equal(toWeeklyPlanTopicKind("notes"), "notes");
   assert.equal(toWeeklyPlanTopicKind("meals"), "meals");
+  assert.equal(toWeeklyPlanTopicKind("feedback"), "feedback");
   assert.equal(toWeeklyPlanTopicKind("habits"), null);
   assert.equal(toWeeklyPlanTopicKind(undefined), null);
 });
@@ -91,4 +94,14 @@ test("a note box holds 2000 characters", () => {
 test("only the Meal Plan template topic is a meals topic", () => {
   assert.deepEqual(WEEKLY_PLAN_TEMPLATE.filter((topic) => topic.kind === "meals").map((topic) => topic.key), ["meal-plan"]);
   assert.ok(WEEKLY_PLAN_TEMPLATE.every((topic) => toWeeklyPlanTopicKind(topic.kind) !== null));
+});
+
+test("only the Marriage improvement template topic is a feedback topic", () => {
+  assert.deepEqual(WEEKLY_PLAN_TEMPLATE.filter((topic) => topic.kind === "feedback").map((topic) => topic.key), ["marriage-improvement"]);
+});
+
+test("a feedback box holds 500 characters and the switch has its words", () => {
+  assert.equal(WEEKLY_PLAN_FEEDBACK_MAX, 500);
+  assert.equal(WEEKLY_PLAN_WORDS.spouseFeedbackLabel, "Spouse feedback");
+  assert.equal(WEEKLY_PLAN_WORDS.spouseFeedbackHint, "Needs exactly two people on the topic.");
 });

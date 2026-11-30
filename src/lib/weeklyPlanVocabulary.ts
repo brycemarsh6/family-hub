@@ -32,8 +32,8 @@ export function toWeeklyPlanSharing(raw: unknown): WeeklyPlanSharing {
   return WEEKLY_PLAN_SHARINGS.find((sharing) => sharing === raw) ?? "each";
 }
 
-/** "notes" is the plain step; "meals" (mission 98) adds the meal plan week and prep. The session step switches on it; build 6 adds more. */
-export const WEEKLY_PLAN_TOPIC_KINDS = ["notes", "meals"] as const;
+/** "notes" is the plain step; "meals" (mission 98) adds the meal plan week and prep; "feedback" (mission 102) adds spouse feedback. The session step switches on it. */
+export const WEEKLY_PLAN_TOPIC_KINDS = ["notes", "meals", "feedback"] as const;
 
 export type WeeklyPlanTopicKind = (typeof WEEKLY_PLAN_TOPIC_KINDS)[number];
 
@@ -46,6 +46,9 @@ export const WEEKLY_PLAN_TITLE_MAX = 60;
 
 /** The most characters one note box (review or plan) holds, the feedback limit. */
 export const WEEKLY_PLAN_NOTE_MAX = 2000;
+
+/** The most characters one spouse-feedback box holds. */
+export const WEEKLY_PLAN_FEEDBACK_MAX = 500;
 
 /** The sub-headings inside Work & Money: `group` on a topic is one of these (or null). */
 export const WEEKLY_PLAN_TOPIC_GROUPS = ["Work", "Money"] as const;
@@ -122,7 +125,7 @@ export const WEEKLY_PLAN_TEMPLATE: readonly WeeklyPlanTemplateTopic[] = [
     ["hobbies", "Hobbies", "each", "everyone"],
   ]),
   ...inArea("relationships", [
-    ["marriage-improvement", "Marriage improvement", "together", "everyone"],
+    ["marriage-improvement", "Marriage improvement", "together", "everyone", "feedback"],
     ["plan-date-night", "Plan date night", "together", "everyone"],
     ["plan-kid-dates", "Plan kid dates", "together", "everyone"],
     ["friendships", "Friendships", "each", "everyone"],
@@ -164,6 +167,8 @@ export const WEEKLY_PLAN_WORDS = {
   notesLabel: "Notes",
   reviewPlanLabel: "Review and plan boxes",
   mealPlanLabel: "Meal plan",
+  spouseFeedbackLabel: "Spouse feedback",
+  spouseFeedbackHint: "Needs exactly two people on the topic.",
   topicsHint: "Tap a topic to edit. Drag to reorder inside its area. Swipe left to archive.",
   sheetEditHeading: "Edit topic",
   sheetNewHeading: "New topic",
