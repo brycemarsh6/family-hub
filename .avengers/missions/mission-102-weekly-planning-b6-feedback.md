@@ -260,7 +260,7 @@ has merged.
   the other wrote something, so C2 drops those entries.
 
 ### C2 — the step, the save hook, the topic switch and History
-- **Status:** PENDING (after C1)
+- **Status:** DONE
 - **Objective:** the feedback section on a feedback step, saving like the
   notes, the "Spouse feedback" switch, and History's read-only feedback.
 - **Boundaries:** may touch: new `src/components/WeeklyPlanFeedback.tsx`
@@ -303,7 +303,15 @@ has merged.
 - **Evidence required:** tails, `wc -l`, `git status --short`.
 - **Done criteria:** gauntlet green; the browser checks below pass under
   Fury.
-- **Report:** (pending)
+- **Report:** DONE (Stark, 2026-11-29). tsc, eslint clean; `npm test`
+  2586 pass; UTC run 2576 pass 10 skipped; `npm run build` exit 0; `@/app`
+  grep empty. `WeeklyPlanSession.tsx` 325 (build 5 adds ~25 on its branch:
+  trim at sync if the merge crosses 350). Choices: a feedback step uses the
+  full page width like meals (672px could never reach the 768px two-column
+  width); Review and Plan stay stacked on iPad (the mock had them side by
+  side, not built); one unsaved flag per topic (all six boxes outline on a
+  failed save); the mock's "Your feedback for Emily: all 6 filled in" line
+  on the reveal screen is not built (the count is the signal).
 
 ### Fury's browser checks (after C2, dev database, both adults)
 On a scratch topic named "ZZZ Feedback test" (Relationships, Together,
@@ -326,6 +334,24 @@ redirect, action error). Archive the scratch topic after.
 
 - 2026-11-29: Banner brief in. Mock v1 published and sent to the planning
   chat. Waiting on Bryce's answers.
+- 2026-11-29: "yes to all" relayed. Contracts written. C1 and C2 done.
+  Migration applied to dev. Fury's browser check (dev, signed in as Bryce in
+  the in-app browser; Emily's side written by a scratch script, since no
+  Emily login is available without her real password): scratch topic
+  "ZZZ Feedback test" (Relationships, Together, Bryce and Emily, kind
+  feedback), Emily's complete row with marker text "EMSECRET". Results:
+  page HTML, RSC payload and DOM had no "EMSECRET" while Bryce's view was
+  hidden (positive control: `feedbackByTopic` present with view hidden);
+  typing five wins showed "5 of 6 filled in"; the sixth box's save revealed
+  Emily's words at once (two columns on the wide pane); emptying a box
+  hid them at once with "Not shown yet"; with Emily's improve blanked by
+  script, Bryce's completed six showed "Waiting for Emily" at 375px, no
+  "EMSECRET" in HTML or RSC, no sideways scroll. Not checked in a browser:
+  Emily's side (pure tests cover both directions), History (no past-week
+  rows), kid and Tablet logins (no passwords; the gate is the tested
+  `canUseWeeklyPlanning` at page and action). The scratch script is
+  `prisma/zz-m102/setup.ts`, untracked, deleted before the PR. Gates
+  dispatched: Vision 1, Captain 1, Strange 1.
 
 ## Delivery
 
