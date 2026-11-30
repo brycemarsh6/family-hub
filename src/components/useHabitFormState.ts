@@ -1,0 +1,154 @@
+"use client";
+
+import { useState } from "react";
+import { initialWeeklyHours, initialWho, type HoursInitial } from "./HabitHoursFields";
+import type { ScheduleValue } from "./HabitScheduleField";
+import type { Person } from "./ParticipantPicker";
+import type { HabitInput } from "@/lib/habitInput";
+import { toLifeArea } from "@/lib/goalVocabulary";
+import { toStarValue } from "@/lib/rewardVocabulary";
+import { toHabitTrack, toPaceDays, type HabitTrack, type PaceDays } from "@/lib/habitHoursVocabulary";
+import {
+  HABIT_WHO_CHOICES,
+  canBePrivate as canBePrivateWith,
+  canCarryOver,
+  parseWeekdayMask,
+  printWeekdayMask,
+  soloWhoChoice,
+  toHabitSchedule,
+  type HabitKind,
+  type HabitMode,
+  type HabitWho,
+  type TimeOfDay,
+} from "@/lib/habitVocabulary";
+import { findHabitIdea } from "@/lib/habitIdeas";
+import type { HabitManagerItem } from "@/lib/habitsRead";
+import { soloPersonId } from "@/lib/habitsToday";
+import { formatCalendarDate } from "@/lib/householdDate";
+
+/** The habit being edited; its Track fields come from the loader and are left out for a habit that never had them. */
+export type HabitFormInitial = HabitManagerItem & HoursInitial & { stars?: number | null };
+
+/**
+ * Everything HabitForm holds while it is open: the field values, the few
+ * rules that tie them together (who picks hours, who can be private), and
+ * `toInput`, the plain object the actions take. Split out of HabitForm to keep
+ * that file small; the layout stays there and in HabitFormWhenWho.
+ */
+export function useHabitFormState({
+  people,
+  viewerId,
+  thisSunday,
+  initial,
+  canSetStars,
+  forPersonId,
+  defaultLifeArea,
+}: {
+  people: Person[];
+  viewerId: string;
+  thisSunday: string;
+  initial?: HabitFormInitial;
+  canSetStars: boolean;
+  forPersonId?: string;
+  defaultLifeArea?: string | null;
+}) {
+  const [kind, setKind] = useState<HabitKind>(initial?.kind ?? "habit");
+  const [title, setTitle] = useState(initial?.title ?? "");
+  const [icon, setIcon] = useState<string | null>(initial?.icon ?? null);
+  const [mode, setMode] = useState<HabitMode>(initial?.mode ?? "build");
+  const [who, setWho] = useState<HabitWho>(initialWho(initial));
+  // "Just me" means the item's own one person: a parent editing a kid's chore keeps it the kid's.
+  const soloId = soloPersonId(initial?.participantIds ?? (forPersonId ? [forPersonId] : undefined), viewerId);
+  const solo = soloWhoChoice(soloId === viewerId ? null : (people.find((person) => person.id === soloId)?.displayName ?? null));
+  const whoChoices = HABIT_WHO_CHOICES.map((choice) => (choice.key === "me" ? { ...choice, ...solo } : choice));
+  const [selectedIds, setSelectedIds] = useState<string[]>(initial?.participantIds ?? [soloId]);
+  const [everyone, setEveryone] = useState(initial?.everyone ?? false);
+  const [timeOfDay, setTimeOfDay] = useState<TimeOfDay | null>(initial?.timeOfDay ?? null);
+  const [lifeArea, setLifeArea] = useState<string | null>(initial ? toLifeArea(initial.lifeArea) : (defaultLifeArea ?? null));
+  const [carryOver, setCarryOver] = useState(initial?.carryOver ?? false);
+  const [isPrivate, setIsPrivate] = useState(initial?.isPrivate ?? false);
+  const [stars, setStars] = useState<number | null>(toStarValue(initial?.stars));
+  const [track, setTrack] = useState<HabitTrack>(toHabitTrack(initial?.track));
+  const [weeklyHours, setWeeklyHours] = useState(initialWeeklyHours(initial));
+  const [paceDays, setPaceDays] = useState<PaceDays>(toPaceDays(initial?.paceDays));
+  const [schedule, setSchedule] = useState<ScheduleValue>({
+    schedule: toHabitSchedule(initial?.schedule),
+    days: parseWeekdayMask(initial?.weekdays) ?? [],
+    times: initial?.times ?? 1,
+    anchorWeek: initial?.anchorWeek ? formatCalendarDate(initial.anchorWeek) : thisSunday,
+  });
+
+  const ideaArea = lifeArea ? toLifeArea(lifeArea) : null;
+  const peopleCount = who === "me" ? 1 : selectedIds.length;
+  const hours = track === "hours";
+  const canCarry = !hours && canCarryOver(schedule.schedule, schedule.days);
+  const canBePrivate = (who === "me" ? soloId === viewerId : selectedIds[0] === viewerId) && canBePrivateWith(peopleCount); // only the viewer's own item (mission 89, D6)
+
+  function pickWho(next: HabitWho) {
+    setWho(next);
+    if (next !== "me" && selectedIds.length === 0) setSelectedIds([soloId]);
+    if (hours) setIsPrivate(next === "me" && soloId === viewerId); // decision 194: Just me is private, Side by side is not
+  }
+
+  /** Hours is for habits, one person each (decisions 193, 194): Together becomes Side by side, and Just me turns Private on. */
+  function pickTrack(next: HabitTrack) {
+    setTrack(next);
+    if (next !== "hours") return;
+    if (who === "together") setWho("each");
+    if (who === "me") setIsPrivate(soloId === viewerId);
+    if (who === "each") setIsPrivate(false);
+  }
+
+  function pickKind(next: HabitKind) {
+    setKind(next);
+    if (next === "chore") setTrack("checks");
+  }
+
+  /** One tap fills a whole idea: name, icon, how often, time of day, build or quit (decision 173). */
+  function pickIdea(ideaTitle: string) {
+    const idea = findHabitIdea(ideaTitle);
+    if (!idea) return;
+    setTitle(idea.title);
+    setIcon(idea.icon);
+    setMode(idea.mode);
+    setTimeOfDay(idea.timeOfDay);
+    setSchedule({ ...schedule, schedule: idea.schedule, days: [...idea.days], times: idea.times ?? schedule.times });
+  }
+
+  function toInput(): HabitInput {
+    const s = schedule.schedule;
+    const hasDays = s === "weekdays" || (s === "biweekly" && schedule.days.length > 0);
+    return {
+      title,
+      kind,
+      mode: hours ? "build" : mode,
+      icon,
+      lifeArea,
+      timeOfDay,
+      schedule: s,
+      weekdays: hasDays ? printWeekdayMask(schedule.days) : null,
+      times: s === "weekly" || s === "monthly" ? schedule.times : null,
+      anchorWeek: s === "biweekly" ? schedule.anchorWeek : null,
+      carryOver: canCarry && carryOver,
+      sharing: who === "together" && !hours ? "together" : "each",
+      isPrivate: canBePrivate && isPrivate,
+      participantIds: who === "me" ? [soloId] : selectedIds,
+      everyone: who !== "me" && everyone,
+      track,
+      weeklyHours: hours ? weeklyHours : null,
+      paceDays: hours ? paceDays : null,
+      stars: canSetStars ? (hours ? null : stars) : undefined,
+    };
+  }
+
+  return {
+    kind, title, setTitle, icon, setIcon, mode, setMode, who, whoChoices, selectedIds, setSelectedIds,
+    everyone, setEveryone, timeOfDay, setTimeOfDay, lifeArea, setLifeArea, carryOver, setCarryOver,
+    isPrivate, setIsPrivate, stars, setStars, track, weeklyHours, setWeeklyHours, paceDays, setPaceDays,
+    schedule, setSchedule, ideaArea, peopleCount, hours, canCarry, canBePrivate,
+    pickWho, pickTrack, pickKind, pickIdea, toInput,
+  };
+}
+
+/** What useHabitFormState hands back; HabitFormWhenWho reads the right-hand column's part of it. */
+export type HabitFormState = ReturnType<typeof useHabitFormState>;

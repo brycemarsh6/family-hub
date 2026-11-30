@@ -254,7 +254,10 @@ new `src/components/WeeklyPlanTargetSheet.tsx`, new
 `src/components/WeeklyPlanNewPlanSheet.tsx`, `src/lib/useWeeklyPlanLinks.ts`
 (a `replace(topicId, links)` for fresh links), `src/components/WeeklyPlanSession.tsx`
 (wiring only; it is 314 lines: keep it under 330 by passing one bundle or
-moving wiring into the hook), `docs/structure/weekly-planning.md`.
+moving wiring into the hook), `docs/structure/weekly-planning.md`,
+`src/components/HabitForm.tsx` / `HabitFormWhenWho.tsx` /
+`useHabitFormState.ts` (only a `privateHidden` prop, used on a Together
+topic: hides Private and sends not private).
 **Must not touch:** `WeeklyPlanSessionStep.tsx` (build 5's file; the links
 slot already renders `props.links`), C1 and C2 files except imports,
 `prisma/`.
@@ -305,3 +308,20 @@ slot already renders `props.links`), C1 and C2 files except imports,
 file and line that draws it.
 **Done:** gauntlet green; Fury then checks it in the browser on the dev
 database before the gates.
+
+## Log
+
+- **C2 reported (Stark, 2026-11-29):** done; gauntlet green except
+  `npm run build`, which fails on packages missing in this worktree
+  (`@dnd-kit/*`, `@vercel/blob`, `canvas-confetti`, `html-to-image`):
+  environment, Fury installs before the gates. Files: GoalForm 304,
+  GoalFormNumber 93 (new, also holds `Field`, `INPUT_CLASSES`), HabitForm
+  183, HabitFormWhenWho 97 (new), useHabitFormState 154 (new, in
+  components because it imports component types), PlanItemSheet 275,
+  CheckInSheet 154 (`CheckInGoal` type). Choices: no `onCancel` on GoalForm
+  (the sheet owns Cancel); with `onSaved` HabitForm hides Archive/Delete and
+  `habitOnly` PlanItemSheet hides Delete (pick 9); `privateHidden` applies to
+  GoalForm create only. **For C3:** HabitForm can still make a private habit
+  (shown when the viewer is the only participant), which a Together topic's
+  link refuses: C3 adds a `privateHidden` prop to HabitForm /
+  `HabitFormWhenWho` (added to C3's may-touch list).
