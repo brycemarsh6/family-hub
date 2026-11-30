@@ -6,11 +6,11 @@
 
 import { NAV_SECTIONS, navLabelForPath } from "./nav";
 
-// Every drawer destination in the drawer's order, minus Lists (still "coming
-// soon") and any adults-only row. Settings is not offered.
+// Every drawer destination in the drawer's order, minus any adults-only row.
+// Settings is not offered.
 export const START_PAGE_OPTIONS: readonly { href: string; label: string }[] = NAV_SECTIONS.flatMap((section) =>
   section.items
-    .filter((item) => item.href !== "/lists" && !item.adultsOnly)
+    .filter((item) => !item.adultsOnly)
     .map((item) => ({ href: item.href, label: item.label })),
 );
 

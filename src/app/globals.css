@@ -60,6 +60,25 @@
      header it's 7.12:1. If it ever needs more weight in light mode, the fix
      is `text-accent` on the wordmark, not editing this value. */
   --brand-sage: #a8b498;
+
+  /* --- Quick Lists colours (Quick Lists L1, C2) -----------------------------
+     A list stores a colour KEY (src/lib/lists/listLook.ts); these are what the
+     keys draw. Two jobs, both graphics or large type, never small text (Show,
+     Clear, Add list and the options icon use --accent): a filled circle with a
+     --list-ink icon on it (floor 3:1), and the list's name set as a large
+     bold title on --bg (floor 3:1). Light values start from the approved mock.
+     Measured (WCAG relative luminance): icon on circle / title on --bg:
+       sage  #5a6b4f  5.75 / 5.08     blue  #4f7489  5.01 / 4.42
+       brick #a63a2a  6.44 / 5.69     rust  #8a4b1f  6.76 / 5.97
+       gold  #a87500  4.03 / 3.56     plum  #6b4f7a  6.94 / 6.13
+     Gold is the tightest (3.25:1 as the name typed on --surface-2 in the sheet). */
+  --list-sage: #5a6b4f;
+  --list-blue: #4f7489;
+  --list-brick: #a63a2a;
+  --list-rust: #8a4b1f;
+  --list-gold: #a87500;
+  --list-plum: #6b4f7a;
+  --list-ink: #ffffff; /* the icon or tick drawn on a list-coloured circle: white in light mode */
 }
 
 @media (prefers-color-scheme: dark) {
@@ -84,6 +103,18 @@
     --streak-soft: #3d2a1e; /* --fg is 11.98:1 on it */
     --star: #f4d26b; /* Butter, brand-exact, on dark surfaces — 10.53:1 on --surface, 11.72:1 on --bg, 9.33:1 on --surface-2 (measured) */
     --star-soft: #382e12; /* dark twin, deep Butter-brown for the earned reward card — --fg is 11.83:1 on it, --star 9.11:1 (measured) */
+
+    /* Quick Lists dark twins: lighter, so --list-ink (the page's dark --bg) on
+       the circle and the same colour as a title on --bg are the one number
+       (measured): sage 7.44, blue 6.57, brick 5.87, rust 6.28, gold 8.70,
+       plum 6.64. As the name typed on dark --surface-2 the lowest is brick 4.67. */
+    --list-sage: #9fb08c;
+    --list-blue: #7fa5bb;
+    --list-brick: #e07a66;
+    --list-rust: #d8895a;
+    --list-gold: #e0b23a;
+    --list-plum: #b595c7;
+    --list-ink: #1c1b16;
   }
 }
 
@@ -111,6 +142,13 @@
   --color-star: var(--star);
   --color-star-soft: var(--star-soft);
   --color-brand-sage: var(--brand-sage);
+  --color-list-sage: var(--list-sage);
+  --color-list-blue: var(--list-blue);
+  --color-list-brick: var(--list-brick);
+  --color-list-rust: var(--list-rust);
+  --color-list-gold: var(--list-gold);
+  --color-list-plum: var(--list-plum);
+  --color-list-ink: var(--list-ink);
 
   /* Named --font-inter/--font-manrope/--font-accent-serif (not --font-sans
      etc.) by the next/font calls in layout.tsx, specifically so they don't
