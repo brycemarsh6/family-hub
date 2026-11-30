@@ -413,7 +413,7 @@ Carried from the template; ticked per dispatch in the handoff log.
 
 ### F2 — Bryce's call: a flag instead of the word "Due" on the phone's Month pill
 
-- **Status:** DISPATCHED (runs beside F1; no shared files)
+- **Status:** DONE
 - **Why:** Strange pass 1 NOTE: at 375px the Month pill showed only "☐ Due …",
   hiding the title. Bryce, via the planning chat 2026-11-30: "Yes, use the
   flag". Approved as: on the phone's Month view only, a deadline-only task
@@ -444,7 +444,14 @@ Carried from the template; ticked per dispatch in the handoff log.
   for the breakpoint and where MonthCell already uses the same variant.
 - **Done criteria:** Strange pass 2 sees the flag and the title at 375px and
   the word at 1180px, light and dark.
-- **Report:** —
+- **Report:** DONE. Stark: MonthGrid passes `taskDue` per slot (title no
+  longer carries the word); MonthCell draws an `sr-only` "Due: ", a 9px
+  `Flag` with `@min-[768px]:hidden`, and the word with `hidden
+  @min-[768px]:inline` (the same px container variant the cell already uses
+  for its 3 to 4 lane switch). MonthCell 352 to 367 raw / 243 to 255 code;
+  MonthGrid 287 to 288. tsc, eslint, build clean; tests 2677 Denver, 2667 +
+  10 skips UTC, 2677 LA. No component test exists for MonthCell; Strange's
+  pass 2 is the check.
 
 ## Questions to the planning chat
 
@@ -495,6 +502,9 @@ that one constant (and its test) to "Hard deadline".
 - 2026-11-30 — C2 DONE, Fury re-ran the gauntlet (see C2's report). Fury
   added "Which day a task sits on" to `docs/structure/calendar-tasks-search.md`.
   Next: Vision and Strange.
+- 2026-11-30 — Pass 1: Vision BLOCKED (Schedule after a deadline edit),
+  Strange BLOCKED (Small widget). F1 fixed both (e412ce0). Bryce chose the
+  flag for the phone Month pill; F2 built it. Next: pass 2 of both gates.
 
 ## Delivery
 

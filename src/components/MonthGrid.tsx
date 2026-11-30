@@ -16,7 +16,6 @@ import {
 } from "@/lib/calendarDates";
 import { addDays, isSameMonth, SHORT_DAY_NAMES } from "@/lib/mealPlanDates";
 import { taskCalendarDay } from "@/lib/taskDays";
-import { TASK_DUE_MARK } from "@/lib/taskVocabulary";
 import { MonthCell, type MonthCellSlot } from "./MonthCell";
 import type { CalendarEventView, CalendarHabitDayView, CalendarTaskView } from "@/lib/types";
 
@@ -40,8 +39,7 @@ function taskAsMonthEvent(task: CalendarTaskView): CalendarEventView | null {
   const localDay = allDayInstantToLocalDay(placed.day);
   return {
     id: task.id,
-    // The Due mark rides on the title the pill draws (a deadline-only task).
-    title: placed.isDue ? `${TASK_DUE_MARK} ${task.title}` : task.title,
+    title: task.title,
     notes: null,
     location: null,
     startAt: placed.day,
@@ -185,6 +183,8 @@ export function MonthGrid({
   // set is a safe lookup with no risk of a real event being mistaken for a
   // task of either status.
   const taskIds = new Set(tasks.map((task) => task.id));
+  // Deadline-only tasks: MonthCell draws their Due mark (flag or word).
+  const dueTaskIds = new Set(tasks.filter((task) => taskCalendarDay(task)?.isDue).map((task) => task.id));
   const completedTaskIds = new Set(
     tasks.filter((task) => task.completedAt !== null).map((task) => task.id),
   );
@@ -246,6 +246,7 @@ export function MonthGrid({
                 roundLeft: col === span.startCol && !continuesBefore,
                 roundRight: col === span.endCol && !continuesAfter,
                 taskStatus,
+                taskDue: dueTaskIds.has(event.id),
               };
             }
           }
