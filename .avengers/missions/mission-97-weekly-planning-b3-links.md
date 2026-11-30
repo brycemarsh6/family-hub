@@ -552,3 +552,16 @@ change.
   shows its habit with "Last week (Nov 22 to 28): 0 of 7". That link is
   left on dev. Gates dispatched: Vision pass 2, Captain pass 1, Strange
   pass 1, side by side.
+
+## Follow-ups
+
+- **Monday week switch: decided, queued next** (Bryce, relayed by the
+  planning chat 2026-11-29: "I want everything in Marshy other than the
+  calendar display to run as Monday being the start of the week ... for
+  meal planning as well for habits and chores"; his "Saturday is the last
+  day" is being confirmed as Sunday). Its own build, started by the
+  planning chat right after this one merges, before builds 4 and 5. This
+  build's "last week" follows the Habits week, so it turns Monday to Sunday
+  with no change here.
+- Build 4: "make a new goal or plan right there" from the picker (Bryce),
+  and tap a goal to edit it inside Weekly Planning.
