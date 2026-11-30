@@ -395,6 +395,7 @@ redirect, action error). Archive the scratch topic after.
 | 2 | Vision | PASS | none | guard's adults read unused by the feedback action; doc said feedback sits right after the boxes (fixed); schedule row in column 1 when wide; Session at 349 |
 | 2 | Captain | PASS | none | three wording notes fixed (action-file list, guard comment, companion size record); `field()` now in three files (next action file exports it once); guard adults read; Session 349 with the useWeeklyPlanNotes seam; weekly-planning.md 302, consider a sibling doc |
 | 2 | Strange | PASS | none | top of step at 1180 not in shots: Fury checked, Review and Plan 557px each side by side; Finish screen itself not shot (code fix plain, not tapped to keep dev data clean); hamburger over heading is app-wide |
+| 3 | Captain | PASS | none | (after merging build 4: WeeklyPlanSession 354 to 302 via useWeeklyPlanNotes; weekly-planning.md 401 to 310 via weekly-planning-make.md) note-field type in two places (tsc-tied); size record wording (fixed); notes hook's queue also orders Recommit ticks |
 
 ## Handoff log
 
@@ -421,4 +422,32 @@ redirect, action error). Archive the scratch topic after.
 
 ## Delivery
 
-(pending)
+**Status: gates passed, PR opening** (2026-11-29). The merge commit and the
+production check go in a short delivery PR after merge (mission 101's pattern).
+
+- Branch `claude/weekly-planning-b6-feedback-7cf566`: fcc7a76 (C1), bcaba73
+  (C2), 5fa296f (F1), cf8dc8e (merge build 5), 3f5df5c (merge build 4), the
+  size split, plus record commits.
+- Migration `20261129600000_weekly_plan_feedback`: additive (one new table,
+  two indexes, three foreign keys), SQL reviewed, applied to dev.
+- Gates: Vision PASS pass 2, Strange PASS pass 2, Captain PASS pass 2 and
+  pass 3 (the split after build 4). All within the 3-pass budget.
+- Bryce's phone test: `.avengers/status.md`, top of his checklist. He turns
+  Spouse feedback on for the real Marriage improvement topic himself (his
+  call 7).
+
+**Left on purpose (notes, not this mission's job):**
+- An open session keeps revealed words until reload or the viewer's next
+  save; the spouse's later edits don't push in.
+- `weeklyPlanGuard` loads the adults on every call; the feedback action
+  doesn't need them (one extra query per save).
+- `field()` is in three action files; the next action file exports it once.
+- The note-field type is spelled in the step and derived in
+  `useWeeklyPlanNotes` (tsc keeps them tied); the notes hook's `queue` also
+  orders Recommit ticks.
+- Finish screen at 1180 not screenshotted (not tapped, to keep dev data
+  clean); the code fix is one condition.
+- Wording to show Bryce: History uses past labels ("5 things Emily did
+  well"), and the waiting hint names the person instead of a pronoun.
+- Dev data: archived topic "ZZZ Feedback test" with two feedback rows and an
+  empty together note.
