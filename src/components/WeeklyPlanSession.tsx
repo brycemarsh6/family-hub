@@ -8,7 +8,7 @@ import type { PrepEventForm } from "./WeeklyPlanPrepSheet";
 import { WeeklyPlanSessionAreas } from "./WeeklyPlanSessionAreas";
 import { WeeklyPlanSessionFinish } from "./WeeklyPlanSessionFinish";
 import { WeeklyPlanStepLinks } from "./WeeklyPlanStepLinks";
-import { WeeklyPlanSessionStep, type WeeklyPlanMealsStepData, type WeeklyPlanNoteField } from "./WeeklyPlanSessionStep";
+import { WeeklyPlanSessionStep, type WeeklyPlanMealsStepData } from "./WeeklyPlanSessionStep";
 import { saveWeeklyPlanFeedback } from "@/app/actions/weeklyPlanFeedback";
 import { finishWeeklyPlanWeek, saveWeeklyPlanNote, saveWeeklyPlanStep, setWeeklyPlanRecommitAction } from "@/app/actions/weeklyPlan";
 import { linkWeeklyPlanItem, refreshWeeklyPlanLinks, unlinkWeeklyPlanItem } from "@/app/actions/weeklyPlanLinks";
@@ -18,6 +18,7 @@ import type { WeeklyPlanStep } from "@/lib/weeklyPlanSessionRead";
 import type { Pickables, WeeklyPlanTopicLinks } from "@/lib/weeklyPlanLinkRead";
 import { useWeeklyPlanFeedback } from "@/lib/useWeeklyPlanFeedback";
 import { useWeeklyPlanLinks } from "@/lib/useWeeklyPlanLinks";
+import { useWeeklyPlanNotes } from "@/lib/useWeeklyPlanNotes";
 import type { WeeklyPlanScheduledItem } from "@/lib/weeklyPlanAddsRead";
 import { scheduleSeedPeople, type ScheduleSeed } from "@/lib/weeklyPlanSchedule";
 import { WEEKLY_PLAN_WORDS } from "@/lib/weeklyPlanVocabulary";
@@ -32,19 +33,15 @@ import {
 } from "@/lib/weeklyPlanSessionVocabulary";
 
 type Button = WeeklyPlanSaveButton | null;
-type Texts = Record<string, { review: string; plan: string }>;
-
-const FIELDS: WeeklyPlanNoteField[] = ["review", "plan"];
 
 /**
  * The whole weekly session in one client component: every step lives in
  * state, so moving between steps is instant and never waits on the network.
  * A box saves on blur, and `flushAll` sends every box whose text differs from
  * its last good save (on every step, failed ones included) on every move, when
- * the screen unmounts, and when the page is hidden or closed. Only the box
- * that changed is sent, so two people in different boxes of a Together topic
- * never overwrite each other. A failed save keeps the words and shows the
- * error in the bottom bar. Finish is the one place that waits for saves.
+ * the screen unmounts, and when the page is hidden or closed. The boxes and
+ * their saves live in `useWeeklyPlanNotes`. A failed save keeps the words and
+ * shows the error in the bottom bar. Finish is the one place that waits for saves.
  * Linked goals and plans come in with the page and change through
  * `useWeeklyPlanLinks`.
  */
@@ -83,9 +80,6 @@ export function WeeklyPlanSession({
   const [steps, setSteps] = useState(initialSteps);
   const [index, setIndex] = useState(startIndex);
   const [view, setView] = useState<"step" | "finish">("step");
-  const [texts, setTexts] = useState<Texts>(() => Object.fromEntries(initialSteps.map((step) => [step.topicId, { ...step.note }])));
-  const [unsaved, setUnsaved] = useState<ReadonlySet<string>>(new Set());
-  const [noteError, setNoteError] = useState<string | null>(null);
   const [tickError, setTickError] = useState<string | null>(null);
   const [finishing, setFinishing] = useState(false);
   // Links live here (not in the step) so moving between steps keeps them; the hook shows a change at once and the server's answer replaces that topic's links.
@@ -93,57 +87,17 @@ export function WeeklyPlanSession({
 
   // Spouse feedback saves like the notes; its flush joins flushAll.
   const feedbackState = useWeeklyPlanFeedback(feedbackByTopic, weekKey, saveWeeklyPlanFeedback);
-
-  // The latest text, the last text the server confirmed, and each box's save queue (saves of one box run in order).
-  const textsRef = useRef<Texts>(texts);
-  const savedRef = useRef<Texts>(Object.fromEntries(initialSteps.map((step) => [step.topicId, { ...step.note }])));
-  const unsavedRef = useRef(new Set<string>());
-  const chains = useRef(new Map<string, Promise<void>>());
+  // The Review and Plan boxes: their text, saves and errors.
+  const notes = useWeeklyPlanNotes(initialSteps, weekKey, saveWeeklyPlanNote);
 
   const step = steps[index];
   const topicNames = weeklyPlanTopicNames(steps.map((entry) => ({ id: entry.topicId, title: entry.title, area: entry.area })));
   const done = steps.filter((entry) => entry.recommitted).length;
   const nextIndex = steps.findIndex((entry, at) => at > index && !entry.recommitted);
 
-  function queue(key: string, run: () => Promise<void>): Promise<void> {
-    const next = (chains.current.get(key) ?? Promise.resolve()).then(run);
-    chains.current.set(key, next);
-    return next;
-  }
-
-  function mark(key: string, isUnsaved: boolean) {
-    if (isUnsaved) unsavedRef.current.add(key);
-    else unsavedRef.current.delete(key);
-    setUnsaved(new Set(unsavedRef.current));
-    if (!isUnsaved && unsavedRef.current.size === 0) setNoteError(null);
-  }
-
-  /** Save one box if its text changed since the last good save. `button` words the error. Never throws. */
-  function saveBox(topicId: string, field: WeeklyPlanNoteField, button: Button): Promise<void> {
-    const key = `${topicId}:${field}`;
-    return queue(key, async () => {
-      const text = textsRef.current[topicId][field];
-      if (text === savedRef.current[topicId][field]) return;
-      try {
-        const result = await saveWeeklyPlanNote({ topicId, week: weekKey, ...(field === "review" ? { review: text } : { plan: text }) });
-        if (result.error) {
-          mark(key, true);
-          setNoteError(result.error);
-          return;
-        }
-        savedRef.current[topicId][field] = text;
-        mark(key, false);
-      } catch {
-        mark(key, true);
-        setNoteError(weeklyPlanNoteSaveError(button));
-      }
-    });
-  }
-
-  /** Save every box (on any step) whose text differs from its last good save. Never throws. */
+  /** Save every box and the feedback (on any step) whose text differs from its last good save. Never throws. */
   function flushAll(button: Button): Promise<void> {
-    const saves = Object.keys(textsRef.current).flatMap((topicId) => FIELDS.map((field) => saveBox(topicId, field, button)));
-    return Promise.all([...saves, feedbackState.flush()]).then(() => undefined);
+    return Promise.all([notes.flush(button), feedbackState.flush()]).then(() => undefined);
   }
 
   // The effects below must call the latest flushAll without re-subscribing on every render.
@@ -193,18 +147,13 @@ export function WeeklyPlanSession({
     if (target) moveTo(target.at, null);
   }
 
-  function changeText(field: WeeklyPlanNoteField, value: string) {
-    textsRef.current = { ...textsRef.current, [step.topicId]: { ...textsRef.current[step.topicId], [field]: value } };
-    setTexts(textsRef.current);
-  }
-
   function toggleRecommit() {
     const topicId = step.topicId;
     const value = !step.recommitted;
     const set = (recommitted: boolean) => setSteps((all) => all.map((entry) => (entry.topicId === topicId ? { ...entry, recommitted } : entry)));
     set(value);
     setTickError(null);
-    void queue(`${topicId}:tick`, async () => {
+    void notes.queue(`${topicId}:tick`, async () => {
       try {
         const result = await setWeeklyPlanRecommitAction({ topicId, week: weekKey, recommitted: value });
         if (!result.error) return;
@@ -220,30 +169,29 @@ export function WeeklyPlanSession({
   async function finish() {
     if (finishing) return;
     setFinishing(true);
-    setNoteError(null);
+    notes.setError(null);
     await flushAll("finish");
     // Words typed while the first save was waiting go out now.
     await flushAll("finish");
-    if (unsavedRef.current.size === 0 && !feedbackState.hasUnsaved()) {
+    if (!notes.hasUnsaved() && !feedbackState.hasUnsaved()) {
       try {
         const result = await finishWeeklyPlanWeek({ week: weekKey });
-        if (result.error) setNoteError(result.error);
+        if (result.error) notes.setError(result.error);
         else {
           setView("finish");
           window.scrollTo({ top: 0 });
         }
       } catch {
-        setNoteError(weeklyPlanNoteSaveError("finish"));
+        notes.setError(weeklyPlanNoteSaveError("finish"));
       }
     }
     setFinishing(false);
   }
 
-  const errors = [noteError, tickError, linkState.error, feedbackState.error].filter((message): message is string => message !== null);
+  const errors = [notes.error, tickError, linkState.error, feedbackState.error].filter((message): message is string => message !== null);
   const areaIndex = steps.filter((entry) => entry.area === step.area).indexOf(step) + 1;
   const areaTotal = steps.filter((entry) => entry.area === step.area).length;
   const spouse = feedbackByTopic[step.topicId]?.spouse;
-  const boxUnsaved = { review: unsaved.has(`${step.topicId}:review`), plan: unsaved.has(`${step.topicId}:plan`) };
 
   return (
     <>
@@ -271,10 +219,10 @@ export function WeeklyPlanSession({
               step={step}
               weekKey={weekKey}
               mealsData={mealsByTopic[step.topicId]}
-              text={texts[step.topicId]}
-              unsaved={boxUnsaved}
-              onText={changeText}
-              onLeaveBox={(field) => void saveBox(step.topicId, field, null)}
+              text={notes.texts[step.topicId]}
+              unsaved={notes.unsavedFor(step.topicId)}
+              onText={(field, value) => notes.changeText(step.topicId, field, value)}
+              onLeaveBox={(field) => void notes.saveBox(step.topicId, field, null)}
               onToggleRecommit={toggleRecommit}
               feedback={spouse && feedbackState.stepData(step.topicId, spouse.displayName)}
               schedule={
