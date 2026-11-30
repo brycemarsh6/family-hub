@@ -308,9 +308,9 @@ back to addresses on its list, so every new copy's address goes on it.
    hasn't verified this app" screen once and taps **Advanced**, then
    **Go to smiths.themarshandco.com (unsafe)**. The app explains this
    itself: on **Settings**, **Synced calendars** (`/settings/calendars`),
-   a person's first tap on **Link a Google account** opens a four-step
-   guide, "Linking Google, step by step", with pictures of each Google
-   screen and their copy's own address in them. Anyone can reopen it with
+   until a person has linked an account, **Link a Google account** opens a
+   four-step guide, "Linking Google, step by step", with pictures of the
+   screens they'll see (steps 2 and 3 show their copy's own address). Anyone can reopen it with
    **How linking works** on the same page. You don't need to explain it.
 7. Leave the **Test users** list alone. It only matters in testing mode.
 8. **The 100-person limit.** An unverified app can be used by at most 100
@@ -567,8 +567,8 @@ Tick each one off:
     **Continue**. Back in Marshee the calendars show as Not synced: set one
     to **Both ways**. Make an event in Marshee synced to Google and check
     it appears in Google. Tap **Link a Google account** again: this time it
-    goes straight to Google (the guide only opens by itself the first
-    time); **How linking works** still opens it.
+    goes straight to Google (the guide opens by itself only until you've
+    linked an account); **How linking works** still opens it.
 
 **Your own copy is untouched:**
 

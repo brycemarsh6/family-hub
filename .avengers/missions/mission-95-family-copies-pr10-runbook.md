@@ -1,6 +1,6 @@
 # Mission 95: family copies PR 10, the runbook
 
-**Status:** AT-THE-GATES (Captain PASS; Vision pass 2 pending; waiting on PR 8 for the Google wording).
+**Status:** DELIVERING (Captain PASS, Vision PASS pass 2; PR 8 merged as #166).
 **Branch:** `claude/family-copies-pr10-runbook`, cut from `origin/main` at dc549a5 (PR 7 merged).
 **Plan:** `.avengers/plans/family-copies-v1.md`, section "PR 10", "To check before the first family", "Verification".
 
@@ -109,3 +109,10 @@ the gates know no Stark report exists).
   rewritten to the shipped guide: `GUIDE_WORDS` and `guideStepWords` in
   `src/lib/googleLinkGuide.ts`, auto-open rule `shouldAutoOpenGuide`, button words in
   `src/lib/calendarSyncVocabulary.ts`, wiring in `src/components/SyncedCalendarsList.tsx`.
+- 2026-11-30 Vision pass 2: **PASS**, no blockers. Gauntlet after `npx prisma generate`
+  (the merge brought new Weekly Planning models): tsc 0, eslint 0, Denver 2698 pass, UTC
+  2688 pass + 10 skipped, recordcheck 0 hard failures. Notes taken: the guide opens by
+  itself "until a person has linked an account" (not "first tap"); only steps 2 and 3 show
+  the address. Note left: main already has a different mission 95
+  (`mission-95-weekly-planning-b1-topics.md`); file names differ, so cite this one as
+  "family copies PR 10".
