@@ -712,7 +712,7 @@ A new one-off that duplicates one of these jobs is a design violation:
   server** instead of being optimistic, like the other destructive verbs.
   The Delete label names the value ("Delete 183 lb check-in from Nov 4"),
   because two rows can share a date
-- `ProgressBar` — the only way to show a fraction
+- `ProgressBar` — the only way to show a fraction; `size="thick"` (h-3) is only for the Weekly Planning session's area sections (a sectioned progress row), everything else uses the default thin bar
 - `ToggleSwitch`: the only on/off switch (`DashboardItemPicker`, `HabitForm`, `GoalForm` and `HabitsChoresSettings` use it)
 - `LogButton` — the round log/undo control for habits (a 30px circle in a 44px tap target, Bryce 2026-11-24); `CheckMarker` is its read-only twin
 - The sheet family: `RadioSheet` (pick one), `ActionSheet` (⋯ menus),

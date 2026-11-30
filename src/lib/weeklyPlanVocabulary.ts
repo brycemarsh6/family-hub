@@ -21,9 +21,10 @@ export const WEEKLY_PLAN_SHARING_LABELS: Record<WeeklyPlanSharing, string> = {
   each: "Separate",
 };
 
+/** Separate has no hint (Bryce, 2026-11-29); the sheet shows a hint only when it is not empty. */
 export const WEEKLY_PLAN_SHARING_HINTS: Record<WeeklyPlanSharing, string> = {
   together: "Together: one set of notes you both see and edit.",
-  each: "Separate: each person's notes are private.",
+  each: "",
 };
 
 /** Anything unknown is "each": the private reading, so a bad value never shares notes. */

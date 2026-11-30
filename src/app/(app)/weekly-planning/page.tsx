@@ -12,13 +12,24 @@ import { requireVerifiedUser } from "@/lib/dal";
 import { formatWeekdayShortDate, formatWeekTitle, parseDateParam } from "@/lib/householdDate";
 import { loadHouseholdAdults } from "@/lib/householdPeople";
 import { canUseWeeklyPlanning } from "@/lib/weeklyPlanAccess";
+import { loadWeeklyPlanLinks, type WeeklyPlanTopicLinks } from "@/lib/weeklyPlanLinkRead";
 import { loadWeeklyPlanTopics } from "@/lib/weeklyPlanRead";
 import { loadWeeklyPlanSession } from "@/lib/weeklyPlanSessionRead";
+import { summaryLine } from "@/lib/weeklyPlanLinkVocabulary";
 import { WEEKLY_PLAN_SESSION_WORDS, weeklyPlanTopicNames } from "@/lib/weeklyPlanSessionVocabulary";
 import { WEEKLY_PLAN_WORDS } from "@/lib/weeklyPlanVocabulary";
 import { choiceForWeek, defaultWeekChoice, parseSessionWeek, weekForChoice, weekKey, type WeeklyPlanWeekChoice } from "@/lib/weeklyPlanWeek";
 
 export const dynamic = "force-dynamic";
+
+/** One line per linked plan, a goal's plans first as on the step: its live result this week (or this month), none when it has neither. */
+function progressLines(links: WeeklyPlanTopicLinks | undefined): string[] {
+  if (!links) return [];
+  return [...links.goals.flatMap((goal) => goal.plans), ...links.plans].flatMap((plan) => {
+    const live = plan.thisWeek ?? plan.thisMonth;
+    return live ? [summaryLine(plan.title, live.line)] : [];
+  });
+}
 
 export default async function WeeklyPlanningPage({ searchParams }: { searchParams: Promise<{ week?: string | string[] }> }) {
   const user = await requireVerifiedUser();
@@ -36,6 +47,8 @@ export default async function WeeklyPlanningPage({ searchParams }: { searchParam
   const total = session?.steps.length ?? 0;
   const started = session?.started ?? false;
   const topicNames = weeklyPlanTopicNames((session?.steps ?? []).map((step) => ({ id: step.topicId, title: step.title, area: step.area })));
+  // Live progress lines under each plan, only once the week has started (the overview needs none).
+  const links = started && session ? await loadWeeklyPlanLinks(user, session.steps.map((step) => step.topicId), week, today) : {};
   const resumeStep = session?.steps[session.resumeIndex];
   const finishedDay = session?.finishedDay ? parseDateParam(session.finishedDay) : null;
   const state = total === 0 ? "none" : finishedDay ? "finished" : started ? "started" : "notStarted";
@@ -84,6 +97,7 @@ export default async function WeeklyPlanningPage({ searchParams }: { searchParam
                 reviewPlan: step.reviewPlan,
                 area: step.area,
                 areaLabel: step.areaLabel,
+                progress: progressLines(links[step.topicId]),
               }))}
             />
           ) : (
