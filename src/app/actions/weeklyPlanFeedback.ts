@@ -2,7 +2,7 @@
 
 // The Server Action for Weekly Planning's spouse feedback (mission 102), in its
 // own file so weeklyPlan.ts stays under its size cap. It opens with the same
-// local guard as weeklyPlanLinks.ts: signed in, then `canUseWeeklyPlanning` (an
+// local guard as weeklyPlan.ts: signed in, then `canUseWeeklyPlanning` (an
 // adult, never the Tablet, owner copy only). It skips `revalidatePath` (the note
 // rule: the browser holds the state). The reply carries the other person's
 // words only inside a "revealed" view (`spouseFeedbackView`); an error carries

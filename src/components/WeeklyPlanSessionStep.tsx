@@ -214,17 +214,26 @@ function NotesStep(props: StepProps) {
   );
 }
 
-/** The notes step with the spouse feedback section between the boxes and Recommit. */
+/**
+ * The notes step with the spouse feedback section between the boxes and
+ * Recommit. Like MealsStep it measures its own width: at least two columns
+ * wide, Review and Plan sit side by side, and last week's plan and Recommit
+ * take the first column of a matching two-column grid (above "your" feedback
+ * column); narrower, everything is one column in the notes order.
+ */
 function FeedbackStep(props: StepProps & { feedback: WeeklyPlanFeedbackStepData }) {
+  const ref = useRef<HTMLElement>(null);
+  const wide = useContainerWidth(ref) >= COLUMN_MIN_WIDTH_PX[2];
   const { header, lastWeek, boxes, recommit } = stepParts(props);
+  const pair = "grid grid-cols-2 items-start gap-5";
   return (
-    <section className="flex flex-col gap-4" aria-labelledby="weekly-plan-step-title">
+    <section ref={ref} className="flex flex-col gap-4" aria-labelledby="weekly-plan-step-title">
       {header}
       {props.links}
-      {lastWeek}
-      {boxes}
+      {wide ? <div className={pair}>{lastWeek}</div> : lastWeek}
+      {boxes && <div className={wide ? pair : "flex flex-col gap-4"}>{boxes}</div>}
       <WeeklyPlanFeedback {...props.feedback} />
-      {recommit}
+      {wide ? <div className={pair}>{recommit}</div> : recommit}
     </section>
   );
 }

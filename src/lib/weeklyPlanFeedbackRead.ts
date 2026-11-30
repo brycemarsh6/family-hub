@@ -2,7 +2,7 @@ import "server-only";
 
 import { db } from "@/lib/db";
 import type { CalendarDate } from "./householdDate";
-import { feedbackSpouseId, parseFeedbackWins, spouseFeedbackView, type SpouseFeedbackView, type WeeklyPlanFeedbackText } from "./weeklyPlanAccess";
+import { feedbackFilledCount, feedbackSpouseId, parseFeedbackWins, spouseFeedbackView, type SpouseFeedbackView, type WeeklyPlanFeedbackText } from "./weeklyPlanAccess";
 import { weekStartInstant } from "./weeklyPlanWeek";
 
 // The one reader for spouse feedback (mission 102). No auth: the page or action
@@ -111,6 +111,8 @@ export async function loadWeeklyPlanHistoryFeedback(viewerId: string, week: Cale
     const otherId = mine.aboutId;
     const theirs = here.find((row) => row.authorId === otherId && row.aboutId === viewerId);
     const mineRow = asRow(mine);
+    // A row of the viewer's own whose boxes are all empty would draw an empty card.
+    if (feedbackFilledCount(mineRow) === 0) return [];
     const view = spouseFeedbackView(viewerId, mineRow, theirs ? asRow(theirs) : null);
     return [
       {

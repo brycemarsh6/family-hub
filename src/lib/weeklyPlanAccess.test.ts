@@ -1,5 +1,6 @@
 // Pins weeklyPlanAccess.ts: who may use Weekly Planning, and what a topic
-// may be when it is submitted.
+// may be when it is submitted. Sibling: weeklyPlanAccessFeedback.test.ts
+// (the spouse-feedback block).
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

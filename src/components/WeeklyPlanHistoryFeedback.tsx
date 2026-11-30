@@ -3,8 +3,8 @@ import {
   WEEKLY_PLAN_FEEDBACK_WORDS as WORDS,
   weeklyPlanFeedbackAboutYouHeading,
   weeklyPlanFeedbackHeading,
-  weeklyPlanFeedbackImproveLabel,
-  weeklyPlanFeedbackWinsLabel,
+  weeklyPlanFeedbackImproveLabelPast,
+  weeklyPlanFeedbackWinsLabelPast,
 } from "@/lib/weeklyPlanFeedbackVocabulary";
 
 /** Five numbered things and one to improve, read only; boxes left empty are not drawn. */
@@ -52,9 +52,9 @@ export function WeeklyPlanHistoryFeedback({ entries }: { entries: HistoryFeedbac
             <h2 className="text-xs font-semibold uppercase tracking-wide text-muted">{entry.title}</h2>
             <h3 className="mt-1 text-base font-semibold">{weeklyPlanFeedbackHeading(entry.spouseName)}</h3>
             <Words
-              winsHeading={weeklyPlanFeedbackWinsLabel(entry.spouseName)}
+              winsHeading={weeklyPlanFeedbackWinsLabelPast(entry.spouseName)}
               wins={entry.mine.wins}
-              improveHeading={weeklyPlanFeedbackImproveLabel(entry.spouseName)}
+              improveHeading={weeklyPlanFeedbackImproveLabelPast(entry.spouseName)}
               improve={entry.mine.improve}
             />
             {entry.about && (

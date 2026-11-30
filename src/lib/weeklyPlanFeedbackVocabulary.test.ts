@@ -10,11 +10,13 @@ import {
   weeklyPlanFeedbackHeading,
   weeklyPlanFeedbackImproveBoxLabel,
   weeklyPlanFeedbackImproveLabel,
+  weeklyPlanFeedbackImproveLabelPast,
   weeklyPlanFeedbackNotShownHint,
   weeklyPlanFeedbackWaitingHint,
   weeklyPlanFeedbackWaitingTitle,
   weeklyPlanFeedbackWinBoxLabel,
   weeklyPlanFeedbackWinsLabel,
+  weeklyPlanFeedbackWinsLabelPast,
 } from "./weeklyPlanFeedbackVocabulary";
 
 test("every fixed word is non-empty", () => {
@@ -26,6 +28,11 @@ test("the form headings and labels carry the name", () => {
   assert.equal(weeklyPlanFeedbackWinsLabel("Emily"), "5 things Emily did well this week");
   assert.equal(weeklyPlanFeedbackImproveLabel("Emily"), "1 thing Emily can improve this week");
   assert.equal(WEEKLY_PLAN_FEEDBACK_WORDS.improveHint, "One thing, said kindly.");
+});
+
+test("a past week's labels drop this week", () => {
+  assert.equal(weeklyPlanFeedbackWinsLabelPast("Emily"), "5 things Emily did well");
+  assert.equal(weeklyPlanFeedbackImproveLabelPast("Emily"), "1 thing Emily can improve");
 });
 
 test("the screen-reader labels name the person and the box", () => {
@@ -52,7 +59,7 @@ test("the about-you card words", () => {
 });
 
 test("no line uses a pronoun for the other person", () => {
-  const lines = [weeklyPlanFeedbackNotShownHint("Emily"), weeklyPlanFeedbackWaitingHint("Emily"), weeklyPlanFeedbackWinsLabel("Emily"), weeklyPlanFeedbackImproveLabel("Emily")];
+  const lines = [weeklyPlanFeedbackNotShownHint("Emily"), weeklyPlanFeedbackWaitingHint("Emily"), weeklyPlanFeedbackWinsLabel("Emily"), weeklyPlanFeedbackImproveLabel("Emily"), weeklyPlanFeedbackWinsLabelPast("Emily"), weeklyPlanFeedbackImproveLabelPast("Emily")];
   for (const line of lines) assert.ok(!/\b(he|she|hers|his|her|him)\b/i.test(line), line);
 });
 

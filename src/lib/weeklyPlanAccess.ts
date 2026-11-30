@@ -262,6 +262,11 @@ export function canWriteFeedback(topic: { kind: string; personIds: readonly stri
   return !topic.archived && feedbackSpouseId(topic, viewerId) === aboutId;
 }
 
+/** How many of the six boxes (five wins and the improve) have text beyond spaces. */
+export function feedbackFilledCount(text: WeeklyPlanFeedbackText): number {
+  return [...text.wins, text.improve].filter((box) => box.trim().length > 0).length;
+}
+
 /** All five wins and the improve box have text beyond spaces. */
 export function isFeedbackComplete(text: WeeklyPlanFeedbackText | null): boolean {
   if (!text || text.wins.length !== WEEKLY_PLAN_FEEDBACK_WIN_COUNT) return false;

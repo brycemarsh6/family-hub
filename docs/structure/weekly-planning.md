@@ -24,14 +24,16 @@ The session screens' words (the week switch and card, the step, Finish, the
 plan list, History) are in the second file,
 `src/lib/weeklyPlanSessionVocabulary.ts`, except the Meals step's own words
 (its three links and their paths, the prep button, the prep sheet), which are
-in the third, `src/lib/weeklyPlanMealsVocabulary.ts` (mission 98). The meal
+in the third, `src/lib/weeklyPlanMealsVocabulary.ts` (mission 98), and the
+feedback step's own words, in the fourth, `src/lib/weeklyPlanFeedbackVocabulary.ts`
+(mission 102). The meal
 week, its slot sheet and the event form keep the words of their own
 components (WeekCard, SlotEditSheet, EventForm). The second file has `WEEKLY_PLAN_SESSION_WORDS`, the
 functions where a number or a name goes in, the short area names
 (`lifeAreaInfo().short`, with one override: financial shows "Work") and the
 Work and Money grouping rule (`weeklyPlanGroupRuns`). A component never types
 a word, a button name or the grouping itself; no word function uses a
-gendered pronoun (a name stands in). All three files are pure and tested.
+gendered pronoun (a name stands in). All four files are pure and tested.
 
 `sharing` uses the `Habit.sharing` words: `"together"` (one set of notes)
 and `"each"` (shown as "Separate": each person's notes are private).
@@ -42,7 +44,7 @@ and `"each"` (shown as "Separate": each person's notes are private).
 is the only rule for who may open Weekly Planning or call its actions: an
 adult (`MANAGER_ROLES`), not a device login, on the owner copy
 (`isOwnerCopy()`). Pages redirect to the dashboard when it is false; every
-action in `src/app/actions/weeklyPlan.ts` refuses. Topic validation (`validateTopicInput`) and who may be put on a topic
+Weekly Planning action file (`weeklyPlan.ts`, `weeklyPlanFeedback.ts`) refuses. Topic validation (`validateTopicInput`) and who may be put on a topic
 (`validateTopicPeople`: an active adult, or someone already on it) are in
 the same file; actions read the already-on ids on the server. Who sees a topic's notes and
 links (builds 2 and 3) is decided there too, never in a query.
@@ -198,7 +200,7 @@ Mission 98. The Meals step shows the Meal Plan's real week and plans prep.
   side menu (`navLabelForPath`), only their paths live there.
 - **Quick picks** are `MEAL_PRESETS` in `src/lib/mealPresets.ts`, the one list;
   the prep list skips any meal titled with one (any case).
-- **The kind and the switch.** A topic's `kind` is "notes" or "meals"
+- **The kind and the switch.** A topic's `kind` is "notes", "meals" or "feedback"
   (`WEEKLY_PLAN_TOPIC_KINDS`). The topic sheet's "Meal plan" switch (under
   "Review and plan boxes") sets it; the suggested list's "Meal Plan" topic
   starts as "meals". `validateTopicInput` treats a missing kind as "notes" and
@@ -224,26 +226,38 @@ Mission 98. The Meals step shows the Meal Plan's real week and plans prep.
   only when BOTH have all six boxes filled in. `spouseFeedbackView`
   (`weeklyPlanAccess.ts`) is the only function that puts them into a value;
   `weeklyPlanFeedbackRead.ts` and the save action go through it, so unrevealed
-  text is never in a page, an RSC payload or an action reply. Names for the
-  screen come from `weeklyPlanFeedbackVocabulary.ts`.
+  text is never in a page, an RSC payload or an action reply. Every word the
+  section shows comes from `weeklyPlanFeedbackVocabulary.ts`.
+- **The write.** `saveWeeklyPlanFeedback` (`src/app/actions/weeklyPlanFeedback.ts`)
+  guards with `canUseWeeklyPlanning`, then `upsertWeeklyPlanFeedback`
+  (`weeklyPlanFeedbackWrites.ts`, no auth) saves the six boxes. Like the notes
+  save it skips `revalidatePath`: the browser holds the state.
+- **After a reveal.** An open session keeps the words it was shown until the
+  page reloads or the viewer's next save (the no-refresh note rule above): the
+  other person's later edits do not push into it.
 - **The step.** `WeeklyPlanSessionStep` has a `feedback` case: the notes
   step's pieces with `WeeklyPlanFeedback` between the boxes and Recommit.
-  `WeeklyPlanSession` lets a feedback step use the full page width (like
-  meals); the section goes to two columns (yours left, theirs right) when its
-  own measured width is at least `COLUMN_MIN_WIDTH_PX[2]`.
+  `WeeklyPlanSession` lets a feedback step that has a spouse use the full page
+  width (like meals), never the Finish screen. When the step's own measured
+  width is at least `COLUMN_MIN_WIDTH_PX[2]`, Review and Plan sit side by side,
+  last week's plan and Recommit take the first column of a matching grid, and
+  the section goes to two columns (yours left, theirs right).
 - **Saving.** `useWeeklyPlanFeedback` (the Server Action comes in as a
   parameter) keeps each topic's drafts, saves on blur and on every flush, one
   save queue per topic, and keeps the text on a failed save. Its `flush` joins
   the session's `flushAll`, so Back, Next, Finish (which waits), unmount and
-  page hide all send it. The shown view is "hidden" whenever the local draft is
+  page hide all send it; Finish does not go on while a feedback save is unsaved
+  (`hasUnsaved`). The shown view is "hidden" whenever the local draft is
   not complete, else the server's latest view (load or the last successful
   save), so emptying a box hides theirs at once and completing the sixth box
-  shows theirs the moment the save answers.
+  shows theirs the moment the save answers. The "filled in" count is
+  `feedbackFilledCount`, beside `isFeedbackComplete`.
 - **The switch.** The topic sheet's "Spouse feedback" switch sets `kind`; it
   and "Meal plan" turn each other off. The existing Marriage improvement topic
   is switched on by hand (no data update); a fresh setup starts it on.
 - **History.** `loadWeeklyPlanHistoryFeedback` lists, for a past week, each
   topic the viewer wrote on (a topic only the other wrote on is skipped), with
-  the other's words only when revealed. `WeeklyPlanHistoryFeedback` draws one
+  the other's words only when revealed; a row whose own boxes are all empty is
+  skipped, and the card's labels leave out "this week". `WeeklyPlanHistoryFeedback` draws one
   read-only card per topic below the week's areas; the page's empty message
   shows only with no areas and no feedback.

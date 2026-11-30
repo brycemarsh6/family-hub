@@ -1,6 +1,7 @@
-// Pins the spouse-feedback rules in weeklyPlanAccess.ts (mission 102): who may
-// write, when the other's words are revealed (only through spouseFeedbackView),
-// and how a submitted form is checked and a stored one read back.
+// Covers weeklyPlanAccess.ts (the spouse-feedback block); sibling:
+// weeklyPlanAccess.test.ts. Pins who may write, when the other's words are
+// revealed (only through spouseFeedbackView), and how a submitted form is
+// checked and a stored one read back (mission 102).
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -8,8 +9,8 @@ import {
   FEEDBACK_TEXT_INVALID,
   FEEDBACK_TEXT_TOO_LONG,
   WEEKLY_PLAN_FEEDBACK_WIN_COUNT,
-  canUseWeeklyPlanning,
   canWriteFeedback,
+  feedbackFilledCount,
   feedbackSpouseId,
   isFeedbackComplete,
   parseFeedbackWins,
@@ -34,6 +35,13 @@ test("five wins and an improve is complete; a missing or short form is not", () 
   assert.equal(isFeedbackComplete({ wins: ["a", "b", "c", "d"], improve: "f" }), false);
   assert.equal(isFeedbackComplete({ wins: ["a", "b", "c", "d", "e", "x"], improve: "f" }), false);
   assert.equal(isFeedbackComplete({ wins: FULL.wins, improve: "" }), false);
+});
+
+test("feedbackFilledCount counts the boxes with text beyond spaces", () => {
+  assert.equal(feedbackFilledCount(FULL), 6);
+  assert.equal(feedbackFilledCount({ wins: ["", "", "", "", ""], improve: "" }), 0);
+  assert.equal(feedbackFilledCount({ wins: ["a", "  ", "c", "", "e"], improve: " \n " }), 3);
+  assert.equal(feedbackFilledCount({ wins: FULL.wins, improve: "" }), 5);
 });
 
 test("a box of spaces is not filled in", () => {
@@ -160,10 +168,4 @@ test("parseFeedbackWins always returns five strings", () => {
   assert.deepEqual(parseFeedbackWins('["a","b"]'), ["a", "b", "", "", ""]);
   assert.deepEqual(parseFeedbackWins('["a",1,null,"d",{}]'), ["a", "", "", "d", ""]);
   assert.deepEqual(parseFeedbackWins('["a","b","c","d","e","f","g"]'), ["a", "b", "c", "d", "e"]);
-});
-
-test("canUseWeeklyPlanning refuses a kid role and a device login", () => {
-  assert.equal(canUseWeeklyPlanning({ role: "kid", isDevice: false }, true), false);
-  assert.equal(canUseWeeklyPlanning({ role: "admin", isDevice: true }, true), false);
-  assert.equal(canUseWeeklyPlanning({ role: "parent", isDevice: false }, true), true);
 });

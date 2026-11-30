@@ -210,7 +210,7 @@ export function WeeklyPlanSession({
     await flushAll("finish");
     // Words typed while the first save was waiting go out now.
     await flushAll("finish");
-    if (unsavedRef.current.size === 0) {
+    if (unsavedRef.current.size === 0 && !feedbackState.hasUnsaved()) {
       try {
         const result = await finishWeeklyPlanWeek({ week: weekKey });
         if (result.error) setNoteError(result.error);
@@ -233,8 +233,8 @@ export function WeeklyPlanSession({
 
   return (
     <>
-      {/* The column is narrow for every step but a meals or feedback step (the week, or two columns, need the room); the top line and bottom bar follow it. */}
-      <div className={`mx-auto ${view === "step" && step.kind === "meals" || step.kind === "feedback" ? "" : "max-w-2xl"}`}>
+      {/* The column is narrow for every step but a meals step or a feedback step with a spouse (the week, or two columns, need the room); the top line and bottom bar follow it. */}
+      <div className={`mx-auto ${view === "step" && (step.kind === "meals" || spouse) ? "" : "max-w-2xl"}`}>
         <div className="flex items-start justify-between gap-3">
           <BackLink href={`/weekly-planning?week=${weekKey}`} label={WEEKLY_PLAN_WORDS.pageTitle} />
           <p className="flex min-h-11 items-center text-sm font-medium text-muted">{weeklyPlanRecommittedLine(done, steps.length)}</p>

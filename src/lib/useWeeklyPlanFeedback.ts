@@ -92,6 +92,9 @@ export function useWeeklyPlanFeedback(initial: Record<string, WeeklyPlanStepFeed
     return Promise.all(Object.keys(draftsRef.current).map(saveTopic)).then(() => undefined);
   }
 
+  /** True while any topic's last save failed or has not been confirmed; Finish must not go on. */
+  const hasUnsaved = () => unsavedRef.current.size > 0;
+
   /** The other person's feedback as the screen may show it: hidden unless the local draft is complete. */
   const viewOf = (topicId: string): SpouseFeedbackView => (isFeedbackComplete(drafts[topicId] ?? null) ? (views[topicId] ?? HIDDEN) : HIDDEN);
 
@@ -105,5 +108,5 @@ export function useWeeklyPlanFeedback(initial: Record<string, WeeklyPlanStepFeed
     onLeave: () => void saveTopic(topicId),
   });
 
-  return { error, stepData, flush };
+  return { error, stepData, flush, hasUnsaved };
 }

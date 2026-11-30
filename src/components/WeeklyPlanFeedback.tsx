@@ -17,6 +17,7 @@ import {
   weeklyPlanFeedbackWinBoxLabel,
   weeklyPlanFeedbackWinsLabel,
 } from "@/lib/weeklyPlanFeedbackVocabulary";
+import { feedbackFilledCount, isFeedbackComplete } from "@/lib/weeklyPlanAccess";
 import { WEEKLY_PLAN_FEEDBACK_MAX } from "@/lib/weeklyPlanVocabulary";
 
 /** One feedback box: a textarea that grows with its text, 48px tall at least, 16px text so iOS does not zoom. */
@@ -79,7 +80,7 @@ function Revealed({ wins, improve }: { wins: string[]; improve: string }) {
 export function WeeklyPlanFeedback({ spouseName, draft, view, unsaved, onWin, onImprove, onLeave }: WeeklyPlanFeedbackStepData) {
   const ref = useRef<HTMLElement>(null);
   const wide = useContainerWidth(ref) >= COLUMN_MIN_WIDTH_PX[2];
-  const filled = [...draft.wins, draft.improve].filter((text) => text.trim().length > 0).length;
+  const filled = feedbackFilledCount(draft);
 
   const yours = (
     <div className="flex flex-col gap-4">
@@ -107,7 +108,7 @@ export function WeeklyPlanFeedback({ spouseName, draft, view, unsaved, onWin, on
           onBlur={onLeave}
         />
       </div>
-      <p className={`text-sm ${filled === 6 ? "font-semibold text-accent" : "text-muted"}`}>{weeklyPlanFeedbackFilledLine(filled)}</p>
+      <p className={`text-sm ${isFeedbackComplete(draft) ? "font-semibold text-accent" : "text-muted"}`}>{weeklyPlanFeedbackFilledLine(filled)}</p>
     </div>
   );
 
@@ -117,7 +118,7 @@ export function WeeklyPlanFeedback({ spouseName, draft, view, unsaved, onWin, on
       {view.state === "revealed" ? (
         <Revealed wins={view.wins} improve={view.improve} />
       ) : (
-        <div className="rounded-2xl border border-dashed border-line bg-surface-2 p-4">
+        <div className="rounded-2xl border border-dashed border-line-strong bg-surface-2 p-4">
           <p className="text-base font-semibold">{view.state === "waiting" ? weeklyPlanFeedbackWaitingTitle(spouseName) : WORDS.notShownTitle}</p>
           <p className="mt-1 text-sm text-muted-strong">{view.state === "waiting" ? weeklyPlanFeedbackWaitingHint(spouseName) : weeklyPlanFeedbackNotShownHint(spouseName)}</p>
         </div>

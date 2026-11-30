@@ -22,6 +22,15 @@ export function weeklyPlanFeedbackImproveLabel(name: string): string {
   return `1 thing ${name} can improve this week`;
 }
 
+/** A past week's label, about what the viewer wrote (no "this week"). */
+export function weeklyPlanFeedbackWinsLabelPast(name: string): string {
+  return `5 things ${name} did well`;
+}
+
+export function weeklyPlanFeedbackImproveLabelPast(name: string): string {
+  return `1 thing ${name} can improve`;
+}
+
 /** The screen-reader label of win box `n` (1 to 5). */
 export function weeklyPlanFeedbackWinBoxLabel(name: string, n: number): string {
   return `Thing ${name} did well, ${n}`;
