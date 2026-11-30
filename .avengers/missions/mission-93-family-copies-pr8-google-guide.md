@@ -6,7 +6,7 @@ Plan: `.avengers/plans/family-copies-v1.md` ("PR 8").
 ## Status
 
 Mock signed off by Bryce 2026-11-26 ("Yes to all", relayed by the planning
-chat). Building C1.
+chat). C1 built; all three gates passed 2026-11-30. Delivering.
 
 ## Done means
 
@@ -73,4 +73,29 @@ step 2 names this copy's own web address.
 
 ## Gate verdicts
 
-(None yet.)
+- **Vision: PASS** (pass 1). Notes: `pending` dips before navigation so a
+  double tap can start two links (existed before); the whole step 2 action
+  line is bold where the mock bolded only tap targets; Escape listens on
+  window; no focus trap, same as the other sheets.
+- **Captain: pass 1 BLOCKER** (guide words were a second home for the Synced
+  calendars page words). Fixed in ff5f7f7: carve-out in
+  `docs/structure/calendar-sync.md`, "Step N of 4" moved into `guideStepOf()`.
+  **Pass 2 BLOCKER**: a hard-coded "Google" in the picture frame header. Fixed
+  by `GUIDE_WORDS.frameLabel`. **Pass 3: PASS** (2026-11-30).
+- **Strange: PASS** (2026-11-30, a fresh run; the first froze for hours
+  because the Browser pane was hidden, so `preview_start` never returned).
+  Checked phone, iPad portrait and landscape, light and dark, every step,
+  Back chain, backdrop and Escape close, reopen. Words match the mock.
+  Notes: no visible close (X) button (none in the mock either; Bryce's call,
+  asked in the PR 8 report, not built); drawn Google
+  screens use house tokens so they look like real Marshee controls (watch on
+  the phone test); number tags sit a little away from their targets.
+
+## Delivery
+
+- Accepted deviations from the mock: accent rings instead of orange; step 2's
+  whole action line bold; no inline bold in steps 3 and 4.
+- Gauntlet after merging origin/main: tsc, lint and build clean; `npm test`
+  2445 pass, 0 fail; direct `TZ=UTC` run 0 fail (10 Denver-only skips).
+- Bryce's phone test: open Synced calendars on a phone, walk the guide, link
+  for real once.
