@@ -26,6 +26,11 @@ test("the prep lines carry the label and the action's words", () => {
   assert.ok(prepRecordError("Try again.").includes("Calendar"));
 });
 
+test("the saving word is one ellipsis character and a thrown record has words", () => {
+  assert.equal(WEEKLY_PLAN_MEALS_WORDS.savingPrep, "Saving\u2026");
+  assert.equal(WEEKLY_PLAN_MEALS_WORDS.recordFailed, "Check your connection.");
+});
+
 test("a prep choice reads as its day and slot", () => {
   assert.equal(prepChoiceDayLabel("2026-11-30", "Dinner"), "Mon dinner");
   assert.equal(prepChoiceDayLabel("2026-12-06", "Breakfast"), "Sun breakfast");

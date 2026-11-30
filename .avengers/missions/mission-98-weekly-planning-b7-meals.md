@@ -517,6 +517,59 @@ npm test, the TZ=UTC line, build, `@/app` grep, wc -l), `git status`.
 
 **Done criteria.** All pass; boundary held.
 
+### Vision pass 2: BLOCKED (1 blocker)
+
+- **BLOCKER:** `WeeklyPlanPrepSheet.handleSaved` calls `recordWeeklyPlanPrep`
+  with no `.catch`. If the record call throws (connection drops after the
+  event saved), the sheet shows "Saving..." forever and the person may plan
+  the prep again, making a second event.
+- Notes: "Saving..." should be the single ellipsis character EventForm uses;
+  the X in the saving and error states still reads "Close without saving",
+  which is untrue once the event exists. The STRUCTURE.md and
+  `docs/structure/weekly-planning.md` edits in the F1 commit were Fury's own
+  (Captain pass 1's third blocker), outside Stark's boundary by design.
+
+### Captain pass 2: PASS
+
+All three pass 1 blockers cleared (text `mealKeys`, `feedbackTimeLabel`,
+the third words file documented).
+
+### Strange pass 2: PASS (notes only)
+
+Ran the app at 1180x820 (menu button, rail, sidebar) and 390x844 light and
+dark. The seven-day grid shows when wide; a resize with the prep sheet open
+keeps the ticks; a thrown save undoes with the amber warn line; meals survive
+Next then Back; a slow record shows "Saving..." with no second Save. Notes:
+the phone warn line sits under the whole week (later polish); hide the back
+chevron while saving (taken in F2); the Recipes link uses the older forwarding
+path (pre-existing). Dev data he made was put back through the app; one
+`WeeklyPlanAdd` row for a deleted event stays on dev (no way to remove it in
+the app, harmless).
+
+### F2: fix batch (Stark)
+
+**Objective:** clear Vision pass 2's blocker and the two notes, plus
+Strange's chevron note.
+
+**Boundaries:** May touch `src/components/WeeklyPlanPrepSheet.tsx`,
+`src/lib/weeklyPlanMealsVocabulary.ts` and its test. Must not touch anything
+else.
+
+**Spec.**
+1. `handleSaved`: chain `.catch(() => ({ error: WEEKLY_PLAN_MEALS_WORDS.recordFailed }))`
+   before `.then`, the same shape as `WeeklyPlanMeals`' day writes. New word
+   `recordFailed: "Check your connection."` (shown through `prepRecordError`).
+2. `savingPrep` becomes "Saving…" (one ellipsis character, as EventForm).
+3. While saving or showing the record error: the X's `aria-label` is
+   `closeButton` ("Close"), and the header shows the plain heading, not the
+   back chevron.
+
+**Verification.** The Gauntlet, `git status`.
+
+**Evidence required.** Outputs, the diff.
+
+**Done criteria.** All pass; boundary held.
+
 ## Delivery
 
 (not yet)

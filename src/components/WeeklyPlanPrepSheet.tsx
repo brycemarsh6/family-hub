@@ -55,6 +55,8 @@ export function WeeklyPlanPrepSheet({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
 
+  // Once the event exists there is nothing to go back to: plain heading, "Close".
+  const recorded = recording || recordError !== null;
   const choices = prepChoices(entries, parseDateParam(mondayKey)!);
   // Week order, whatever order they were ticked in.
   const picked = choices.filter((choice) => pickedKeys.includes(choice.mealKey));
@@ -67,12 +69,14 @@ export function WeeklyPlanPrepSheet({
   function handleSaved(eventId: string) {
     setRecordError(null);
     setRecording(true);
-    void recordWeeklyPlanPrep({ topicId, week: weekKey, eventId, mealKeys: picked.map((choice) => choice.mealKey) }).then((result) => {
-      setRecording(false);
-      if (result.error) return setRecordError(prepRecordError(result.error));
-      onClose();
-      router.refresh();
-    });
+    void recordWeeklyPlanPrep({ topicId, week: weekKey, eventId, mealKeys: picked.map((choice) => choice.mealKey) })
+      .catch(() => ({ error: WEEKLY_PLAN_MEALS_WORDS.recordFailed }))
+      .then((result) => {
+        setRecording(false);
+        if (result.error) return setRecordError(prepRecordError(result.error));
+        onClose();
+        router.refresh();
+      });
   }
 
   return (
@@ -92,7 +96,7 @@ export function WeeklyPlanPrepSheet({
         style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}
       >
         <div className="mb-2 flex items-center justify-between">
-          {view === "when" ? (
+          {view === "when" && !recorded ? (
             <button
               type="button"
               onClick={() => setView("pick")}
@@ -107,7 +111,7 @@ export function WeeklyPlanPrepSheet({
           <button
             type="button"
             onClick={onClose}
-            aria-label={WEEKLY_PLAN_MEALS_WORDS.closeSheet}
+            aria-label={recorded ? WEEKLY_PLAN_MEALS_WORDS.closeButton : WEEKLY_PLAN_MEALS_WORDS.closeSheet}
             className="flex h-11 w-11 items-center justify-center rounded-lg text-muted transition-colors hover:bg-surface-2"
           >
             <X aria-hidden="true" size={20} />

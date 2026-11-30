@@ -15,7 +15,8 @@ export const WEEKLY_PLAN_MEALS_WORDS = {
   openPrep: "Open",
   closeSheet: "Close without saving",
   closeButton: "Close",
-  savingPrep: "Saving...",
+  savingPrep: "Saving…",
+  recordFailed: "Check your connection.",
   saveFailed: "Couldn't save that meal. Check your connection and try again.",
 } as const;
 
