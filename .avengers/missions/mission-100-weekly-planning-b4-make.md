@@ -500,3 +500,31 @@ HabitForm files, `package.json`.
   error); PlanItemSheet's own frame ("for <goal>", ×) stays on the goal
   path of New plan. Unverified in a browser: focus return, refresh not
   disturbing the session, chips during load. Gates pass 2 dispatched.
+- **Captain pass 2: PASS.** Both blockers fixed. Notes for a later doc
+  pass: the structure doc's New plan bullet still names
+  `refreshWeeklyPlanLinks` (now the hook's `reload`); `habits.md:319` size
+  watch says 457 (now 462 / 272 code); STRUCTURE.md registry entries could
+  list `checkWeeklyHours`, `clampWeeklyHours`, `timesRangeMessage`;
+  `timesUnit` belongs in `habitVocabulary.ts` when habits next touches its
+  older copies; `HABIT_GONE` imported into `planItemWrites.ts` from
+  `weeklyPlanWrites.ts` (better in a shared vocabulary).
+- **Vision pass 2: PASS.** Blocker fixed; gauntlet re-run green (2576;
+  UTC 10 known DST skips); F1 inside its boundary; `router.refresh()` keeps
+  typed text, step and queued links (no `key` on the session, state is
+  initial values); `made`/`reload` queued; focus capture never blocks taps
+  or swipes. Notes: try focus return on iPad (may scroll a little);
+  refresh re-reads the whole session page; archived habit still gets a
+  target sheet whose Save refuses; pass 1 leftovers (habit made without the
+  viewer, manager Edit everything on another adult's goal habit, goalArea).
+- **Strange pass 2: PASS.** All three blockers fixed in the browser
+  (monthly wording, load error with one Close, label above the stepper and
+  the whole phrase inside it). Focus returns to the opener in seven cases;
+  a made item shows in the picker and can be re-added after Remove; refresh
+  keeps the step and typed text; For chips stay drawn while loading; Edit
+  everything keeps Private. Notes: 2px gap between number and unit;
+  PlanItemSheet frame differs on the goal chip; a monthly habit made this
+  month gets no "New this week"; square focus outline in dark. Dev data
+  left (dev branch, "ZZZ Strange"): goals `cmx2on1cc0007dajmgwakzo3q`,
+  `cmx2oo4bk000cdajmb1wc8f63`, habit `cmx2olssh0003dajml9qaqlh7` (private),
+  " pass2" text on Goals & Habits and Prayers notes.
+- **All gates PASS:** Vision 2, Captain 2, Strange 2.
