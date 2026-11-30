@@ -213,6 +213,12 @@ src/app/actions/weeklyPlan.ts` (only the guard move), `git status --short`.
 **Done criteria.** All pass; no schema change; prep behaviour unchanged;
 boundary held.
 
+**Result:** DONE (Stark, 2026-11-29). 2572 tests (was 2560), tsc and eslint
+clean, `actions/weeklyPlan.ts` 356 lines (was 369). Stark's finding: the
+meals reader still reads every `kind: "event"` add as a prep, so a plain
+event added on a Meals step would show in the prep list. Fixed in C2
+(boundary widened to `weeklyPlanMealsRead.ts`).
+
 ### C2: the sheet, the block, the forms, and the wiring
 
 **Objective:** the visible part: two additive form props, the sheet, the
@@ -235,8 +241,10 @@ summary lines, and the structure doc.
 - `src/app/(app)/weekly-planning/session/page.tsx`,
   `src/app/(app)/weekly-planning/page.tsx`
 - `docs/structure/weekly-planning.md` (a "Scheduling from a step" section)
+- `src/lib/weeklyPlanMealsRead.ts` (the preps keep only `isPrepAdd` rows;
+  nothing else)
 
-Must not touch: C1's files (read them), `WeeklyPlanPrepSheet.tsx`,
+Must not touch: C1's other files (read them), `WeeklyPlanPrepSheet.tsx`,
 `WeeklyPlanMeals.tsx`, `TaskDetailSheet.tsx` (its `onSaved` gets `id`
 extra and ignores it), every calendar page and action, the schema, any
 database, `CLAUDE.md`, `STRUCTURE.md`.
