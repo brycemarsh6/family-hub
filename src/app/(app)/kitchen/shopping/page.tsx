@@ -11,9 +11,11 @@ import { addGroceryItem, clearCheckedGroceryItems } from "@/app/actions/grocerie
 export const dynamic = "force-dynamic";
 
 export default async function GroceriesPage() {
-  // Only to decide whether "Just clear" renders below — clearCheckedGroceryItems
-  // itself is the real, server-side gate (mission-6's C1). A kid session can
-  // still check items off and Put away; only the bulk discard is hidden.
+  // This line also sends a signed-out visitor to /login (enforced by
+  // src/lib/pageGuards.test.ts). Besides that, it only decides whether
+  // "Just clear" renders below, clearCheckedGroceryItems itself is the real,
+  // server-side gate (mission-6's C1). A kid session can still check items
+  // off and Put away; only the bulk discard is hidden.
   const user = await requireVerifiedUser();
   const canManage = MANAGER_ROLES.includes(user.role);
 

@@ -43,7 +43,8 @@ a one-line pointer.
   be a Route Handler in `src/app/api/` whose own auth check (a shared token,
   a bearer secret, or a platform signature plus skill ID) runs before the
   body is parsed and before any lib call — `/api/voice`, `/api/alexa`,
-  `/api/assistant/v1/` (whose gate is the shared `assistantRoute` wrapper)
+  `/api/assistant/v1/` (whose gate is the shared `assistantRoute` wrapper;
+  its first step is the owner-copy check)
   and `/api/cron/briefing` (mission-48: Vercel's cron, gated by a
   constant-time `Authorization: Bearer ${CRON_SECRET}` check that runs first
   and answers 401 when the secret is missing) are the instances. `/api/feedback-inbox`
@@ -81,6 +82,16 @@ a one-line pointer.
   (`import * as writes`) is not one of the forms, because
   `writes.deleteReward(` still collides with the action in a search
   (mission-81).
+- **Owner-only features check `isOwnerCopy()` first.** `isOwnerCopy()`
+  (`src/lib/copyConfig.ts`) is the first step of any feature that belongs
+  to Bryce's own copy: a route answers 404 (the briefing cron answers an
+  empty "skipped" instead), and a page or menu row simply does not render, on
+  a relative's copy. Instances: `/api/voice`, `/api/alexa`,
+  `/api/feedback-inbox`, `/api/cron/briefing`, Weekly Planning
+  (`canUseWeeklyPlanning`), and `/api/assistant/v1/` through
+  `assistantApiOpen` in `src/lib/assistant/authPolicy.ts`, pinned first in
+  the wrapper by `ownerGateViolations` (`src/lib/assistant/routeGate.test.ts`).
+  A new owner-only feature without it is a BLOCKER (mission-104).
 - **Browser return routes (mission-55).** A provider that sends a person's
   browser back to Marshee (an OAuth redirect) arrives as a plain GET, so it
   needs a Route Handler at `src/app/api/<provider>/callback/route.ts`.
@@ -203,10 +214,16 @@ a one-line pointer.
   naming: a blanket refusal relaxed for **one specific row**, on a fact
   **read fresh from the database**. (Story: docs/history/structure-rationale.md, "Guard forms: the membership form correction".)
   Pages use the redirecting guards (`requireVerifiedUser`,
-  `requireRole`), never the null-returning ones. Route Handlers for
-  non-browser clients keep their own token/signature gates.
+  `requireRole`), never the null-returning ones. Every `page.tsx` under
+  `src/app/(app)/` awaits one of them, imported from `@/lib/dal`, before
+  it reads data. The `(app)` layout never redirects: `/login` lives under
+  it (a redirect would loop) and layouts don't re-run on navigation.
+  `src/lib/pageGuards.test.ts` enforces this; `login/page.tsx` is the only
+  allowlist entry, and a new entry needs its reason written beside it
+  (mission-104). Route Handlers for non-browser clients keep their own
+  token/signature gates.
 - **Hiding UI is never the gate.** A page may compute `canManage`
-  server-side (`getVerifiedUser()` + `MANAGER_ROLES`) and pass a
+  server-side (`requireVerifiedUser()` + `MANAGER_ROLES`) and pass a
   **boolean** into client components to omit controls that would only
   refuse — but the action's own check remains the real gate, and
   components never receive role or user objects for gating purposes.

@@ -74,8 +74,8 @@ export default async function RootLayout({
   // Only to decide whether/what to show in the chrome (the hamburger, and the
   // drawer's identity row with the right name/color/role) — this is not a
   // security check itself.
-  // The real protection lives in the DAL's per-action guard, next to the
-  // data (see src/lib/dal.ts). getVerifiedUser() is the same cached lookup
+  // The real protection lives in the DAL's per-action and per-page guards,
+  // next to the data (see src/lib/dal.ts). getVerifiedUser() is the same cached lookup
   // a page calling requireVerifiedUser()/getVerifiedSession() elsewhere in
   // this same request already triggers, so this doesn't add an extra
   // database round trip on top of what the page itself needs.

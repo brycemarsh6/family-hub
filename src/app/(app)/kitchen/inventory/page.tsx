@@ -12,9 +12,11 @@ import type { PantryItemView } from "@/lib/types";
 export const dynamic = "force-dynamic";
 
 export default async function PantryPage() {
-  // Only to decide whether to show delete controls below — deletePantryItem
-  // itself is the real, server-side gate (mission-6's C1). Read once here,
-  // not per-row, since it's the same answer for the whole page.
+  // This line also sends a signed-out visitor to /login (enforced by
+  // src/lib/pageGuards.test.ts). Besides that, it only decides whether to
+  // show delete controls below, deletePantryItem itself is the real,
+  // server-side gate (mission-6's C1). Read once here, not per-row, since
+  // it's the same answer for the whole page.
   const user = await requireVerifiedUser();
   const canManage = MANAGER_ROLES.includes(user.role);
 

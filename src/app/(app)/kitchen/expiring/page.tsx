@@ -25,8 +25,9 @@ function labelFor(daysLeft: number): string {
 }
 
 export default async function ExpiringPage() {
-  // Same purpose as Inventory's own copy of this check — see that page's
-  // comment. deletePantryItem is the real, server-side gate.
+  // Same purpose as Inventory's own copy of this check (including the
+  // sign-in redirect that src/lib/pageGuards.test.ts enforces), see that
+  // page's comment. deletePantryItem is the real, server-side gate.
   const user = await requireVerifiedUser();
   const canManage = MANAGER_ROLES.includes(user.role);
 

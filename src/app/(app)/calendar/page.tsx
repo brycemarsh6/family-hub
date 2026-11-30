@@ -51,7 +51,9 @@ export default async function CalendarPage({
   // annotation lied about. See the normalization below.
   searchParams: Promise<{ date?: string | string[]; back?: string | string[] }>;
 }) {
-  // Only to decide whether CalendarViews should ever show create/edit/
+  // This line also sends a signed-out visitor to /login (enforced by
+  // src/lib/pageGuards.test.ts). Besides that, it only decides whether
+  // CalendarViews should ever show create/edit/
   // delete controls (C4) — the real gate is each write action's own
   // MANAGER_ROLES check in actions/calendar.ts. Reuses the DAL's cached
   // loadSessionUser(), so this doesn't add a second lookup beyond what the

@@ -40,10 +40,11 @@ export const dynamic = "force-dynamic";
 /**
  * The family's front door: the widgets this person laid out (by default the
  * whole Kitchen branch plus Habits, Chores and Goals), each a tap straight into
- * its page. Nothing here is role-gated (the real login gate lives in
- * proxy.ts plus the shared (app) layout), but the session is read to find
- * this person's saved widget layout. Device logins (the wall tablet) always
- * get the default layout and no Customize button.
+ * its page. Nothing here is role-gated (the login gate is this page's own
+ * requireVerifiedUser() below; proxy.ts is only redirect UX), and the
+ * session is also read to find this person's saved widget layout. Device
+ * logins (the wall tablet) always get the default layout and no Customize
+ * button.
  */
 export default async function DashboardPage() {
   // Used only to bound the kitchen reads in dashboardLoaders.ts (a wide

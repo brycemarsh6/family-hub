@@ -13,8 +13,10 @@ export const dynamic = "force-dynamic";
 // src/lib/useToday.ts for why "what week is this" has to be decided by the
 // browser's own clock, never the server's.
 export default async function MealPlanPage() {
-  // Only to decide whether each week's delete button renders below —
-  // deleteMealWeek is the real, server-side gate (mission-6's C1).
+  // This line also sends a signed-out visitor to /login (enforced by
+  // src/lib/pageGuards.test.ts). Besides that, it only decides whether each
+  // week's delete button renders below, deleteMealWeek is the real,
+  // server-side gate (mission-6's C1).
   const user = await requireVerifiedUser();
   const canManage = MANAGER_ROLES.includes(user.role);
 
