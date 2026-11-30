@@ -182,6 +182,7 @@ family's):
 | `TOKEN_ENCRYPTION_KEY` | `openssl rand -base64 32 …` (the base64 command) | secret |
 | `SETUP_CODE` | `openssl rand -hex 32 …`. **Before saving**, also paste it into the copy ledger: you need it in section 8 to build the setup link. | secret |
 | `ANTHROPIC_API_KEY` | The family's own Anthropic key, made in its own workspace with a spend limit. See "The family's Anthropic key" below. | secret |
+| `OWNER_SUPPORT_KEY` | **Optional for now.** `openssl rand -hex 32 …`, a different one for each family, and never set on your own copy. It opens the read-only support door your Owner console will use. Leave it out and the door stays off. The full step comes with the console. | secret |
 
 **Set for this family** (plain values, not secret):
 

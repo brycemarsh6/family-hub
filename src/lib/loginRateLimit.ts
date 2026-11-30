@@ -85,3 +85,29 @@ export async function recordLoginAttempt(params: {
     await db.loginAttempt.deleteMany({ where: { createdAt: { lt: cutoff } } });
   }
 }
+
+/**
+ * The newest successful sign-in, overall and per userId (read only, for the
+ * owner support door). Only rows still in the table count: a successful
+ * sign-in sweeps rows older than 24 hours (see recordLoginAttempt), so a
+ * person missing from `byUser` means "not known", not "never".
+ */
+export async function newestSuccessfulSignIns(): Promise<{
+  overall: Date | null;
+  byUser: Map<string, Date>;
+}> {
+  const groups = await db.loginAttempt.groupBy({
+    by: ["userId"],
+    where: { success: true },
+    _max: { createdAt: true },
+  });
+  const byUser = new Map<string, Date>();
+  let overall: Date | null = null;
+  for (const group of groups) {
+    const newest = group._max.createdAt;
+    if (!newest) continue;
+    if (overall === null || newest > overall) overall = newest;
+    if (group.userId !== null) byUser.set(group.userId, newest);
+  }
+  return { overall, byUser };
+}
