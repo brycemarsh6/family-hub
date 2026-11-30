@@ -306,10 +306,29 @@ From AGENTS.md (absolute for every agent):
   line count, the docs diff.
 - **Done criteria:** Fury re-runs the Gauntlet and reads the docs diff.
 
+### C4 - pass 1 fix batch: ticks through the wrapper, optimistic un-check, truthful colors, tidy rules
+- **Status:** PENDING
+- **Objective:** clear every pass 1 BLOCKER (Vision 2, Captain 1 code, Strange 2) and take the cheap NOTEs, inside the To-do files.
+- **Boundaries:** may touch: `src/components/TodoView.tsx`, `src/components/TodoRow.tsx`, `src/components/TodoCards.tsx`, `src/lib/useTaskDone.ts` (return one more function, nothing else changes), `src/lib/lists/todoGroups.ts`, `src/lib/lists/todoGroups.test.ts`, `src/lib/listVocabulary.ts`, `src/lib/todoRead.ts`, `src/app/(app)/lists/todo/loading.tsx`. Must not touch: `src/app/actions/tasks.ts`, `src/lib/useOptimisticRun.ts`, `src/lib/useUndoBar.ts`, `src/lib/taskDoneOverrides.ts`, `src/components/CalendarTaskSheet.tsx`, `src/components/TaskDetailSheet.tsx`, `src/lib/calendarTaskQuery.ts`, docs, DESIGN.md, STRUCTURE.md, CLAUDE.md (Fury wrote the record amendments).
+- **Spec:**
+  1. (Captain BLOCKER, Vision BLOCKER 1) `TodoView` `check` and `uncheck` save through `useOptimisticRun`'s `run(null, action, onSuccess, onError)` (read `src/lib/useOptimisticRun.ts` and its callers `ListsHome`, `QuickListView`, `VisionBoard`). The tick stays `useTaskDone`'s and is drawn before `run`. `check`: `onTaskCompleted(task.id, refresh)`, then `run(null, () => completeTask(task.id), refresh, (message) => { clearTaskDone(task.id); fail(message); })`. A thrown network failure must revert the tick and show the wrapper's own `SAVE_FAILED` words; never type that message again.
+  2. (Vision BLOCKER 2, Strange BLOCKER 2) Un-check is optimistic: `useTaskDone` also returns `markNotDone(taskId)` (= its existing `setDone(taskId, null)`). `uncheck`: `markNotDone(task.id)`, then `run(null, () => uncompleteTask(task.id), refresh, (message) => { clearTaskDone(task.id); fail(message); })`. Every existing caller of `useTaskDone` keeps working unchanged.
+  3. (Strange BLOCKER 1) A checked row never wears the warn color.
+  4. (Strange NOTE) Per-part lateness: `todoRowParts` returns `doItOnLate` (the Do it on day has passed AND the task is overdue) and `dueLate` (the deadline has passed) in place of the single `late`; `TodoRow` colors only those parts, and only when not checked. Tests updated.
+  5. (Strange NOTE) `TodoCards`: both card links fill the grid row (`h-full`), so the pair stays even at 375.
+  6. (Captain NOTEs) In `todoGroups.ts`: the words "Today", "Tomorrow", "Due today", "Due tomorrow" move to `listVocabulary.ts` (for example a `TODO_DAY_WORDS` object), chosen from the day count, never by comparing a label string; the weekday comes from `SHORT_DAY_NAMES[dayOfWeek(date)]` (as `householdDate.ts` does) not `split(",")`; one private overdue check instead of three copies; export `todoDoneSince(now): Date` and use it in both `recentlyDone` and `todoRead.ts` (one instant window, 7 x 24 hours), so `MS_PER_DAY` is not declared again in `todoRead.ts`.
+  7. (Captain NOTE) `lists/todo/loading.tsx` becomes a re-export of `../[id]/loading`.
+- **Verification:** `npx tsc --noEmit`; `npx eslint .`; `npm test`; the Gauntlet UTC command; the same with `TZ=America/Los_Angeles`; `npm run build`; a Python scan for U+2013/U+2014 in every changed file.
+- **Evidence required:** command outputs, `git diff --stat`, the full diff of `useTaskDone.ts`, `TodoView.tsx`'s new check/uncheck code, test counts before and after.
+- **Done criteria:** Vision, Captain and Strange pass 2 pass.
+
 ## Gate ledger
 
 | Pass | Gate | Verdict | Blockers | Notes |
 |---|---|---|---|---|
+| 1 | Vision (2347e63) | BLOCKED | 2: a thrown `completeTask`/`uncompleteTask` (network) is never caught, so a false tick stays; un-check waits on the server (DESIGN.md "reversible state flip must be optimistic"; Fury's C2 spec caused it) | Gauntlet green in Denver, UTC, LA (2806); extra zones for todoGroups; late-evening Denver probe correct; boundaries clean. NOTES: pointer between task-day and to-do docs (taken, A3); done rows keep warn (Strange's blocker); stale today across midnight (as Calendar); redundant count query on /lists/todo (accepted) |
+| 1 | Captain (2347e63) | BLOCKED | 2: hand-written tap-and-save shape instead of `useOptimisticRun` (STRUCTURE.md); a fourth `uncompleteTask` importer vs a closed list (doc fixed, A1) | Amendments A1 to A6 written by Fury. NOTES taken into C4: words out of todoGroups, SHORT_DAY_NAMES, one overdue check, `todoDoneSince`, loading re-export. Not taken: rename `getTodoTasks` (naming only). Pending rule A4 (one roster reader) recorded in STRUCTURE.md |
+| 1 | Strange (2347e63) | BLOCKED | 2: a finished late task keeps amber dates; un-check waits on the server | Every target 48px+, contrast measured light and dark, two panes at 1180, New task starts with no day. NOTES: per-part lateness and `h-full` cards taken into C4; DESIGN.md amendment for the cards' list colors written by Fury; "a passed Do it on next to Due Fri" wording question sent to the planning chat; disabled check only DOM-simulated (kid sign-in goes on Bryce's phone test); Tablet appears in the People picker (existing roster) |
 
 ## Handoff log
 
@@ -318,6 +337,7 @@ From AGENTS.md (absolute for every agent):
 - 2026-11-30: C1 DONE and committed. Next: C2.
 - 2026-11-30: C2 DONE and committed. Next: C3.
 - 2026-11-30: C3 DONE and committed. Next: Vision, Strange, Captain pass 1.
+- 2026-11-30: pass 1 all BLOCKED (ledger). Fury wrote Captain's A1 to A6, the lists.md wording fixes and Strange's DESIGN.md amendment. Next: C4 (one fix batch), then pass 2.
 
 ## Delivery
 

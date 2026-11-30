@@ -297,11 +297,18 @@ amendment id.
   sections itself. A second copy of that markup anywhere is a BLOCKER.
   (Mission-51, A-L5-6.)
 - **`src/lib/calendarTaskQuery.ts`** (`server-only`, no auth; mission-49):
-  `CALENDAR_TASK_SELECT` and `toCalendarTaskView` in `src/lib/calendarTaskQuery.ts` are the only Task select and `CalendarTaskView` mapper; `getTasksInDueRange` and `getTasksByIds` (mission-75) are their readers. The range reader's callers are the Calendar page,
+  `CALENDAR_TASK_SELECT` and `toCalendarTaskView` in `src/lib/calendarTaskQuery.ts` are the only Task select and `CalendarTaskView` mapper; `getTasksInDueRange`, `getTasksByIds` (mission-75) and `getTodoTasks` (Quick Lists L3; caller `todoRead.ts`) are their readers. The range reader's callers are the Calendar page,
   `fetchTasks` in `actions/tasks.ts` and `loadCalendarWidget`; each keeps
   its own bounds rule and the module takes bounds as given. A second
   `db.task.findMany` that builds a `CalendarTaskView` is a BLOCKER
-  (`briefingRead.ts`'s narrow task query builds no view, so it is not one).
+  (`briefingRead.ts`'s narrow task query and `todoRead.ts`'s `loadTodoCounts`
+  build no view, so they are not one). **Pending (Quick Lists L3, adopt when
+  any site is next touched):** the Calendar roster ("active people plus
+  anyone on a task", as `CalendarPersonView`) moves to one `server-only`
+  reader, `loadTaskRoster()` here (the range variant takes the window). The
+  three sites today are `calendar/page.tsx`, `calendar/search/page.tsx` and
+  `todoRead.ts`. Not a BLOCKER until it exists; a fourth inline copy after
+  that is.
 - **The Calendar filter** (mission-78): the predicates are `src/lib/calendarFilter.ts` and nowhere else (rules in `docs/structure/calendar-filter.md`); a second copy is a BLOCKER.
 - **The Calendar search** (mission-75): the rules (words, prefix match,
   series collapse, upcoming and past, caps) are pure in
@@ -331,12 +338,12 @@ amendment id.
   `ThisWeekList`, `VisionBoard`, `HabitManager`, `GoalDetail`, `ChoreChart`,
   `VacationCard`, `HabitTileRows` (in `HabitsTile.tsx`, used by both dashboard habit
   tiles) `DashboardWidgetList` (moved over in mission-34), `PlanDayCard` and
-  `PlannedTodayCard` (mission-35), `HoursEntryList` (mission-37), `FeedbackList` (mission-38), `TextSizeSetting` (mission-58), `useEventMoves` (mission-70, through `onError`), `RewardActivityList` and `StarAdjustForm` (mission-83), `ListsHome` and `QuickListView` (Quick Lists L1, the warn bar and Undo through `onError` / `onSuccess`);
+  `PlannedTodayCard` (mission-35), `HoursEntryList` (mission-37), `FeedbackList` (mission-38), `TextSizeSetting` (mission-58), `useEventMoves` (mission-70, through `onError`), `RewardActivityList` and `StarAdjustForm` (mission-83), `ListsHome` and `QuickListView` (Quick Lists L1, the warn bar and Undo through `onError` / `onSuccess`), `TodoView` (Quick Lists L3: the row's tick stays `useTaskDone`'s and is drawn before `run`; the save goes through `run(null, ...)` with the warn bar through `onError`);
   `HoursLogSheet` takes its caller's `run` (typed `RunChange`) and never
   wraps a save itself)
   calls it with the action as a closure, so lib never imports `app/`. A second
   copy of that shape, or the message typed again, is a BLOCKER. Left out on
-  purpose, to move over later: the differently worded saves in `HabitsChoresSettings`,
+  purpose, to move over later: `TaskDetailSheet`'s complete and uncomplete, the differently worded saves in `HabitsChoresSettings`,
   `NavModeSetting` and `NudgeButton`.
 
 - `src/lib/constants.ts` — categories, locations, meal slots, the built-in
@@ -1048,7 +1055,7 @@ amendment id.
   `calendar.md` 87, `plans-goals.md` 68; 2026-11-24 (mission-79)
   `rewards.md` 113 (new), `habits.md` 309; 2026-11-25 (mission-81)
   `rewards.md` 193 (was 113; R2 and R3 together), `layout.md` 332, `habits.md` 309; 2026-11-25 (mission-83) `rewards.md` 240 (was 193), `habits.md` 312, `layout.md` 334;
-  2026-11-25 (mission-82, after syncing with R5) `rewards.md` 296 (was 240); 2026-11-26 (mission-85) `rewards.md` 300 (was 312 after mission-84; Winnie's rules moved to the new `rewards-winnie.md`), `rewards-winnie.md` 78 (new); 2026-11-26 (mission-90) `feedback.md` 57 (new); 2026-11-26 (mission-94) `family-copies.md` 50 (new), `dashboard.md` 91 (was 89); 2026-11-29 (mission-95) `weekly-planning.md` 64 (new); 2026-11-29 (mission-96) `weekly-planning.md` 125 (was 64); 2026-11-29 (mission-97, after syncing with mission-98) `weekly-planning.md` 213 (was 125); 2026-11-29 (mission-100, after syncing with mission-101) `weekly-planning.md` 350 (was 213); 2026-11-29 (mission-102, after syncing with missions 100 and 101) `weekly-planning.md` 310 (was 350 on main, 401 after the merge; "Making and changing" moved out), `weekly-planning-make.md` 105 (new); 2026-11-30 (mission-quick-lists-l1-lists) `lists.md` 87 (new), `layout.md` 339. (Added
+  2026-11-25 (mission-82, after syncing with R5) `rewards.md` 296 (was 240); 2026-11-26 (mission-85) `rewards.md` 300 (was 312 after mission-84; Winnie's rules moved to the new `rewards-winnie.md`), `rewards-winnie.md` 78 (new); 2026-11-26 (mission-90) `feedback.md` 57 (new); 2026-11-26 (mission-94) `family-copies.md` 50 (new), `dashboard.md` 91 (was 89); 2026-11-29 (mission-95) `weekly-planning.md` 64 (new); 2026-11-29 (mission-96) `weekly-planning.md` 125 (was 64); 2026-11-29 (mission-97, after syncing with mission-98) `weekly-planning.md` 213 (was 125); 2026-11-29 (mission-100, after syncing with mission-101) `weekly-planning.md` 350 (was 213); 2026-11-29 (mission-102, after syncing with missions 100 and 101) `weekly-planning.md` 310 (was 350 on main, 401 after the merge; "Making and changing" moved out), `weekly-planning-make.md` 105 (new); 2026-11-30 (mission-quick-lists-l1-lists) `lists.md` 87 (new), `layout.md` 339; 2026-11-30 (mission-quick-lists-l3-todo) `lists.md` 130 (was 87). (Added
   2026-11-04, mission-27, on Captain's ruling; Bryce approved. Reworded
   2026-11-08, mission-54, Bryce approved. Widened 2026-11-09, mission-59,
   Bryce approved. Widened again 2026-11-09, Captain's mission-59 NOTEs,

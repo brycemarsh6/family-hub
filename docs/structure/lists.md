@@ -37,7 +37,7 @@ To-do list (L3) and the dashboard tile (L4) add their sections here.
 
 ## Reads, writes and actions
 
-- `src/lib/listsRead.ts` (`server-only`) is the only reader for screens:
+- `src/lib/listsRead.ts` (`server-only`) is the only reader of list rows for screens:
   `loadListsForViewer` (the home's rows with items left) and
   `loadListForViewer` (one list and its items, or null for unknown and
   hidden alike, which the page turns into the same 404).
@@ -112,14 +112,17 @@ there is no second table and no second write path.
     guard stays the real gate.
 - **Who sees and checks:** Calendar's rule, reused. Every verified login
   sees every Task. `mayCompleteTask` (`src/lib/taskUndoRules.ts`) decides
-  what is drawn; `completeTask` and `uncompleteTask` in
+  what is drawn for an open row; a done row's circle un-checks for parents
+  and admins only, as the sheet's Mark not complete. `completeTask` and
+  `uncompleteTask` in
   `src/app/actions/tasks.ts` are the gate. Pages derive `canManage` and
   `isTablet` as the Calendar search page does. There is no private task.
 - **One select:** `getTodoTasks` in `src/lib/calendarTaskQuery.ts` (open
   tasks plus those done since the window, through `CALENDAR_TASK_SELECT` and
   `toCalendarTaskView`). `src/lib/todoRead.ts` is the reader;
   `loadTodoCounts` uses one narrow select of open tasks' days for the cards.
-  A second Task select is a BLOCKER.
+  A second select that builds a `CalendarTaskView` is a BLOCKER;
+  `loadTodoCounts`' narrow select builds none, like `briefingRead.ts`'s.
 - **Screens:** `TodoView`, `TodoRow` and `TodoNewTaskSheet` for the pane;
   `TodoCards` for the two cards above "My lists" (To-do and Today and
   overdue, both linking to `/lists/todo`). `ListsHome` takes the counts as
