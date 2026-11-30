@@ -66,6 +66,7 @@ export function EventForm({
   // once editing — a string, built into a Date only here (see new/page.tsx).
   initialTitle,
   initialStartHour,
+  initialUserIds,
   onSaved,
 }: {
   /** Calendars the "Sync to" field may offer; empty hides the field. */
@@ -78,6 +79,8 @@ export function EventForm({
   initialTitle?: string;
   /** A new event starts at this hour (0 to 23) on the seed day, one hour long, instead of the next whole hour. */
   initialStartHour?: number;
+  /** Who a new event starts ticked for, instead of just the current user (Weekly Planning's schedule sheet). */
+  initialUserIds?: string[];
   /** Called with the new event's id after a create, instead of going to /calendar. Edit still goes to /calendar. */
   onSaved?: (eventId: string) => void;
 }) {
@@ -91,7 +94,7 @@ export function EventForm({
   const [location, setLocation] = useState(defaultValues?.location ?? "");
   const [notes, setNotes] = useState(defaultValues?.notes ?? "");
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>(
-    defaultValues?.userIds ?? [currentUserId],
+    defaultValues?.userIds ?? initialUserIds ?? [currentUserId],
   );
   const [syncIds, setSyncIds] = useState<string[]>(() =>
     isEdit
@@ -199,6 +202,7 @@ export function EventForm({
               onChange={(e) => setTitle(e.target.value)}
               autoComplete="off"
               autoFocus
+              onFocus={initialTitle ? (e) => e.currentTarget.setSelectionRange(e.currentTarget.value.length, e.currentTarget.value.length) : undefined}
               className="min-h-12 w-full rounded-xl bg-surface-2 px-4 text-base outline-none"
             />
           </Field>
