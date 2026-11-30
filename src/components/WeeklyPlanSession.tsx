@@ -5,10 +5,13 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BackLink } from "./BackLink";
 import { WeeklyPlanSessionAreas } from "./WeeklyPlanSessionAreas";
 import { WeeklyPlanSessionFinish } from "./WeeklyPlanSessionFinish";
+import { WeeklyPlanStepLinks } from "./WeeklyPlanStepLinks";
 import { WeeklyPlanSessionStep, type WeeklyPlanNoteField } from "./WeeklyPlanSessionStep";
-import { finishWeeklyPlanWeek, saveWeeklyPlanNote, saveWeeklyPlanStep, setWeeklyPlanRecommitAction } from "@/app/actions/weeklyPlan";
+import { finishWeeklyPlanWeek, linkWeeklyPlanItem, saveWeeklyPlanNote, saveWeeklyPlanStep, setWeeklyPlanRecommitAction, unlinkWeeklyPlanItem } from "@/app/actions/weeklyPlan";
 import type { LifeArea } from "@/lib/goalVocabulary";
 import type { WeeklyPlanStep } from "@/lib/weeklyPlanSessionRead";
+import type { Pickables, WeeklyPlanTopicLinks } from "@/lib/weeklyPlanLinkRead";
+import { useWeeklyPlanLinks } from "@/lib/useWeeklyPlanLinks";
 import { WEEKLY_PLAN_WORDS } from "@/lib/weeklyPlanVocabulary";
 import {
   WEEKLY_PLAN_SESSION_WORDS as WORDS,
@@ -34,17 +37,25 @@ const FIELDS: WeeklyPlanNoteField[] = ["review", "plan"];
  * that changed is sent, so two people in different boxes of a Together topic
  * never overwrite each other. A failed save keeps the words and shows the
  * error in the bottom bar. Finish is the one place that waits for saves.
+ * Linked goals and plans come in with the page and change through
+ * `useWeeklyPlanLinks`.
  */
 export function WeeklyPlanSession({
   steps: initialSteps,
   weekKey,
   weekTitle,
   startIndex,
+  links: initialLinks,
+  pickables,
 }: {
   steps: WeeklyPlanStep[];
   weekKey: string;
   weekTitle: string;
   startIndex: number;
+  /** Each step's linked goals and plans, by topic id (mission 97). */
+  links: Record<string, WeeklyPlanTopicLinks>;
+  /** What the picker offers: one list for Together topics, one for the rest. */
+  pickables: { together: Pickables; each: Pickables };
 }) {
   const [steps, setSteps] = useState(initialSteps);
   const [index, setIndex] = useState(startIndex);
@@ -54,6 +65,8 @@ export function WeeklyPlanSession({
   const [noteError, setNoteError] = useState<string | null>(null);
   const [tickError, setTickError] = useState<string | null>(null);
   const [finishing, setFinishing] = useState(false);
+  // Links live here (not in the step) so moving between steps keeps them; the hook shows a change at once and the server's answer replaces that topic's links.
+  const linkState = useWeeklyPlanLinks(initialLinks, weekKey, { link: linkWeeklyPlanItem, unlink: unlinkWeeklyPlanItem });
 
   // The latest text, the last text the server confirmed, and each box's save queue (saves of one box run in order).
   const textsRef = useRef<Texts>(texts);
@@ -200,7 +213,7 @@ export function WeeklyPlanSession({
     setFinishing(false);
   }
 
-  const error = noteError ?? tickError;
+  const error = noteError ?? tickError ?? linkState.error;
   const areaIndex = steps.filter((entry) => entry.area === step.area).indexOf(step) + 1;
   const areaTotal = steps.filter((entry) => entry.area === step.area).length;
   const boxUnsaved = { review: unsaved.has(`${step.topicId}:review`), plan: unsaved.has(`${step.topicId}:plan`) };
@@ -233,6 +246,15 @@ export function WeeklyPlanSession({
               onText={changeText}
               onLeaveBox={(field) => void saveBox(step.topicId, field, null)}
               onToggleRecommit={toggleRecommit}
+              links={
+                <WeeklyPlanStepLinks
+                  area={step.area}
+                  links={linkState.links[step.topicId]}
+                  pickables={step.sharing === "together" ? pickables.together : pickables.each}
+                  onToggle={(target, draft) => linkState.toggle(step.topicId, target, draft)}
+                  onRemove={(target) => linkState.unlink(step.topicId, target)}
+                />
+              }
             />
 
             {/* Sticky so it stays above the home bar; the error sits over Back and Next. */}

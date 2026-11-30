@@ -23,6 +23,7 @@ export function WeeklyPlanSessionStep({
   onText,
   onLeaveBox,
   onToggleRecommit,
+  links,
 }: {
   step: WeeklyPlanStep;
   text: { review: string; plan: string };
@@ -31,6 +32,8 @@ export function WeeklyPlanSessionStep({
   onText: (field: WeeklyPlanNoteField, value: string) => void;
   onLeaveBox: (field: WeeklyPlanNoteField) => void;
   onToggleRecommit: () => void;
+  /** The Goals and Plans sections (mission 97), drawn between the heading and last week's plan. */
+  links?: React.ReactNode;
 }) {
   switch (step.kind) {
     case "notes": {
@@ -47,6 +50,8 @@ export function WeeklyPlanSessionStep({
               <p className="mt-2 inline-block rounded-full bg-accent-soft px-3 py-1 text-[0.8125rem] font-semibold text-accent">{weeklyPlanWithTag(otherNames)}</p>
             )}
           </div>
+
+          {links}
 
           <div className="rounded-2xl border border-line bg-surface p-4">
             <div className="flex items-center justify-between gap-3">

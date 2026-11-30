@@ -33,6 +33,7 @@ test("the plain words are the mock's", () => {
     noGoals: "No goals yet. Add them in Plans & Goals.",
     noHabits: "No habits yet. Add them in Habits & Chores.",
     remove: "Remove",
+    saveError: "Couldn't save that change. Check your connection and try again.",
   });
 });
 

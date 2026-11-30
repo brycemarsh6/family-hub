@@ -24,6 +24,7 @@ export const WEEKLY_PLAN_LINK_WORDS = {
   noGoals: "No goals yet. Add them in Plans & Goals.",
   noHabits: "No habits yet. Add them in Habits & Chores.",
   remove: "Remove",
+  saveError: "Couldn't save that change. Check your connection and try again.",
 } as const;
 
 export { ONGOING_LABEL };
