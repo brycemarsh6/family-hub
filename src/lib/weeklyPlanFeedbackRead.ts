@@ -24,7 +24,7 @@ export type WeeklyPlanHistoryFeedback = {
   topicId: string;
   title: string;
   spouseName: string;
-  mine: WeeklyPlanFeedbackText | null;
+  mine: WeeklyPlanFeedbackText;
   about: { wins: string[]; improve: string } | null;
 };
 
@@ -106,17 +106,18 @@ export async function loadWeeklyPlanHistoryFeedback(viewerId: string, week: Cale
   return topics.flatMap((topic) => {
     const here = rows.filter((row) => row.topicId === topic.id);
     const mine = here.find((row) => row.authorId === viewerId);
-    const otherId = mine ? mine.aboutId : here.find((row) => row.aboutId === viewerId)?.authorId;
-    if (!otherId) return [];
+    // A topic where only the other wrote is skipped: listing it would tell the viewer the other wrote something.
+    if (!mine) return [];
+    const otherId = mine.aboutId;
     const theirs = here.find((row) => row.authorId === otherId && row.aboutId === viewerId);
-    const mineRow = mine ? asRow(mine) : null;
+    const mineRow = asRow(mine);
     const view = spouseFeedbackView(viewerId, mineRow, theirs ? asRow(theirs) : null);
     return [
       {
         topicId: topic.id,
         title: topic.title,
         spouseName: names.get(otherId) ?? "",
-        mine: mineRow ? { wins: mineRow.wins, improve: mineRow.improve } : null,
+        mine: { wins: mineRow.wins, improve: mineRow.improve },
         about: view.state === "revealed" ? { wins: view.wins, improve: view.improve } : null,
       },
     ];

@@ -211,3 +211,39 @@ Mission 98. The Meals step shows the Meal Plan's real week and plans prep.
   `WeeklyPlanSession` keeps its column at `max-w-2xl` for every kind but meals,
   which takes the page's full width. The session page loads the meals,
   the household roster and the sync targets only when a step is meals.
+
+### Spouse feedback (mission 102)
+
+- **What it is.** A topic with kind "feedback" and exactly two people shows, on
+  its step, "Feedback for [name]": five numbered boxes (things done well), one
+  box (one thing to improve) and a "2 of 6 filled in" count, saved per person
+  and week (`WeeklyPlanFeedback`). Below it, what the other person wrote about
+  the viewer, read only. With one person or three on the topic the step is
+  drawn as a plain notes step.
+- **The reveal rule (the privacy core).** The other's words reach the viewer
+  only when BOTH have all six boxes filled in. `spouseFeedbackView`
+  (`weeklyPlanAccess.ts`) is the only function that puts them into a value;
+  `weeklyPlanFeedbackRead.ts` and the save action go through it, so unrevealed
+  text is never in a page, an RSC payload or an action reply. Names for the
+  screen come from `weeklyPlanFeedbackVocabulary.ts`.
+- **The step.** `WeeklyPlanSessionStep` has a `feedback` case: the notes
+  step's pieces with `WeeklyPlanFeedback` between the boxes and Recommit.
+  `WeeklyPlanSession` lets a feedback step use the full page width (like
+  meals); the section goes to two columns (yours left, theirs right) when its
+  own measured width is at least `COLUMN_MIN_WIDTH_PX[2]`.
+- **Saving.** `useWeeklyPlanFeedback` (the Server Action comes in as a
+  parameter) keeps each topic's drafts, saves on blur and on every flush, one
+  save queue per topic, and keeps the text on a failed save. Its `flush` joins
+  the session's `flushAll`, so Back, Next, Finish (which waits), unmount and
+  page hide all send it. The shown view is "hidden" whenever the local draft is
+  not complete, else the server's latest view (load or the last successful
+  save), so emptying a box hides theirs at once and completing the sixth box
+  shows theirs the moment the save answers.
+- **The switch.** The topic sheet's "Spouse feedback" switch sets `kind`; it
+  and "Meal plan" turn each other off. The existing Marriage improvement topic
+  is switched on by hand (no data update); a fresh setup starts it on.
+- **History.** `loadWeeklyPlanHistoryFeedback` lists, for a past week, each
+  topic the viewer wrote on (a topic only the other wrote on is skipped), with
+  the other's words only when revealed. `WeeklyPlanHistoryFeedback` draws one
+  read-only card per topic below the week's areas; the page's empty message
+  shows only with no areas and no feedback.

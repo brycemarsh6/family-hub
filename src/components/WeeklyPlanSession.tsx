@@ -7,10 +7,13 @@ import { WeeklyPlanSessionAreas } from "./WeeklyPlanSessionAreas";
 import { WeeklyPlanSessionFinish } from "./WeeklyPlanSessionFinish";
 import { WeeklyPlanStepLinks } from "./WeeklyPlanStepLinks";
 import { WeeklyPlanSessionStep, type WeeklyPlanMealsStepData, type WeeklyPlanNoteField } from "./WeeklyPlanSessionStep";
+import { saveWeeklyPlanFeedback } from "@/app/actions/weeklyPlanFeedback";
 import { finishWeeklyPlanWeek, linkWeeklyPlanItem, saveWeeklyPlanNote, saveWeeklyPlanStep, setWeeklyPlanRecommitAction, unlinkWeeklyPlanItem } from "@/app/actions/weeklyPlan";
 import type { LifeArea } from "@/lib/goalVocabulary";
+import type { WeeklyPlanStepFeedback } from "@/lib/weeklyPlanFeedbackRead";
 import type { WeeklyPlanStep } from "@/lib/weeklyPlanSessionRead";
 import type { Pickables, WeeklyPlanTopicLinks } from "@/lib/weeklyPlanLinkRead";
+import { useWeeklyPlanFeedback } from "@/lib/useWeeklyPlanFeedback";
 import { useWeeklyPlanLinks } from "@/lib/useWeeklyPlanLinks";
 import { WEEKLY_PLAN_WORDS } from "@/lib/weeklyPlanVocabulary";
 import {
@@ -48,6 +51,7 @@ export function WeeklyPlanSession({
   links: initialLinks,
   pickables,
   mealsByTopic,
+  feedbackByTopic,
 }: {
   steps: WeeklyPlanStep[];
   weekKey: string;
@@ -59,6 +63,8 @@ export function WeeklyPlanSession({
   pickables: { together: Pickables; each: Pickables };
   /** The meals steps' data by topic id (empty when no step is meals). */
   mealsByTopic: Record<string, WeeklyPlanMealsStepData>;
+  /** The feedback steps' own boxes and the spouse's view, by topic id (empty when no step is feedback). */
+  feedbackByTopic: Record<string, WeeklyPlanStepFeedback>;
 }) {
   const [steps, setSteps] = useState(initialSteps);
   const [index, setIndex] = useState(startIndex);
@@ -70,6 +76,9 @@ export function WeeklyPlanSession({
   const [finishing, setFinishing] = useState(false);
   // Links live here (not in the step) so moving between steps keeps them; the hook shows a change at once and the server's answer replaces that topic's links.
   const linkState = useWeeklyPlanLinks(initialLinks, weekKey, { link: linkWeeklyPlanItem, unlink: unlinkWeeklyPlanItem });
+
+  // Spouse feedback saves like the notes; its flush joins flushAll.
+  const feedbackState = useWeeklyPlanFeedback(feedbackByTopic, weekKey, saveWeeklyPlanFeedback);
 
   // The latest text, the last text the server confirmed, and each box's save queue (saves of one box run in order).
   const textsRef = useRef<Texts>(texts);
@@ -120,7 +129,7 @@ export function WeeklyPlanSession({
   /** Save every box (on any step) whose text differs from its last good save. Never throws. */
   function flushAll(button: Button): Promise<void> {
     const saves = Object.keys(textsRef.current).flatMap((topicId) => FIELDS.map((field) => saveBox(topicId, field, button)));
-    return Promise.all(saves).then(() => undefined);
+    return Promise.all([...saves, feedbackState.flush()]).then(() => undefined);
   }
 
   // The effects below must call the latest flushAll without re-subscribing on every render.
@@ -216,15 +225,16 @@ export function WeeklyPlanSession({
     setFinishing(false);
   }
 
-  const errors = [noteError, tickError, linkState.error].filter((message): message is string => message !== null);
+  const errors = [noteError, tickError, linkState.error, feedbackState.error].filter((message): message is string => message !== null);
   const areaIndex = steps.filter((entry) => entry.area === step.area).indexOf(step) + 1;
   const areaTotal = steps.filter((entry) => entry.area === step.area).length;
+  const spouse = feedbackByTopic[step.topicId]?.spouse;
   const boxUnsaved = { review: unsaved.has(`${step.topicId}:review`), plan: unsaved.has(`${step.topicId}:plan`) };
 
   return (
     <>
-      {/* The column is narrow for every step but a meals step (the week needs the room); the top line and bottom bar follow it. */}
-      <div className={`mx-auto ${view === "step" && step.kind === "meals" ? "" : "max-w-2xl"}`}>
+      {/* The column is narrow for every step but a meals or feedback step (the week, or two columns, need the room); the top line and bottom bar follow it. */}
+      <div className={`mx-auto ${view === "step" && step.kind === "meals" || step.kind === "feedback" ? "" : "max-w-2xl"}`}>
         <div className="flex items-start justify-between gap-3">
           <BackLink href={`/weekly-planning?week=${weekKey}`} label={WEEKLY_PLAN_WORDS.pageTitle} />
           <p className="flex min-h-11 items-center text-sm font-medium text-muted">{weeklyPlanRecommittedLine(done, steps.length)}</p>
@@ -252,6 +262,7 @@ export function WeeklyPlanSession({
               onText={changeText}
               onLeaveBox={(field) => void saveBox(step.topicId, field, null)}
               onToggleRecommit={toggleRecommit}
+              feedback={spouse && feedbackState.stepData(step.topicId, spouse.displayName)}
               links={
                 <WeeklyPlanStepLinks
                   area={step.area}

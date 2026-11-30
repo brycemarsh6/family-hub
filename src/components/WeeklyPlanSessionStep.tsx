@@ -2,11 +2,13 @@
 
 import { useRef, type ReactNode } from "react";
 import { Check } from "lucide-react";
+import { WeeklyPlanFeedback } from "./WeeklyPlanFeedback";
 import { WeeklyPlanMeals } from "./WeeklyPlanMeals";
 import type { PrepEventForm } from "./WeeklyPlanPrepSheet";
 import { WeeklyPlanSessionBox } from "./WeeklyPlanSessionBox";
 import { COLUMN_MIN_WIDTH_PX } from "@/lib/splitColumns";
 import { useContainerWidth } from "@/lib/useContainerWidth";
+import type { WeeklyPlanFeedbackStepData } from "@/lib/useWeeklyPlanFeedback";
 import type { WeeklyPlanMeals as WeeklyPlanMealsData } from "@/lib/weeklyPlanMealsRead";
 import type { WeeklyPlanStep } from "@/lib/weeklyPlanSessionRead";
 import {
@@ -35,6 +37,8 @@ type StepProps = {
   weekKey: string;
   /** The step's linked goals and plans (mission 97); the notes layout draws them under the header. */
   links?: ReactNode;
+  /** The feedback step's data; only a feedback step reads it. */
+  feedback?: WeeklyPlanFeedbackStepData;
 };
 
 /** The pieces every kind shares, built once so the kinds only choose their order. */
@@ -172,15 +176,20 @@ function MealsStep(props: StepProps & { mealsData: WeeklyPlanMealsStepData }) {
 
 /**
  * One step, drawn by the topic's kind. "notes" is the plain step; "meals" adds
- * the meal plan week and prep. A new kind is a new case here (the `never`
+ * the meal plan week and prep; "feedback" adds the spouse feedback section. A new kind is a new case here (the `never`
  * default makes the compiler list the gap).
  */
 export function WeeklyPlanSessionStep(props: StepProps) {
-  const { step, mealsData } = props;
+  const { step, mealsData, feedback } = props;
   switch (step.kind) {
     case "meals": {
       if (mealsData) return <MealsStep {...props} mealsData={mealsData} />;
       // The page loads the data for every meals step, so this is only a safety net: draw it as notes.
+      return <NotesStep {...props} />;
+    }
+    case "feedback": {
+      if (feedback) return <FeedbackStep {...props} feedback={feedback} />;
+      // A feedback topic without exactly two people has no spouse to write about: draw it as notes.
       return <NotesStep {...props} />;
     }
     case "notes":
@@ -200,6 +209,21 @@ function NotesStep(props: StepProps) {
       {props.links}
       {lastWeek}
       {boxes}
+      {recommit}
+    </section>
+  );
+}
+
+/** The notes step with the spouse feedback section between the boxes and Recommit. */
+function FeedbackStep(props: StepProps & { feedback: WeeklyPlanFeedbackStepData }) {
+  const { header, lastWeek, boxes, recommit } = stepParts(props);
+  return (
+    <section className="flex flex-col gap-4" aria-labelledby="weekly-plan-step-title">
+      {header}
+      {props.links}
+      {lastWeek}
+      {boxes}
+      <WeeklyPlanFeedback {...props.feedback} />
       {recommit}
     </section>
   );
