@@ -125,7 +125,7 @@ shared `src/lib/weeklyPlanGuard.ts`, which we switch to at sync time if it
 has merged.
 
 ### C1 — the table, the rules, the reader, the write and the save action
-- **Status:** PENDING
+- **Status:** DONE
 - **Objective:** everything server-side for spouse feedback, with the reveal
   rule pure and tested, and no UI.
 - **Boundaries:** may touch: `prisma/schema.prisma` (a new
@@ -247,7 +247,17 @@ has merged.
   boundary.
 - **Done criteria:** gauntlet green; Fury reads the SQL (create only);
   `spouseFeedbackView` is the only place theirs flows into a value (grep).
-- **Report:** (pending)
+- **Report:** DONE with one expected gap (Stark, 2026-11-29, commit
+  fcc7a76). eslint clean, `npm test` 2586 pass, UTC run 2576 pass 10 skipped,
+  `@/app` grep empty, migration SQL is CREATE TABLE, 2 indexes, 3 foreign
+  keys (Fury read it). `npx tsc --noEmit` fails only at the step's `never`
+  default (`WeeklyPlanSessionStep.tsx`, "feedback" has no case yet): a
+  contract miss by Fury, C2 owns that switch. Fury read the reveal rule, the
+  reader and the action: the other's words reach a value only through
+  `spouseFeedbackView`. Fury applied the migration to the dev branch
+  (`ep-hidden-pine`, `npx prisma migrate deploy`, 1 applied). For C2: history
+  lists a topic where only the other wrote (mine null); that tells the viewer
+  the other wrote something, so C2 drops those entries.
 
 ### C2 — the step, the save hook, the topic switch and History
 - **Status:** PENDING (after C1)
@@ -280,7 +290,9 @@ has merged.
   revealed, theirs; nothing when there is none; the page's empty message
   shows only when there are no areas and no feedback);
   `docs/structure/weekly-planning.md` (a "Spouse feedback" section).
-  Must not touch: C1's files except to fix a type it forgot (say so),
+  `src/lib/weeklyPlanFeedbackRead.ts` (one change only: history skips a
+  topic the viewer wrote nothing on). Must not touch: C1's other files except
+  to fix a type it forgot (say so),
   `src/app/actions/weeklyPlan.ts`, `weeklyPlanSessionRead.ts`, any database.
 - **Rules to keep:** the client never receives the other person's text
   except inside a `revealed` view; no word typed in a component; 48px+
