@@ -379,3 +379,116 @@ installed now). **Evidence:** tails, `wc -l`, the before/after of each page.
   stepper starts rounded. Gauntlet green, build passes.
 - Fury: copied build 3's `.env` (dev host `ep-hidden-pine` only, gitignored)
   into this worktree. Gates dispatched: Vision 1, Captain 1, Strange 1.
+- **Captain pass 1: BLOCK.** Blockers: (1) step sheets type words
+  themselves (`aria-label="Close"` x2, "Loading", "Close", "Saving…",
+  "hour"/"hours"/"time"/"times" in `WeeklyPlanNewPlanSheet.tsx:23,73,84`,
+  `WeeklyPlanTargetSheet.tsx:69,92,118`): move to
+  `WEEKLY_PLAN_LINK_WORDS`, add a `timesUnit(n)` shared with the
+  vocabulary's own line 80; (2) `WeeklyPlanTargetSheet.tsx:92` second copy
+  of the hour/hours rule: use `unitFor` from `habitHoursVocabulary.ts`.
+  Notes (to weigh for the fix batch): guard/field copies in
+  `weeklyPlanLinks.ts` (proposed amendment: share through a server-only lib
+  module); `loadError` word (Bryce's wording); `timesRangeMessage` duplicate
+  (`habitTarget.ts:54` vs `goals.ts:252`); `HABIT_TARGET_GONE` duplicates
+  `HABIT_GONE`; dummy pace in `checkHoursTarget` call; hours clamp copy;
+  target sheet should use `StepFormSheet`; move `StepFormSheet`/`Loaded` to
+  `WeeklyPlanStepFormSheet.tsx` (rename `Loaded` to `StepSheetLoader`);
+  second exported `Field` in `GoalFormNumber.tsx`; hooks-in-components
+  amendment; `HabitFormInitial` defined from the lib type; cross comments on
+  the two count copies; STRUCTURE.md trend lines and the structure doc's
+  "Read only" line are stale (texts proposed in Captain's report).
+- **Bryce, 2026-11-29, in this session:** a failed load says "Couldn't load
+  that. Try again." (his answer: "Couldn't load that"). Word `loadError`.
+- **Vision pass 1: BLOCK.** Gauntlet green (2570 tests, build passes),
+  boundaries clean (C1b's one-line type import in GoalFormNumber accepted).
+  Blocker: `WeeklyPlanStepSheets.tsx:208` passes `privateHidden` on the
+  HabitForm *edit*, so "Edit everything" on a Together topic saves a
+  private habit as shared without the person seeing the switch. Fix: only
+  on create. Notes: `pickables` stay as loaded, so a just-made item is not
+  in the picker ("Add it from the list" points nowhere; can't re-add after
+  Remove); a habit made "On its own" without the viewer as a participant is
+  made then refused; `linkMade`/`refresh` answer outside the hook's queue
+  (display-only race); rounded hours stepper can't save the rounded value;
+  `setHabitTarget` allows archived habits; manager Edit everything on
+  another adult's goal habit refuses with an error; planItems doc comment
+  wrong ("same words"); goalArea is the topic's.
+- **Strange pass 1: BLOCK.** Ran its own server on port 3107 (build 5 holds
+  3000), signed-in pane session, no password typed. Everything else works,
+  both truth checks pass (goal, check-in, edit, plan in Plans & Goals;
+  target 3 to 4 in Habits Manage), 48px, one dialog, one Escape. Blockers:
+  monthly habit's target sheet says "every week"; a failed load says a save
+  failed (and shows Cancel and Close); the stepper row lacks the "Times a
+  week" / "Hours a week" label and splits the phrase around the + button.
+  Notes: New plan header differs by For chip and the chips flash during
+  load; Together topic HabitForm starts on "Just me" (Bryce asked);
+  half-hour stepper Save; plan rows look like plain text; focus not
+  returned on close; no scroll lock; dashed new button faint in dark.
+  Dev data left (all "ZZZ Strange"): goal `cmx2o1bvb00011ejmmn1islve`
+  ("ZZZ Strange goal separate edited", one check-in), habit
+  `cmx2o228x00041ejmecyax90j` (under it), habit `cmx2o4cyo00091ejm7js4lii4`
+  (on its own), both linked to Spiritual "Goals & Habits" week 2026-11-30.
+
+### F1: gate fixes (Vision 1, Captain 1, Strange 1)
+
+**Objective:** clear all five blockers and the cheap, real notes in one pass.
+
+**May touch:** `src/components/WeeklyPlanStepSheets.tsx`,
+`src/components/WeeklyPlanNewPlanSheet.tsx`, `src/components/WeeklyPlanTargetSheet.tsx`,
+new `src/components/WeeklyPlanStepFormSheet.tsx`, `src/components/WeeklyPlanStepLinks.tsx`,
+`src/components/WeeklyPlanSession.tsx` (wiring only, stay under 330),
+`src/lib/useWeeklyPlanLinks.ts`, `src/lib/weeklyPlanLinkVocabulary.ts` (+ test),
+`src/lib/habitTarget.ts` (+ test), `src/lib/habitVocabulary.ts`, `src/lib/goals.ts`
+(only to share the times range message), `src/lib/planItemWrites.ts`,
+`src/lib/habitHoursVocabulary.ts` (only to export the hours clamp),
+`src/components/HabitHoursFields.tsx` (only to use the shared clamp and
+`unitFor`), `src/app/actions/habits.ts`, `src/app/actions/planItems.ts`
+(doc comment), `docs/structure/weekly-planning.md`, `STRUCTURE.md` (the
+trend lines only, Captain's texts).
+**Must not touch:** `WeeklyPlanSessionStep.tsx`, `prisma/`, pages, GoalForm,
+HabitForm files, `package.json`.
+
+**Spec.**
+1. (Vision BLOCKER) `privateHidden` only when making a habit, never on the
+   Edit everything HabitForm.
+2. (Captain BLOCKER) No literal words in the step components: add
+   `closeLabel`, `close`, `loading`, `saving` to `WEEKLY_PLAN_LINK_WORDS`;
+   a pure `timesUnit(n)` ("time"/"times") shared with the vocabulary's own
+   plural; hours via `unitFor` from `habitHoursVocabulary.ts`. Tests.
+3. (Strange BLOCKER) `targetWas(old, period)`: "every month" for a monthly
+   habit, else "every week". Test both.
+4. (Strange BLOCKER; Bryce's words) `loadError: "Couldn't load that. Try
+   again."` for a failed or thrown load (a refused load keeps the server's
+   words). The failed state shows one close control, not Cancel and Close.
+5. (Strange BLOCKER) Target sheet: a label line above the stepper ("Times a
+   week", "Times a month", "Hours a week": reuse existing habit words if
+   they exist, else add to the vocabulary), and the stepper's unit is the
+   whole phrase ("3 times a week" reads as one) with no word split around
+   the + button. Save compares against the stored value, so a 6½ habit
+   shown as 7 can be saved at 7.
+6. Frame: the target sheet uses the shared frame. Move `StepFormSheet` and
+   `Loaded` to `WeeklyPlanStepFormSheet.tsx`, `Loaded` renamed
+   `StepSheetLoader`. The New plan sheet keeps the For chips drawn while
+   the "On its own" form loads, and both paths show the same title row
+   (`newPlanTitle` with Cancel) where PlanItemSheet's `title`/`header`
+   allow it (say what it can't).
+7. Freshness: after a goal or habit is made in a step, the picker lists it
+   (a `router.refresh()` updates `pickables`; check it does not reset the
+   session's typed boxes or step, which are `useState` initial values) so
+   "Add it from the list" is true and a removed one can be re-added.
+   `linkMade` and `refresh` go through the hook's per-topic queue so an
+   older answer can't draw over a newer one.
+8. Focus: closing a sheet puts focus back on the control that opened it.
+9. `setHabitTarget` refuses an archived habit (the reader can also omit
+   `target` for one). `HABIT_TARGET_GONE` reuses the existing "That habit
+   no longer exists." constant; the times range message is one function
+   used by `goals.ts` and `habitTarget.ts`; the hours clamp is one exported
+   function used by the target sheet and `HabitHoursFields`; a cross comment
+   at the two plan item / habit count copies; `checkHoursTarget` dummy pace
+   replaced by a weekly-hours-only check split out of it (tests stay green).
+10. Docs: the structure doc's "Read only" line (Captain's text), where the
+    frame lives now, the F1 rules; STRUCTURE.md's trend lines (Captain's
+    texts, with the counts after this fix).
+
+**Verification:** the full gauntlet including `npm run build`; `wc -l`.
+**Evidence:** tails, line counts, a line per item with file:line.
+**Done:** all ten items, gauntlet green.
