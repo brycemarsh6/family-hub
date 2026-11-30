@@ -1,6 +1,8 @@
 import "server-only";
 
 import { db } from "@/lib/db";
+import { loadRecipePickerData } from "@/lib/recipePickerRead";
+import type { RecipePickerData } from "@/lib/recipePicker";
 import { weekForDate } from "@/lib/assistant/serializeMealPlan";
 import { findWeekPlan } from "@/lib/mealPlanWrites";
 import type { CalendarDate } from "./householdDate";
@@ -20,7 +22,8 @@ export type WeeklyPlanMeals = {
   mondayKey: string;
   /** The planning week's meals, `dayOffset` 0 = Monday to 6 = Sunday. */
   entries: MealEntry[];
-  recipes: { id: string; title: string; ingredients: string }[];
+  /** What the slot sheet's recipe picker browses (the same reader the Meal Plan page uses). */
+  picker: RecipePickerData;
   /** The viewer's own preps for this topic and week, oldest first; one whose event is gone is left out. */
   preps: WeeklyPlanPrep[];
 };
@@ -29,7 +32,7 @@ export async function loadWeeklyPlanMeals(viewerId: string, topicId: string, mon
   // The distinct stored Sundays this week touches (two: Monday's and the planning Sunday's).
   const sundays = mealWeekStoredRanges(monday).map((range) => range.sunday);
 
-  const [plans, recipes, adds] = await Promise.all([
+  const [plans, picker, adds] = await Promise.all([
     Promise.all(
       sundays.map(async (sunday) => {
         const plan = await findWeekPlan(weekForDate(sunday).instant);
@@ -40,7 +43,7 @@ export async function loadWeeklyPlanMeals(viewerId: string, topicId: string, mon
         };
       }),
     ),
-    db.recipe.findMany({ select: { id: true, title: true, ingredients: true } }),
+    loadRecipePickerData(),
     db.weeklyPlanAdd.findMany({
       where: { topicId, weekStart: weekStartInstant(monday), userId: viewerId, kind: "event" },
       orderBy: { createdAt: "asc" },
@@ -59,5 +62,5 @@ export async function loadWeeklyPlanMeals(viewerId: string, topicId: string, mon
     if (event) preps.push({ eventId: event.id, title: event.title, whenLabel: eventWhenLabel(event), mealKeys: readStoredMealKeys(add.mealKeys) });
   }
 
-  return { mondayKey: weekKey(monday), entries: stitchMealWeek(monday, plans), recipes, preps };
+  return { mondayKey: weekKey(monday), entries: stitchMealWeek(monday, plans), picker, preps };
 }

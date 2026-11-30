@@ -23,7 +23,7 @@ import {
 } from "@/lib/mealPlanMondayWeeks";
 import type { MealSlot } from "@/lib/constants";
 import type { MealPlanView } from "@/lib/types";
-import type { RecipeListItem } from "./RecipeList";
+import type { RecipePickerData } from "@/lib/recipePicker";
 import {
   createMealPlan,
   deleteMealWeek,
@@ -73,11 +73,11 @@ type EditingSlot = {
  */
 export function MealPlanList({
   plans,
-  recipes,
+  picker,
   canManage,
 }: {
   plans: MealPlanView[];
-  recipes: RecipeListItem[];
+  picker: RecipePickerData;
   /** True for admin/parent sessions — deleteMealWeek refuses a kid's
    * session server-side (mission-6's C1), so every WeekCard's delete
    * button is omitted entirely for one rather than shown-and-disabled.
@@ -324,7 +324,7 @@ export function MealPlanList({
           slot={editingSlot.slot}
           currentTitle={editingSlot.currentTitle}
           currentRecipeId={editingSlot.currentRecipeId}
-          recipes={recipes}
+          picker={picker}
           onClose={() => setEditingSlot(null)}
           onSave={handleSaveSlot}
           onClear={handleClearSlot}
