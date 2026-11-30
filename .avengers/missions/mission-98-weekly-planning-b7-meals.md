@@ -579,7 +579,30 @@ boundary clean. NOTE (left for later): the sheet's backdrop button still reads
 
 ## Delivery
 
-(not yet)
+**Status: merged and deployed** (2026-11-29).
+
+- PR #152 merged into `main` as 787ae17 (merge commit). Branch
+  `claude/weekly-planning-b7-meals`, commits 5730797 (C1), cbef547 (C2a), 714b8c2 (C2b),
+  a203b83 (migration timestamp), e1524ca (F1), 97076a8 (F2), 2eb64a7 and
+  678d2f6 (records).
+- Gauntlet check green on the PR (4m20s). The migration
+  `20261129500000_weekly_plan_adds` is additive (one new table) and runs in
+  the Vercel build.
+- Gates: Vision PASS on pass 3, Captain PASS on pass 2, Strange PASS on
+  pass 2. All within the 3-pass budget.
+- Phone tests for Bryce and Emily: `.avengers/status.md`, top of Bryce's
+  checklist. The existing Meal Plan topic needs its "Meal plan" switch turned
+  on first.
+
+**Left on purpose (notes, not this mission's job):**
+- The prep sheet's backdrop still reads "Close without saving" to a screen
+  reader after the event exists (Vision pass 3).
+- On a phone the meal save warning sits under the whole week, far from the
+  slot (Strange pass 2).
+- The Recipes link uses the older forwarding path `/kitchen/cooking/recipes`.
+- One `WeeklyPlanAdd` row for a deleted test event stays on the dev branch.
+- The Meal Plan page itself still runs Sunday to Saturday; the combined
+  "Monday starts the week" build owns that (handoff below).
 
 ## Handoff: the Meal Plan page for the "Monday starts the week" build
 
