@@ -33,7 +33,7 @@ import { decrypt, COOKIE_NAME } from "@/lib/session";
 // x-voice-token at all; the signature is the real gate, run before anything
 // is parsed or written.
 //
-// /api/cron/briefing and /api/cron/calendar-pull are Vercel's cron calling in
+// /api/cron/briefing, /api/cron/calendar-pull and /api/cron/api-announce are Vercel's cron calling in
 // with no session cookie. Each route's own CRON_SECRET bearer check, its very
 // first step, is the gate; proxy is only UX.
 //
@@ -54,7 +54,7 @@ import { decrypt, COOKIE_NAME } from "@/lib/session";
 // is configured, no user yet), the code rides after the `#` so it never
 // reaches the server's logs, and each action rechecks all of that itself;
 // proxy is only UX. Exact match.
-const PUBLIC_ROUTES = ["/login", "/privacy", "/setup", "/api/voice", "/api/alexa", "/api/cron/briefing", "/api/cron/calendar-pull", "/api/google/callback", "/api/feedback-inbox"];
+const PUBLIC_ROUTES = ["/login", "/privacy", "/setup", "/api/voice", "/api/alexa", "/api/cron/briefing", "/api/cron/calendar-pull", "/api/cron/api-announce", "/api/google/callback", "/api/feedback-inbox"];
 
 // Shared recipes and cookbooks are the cases that can't be an exact match:
 // the URL carries a per-item token (/share/recipe/<token>,
