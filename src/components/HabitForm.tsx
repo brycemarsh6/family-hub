@@ -72,7 +72,7 @@ export function HabitForm({
   defaultLifeArea?: string;
   /** Hides the Private switch and saves not private (the Weekly Planning step on a Together topic). */
   privateHidden?: boolean;
-  /** New only (ignored with `initial`): other people's ids; Who starts on Together with them picked (the Weekly Planning step passes a Together topic's other people). */
+  /** New only (ignored with `initial`): other people's ids, those not on `people` dropped (a topic keeps a deactivated person's id); Who starts on Together with them picked (the Weekly Planning step passes a Together topic's other people). */
   startTogetherWith?: string[];
   /** Called with the habit's id after a save, instead of going to `returnHref` (a sheet that uses the form). Archive and Delete are left out then. */
   onSaved?: (habitId: string) => void;

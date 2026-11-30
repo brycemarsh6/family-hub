@@ -55,20 +55,21 @@ export function useHabitFormState({
   defaultLifeArea?: string | null;
   /** Never private (a Together topic's link refuses a private habit): the Private switch is hidden and a save sends not private. */
   privateHidden?: boolean;
-  /** New only (ignored with `initial`): other people's ids. When it has any, Who starts on Together with them and the solo person picked. */
+  /** New only (ignored with `initial`): other people's ids. Ids not on `people` are dropped (a topic keeps a deactivated person's id, the `weeklyPlanSchedule.ts` seed rule). When any are left, Who starts on Together with them and the solo person picked. */
   startTogetherWith?: string[];
 }) {
   const [kind, setKind] = useState<HabitKind>(initial?.kind ?? "habit");
   const [title, setTitle] = useState(initial?.title ?? "");
   const [icon, setIcon] = useState<string | null>(initial?.icon ?? null);
   const [mode, setMode] = useState<HabitMode>(initial?.mode ?? "build");
-  const [who, setWho] = useState<HabitWho>(!initial && startTogetherWith?.length ? "together" : initialWho(initial));
   // "Just me" means the item's own one person: a parent editing a kid's chore keeps it the kid's.
   const soloId = soloPersonId(initial?.participantIds ?? (forPersonId ? [forPersonId] : undefined), viewerId);
   const solo = soloWhoChoice(soloId === viewerId ? null : (people.find((person) => person.id === soloId)?.displayName ?? null));
+  const together = (startTogetherWith ?? []).filter((id) => id !== soloId && people.some((person) => person.id === id));
+  const [who, setWho] = useState<HabitWho>(!initial && together.length > 0 ? "together" : initialWho(initial));
   const whoChoices = HABIT_WHO_CHOICES.map((choice) => (choice.key === "me" ? { ...choice, ...solo } : choice));
   const [selectedIds, setSelectedIds] = useState<string[]>(
-    initial?.participantIds ?? [soloId, ...(startTogetherWith ?? []).filter((id) => id !== soloId)],
+    initial?.participantIds ?? [soloId, ...together],
   );
   const [everyone, setEveryone] = useState(initial?.everyone ?? false);
   const [timeOfDay, setTimeOfDay] = useState<TimeOfDay | null>(initial?.timeOfDay ?? null);
