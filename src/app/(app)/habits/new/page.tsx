@@ -30,8 +30,8 @@ export default async function NewHabitPage({ searchParams }: { searchParams: Pro
         canSetStars={form.canSetStars}
         returnHref={returnHref}
         forPersonId={subjectId}
-        thisSunday={form.thisSunday}
-        nextSunday={form.nextSunday}
+        thisWeekStart={form.thisWeekStart}
+        nextWeekStart={form.nextWeekStart}
       />
     </div>
   );

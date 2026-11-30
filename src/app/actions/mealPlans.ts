@@ -14,14 +14,13 @@ import { db } from "@/lib/db";
 import { getVerifiedSession, getVerifiedUser } from "@/lib/dal";
 import { toMealSlot, MANAGER_ROLES } from "@/lib/constants";
 import {
-  findWeekPlan,
   getOrCreateMealPlanRow,
   setMealPlanEntryInWeekRow,
-  setMealPlanEntryRow,
-  clearMealPlanEntryRow,
+  clearMealOnDayAndPrune,
+  deleteMealWeekRows,
 } from "@/lib/mealPlanWrites";
 import { weekForDate } from "@/lib/assistant/serializeMealPlan";
-import { parseDateParam } from "@/lib/householdDate";
+import { dayOfWeek, parseDateParam } from "@/lib/householdDate";
 import type { Category, Location } from "@/lib/constants";
 import { effectiveExpiry, daysUntil } from "@/lib/expiring";
 import { suggestMeals, type MealSuggestion } from "@/lib/mealSuggest";
@@ -63,39 +62,25 @@ export async function createMealPlan(
 }
 
 /**
- * Single tap, no confirmation dialog — same delete rule as every other item
- * in the app. Entries cascade-delete with their plan (schema-level).
+ * Delete a Monday to Sunday week from the Meal Plan page: one tap, no
+ * confirmation. Stored weeks are Sunday rows, so a week touches two: every
+ * meal on its Monday to Saturday is cleared from the row before it, its Sunday
+ * from the row after, and the week's own row (the Sunday before it) is deleted
+ * only if nothing else is left in it. The rule for the row holding its Sunday
+ * lives in `deleteMealWeekRows` (`mealPlanWrites.ts`). `mondayKey` is
+ * "YYYY-MM-DD" and must be a Monday.
  */
-export async function deleteMealPlan(mealPlanId: string): Promise<void> {
-  // Gated to admin/parent — deleting a whole week's plan is management,
-  // not participation; filling/clearing individual slots stays open to
-  // any signed-in user (setMealPlanEntry, clearMealPlanEntry).
+export async function deleteMealWeek(mondayKey: string): Promise<void> {
+  // Admin/parent only. Deleting a week is management; filling/clearing
+  // slots stays open to any signed-in user.
   const user = await getVerifiedUser();
   if (!user || !MANAGER_ROLES.includes(user.role)) return;
 
-  await db.mealPlan.deleteMany({ where: { id: mealPlanId } });
+  const monday = typeof mondayKey === "string" ? parseDateParam(mondayKey) : null;
+  if (!monday || dayOfWeek(monday) !== 1) return;
+
+  await deleteMealWeekRows(monday);
   refreshMealPlanViews();
-}
-
-/**
- * Fill (or overwrite) one slot. `mealPlanWrites.ts` locks the slot's row and
- * updates or creates it, so a double-tap or a slow network retry lands on
- * the same row instead of a duplicate.
- */
-export async function setMealPlanEntry(input: {
-  mealPlanId: string;
-  dayOffset: number;
-  slot: string;
-  title: string;
-  recipeId?: string | null;
-}): Promise<MealPlanActionResult> {
-  if (!(await getVerifiedSession())) return { error: "Not signed in." };
-
-  const result = await setMealPlanEntryRow(input);
-  if (result.error) return { error: result.error };
-
-  refreshMealPlanViews();
-  return {};
 }
 
 /** How soon an item has to be going bad to be worth building a meal around.
@@ -114,8 +99,8 @@ export type SuggestMealsResult = {
  * "What can I make?" — asks Claude for meal ideas grounded in the real
  * inventory. Guarded like every other action here, and deliberately
  * READ-ONLY: it hands suggestions back to the client and writes nothing.
- * A suggestion only becomes a meal when the user taps it, which routes
- * through setMealPlanEntry like any other way of filling a slot.
+ * A suggestion only becomes a meal when the user taps it, which goes
+ * through setMealPlanEntryOnDay like any other way of filling a slot.
  */
 export async function suggestMealsForSlot(
   slot: string,
@@ -206,20 +191,6 @@ export async function suggestMealsForSlot(
   }
 }
 
-/** Empties a slot. A no-op (not an error) if it was already empty — the
- * same idempotent shape as every other clear/skip action in the app. */
-export async function clearMealPlanEntry(input: {
-  mealPlanId: string;
-  dayOffset: number;
-  slot: string;
-}): Promise<void> {
-  if (!(await getVerifiedSession())) return;
-
-  await clearMealPlanEntryRow(input);
-
-  refreshMealPlanViews();
-}
-
 const DAY_INVALID = "That's not a real day.";
 
 /**
@@ -263,8 +234,7 @@ export async function clearMealPlanEntryOnDay(input: {
   if (!date) return { error: DAY_INVALID };
 
   const week = weekForDate(date);
-  const plan = await findWeekPlan(week.instant);
-  if (plan) await clearMealPlanEntryRow({ mealPlanId: plan.id, dayOffset: week.dayOffset, slot: input.slot });
+  await clearMealOnDayAndPrune(week.instant, week.dayOffset, input.slot);
 
   refreshMealPlanViews();
   return {};

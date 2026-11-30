@@ -7,7 +7,7 @@ import { HOURS_LIMITS, LOG_SHEET_WORDS } from "@/lib/habitHoursVocabulary";
 import type { HabitChange } from "@/lib/habitChanges";
 import { addHoursMinutes, formatAmount, lastWeekAfterText, sheetToday, type HoursRowView } from "@/lib/habitsHours";
 import { HOUSEHOLD_TIME_ZONE } from "@/lib/constants";
-import { addCalendarDays, calendarDateInZone, calendarDaysBetween, formatCalendarDate, startOfWeek, type CalendarDate } from "@/lib/householdDate";
+import { addCalendarDays, calendarDateInZone, calendarDaysBetween, formatCalendarDate, startOfTrackingWeek, type CalendarDate } from "@/lib/householdDate";
 
 /** The same shape as `useOptimisticRun`'s `run`: show the change now, await the save, call `onSuccess` only when it worked. */
 export type RunChange = (change: HabitChange, action: () => Promise<{ error?: string }>, onSuccess?: () => void) => void;
@@ -78,7 +78,7 @@ export function HoursLogSheet({
   const yesterday = addCalendarDays(today, -1);
   const litToday = !other && calendarDaysBetween(day, today) === 0;
   const litYesterday = !other && calendarDaysBetween(day, yesterday) === 0;
-  const thisWeek = calendarDaysBetween(startOfWeek(today), day) >= 0;
+  const thisWeek = calendarDaysBetween(startOfTrackingWeek(today), day) >= 0;
   const amount = formatAmount(minutes);
   const inWindow = calendarDaysBetween(day, today) >= 0 && calendarDaysBetween(day, today) <= DAYS_BACK;
   const after = !inWindow ? null : LOG_SHEET_WORDS.afterThis(thisWeek ? addHoursMinutes(before, minutes).doneText : lastWeekAfterText(before, minutes));

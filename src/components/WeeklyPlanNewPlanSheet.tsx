@@ -75,8 +75,8 @@ export function WeeklyPlanNewPlanSheet({
           <HabitForm
             people={data.people}
             viewerId={data.viewerId}
-            thisSunday={data.thisSunday}
-            nextSunday={data.nextSunday}
+            thisWeekStart={data.thisWeekStart}
+            nextWeekStart={data.nextWeekStart}
             canSetStars={data.canSetStars}
             defaultLifeArea={area}
             privateHidden={together}

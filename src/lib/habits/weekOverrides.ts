@@ -1,17 +1,17 @@
-import { calendarDateFromUtcMidnight, dayOfWeek, startOfWeek, type CalendarDate } from "../householdDate";
+import { calendarDateFromUtcMidnight, dayOfWeek, startOfTrackingWeek, type CalendarDate } from "../householdDate";
 import { isWeekday, type Weekday } from "../habitVocabulary";
 import { isScheduledDay, isSameDay } from "./schedule";
 import type { ChoreDayState, ScheduleSpec, WeekOverride } from "./types";
 
 // "This week only" changes to a weekdays chore (decision 117): a chore can be
 // moved to another day of one week, or skipped for that week, and the default
-// week stays as it was. The week starts on Sunday. A change only reads for
+// week stays as it was. The week starts on Monday. A change only reads for
 // the chore's own days, and only for the week it names. Pure: no db, no React.
 
 /** The changes that belong to the week holding `day`, for a weekday the chore really has. */
 function overridesInWeek(spec: ScheduleSpec, overrides: readonly WeekOverride[], day: CalendarDate): WeekOverride[] {
   if (spec.schedule !== "weekdays") return [];
-  const week = startOfWeek(day);
+  const week = startOfTrackingWeek(day);
   return overrides.filter(
     (change) =>
       isSameDay(change.weekStart, week) &&

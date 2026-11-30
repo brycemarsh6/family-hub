@@ -11,10 +11,11 @@ import { windowProgress } from "./habits/progress";
 import type { HabitLogDay, ScheduleSpec, TimeEntry } from "./habits/types";
 import { formatHours } from "./habitsHours";
 import type { CalendarDate } from "./householdDate";
+import { weekForChoice } from "./weeklyPlanWeek";
 import { directLinkHabit, directLinkResult, habitPlanItem, liveProgressLines, planResult, type DirectLinkHabit } from "./weeklyPlanLinkResults";
 
 const d = (year: number, month: number, day: number): CalendarDate => ({ year, month, day });
-const WEEK = d(2026, 11, 30); // the planning Monday; Habits' last week is Sun Nov 22 to Sat Nov 28
+const WEEK = d(2026, 11, 30); // the planning Monday; Habits' last week is Mon Nov 23 to Sun Nov 29
 
 const item = habitPlanItem({ id: "h1", title: "Exercise" });
 
@@ -37,43 +38,43 @@ test("habitPlanItem is a habit item for the habit, with no shape of its own", ()
   assert.deepEqual([made.kind, made.habitId, made.title, made.timesPerPeriod, made.period, made.doneAt], ["habit", "h9", "Read", null, null, null]);
 });
 
-test("last week is Sun Nov 22 to Sat Nov 28 and a checks result equals windowProgress at that week", () => {
+test("last week is Mon Nov 23 to Sun Nov 29 and a checks result equals windowProgress at that week", () => {
   const spec: ScheduleSpec = { schedule: "weekly", times: 3 };
-  const habit = checks(spec, [d(2026, 11, 23), d(2026, 11, 24), d(2026, 11, 28), d(2026, 11, 21), d(2026, 11, 29)]);
+  const habit = checks(spec, [d(2026, 11, 23), d(2026, 11, 24), d(2026, 11, 29), d(2026, 11, 22), d(2026, 11, 30)]);
   const result = planResult(item, habit, WEEK, WEEK);
-  const habitsWeek = windowProgress(spec, habit.logs, d(2026, 11, 28));
+  const habitsWeek = windowProgress(spec, habit.logs, d(2026, 11, 29));
   assert.equal(habitsWeek.count, 3);
-  assert.equal(result.lastWeek?.line, `Last week (Nov 22 to 28): ${habitsWeek.count} of ${habitsWeek.target}`);
+  assert.equal(result.lastWeek?.line, `Last week (Nov 23 to 29): ${habitsWeek.count} of ${habitsWeek.target}`);
   assert.deepEqual([result.lastWeek?.fraction, result.lastWeek?.met], [1, true]);
   assert.equal(result.targetText, "3 times a week");
 });
 
-test("a check on Sunday Nov 29 counts in this week, not last week", () => {
+test("a check on Monday Nov 30 counts in this week, not last week", () => {
   const spec: ScheduleSpec = { schedule: "weekly", times: 3 };
-  const habit = checks(spec, [d(2026, 11, 28), d(2026, 11, 29)]);
+  const habit = checks(spec, [d(2026, 11, 29), d(2026, 11, 30)]);
   const result = planResult(item, habit, WEEK, WEEK);
-  assert.equal(result.lastWeek?.line, "Last week (Nov 22 to 28): 1 of 3");
+  assert.equal(result.lastWeek?.line, "Last week (Nov 23 to 29): 1 of 3");
   assert.equal(result.thisWeek?.line, "1 of 3 this week");
   const now = windowProgress(spec, habit.logs, WEEK);
   assert.equal(now.count, 1);
   assert.deepEqual([result.thisWeek?.met, result.thisWeek?.fraction], [false, 1 / 3]);
 });
 
-test("an hours result equals weekTotals for the Habits week, and Sunday's minutes belong to this week", () => {
+test("an hours result equals weekTotals for the Habits week, and Monday's minutes belong to this week", () => {
   const entries: TimeEntry[] = [
-    { userId: "u1", day: d(2026, 11, 21), minutes: 999 },
-    { userId: "u1", day: d(2026, 11, 22), minutes: 120 },
-    { userId: "u1", day: d(2026, 11, 28), minutes: 270 },
-    { userId: "u1", day: d(2026, 11, 29), minutes: 60 },
+    { userId: "u1", day: d(2026, 11, 22), minutes: 999 },
+    { userId: "u1", day: d(2026, 11, 23), minutes: 120 },
+    { userId: "u1", day: d(2026, 11, 29), minutes: 270 },
+    { userId: "u1", day: d(2026, 11, 30), minutes: 60 },
     { userId: "u2", day: d(2026, 11, 25), minutes: 500 },
   ];
   const result = planResult(item, hours(entries, "u1"), WEEK, WEEK);
   const own = entries.filter((entry) => entry.userId === "u1");
-  const lastMinutes = weekTotals(own, d(2026, 11, 28), 1)[0];
+  const lastMinutes = weekTotals(own, d(2026, 11, 29), 1)[0];
   const thisMinutes = weekTotals(own, WEEK, 1)[0];
   assert.deepEqual([lastMinutes, thisMinutes], [390, 60]);
-  assert.equal(result.lastWeek?.line, `Last week (Nov 22 to 28): ${formatHours(lastMinutes)} of 10 hours`);
-  assert.equal(result.lastWeek?.line, "Last week (Nov 22 to 28): 6½ of 10 hours");
+  assert.equal(result.lastWeek?.line, `Last week (Nov 23 to 29): ${formatHours(lastMinutes)} of 10 hours`);
+  assert.equal(result.lastWeek?.line, "Last week (Nov 23 to 29): 6½ of 10 hours");
   assert.deepEqual([result.lastWeek?.fraction, result.lastWeek?.met], [390 / 600, false]);
   assert.equal(result.thisWeek?.line, `${formatHours(thisMinutes)} of 10 hours this week`);
   assert.equal(result.targetText, "10 hours a week");
@@ -95,63 +96,73 @@ test("a monthly habit shows this month so far and no last week", () => {
   assert.deepEqual([result.lastWeek, result.thisWeek, result.targetText], [null, null, "4 times a month"]);
 });
 
-test("the daylight saving week: last week Oct 25 to 31, the Nov 1 change day is in the live week", () => {
+test("the daylight saving week: last week Oct 26 to Nov 1 ends on the Nov 1 change day, Nov 2 starts the live week", () => {
   const spec: ScheduleSpec = { schedule: "weekly", times: 2 };
-  const habit = checks(spec, [d(2026, 10, 25), d(2026, 10, 31), d(2026, 11, 1)]);
+  const habit = checks(spec, [d(2026, 10, 25), d(2026, 10, 31), d(2026, 11, 1), d(2026, 11, 2)]);
   const result = planResult(item, habit, d(2026, 11, 2), d(2026, 11, 4));
-  assert.equal(result.lastWeek?.line, "Last week (Oct 25 to 31): 2 of 2");
+  assert.equal(result.lastWeek?.line, "Last week (Oct 26 to Nov 1): 2 of 2");
   assert.equal(result.thisWeek?.line, "1 of 2 this week");
   const entries: TimeEntry[] = [
     { userId: "u1", day: d(2026, 10, 31), minutes: 90 },
     { userId: "u1", day: d(2026, 11, 1), minutes: 30 },
+    { userId: "u1", day: d(2026, 11, 3), minutes: 30 },
   ];
   const hoursResult = planResult(item, hours(entries, "u1", 120), d(2026, 11, 2), d(2026, 11, 4));
-  assert.equal(hoursResult.lastWeek?.line, `Last week (Oct 25 to 31): ${formatHours(weekTotals(entries, d(2026, 10, 31), 1)[0])} of 2 hours`);
-  assert.equal(hoursResult.lastWeek?.line, "Last week (Oct 25 to 31): 1½ of 2 hours");
+  assert.equal(hoursResult.lastWeek?.line, `Last week (Oct 26 to Nov 1): ${formatHours(weekTotals(entries, d(2026, 11, 1), 1)[0])} of 2 hours`);
+  assert.equal(hoursResult.lastWeek?.line, "Last week (Oct 26 to Nov 1): 2 of 2 hours");
   assert.equal(hoursResult.thisWeek?.line, "½ of 2 hours this week");
 });
 
-test("a last week that crosses a month reads Nov 29 to Dec 5", () => {
+test("a last week that crosses a month reads Nov 30 to Dec 6", () => {
   const habit = checks({ schedule: "weekly", times: 2 }, [d(2026, 12, 1)]);
-  assert.equal(planResult(item, habit, d(2026, 12, 7), d(2026, 12, 7)).lastWeek?.line, "Last week (Nov 29 to Dec 5): 1 of 2");
+  assert.equal(planResult(item, habit, d(2026, 12, 7), d(2026, 12, 7)).lastWeek?.line, "Last week (Nov 30 to Dec 6): 1 of 2");
 });
 
 test("a daily habit's target is 7, or the days left of its first week", () => {
   const spec: ScheduleSpec = { schedule: "daily" };
-  const all = [22, 23, 24, 25, 26, 27, 28].map((day) => d(2026, 11, day));
+  const all = [23, 24, 25, 26, 27, 28, 29].map((day) => d(2026, 11, day));
   const result = planResult(item, checks(spec, all), WEEK, WEEK);
-  assert.equal(result.lastWeek?.line, "Last week (Nov 22 to 28): 7 of 7");
+  assert.equal(result.lastWeek?.line, "Last week (Nov 23 to 29): 7 of 7");
   assert.equal(result.targetText, "Every day");
-  // Made on Thu Nov 26: that week counts Thu, Fri, Sat (the engine's rule).
+  // Made on Thu Nov 26: that week counts Thu, Fri, Sat, Sun (the engine's rule).
   const young = checks(spec, [d(2026, 11, 26), d(2026, 11, 27)], d(2026, 11, 26));
-  assert.equal(windowProgress(spec, young.logs, d(2026, 11, 28), young.startDay).target, 3);
-  assert.equal(planResult(item, young, WEEK, WEEK).lastWeek?.line, "Last week (Nov 22 to 28): 2 of 3");
+  assert.equal(windowProgress(spec, young.logs, d(2026, 11, 29), young.startDay).target, 4);
+  assert.equal(planResult(item, young, WEEK, WEEK).lastWeek?.line, "Last week (Nov 23 to 29): 2 of 4");
   // Made after that week ended: no last week to show.
-  assert.equal(planResult(item, checks(spec, [], d(2026, 11, 29)), WEEK, WEEK).lastWeek, null);
+  assert.equal(planResult(item, checks(spec, [], d(2026, 11, 30)), WEEK, WEEK).lastWeek, null);
+});
+
+test("on Sunday Nov 29 2026 the Next week tab's last week is Nov 23 to 29, not this week", () => {
+  const sunday = d(2026, 11, 29);
+  const nextWeek = weekForChoice(sunday, "next");
+  assert.deepEqual(nextWeek, WEEK);
+  const spec: ScheduleSpec = { schedule: "daily" };
+  const all = [23, 24, 25, 26, 27, 28, 29].map((day) => d(2026, 11, day));
+  assert.equal(planResult(item, checks(spec, all), nextWeek, sunday).lastWeek?.line, "Last week (Nov 23 to 29): 7 of 7");
 });
 
 test("isNew is true for a habit made after last week ended, and false for one that existed then", () => {
   const spec: ScheduleSpec = { schedule: "weekly", times: 3 };
-  assert.equal(planResult(item, checks(spec, [], d(2026, 11, 29)), WEEK, WEEK).isNew, true);
-  assert.equal(planResult(item, checks(spec, [], d(2026, 11, 28)), WEEK, WEEK).isNew, false);
+  assert.equal(planResult(item, checks(spec, [], d(2026, 11, 30)), WEEK, WEEK).isNew, true);
+  assert.equal(planResult(item, checks(spec, [], d(2026, 11, 29)), WEEK, WEEK).isNew, false); // made on last week's Sunday
   assert.equal(planResult(item, checks(spec, [], d(2026, 10, 1)), WEEK, WEEK).isNew, false);
   assert.equal(planResult(item, checks(spec, []), WEEK, WEEK).isNew, false);
   // A new habit shows no last week, which is what "New this week" stands in for.
-  assert.equal(planResult(item, checks(spec, [], d(2026, 11, 29)), WEEK, WEEK).lastWeek, null);
+  assert.equal(planResult(item, checks(spec, [], d(2026, 11, 30)), WEEK, WEEK).lastWeek, null);
 });
 
 test("isNew is false with no readable habit, and a direct link read as someone not on it keeps it", () => {
   assert.equal(planResult(item, null, WEEK, WEEK).isNew, false);
-  const base = checks({ schedule: "weekly", times: 3 }, [], d(2026, 11, 29));
+  const base = checks({ schedule: "weekly", times: 3 }, [], d(2026, 11, 30));
   const habit: DirectLinkHabit = { ...base, id: "h1", title: "Calls", participantIds: ["emily"] };
   assert.equal(directLinkResult(habit, "emily", WEEK, WEEK).isNew, true);
   assert.equal(directLinkResult(habit, "sam", WEEK, WEEK).isNew, true);
 });
 
 test("an off week of a biweekly habit has no target, so no last week line", () => {
-  const spec: ScheduleSpec = { schedule: "biweekly", days: [1], anchorWeek: d(2026, 11, 22) };
+  const spec: ScheduleSpec = { schedule: "biweekly", days: [1], anchorWeek: d(2026, 11, 23) };
   assert.equal(planResult(item, checks(spec, []), d(2026, 12, 7), d(2026, 12, 7)).lastWeek, null);
-  assert.equal(planResult(item, checks(spec, []), d(2026, 11, 30), d(2026, 11, 30)).lastWeek?.line, "Last week (Nov 22 to 28): 0 of 1");
+  assert.equal(planResult(item, checks(spec, []), d(2026, 11, 30), d(2026, 11, 30)).lastWeek?.line, "Last week (Nov 23 to 29): 0 of 1");
 });
 
 test("with no readable habit the target comes from the item's own columns and nothing else shows", () => {
@@ -170,22 +181,22 @@ function direct(logs: HabitLogDay[], participantIds: string[], times = 3): Direc
   return { id: "h1", title: "Read", spec, schedule: { schedule: "weekly", times }, logs, participantIds };
 }
 
-const lastWeekDays = [d(2026, 11, 22), d(2026, 11, 23), d(2026, 11, 24)]; // Sun Mon Tue
+const lastWeekDays = [d(2026, 11, 23), d(2026, 11, 24), d(2026, 11, 25)]; // Mon Tue Wed
 
 test("a Side by side habit reads only the viewer's checks: Bryce 0 of 3, Emily 3 of 3", () => {
   const logs: HabitLogDay[] = lastWeekDays.map((day) => ({ day, status: "done", userId: "emily" }));
   const habit = direct(logs, ["bryce", "emily"]);
-  assert.equal(directLinkResult(habit, "bryce", WEEK, WEEK).lastWeek?.line, "Last week (Nov 22 to 28): 0 of 3");
-  assert.equal(directLinkResult(habit, "emily", WEEK, WEEK).lastWeek?.line, "Last week (Nov 22 to 28): 3 of 3");
+  assert.equal(directLinkResult(habit, "bryce", WEEK, WEEK).lastWeek?.line, "Last week (Nov 23 to 29): 0 of 3");
+  assert.equal(directLinkResult(habit, "emily", WEEK, WEEK).lastWeek?.line, "Last week (Nov 23 to 29): 3 of 3");
   assert.equal(directLinkHabit(habit, "bryce").logs.length, 0);
-  assert.equal(windowProgress(habit.spec as ScheduleSpec, directLinkHabit(habit, "emily").logs, d(2026, 11, 28)).count, 3);
+  assert.equal(windowProgress(habit.spec as ScheduleSpec, directLinkHabit(habit, "emily").logs, d(2026, 11, 29)).count, 3);
 });
 
 test("a Together habit reads the same for both people (one row per participant)", () => {
   const logs: HabitLogDay[] = lastWeekDays.flatMap((day) => ["bryce", "emily"].map((userId) => ({ day, status: "done" as const, userId })));
   const habit = direct(logs, ["bryce", "emily"]);
-  assert.equal(directLinkResult(habit, "bryce", WEEK, WEEK).lastWeek?.line, "Last week (Nov 22 to 28): 3 of 3");
-  assert.equal(directLinkResult(habit, "emily", WEEK, WEEK).lastWeek?.line, "Last week (Nov 22 to 28): 3 of 3");
+  assert.equal(directLinkResult(habit, "bryce", WEEK, WEEK).lastWeek?.line, "Last week (Nov 23 to 29): 3 of 3");
+  assert.equal(directLinkResult(habit, "emily", WEEK, WEEK).lastWeek?.line, "Last week (Nov 23 to 29): 3 of 3");
 });
 
 test("someone not on a linked habit sees its target only", () => {
@@ -201,7 +212,7 @@ test("a linked hours habit is read for the viewer when on it, else nobody", () =
   assert.equal(directLinkHabit(habit, "emily").hours?.forUserId, "emily");
   assert.equal(directLinkHabit(habit, "bryce").hours?.forUserId, null);
   assert.equal(directLinkResult(habit, "bryce", WEEK, WEEK).lastWeek, null);
-  assert.equal(directLinkResult(habit, "emily", WEEK, WEEK).lastWeek?.line, `Last week (Nov 22 to 28): ${formatHours(300)} of 10 hours`);
+  assert.equal(directLinkResult(habit, "emily", WEEK, WEEK).lastWeek?.line, `Last week (Nov 23 to 29): ${formatHours(300)} of 10 hours`);
 });
 
 test("progress lines list a goal's plans first, then direct plans, and skip a plan with no live result", () => {

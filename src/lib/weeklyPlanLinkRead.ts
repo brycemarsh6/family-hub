@@ -10,7 +10,7 @@ import { specFromRow } from "./habits/habitRows";
 import { habitTargetOf, type HabitTargetView } from "./habitTarget";
 import { hoursSpecOf } from "./habitsHours";
 import { loadHabitsForPlan } from "./habitsRead";
-import { calendarDateFromUtcMidnight, startOfMonth, startOfWeek, type CalendarDate } from "./householdDate";
+import { calendarDateFromUtcMidnight, startOfMonth, startOfTrackingWeek, type CalendarDate } from "./householdDate";
 import {
   WEEKLY_PLAN_TOGETHER_KEY,
   canPickGoal,
@@ -113,7 +113,7 @@ export async function loadWeeklyPlanLinks(viewer: LinkViewer, topicIds: string[]
     ...readable.flatMap((row) => (row.habitId ? [row.habitId] : [])),
     ...[...goals.values()].flatMap((goal) => goal.planItems.flatMap((item) => (item.habitId ? [item.habitId] : []))),
   ];
-  const from = earlierDate(startOfWeek(previousWeek(week)), earlierDate(startOfMonth(today), startOfWeek(today)));
+  const from = earlierDate(startOfTrackingWeek(previousWeek(week)), earlierDate(startOfMonth(today), startOfTrackingWeek(today)));
   const habits = await loadHabitsForPlan(habitIds, from);
   const actor = { userId: viewer.userId, role: viewer.role };
 

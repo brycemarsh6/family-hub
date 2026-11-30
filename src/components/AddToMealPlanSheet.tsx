@@ -8,9 +8,10 @@ import {
   formatDayLabel,
   formatWeekRange,
   isSameDay,
-  sundayOf,
+  mondayOf,
+  toLocalDateString,
 } from "@/lib/mealPlanDates";
-import { createMealPlan, setMealPlanEntry } from "@/app/actions/mealPlans";
+import { setMealPlanEntryOnDay } from "@/app/actions/mealPlans";
 
 const WEEKS_AHEAD = 5;
 
@@ -25,10 +26,10 @@ export type PlannedWeek = { id: string; weekStart: Date };
  * so a calendar day decided on the server is wrong for several hours every
  * evening. See src/lib/mealPlanDates.ts.
  *
- * Writes through setMealPlanEntry — the same upsert the Meal Plan branch's own
- * slot sheet uses, denormalized title and all — rather than adding a second way
- * to fill a slot. A week with no plan yet gets one via createMealPlan first,
- * which returns the id so this can fill the slot in the same interaction.
+ * Weeks run Monday to Sunday. Writes through setMealPlanEntryOnDay — the same
+ * by-day upsert the Meal Plan page's own slot sheet uses, denormalized title and
+ * all — which finds or creates the day's stored week, so there is no second way
+ * to fill a slot and no plan to make first.
  */
 export function AddToMealPlanSheet({
   recipeId,
@@ -38,8 +39,7 @@ export function AddToMealPlanSheet({
 }: {
   recipeId: string;
   recipeTitle: string;
-  /** Weeks that already have a plan, so an existing one is reused instead of
-   * colliding on MealPlan.weekStart. */
+  /** The stored (Sunday) plans, only to mark a week "Planned" when the Sunday before it has one. */
   plannedWeeks: PlannedWeek[];
   onClose: () => void;
 }) {
@@ -61,7 +61,7 @@ export function AddToMealPlanSheet({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onClose, step]);
 
-  const thisWeek = sundayOf(new Date());
+  const thisWeek = mondayOf(new Date());
   const weeks = Array.from({ length: WEEKS_AHEAD }, (_, i) =>
     addDays(thisWeek, i * 7),
   );
@@ -71,23 +71,8 @@ export function AddToMealPlanSheet({
     setError(null);
 
     startTransition(async () => {
-      const existing = plannedWeeks.find((week) =>
-        isSameDay(week.weekStart, weekStart),
-      );
-
-      let mealPlanId = existing?.id;
-      if (!mealPlanId) {
-        const created = await createMealPlan(weekStart);
-        if (created.error || !created.mealPlanId) {
-          setError(created.error ?? "Couldn't create that week's plan.");
-          return;
-        }
-        mealPlanId = created.mealPlanId;
-      }
-
-      const result = await setMealPlanEntry({
-        mealPlanId,
-        dayOffset,
+      const result = await setMealPlanEntryOnDay({
+        date: toLocalDateString(addDays(weekStart, dayOffset)),
         slot,
         title: recipeTitle,
         recipeId,
@@ -177,7 +162,7 @@ export function AddToMealPlanSheet({
               <div className="flex flex-col gap-2">
                 {weeks.map((week, index) => {
                   const planned = plannedWeeks.some((existing) =>
-                    isSameDay(existing.weekStart, week),
+                    isSameDay(existing.weekStart, addDays(week, -1)),
                   );
                   return (
                     <button

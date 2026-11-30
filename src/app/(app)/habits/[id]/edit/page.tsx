@@ -39,8 +39,8 @@ export default async function EditHabitPage({ params, searchParams }: { params: 
         people={people}
         viewerId={form.viewerId}
         canSetStars={form.canSetStars}
-        thisSunday={form.thisSunday}
-        nextSunday={form.nextSunday}
+        thisWeekStart={form.thisWeekStart}
+        nextWeekStart={form.nextWeekStart}
         returnHref={returnHref}
         initial={form.initial}
       />

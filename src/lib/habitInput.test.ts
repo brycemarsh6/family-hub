@@ -52,7 +52,7 @@ test("refusals: each message once", () => {
   assert.equal(refusal({ schedule: "weekdays", weekdays: "0000000" }), "Pick at least one day.");
   assert.equal(refusal({ schedule: "weekly", times: 8 }), "Pick 1 to 7 times.");
   assert.equal(refusal({ schedule: "monthly", times: 0 }), "Pick 1 to 31 times.");
-  assert.equal(refusal({ schedule: "biweekly", anchorWeek: "2026-11-02" }), "Pick which week it starts.");
+  assert.equal(refusal({ schedule: "biweekly", anchorWeek: "2026-11-03" }), "Pick which week it starts.");
   assert.equal(refusal({ participantIds: "a" as unknown as string[] }), "Pick who it is for.");
   assert.equal(refusal({ participantIds: ["zz"] }), "Pick who it is for.");
   assert.equal(refusal({ participantIds: [] }), "Pick who it is for.");
@@ -89,9 +89,9 @@ test("happy paths: one per schedule", () => {
   assert.ok(!("error" in monthly));
   assert.equal(monthly.fields.times, 31);
 
-  const biweekly = run({ schedule: "biweekly", anchorWeek: "2026-11-01", weekdays: "0100000" });
+  const biweekly = run({ schedule: "biweekly", anchorWeek: "2026-11-02", weekdays: "0100000" });
   assert.ok(!("error" in biweekly));
-  assert.deepEqual(biweekly.fields.anchorWeek, { year: 2026, month: 11, day: 1 });
+  assert.deepEqual(biweekly.fields.anchorWeek, { year: 2026, month: 11, day: 2 });
   assert.equal(biweekly.fields.weekdays, "0100000");
 });
 

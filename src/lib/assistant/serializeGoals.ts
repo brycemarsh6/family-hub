@@ -115,7 +115,7 @@ function toRecap(recap: WeekRecap | null) {
 /**
  * `GET /goals/week`: each goal's rows in the order This week shows them (habits,
  * the steps ticked this week, the next step, reminders), the week's habit
- * count, the habits still to do, and on Sundays the recap of the week just ended.
+ * count, the habits still to do, and on Mondays the recap of the week just ended.
  */
 export function toWeek(input: { goals: readonly GoalView[]; weekStart: CalendarDate; recapDay: boolean; recap: WeekRecap | null; personId?: string }) {
   const goals = input.goals.flatMap((goal) => {

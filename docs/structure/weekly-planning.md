@@ -158,12 +158,12 @@ The table is `WeeklyPlanLink` (a topic, a `linkKey`, and exactly one of
   `periodWindow`); it counts nothing itself. A Side by side habit linked directly reads the viewer's own
   checks (`logsForUser`). A goal's habits follow `planHabitFor`.
 - **"Last week"** is the habit's own Habits & Chores week, read at
-  `previousWeek(week)`. It is Sunday to Saturday today and becomes Monday to
-  Sunday by itself if Habits & Chores moves its week. Monthly habits show
-  "this month" instead. This week's plan (main page) shows the live line from
-  the same results, text only (`liveProgressLines`), and only on the planning
-  week that holds the live Habits week (`liveHabitsWeek`); the other tab shows
-  none, since its numbers would be this week's.
+  `previousWeek(week)`: Monday to Sunday since mission 99, so it is the week
+  right before the planning week. Monthly habits show "this month" instead.
+  This week's plan (main page) shows the live line from the same results,
+  text only (`liveProgressLines`), and only on the planning week that holds
+  today (`mondayOf(today)`; `liveHabitsWeek` was removed in mission 99); the
+  other tab shows none, since its numbers would be this week's.
 - **A goal's number** reads "190 of 200 lb" when it rises and the Plans &
   Goals card's "180 lb · now 190 lb" when it falls (`goalNumberLine`).
 - **Unlinking deletes only the link row.** Deleting a goal or habit cascades
@@ -188,12 +188,23 @@ Mission 98. The Meals step shows the Meal Plan's real week and plans prep.
   Monday to its seven days, each with the stored Sunday it lives in and its
   `dayOffset` there (Monday to Saturday in one stored week, the planning Sunday
   as offset 0 of the next). `stitchMealWeek` renumbers to Monday = 0. **No
-  stored meal ever moves**, and the Meal Plan page does not change.
+  stored meal ever moves.** Since mission 99 the Meal Plan page is the same
+  Monday to Sunday view: `src/lib/mealPlanMondayWeeks.ts` (pure) builds the
+  page's weeks and its optimistic updates on `mealWeekDays` and
+  `stitchMealWeek`. Every meal slot write (the page, Add to meal plan, the
+  Meals step) goes through `setMealPlanEntryOnDay` /
+  `clearMealPlanEntryOnDay` (the old by-plan-id actions are gone); Plan a
+  week makes an empty row with `createMealPlan`. Deleting a week clears a Monday week across
+  its two stored rows through `mealPlanWrites.ts`. Storage stays
+  Sunday-keyed, and `storedMealSunday` finds a row.
 - **Writes go by calendar day**, never by stored week: `setMealPlanEntryOnDay` and
   `clearMealPlanEntryOnDay` (`src/app/actions/mealPlans.ts`) take "YYYY-MM-DD",
   turn it into the stored week with `weekForDate`, and write through
-  `setMealPlanEntryInWeekRow` / `clearMealPlanEntryRow`, the Assistant API's
-  path (finds the plan by distance, creates a missing one).
+  `setMealPlanEntryInWeekRow` (shared with the Assistant API; finds the plan
+  by distance, creates a missing one) and `clearMealOnDayAndPrune` (the
+  family's clear: a row emptied by clearing its Sunday is deleted). Winnie's
+  day route clears with `clearMealPlanEntryRow` and keeps the row, because
+  its undo restores entries, not rows.
 - **`WeeklyPlanAdd`** records what a person scheduled from a step (today a prep's
   calendar event, `kind` "event"; a plain event or a task from build 5): topic, planning
   Monday, user, `refId` (the event or task id, no foreign key; a deleted one drops

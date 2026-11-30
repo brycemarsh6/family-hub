@@ -38,7 +38,7 @@ export type HabitFormInitial = HabitManagerItem & HoursInitial & { stars?: numbe
 export function useHabitFormState({
   people,
   viewerId,
-  thisSunday,
+  thisWeekStart,
   initial,
   canSetStars,
   forPersonId,
@@ -48,7 +48,7 @@ export function useHabitFormState({
 }: {
   people: Person[];
   viewerId: string;
-  thisSunday: string;
+  thisWeekStart: string;
   initial?: HabitFormInitial;
   canSetStars: boolean;
   forPersonId?: string;
@@ -84,7 +84,7 @@ export function useHabitFormState({
     schedule: toHabitSchedule(initial?.schedule),
     days: parseWeekdayMask(initial?.weekdays) ?? [],
     times: initial?.times ?? 1,
-    anchorWeek: initial?.anchorWeek ? formatCalendarDate(initial.anchorWeek) : thisSunday,
+    anchorWeek: initial?.anchorWeek ? formatCalendarDate(initial.anchorWeek) : thisWeekStart,
   });
 
   const ideaArea = lifeArea ? toLifeArea(lifeArea) : null;

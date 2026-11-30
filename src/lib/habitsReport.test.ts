@@ -59,7 +59,7 @@ function habit(id: string, overrides: Partial<TodayHabitInput> = {}): TodayHabit
 }
 
 function params(overrides: Partial<ReportParams> = {}): ReportParams {
-  return { view: "week", week: d(2026, 11, 1), month: d(2026, 11, 1), year: 2026, person: null, filter: "all", item: null, ...overrides };
+  return { view: "week", week: d(2026, 11, 2), month: d(2026, 11, 1), year: 2026, person: null, filter: "all", item: null, ...overrides };
 }
 
 const log = (day: CalendarDate, status: HabitLogDay["status"] = "done"): HabitLogDay => ({ day, status });
@@ -75,11 +75,11 @@ const ids = (r: HabitReport) => rowsOf(r).map((row) => row.id);
 // ---- The pager titles ----
 
 test("pager titles: week, month and year, across years", () => {
-  assert.equal(report(parent, [habit("a")]).pager.title, "Nov 1 to 7");
-  const sunday = { week: d(2026, 10, 25) };
-  assert.equal(report(parent, [habit("a")], sunday).pager.title, "Oct 25 to 31");
+  assert.equal(report(parent, [habit("a")]).pager.title, "Nov 2 to 8");
+  const monday = { week: d(2026, 10, 26) };
+  assert.equal(report(parent, [habit("a")], monday).pager.title, "Oct 26 to Nov 1");
   const old = habit("a", { createdAt: new Date("2025-11-20T18:00:00Z"), participants: [member("amy", 0, new Date("2025-11-20T18:00:00Z"))] });
-  assert.equal(report(parent, [old], { week: d(2025, 12, 28) }).pager.title, "Dec 28, 2025 to Jan 3");
+  assert.equal(report(parent, [old], { week: d(2025, 12, 29) }).pager.title, "Dec 29, 2025 to Jan 4");
   assert.equal(report(parent, [old], { view: "month", month: d(2025, 12, 1) }).pager.title, "December 2025");
   assert.equal(report(parent, [old], { view: "month" }).pager.title, "November");
   assert.equal(report(parent, [old], { view: "year", year: 2025 }).pager.title, "2025");
@@ -149,11 +149,11 @@ test("items: a Side by side row shows only the shown person's checks; a Together
   // The reader fetches the shown person's own checks only, so what it hands over reads as theirs.
   const mine: ReportData = { ...noData, logsByHabit: new Map([["walk", [log(d(2026, 11, 2))]]]) };
   const row = rowsOf(report(parent, [sideBySide], {}, mine))[0] as ReportWeekRow;
-  assert.deepEqual([row.cells[1].state, row.cells[2].state], ["done", "missed"]);
+  assert.deepEqual([row.cells[0].state, row.cells[1].state], ["done", "missed"]); // Mon, Tue
   assert.equal(rowsOf(report(parent, [sideBySide], { person: "bob" }, noData)).length, 1);
   const together = habit("dishes", { sharing: "together", participants: [member("amy"), member("bob")] });
   const shared = rowsOf(report(parent, [together], {}, { ...noData, logsByHabit: new Map([["dishes", [log(d(2026, 11, 3))]]]) }))[0];
-  assert.equal((shared as ReportWeekRow).cells[2].state, "done");
+  assert.equal((shared as ReportWeekRow).cells[1].state, "done");
 });
 
 test("items: an unreadable schedule is left out; no items gives the empty states (decision 171)", () => {
@@ -168,24 +168,24 @@ test("items: an unreadable schedule is left out; no items gives the empty states
 // ---- The pager ----
 
 test("pager: next is disabled on the current period, previous before the earliest start", () => {
-  const habits = [habit("a")]; // started Oct 1 (a Thursday), so the first week starts Sun Sep 27
+  const habits = [habit("a")]; // started Oct 1 (a Thursday), so the first week starts Mon Sep 28
   const now = report(parent, habits).pager;
-  assert.deepEqual(now, { title: "Nov 1 to 7", current: "2026-11-01", prev: "2026-10-25", next: null, pill: null });
-  const past = report(parent, habits, { week: d(2026, 10, 25) }).pager;
-  assert.deepEqual([past.prev, past.next, past.pill], ["2026-10-18", "2026-11-01", "This week"]);
-  const first = report(parent, habits, { week: d(2026, 9, 27) }).pager;
-  assert.deepEqual([first.prev, first.current], [null, "2026-09-27"]);
-  const tooEarly = report(parent, habits, { week: d(2024, 1, 7) }).pager;
-  assert.equal(tooEarly.current, "2026-09-27");
-  const tooLate = report(parent, habits, { week: d(2027, 3, 7) }).pager;
-  assert.deepEqual([tooLate.current, tooLate.next], ["2026-11-01", null]);
+  assert.deepEqual(now, { title: "Nov 2 to 8", current: "2026-11-02", prev: "2026-10-26", next: null, pill: null });
+  const past = report(parent, habits, { week: d(2026, 10, 26) }).pager;
+  assert.deepEqual([past.prev, past.next, past.pill], ["2026-10-19", "2026-11-02", "This week"]);
+  const first = report(parent, habits, { week: d(2026, 9, 28) }).pager;
+  assert.deepEqual([first.prev, first.current], [null, "2026-09-28"]);
+  const tooEarly = report(parent, habits, { week: d(2024, 1, 8) }).pager;
+  assert.equal(tooEarly.current, "2026-09-28");
+  const tooLate = report(parent, habits, { week: d(2027, 3, 8) }).pager;
+  assert.deepEqual([tooLate.current, tooLate.next], ["2026-11-02", null]);
 });
 
 test("pager: the earliest start is among the shown items (the filter moves it), and a month and a year page the same way", () => {
   const early = habit("early", { createdAt: new Date("2025-08-10T18:00:00Z"), timeOfDay: "morning", participants: [member("amy", 0, new Date("2025-08-10T18:00:00Z"))] });
   const recent = habit("recent", { timeOfDay: "evening" });
-  assert.equal(report(parent, [early, recent], { week: d(2025, 1, 5) }).pager.current, "2025-08-10");
-  assert.equal(report(parent, [early, recent], { week: d(2025, 1, 5), filter: "time:evening" }).pager.current, "2026-09-27");
+  assert.equal(report(parent, [early, recent], { week: d(2025, 1, 6) }).pager.current, "2025-08-04"); // Aug 10 2025 is a Sunday: its week starts Monday Aug 4
+  assert.equal(report(parent, [early, recent], { week: d(2025, 1, 6), filter: "time:evening" }).pager.current, "2026-09-28");
   const month = report(parent, [early, recent], { view: "month", month: d(2025, 9, 1) }).pager;
   assert.deepEqual([month.title, month.current, month.prev, month.next, month.pill], ["September 2025", "2025-09", "2025-08", "2025-10", "This month"]);
   assert.equal(report(parent, [early, recent], { view: "month", month: d(2024, 1, 1) }).pager.current, "2025-08");
@@ -198,24 +198,26 @@ test("pager: the earliest start is among the shown items (the filter moves it), 
 
 // ---- Week view ----
 
-test("week: seven cells Sunday first, with the marks and the count of done of due so far", () => {
-  const data: ReportData = { ...noData, logsByHabit: new Map([["a", [log(d(2026, 11, 1)), log(d(2026, 11, 3), "late"), log(d(2026, 11, 4), "skipped")]]]) };
+test("week: seven cells Monday first, with the marks and the count of done of due so far", () => {
+  const data: ReportData = { ...noData, logsByHabit: new Map([["a", [log(d(2026, 11, 2)), log(d(2026, 11, 3), "skipped"), log(d(2026, 11, 4), "late")]]]) };
   const row = rowsOf(report(parent, [habit("a")], {}, data))[0] as ReportWeekRow;
-  assert.deepEqual(row.cells.map((cell) => cell.day), ["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07"]);
-  assert.deepEqual(row.cells.map((cell) => cell.state), ["done", "missed", "late", "skipped", "today", "future", "future"]);
+  assert.deepEqual(row.cells.map((cell) => cell.day), ["2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05", "2026-11-06", "2026-11-07", "2026-11-08"]);
+  assert.deepEqual(row.cells.map((cell) => cell.state), ["done", "skipped", "late", "today", "future", "future", "future"]);
   assert.equal(row.cells.every((cell) => cell.tappable === false), true);
-  assert.equal(row.count, "2 of 3"); // done, late done, and one missed; skipped and today are out
+  assert.equal(row.count, "2 of 2"); // done and late done; skipped and today are out
+  const missed = rowsOf(report(parent, [habit("a")], {}, { ...noData, logsByHabit: new Map([["a", [log(d(2026, 11, 4), "late")]]]) }))[0] as ReportWeekRow;
+  assert.equal(missed.count, "1 of 3"); // Monday and Tuesday missed, Wednesday done late
   const doneToday: ReportData = { ...noData, logsByHabit: new Map([["a", [log(d(2026, 11, 5))]]]) };
-  assert.equal((rowsOf(report(parent, [habit("a")], {}, doneToday))[0] as ReportWeekRow).count, "1 of 5");
+  assert.equal((rowsOf(report(parent, [habit("a")], {}, doneToday))[0] as ReportWeekRow).count, "1 of 4");
 });
 
 test("week: a week crossing a month reads both months, and a past week counts its own days", () => {
-  const row = rowsOf(report(parent, [habit("a")], { week: d(2026, 10, 25) }))[0] as ReportWeekRow;
-  assert.deepEqual(row.cells.map((cell) => cell.day), ["2026-10-25", "2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-10-31"]);
+  const row = rowsOf(report(parent, [habit("a")], { week: d(2026, 10, 26) }))[0] as ReportWeekRow;
+  assert.deepEqual(row.cells.map((cell) => cell.day), ["2026-10-26", "2026-10-27", "2026-10-28", "2026-10-29", "2026-10-30", "2026-10-31", "2026-11-01"]);
   assert.equal(row.count, "0 of 7");
   const cross = habit("a", { createdAt: new Date("2025-08-10T18:00:00Z"), participants: [member("amy", 0, new Date("2025-08-10T18:00:00Z"))] });
-  const wrap = rowsOf(report(parent, [cross], { week: d(2026, 5, 31) }))[0] as ReportWeekRow;
-  assert.deepEqual([wrap.cells[0].day, wrap.cells[1].day, wrap.cells.length], ["2026-05-31", "2026-06-01", 7]);
+  const wrap = rowsOf(report(parent, [cross], { week: d(2026, 6, 29) }))[0] as ReportWeekRow;
+  assert.deepEqual([wrap.cells[0].day, wrap.cells[2].day, wrap.cells.length], ["2026-06-29", "2026-07-01", 7]);
 });
 
 test("week: days before the item started are plain, and the count text follows the kind (decision 166)", () => {
@@ -224,30 +226,30 @@ test("week: days before the item started are plain, and the count text follows t
   const data: ReportData = { ...noData, logsByHabit: new Map([["w", [log(d(2026, 11, 2)), log(d(2026, 11, 3))]], ["m", [log(d(2026, 11, 2))]]]) };
   const rows = rowsOf(report(parent, [weekly, monthly], {}, data)) as ReportWeekRow[];
   assert.deepEqual(rows.map((row) => row.count), ["2 of 3", "1 this week"]);
-  const capped: ReportData = { ...noData, logsByHabit: new Map([["w", [1, 2, 3, 4].map((day) => log(d(2026, 11, day)))]]) };
+  const capped: ReportData = { ...noData, logsByHabit: new Map([["w", [2, 3, 4, 5].map((day) => log(d(2026, 11, day)))]]) };
   assert.equal((rowsOf(report(parent, [weekly], {}, capped))[0] as ReportWeekRow).count, "3 of 3");
   const young = habit("y", { createdAt: new Date("2026-11-03T18:00:00Z"), participants: [member("amy", 0, new Date("2026-11-03T18:00:00Z"))] });
   const row = rowsOf(report(parent, [young]))[0] as ReportWeekRow;
-  assert.deepEqual(row.cells.map((cell) => cell.state), ["notDue", "notDue", "missed", "missed", "today", "future", "future"]);
+  assert.deepEqual(row.cells.map((cell) => cell.state), ["notDue", "missed", "missed", "today", "future", "future", "future"]);
 });
 
 test("week: a vacation day and a week-skipped chore draw Skipped, a moved chore reads right, a check wins (decision 170)", () => {
   const chore = habit("c", { kind: "chore", schedule: "weekdays", weekdays: "0101000" }); // Mon and Wed
-  const skip: WeekOverride = { weekStart: d(2026, 11, 1), fromWeekday: 1, action: "skipped", toWeekday: null };
-  const move: WeekOverride = { weekStart: d(2026, 11, 1), fromWeekday: 3, action: "moved", toWeekday: 5 };
+  const skip: WeekOverride = { weekStart: d(2026, 11, 2), fromWeekday: 1, action: "skipped", toWeekday: null };
+  const move: WeekOverride = { weekStart: d(2026, 11, 2), fromWeekday: 3, action: "moved", toWeekday: 5 };
   const vacation: Vacation = { start: d(2026, 11, 3), end: d(2026, 11, 3) };
   const data: ReportData = { logsByHabit: new Map(), overridesByHabit: new Map([["c", [skip, move]]]), vacations: [vacation] };
   const row = rowsOf(report(parent, [chore], {}, data))[0] as ReportWeekRow;
-  assert.equal(row.cells[1].state, "skipped"); // Mon, skipped this week
-  assert.deepEqual(row.cells[1].reason, { kind: "weekSkip" });
-  assert.equal(row.cells[3].state, "notDue"); // Wed, moved away
-  assert.deepEqual(row.cells[3].reason, { kind: "movedAway", toWeekday: 5 });
-  assert.equal(row.cells[5].state, "future"); // Fri, moved here
+  assert.equal(row.cells[0].state, "skipped"); // Mon, skipped this week
+  assert.deepEqual(row.cells[0].reason, { kind: "weekSkip" });
+  assert.equal(row.cells[2].state, "notDue"); // Wed, moved away
+  assert.deepEqual(row.cells[2].reason, { kind: "movedAway", toWeekday: 5 });
+  assert.equal(row.cells[4].state, "future"); // Fri, moved here
   assert.equal(row.count, "Due Fri", "never 0 of 0; the moved-here Friday is the next due day (decision 177)");
   const daily = rowsOf(report(parent, [habit("a")], {}, { ...noData, vacations: [vacation] }))[0] as ReportWeekRow;
-  assert.deepEqual([daily.cells[2].state, daily.cells[2].reason], ["skipped", { kind: "vacation" }]);
+  assert.deepEqual([daily.cells[1].state, daily.cells[1].reason], ["skipped", { kind: "vacation" }]);
   const checked = rowsOf(report(parent, [habit("a")], {}, { ...noData, vacations: [vacation], logsByHabit: new Map([["a", [log(d(2026, 11, 3))]]]) }))[0] as ReportWeekRow;
-  assert.deepEqual([checked.cells[2].state, checked.cells[2].reason], ["done", { kind: "vacation" }]); // the check wins; the reason waits for an undo
+  assert.deepEqual([checked.cells[1].state, checked.cells[1].reason], ["done", { kind: "vacation" }]); // the check wins; the reason waits for an undo
 });
 
 test("a scheduled item with nothing due so far says why, never 0 of 0 (decision 177)", () => {
@@ -260,7 +262,7 @@ test("a scheduled item with nothing due so far says why, never 0 of 0 (decision 
   assert.equal(count(thu, { view: "month" }), "Due today");
   // Nothing ahead: the week's skip, then a vacation, then plain words.
   const mon = habit("m", { kind: "chore", schedule: "weekdays", weekdays: "0100000" });
-  const skipMon: WeekOverride = { weekStart: d(2026, 11, 1), fromWeekday: 1, action: "skipped", toWeekday: null };
+  const skipMon: WeekOverride = { weekStart: d(2026, 11, 2), fromWeekday: 1, action: "skipped", toWeekday: null };
   assert.equal(count(mon, {}, { ...noData, overridesByHabit: new Map([["m", [skipMon]]]) }), "Skipped this week");
   assert.equal(count(mon, {}, { ...noData, vacations: [{ start: d(2026, 11, 2), end: d(2026, 11, 2) }] }), "On vacation");
   const joinedNov3 = new Date("2026-11-03T18:00:00Z");
@@ -279,9 +281,9 @@ test("a scheduled item with nothing due so far says why, never 0 of 0 (decision 
   // Tap-skipped days are never ahead, and count when nothing else is due (decision 181).
   const skipLog = (day: CalendarDate): HabitLogDay => ({ day, status: "skipped" });
   const at = (h: TodayHabitInput, now: CalendarDate, logs: HabitLogDay[]) =>
-    (buildHabitReport(reportScope(parent, params({ week: d(2026, 11, 1) }), [h], people, now), { ...noData, logsByHabit: new Map([[h.id, logs]]) }, now).sections[0].rows[0] as ReportWeekRow).count;
+    (buildHabitReport(reportScope(parent, params({ week: d(2026, 11, 2) }), [h], people, now), { ...noData, logsByHabit: new Map([[h.id, logs]]) }, now).sections[0].rows[0] as ReportWeekRow).count;
   const monSat = habit("ms", { schedule: "weekdays", weekdays: "0100001" });
-  assert.equal(at(habit("d"), d(2026, 11, 1), [skipLog(d(2026, 11, 1))]), "Due Mon");
+  assert.equal(at(habit("d"), d(2026, 11, 2), [skipLog(d(2026, 11, 2))]), "Due Tue");
   assert.equal(at(monSat, d(2026, 11, 2), [skipLog(d(2026, 11, 2))]), "Due Sat");
   assert.equal(at(habit("m1", { schedule: "weekdays", weekdays: "0100000" }), d(2026, 11, 2), [skipLog(d(2026, 11, 2))]), "1 skipped");
   assert.equal(at(habit("m2", { schedule: "weekdays", weekdays: "0100000" }), d(2026, 11, 5), [skipLog(d(2026, 11, 2))]), "1 skipped");
@@ -316,7 +318,7 @@ test("a Together habit on a day Bryce was away: ordinary for Emily, skipped (on 
   const away: Vacation = { start: d(2026, 11, 3), end: d(2026, 11, 3) };
   const cell = (viewer: HabitActor, person: string, data: ReportData) => {
     const row = rowsOf(buildHabitReport(reportScope(viewer, params({ person }), [together], people, today), data, today))[0] as ReportWeekRow;
-    return row.cells[2]; // Tue Nov 3
+    return row.cells[1]; // Tue Nov 3
   };
   const bobsVacation: ReportData = { ...noData, vacations: [away] };
   // The loader hands each screen only the shown person's vacations: Emily's screen has none.
@@ -333,11 +335,11 @@ test("a Together habit on a day Bryce was away: ordinary for Emily, skipped (on 
 test("month: one card per item with the leading blanks, the cells and the count (decision 167)", () => {
   const data: ReportData = { ...noData, logsByHabit: new Map([["a", [log(d(2026, 11, 1)), log(d(2026, 11, 2)), log(d(2026, 11, 4))]], ["w", [log(d(2026, 11, 2))]], ["m", [log(d(2026, 11, 2))]]]) };
   const cards = rowsOf(report(parent, [habit("a"), habit("w", { schedule: "weekly", times: 3 }), habit("m", { schedule: "monthly", times: 4 })], { view: "month" }, data)) as ReportMonthCard[];
-  assert.equal(cards[0].leading, 0); // Nov 1, 2026 is a Sunday
+  assert.equal(cards[0].leading, 6); // Nov 1, 2026 is a Sunday, the last column of a Monday-first grid
   assert.equal(cards[0].cells.length, 30);
   assert.deepEqual(cards.map((card) => card.count), ["3 of 4", "1 this month", "1 of 4"]);
   const october = rowsOf(report(parent, [habit("a")], { view: "month", month: d(2026, 10, 1) }))[0] as ReportMonthCard;
-  assert.equal(october.leading, 4);
+  assert.equal(october.leading, 3); // Oct 1 is a Thursday: Mon, Tue, Wed blank
   assert.equal(october.cells.length, 31);
   assert.equal(october.cells[0].state, "missed"); // Oct 1, the start day, nothing checked
 });

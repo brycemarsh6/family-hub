@@ -28,7 +28,7 @@ import {
   type LifeArea,
   type VisionBoardKey,
 } from "@/lib/goalVocabulary";
-import { startOfMonth, addCalendarDays, startOfWeek, type CalendarDate } from "@/lib/householdDate";
+import { startOfMonth, addCalendarDays, startOfTrackingWeek, type CalendarDate } from "@/lib/householdDate";
 
 // Plans & Goals' reader: one query shape for the Goals list, This week and a
 // single goal's detail page. No auth and no revalidation here: the page that
@@ -40,10 +40,10 @@ const OWNER_SELECT = { id: true, displayName: true, avatarColor: true } as const
 
 /** The earliest log any habit's window can reach: the week or the month start, whichever is earlier. */
 function earliestWindowStart(today: CalendarDate): CalendarDate {
-  return earlierDate(startOfWeek(today), startOfMonth(today));
+  return earlierDate(startOfTrackingWeek(today), startOfMonth(today));
 }
 
-/** Habit logs reach back one more week than the windows need, so the Sunday recap can sum the week just ended. */
+/** Habit logs reach back one more week than the windows need, so the Monday recap can sum the week just ended. */
 function logsFrom(today: CalendarDate): CalendarDate {
   return addCalendarDays(earliestWindowStart(today), -7);
 }
@@ -139,7 +139,7 @@ export async function loadPlansPage(viewer: Viewer, today: CalendarDate): Promis
   const rows = await findGoals();
   const habits = await habitsOf(rows, viewer, today);
   const goals = rows.flatMap((row) => toView(row, viewer, today, habits) ?? []);
-  return { today, weekStart: startOfWeek(today), goals };
+  return { today, weekStart: startOfTrackingWeek(today), goals };
 }
 
 /** One goal as the viewer sees it; null when it is missing or hidden from them. */
@@ -199,9 +199,9 @@ export function goalsTileFor(
 }
 
 /**
- * The Sunday recap of the week that just ended, for both of This week's scopes
+ * The Monday recap of the week that just ended, for both of This week's scopes
  * (the chips switch between them on the client), or null when today is not
- * Sunday. Only what the viewer may see goes into either. Unlike the tile, a
+ * Monday. Only what the viewer may see goes into either. Unlike the tile, a
  * goal completed during or after that week still counts, so the scope rule is
  * applied here with `countsInScope` rather than through `goalsInScope`.
  */
@@ -216,7 +216,7 @@ export async function loadWeekRecap(
     const parts = toParts(row, viewer, habits);
     return parts ? [{ ...parts, checkIns: row.checkIns.map(({ value, at }) => ({ value, at })) }] : [];
   });
-  const lastWeek = addCalendarDays(startOfWeek(today), -7);
+  const lastWeek = addCalendarDays(startOfTrackingWeek(today), -7);
   const mine = inputs.filter((input) => countsInScope(input.goal, viewer, "mine"));
   return { mine: weekRecap(mine, lastWeek), everyone: weekRecap(inputs, lastWeek) };
 }

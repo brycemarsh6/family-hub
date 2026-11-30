@@ -2,11 +2,10 @@ import { AiAllowanceError } from "@/lib/aiMeter";
 import { assistantRoute } from "@/lib/assistant/assistantRoute";
 import { aiUnavailable } from "@/lib/assistant/errors";
 import { mealPlanWeekQuery } from "@/lib/assistant/schemasMealPlan";
-import { toGroceryNeeds, weekForDate } from "@/lib/assistant/serializeMealPlan";
-import { readPlanRecipes } from "@/lib/assistant/mealPlanReads";
+import { toGroceryNeeds } from "@/lib/assistant/serializeMealPlan";
+import { readMondayWeek, readRecipeLines } from "@/lib/assistant/mealPlanReads";
 import { requireHouseholdToday } from "@/lib/assistant/today";
-import { formatCalendarDate, parseDateParam } from "@/lib/householdDate";
-import { findWeekPlan } from "@/lib/mealPlanWrites";
+import { formatCalendarDate, parseDateParam, startOfTrackingWeek } from "@/lib/householdDate";
 import { IngredientAiError, classifyIngredientLines } from "@/lib/recipeIngredientMatch";
 import type { z } from "zod";
 
@@ -15,10 +14,9 @@ export const GET = assistantRoute<Record<string, never>, undefined, z.output<typ
   query: mealPlanWeekQuery,
   handler: async ({ query, now }) => {
     const day = query.weekOf ? parseDateParam(query.weekOf)! : requireHouseholdToday(now);
-    const { sunday, instant } = weekForDate(day);
-    const weekOf = formatCalendarDate(sunday);
-    const plan = await findWeekPlan(instant);
-    const recipes = plan ? await readPlanRecipes(plan.id) : [];
+    const monday = startOfTrackingWeek(day);
+    const weekOf = formatCalendarDate(monday);
+    const recipes = await readRecipeLines((await readMondayWeek(monday)).recipeIds);
     const empty = { weekOf, readable: true, recipes: [], missing: [], onList: [], have: [] };
     const lines = recipes.flatMap((r) => r.lines);
     // Nothing linked (or nothing to read): no AI call.

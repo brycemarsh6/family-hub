@@ -23,7 +23,7 @@ export function WeekCard({
     currentTitle: string,
     currentRecipeId: string | null,
   ) => void;
-  /** Omitted entirely (not disabled) for a kid session — deleteMealPlan is
+  /** Omitted entirely (not disabled) for a kid session — deleteMealWeek is
    * parent/admin-only server-side (mission-6's C1). See MealPlanList's own
    * comment for where that decision is made. */
   onDeletePlan?: () => void;

@@ -94,7 +94,7 @@ test("period met: a skip never counts, nor does another person's check or anothe
 test("plannedPeriodsRange: the union of each planned day's whole period, end exclusive; null with no rows", () => {
   assert.equal(plannedPeriodsRange([]), null);
   const range = plannedPeriodsRange([row({ day: SAT }), row({ schedule: "monthly", day: new Date(Date.UTC(2026, 11, 10)) })]);
-  assert.equal(range?.from.toISOString(), "2026-11-08T00:00:00.000Z");
+  assert.equal(range?.from.toISOString(), "2026-11-09T00:00:00.000Z"); // the Monday of Sat Nov 14's week
   assert.equal(range?.to.toISOString(), "2027-01-01T00:00:00.000Z");
 });
 

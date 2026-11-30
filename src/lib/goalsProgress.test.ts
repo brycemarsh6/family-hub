@@ -69,13 +69,13 @@ function habitOn(days: CalendarDate[], spec: ScheduleSpec = WEEKLY_4, userId = "
 }
 
 test("buildPlanItemView: 4 of 4 is done, and a repeat check on one day still counts once", () => {
-  const four = buildPlanItemView(item(), habitOn([d(2026, 11, 1), d(2026, 11, 2), d(2026, 11, 3), d(2026, 11, 4)]), TODAY);
+  const four = buildPlanItemView(item(), habitOn([d(2026, 11, 2), d(2026, 11, 3), d(2026, 11, 4), d(2026, 11, 5)]), TODAY);
   assert.equal(four.count, 4);
   assert.equal(four.done, true);
   assert.equal(four.windowLabel, "this week");
   const dup = buildPlanItemView(
     item(),
-    habitOn([d(2026, 11, 1), d(2026, 11, 1), d(2026, 11, 2), d(2026, 11, 3), d(2026, 11, 4)]),
+    habitOn([d(2026, 11, 2), d(2026, 11, 2), d(2026, 11, 3), d(2026, 11, 4), d(2026, 11, 5)]),
     TODAY,
   );
   assert.equal(dup.count, 4);
@@ -114,11 +114,11 @@ test("buildPlanItemView: a skipped day is not a check", () => {
 });
 
 test("buildPlanItemView: a daily habit counts across the week against 7 and reads as 'every day' to the edit sheet", () => {
-  const daily = habitOn([d(2026, 11, 1), d(2026, 11, 2)], { schedule: "daily" });
-  const view = buildPlanItemView(item({ timesPerPeriod: 3, period: "week" }), daily, d(2026, 11, 7));
+  const daily = habitOn([d(2026, 11, 2), d(2026, 11, 3)], { schedule: "daily" });
+  const view = buildPlanItemView(item({ timesPerPeriod: 3, period: "week" }), daily, d(2026, 11, 8));
   assert.deepEqual([view.target, view.count, view.windowLabel, view.timesPerPeriod, view.period], [7, 2, "this week", 1, "day"]);
-  // Sunday starts a new week
-  assert.equal(buildPlanItemView(item(), daily, d(2026, 11, 8)).count, 0);
+  // Monday starts a new week
+  assert.equal(buildPlanItemView(item(), daily, d(2026, 11, 9)).count, 0);
 });
 
 test("buildPlanItemView: week target is times; a month habit spans the whole month", () => {
@@ -226,7 +226,7 @@ function viewOf(items: PlanItemRow[], habits: Record<string, PlanHabit>) {
 }
 
 test("weekSummary: day and week habits only, and a habit over its target counts as exactly its target", () => {
-  const over = [d(2026, 11, 1), d(2026, 11, 2), d(2026, 11, 3), d(2026, 11, 4), d(2026, 11, 5)];
+  const over = [d(2026, 11, 2), d(2026, 11, 3), d(2026, 11, 4), d(2026, 11, 5), d(2026, 11, 6)];
   const short = [d(2026, 11, 2)];
   const items = [
     item({ id: "i1" }),
@@ -351,10 +351,10 @@ test("weekTodo: an unmet hours habit lists with its Goals tile line 'Calling · 
   assert.deepEqual(weekTodo([{ items: [unmet, met] }], 5), [{ id: "i1", title: "Calling", left: 1, hoursLine: "Calling · 3½ hours left" }]);
 });
 
-test("buildPlanItemView: last week's hours for the Sunday recap are counted from that week's entries", () => {
-  const view = buildPlanItemView(item(), hoursHabit(600), d(2026, 11, 1));
+test("buildPlanItemView: last week's hours for the recap are counted from that week's entries", () => {
+  const view = buildPlanItemView(item(), hoursHabit(600), d(2026, 11, 8));
   assert.equal(view.done, true);
-  assert.equal(buildPlanItemView(item(), hoursHabit(600), d(2026, 11, 8)).done, false, "the next week starts empty");
+  assert.equal(buildPlanItemView(item(), hoursHabit(600), d(2026, 11, 9)).done, false, "the next week starts empty");
 });
 
 test("buildPlanItemView: an hours item with nobody to show reads as nothing this week (no bar, not counted)", () => {

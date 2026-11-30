@@ -6,6 +6,18 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Monday weeks (Weekly Planning build 8, mission 99)**, about 10 minutes,
+  on your iPhone, then the iPad. First, right after it goes live, an admin
+  taps Settings, Recompute streaks once. Habits & Chores: a "3 times a week"
+  habit counts Monday to Sunday. The chore chart says "This week, Nov 30 to
+  Dec 6" style dates, Monday first and Sunday last. Report and a habit's
+  month calendar read M T W T F S S. A habit set to every other week still
+  falls on the same days it did before. Meal Plan weeks run Monday to Sunday
+  and every saved meal is on the day it was. On a Sunday night "This week"
+  is the week ending tonight, and the week starting tomorrow is under Coming
+  up: that is on purpose. Weekly Planning's "Last week" lines cover Monday to
+  Sunday. Calendar still starts on Sunday. Also read the new "tracking week"
+  rule in STRUCTURE.md (added on Captain's call, waiting for your OK).
 - **Weekly Planning spouse feedback (build 6, mission 102)**, about 10
   minutes, on your iPhone and Emily's phone, then the iPad. First turn it on
   (it is off on your real topic): Weekly Planning, Edit topics, Marriage
@@ -563,6 +575,11 @@ it is done. The pre-cleanup text is in
   Giving a kid a password is a separate decision.
 
 **Open, not scheduled:**
+- **Meal Plan follow-ups from mission 99** (small): lock the `MealPlan` row
+  before the prune and week delete count it (two phones at the same instant
+  could lose a meal); the Add to meal plan "Planned" tag misses a week whose
+  only meal is on its Sunday; the delete-week trash button is 36px, under
+  the 44px floor (`WeekCard.tsx`, `h-11 w-11`).
 - **Feedback forwarding setup notes (mission 90, family copies PR 9)**, for
   the runbook (PR 10). In each relative's Vercel project, Production only:
   `FAMILY_NAME` written in full ("Smith family", not "Smith"; the inbox

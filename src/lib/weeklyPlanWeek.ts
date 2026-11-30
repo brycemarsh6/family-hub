@@ -5,7 +5,7 @@ import {
   dayOfWeek,
   formatCalendarDate,
   parseDateParam,
-  startOfWeek,
+  startOfTrackingWeek,
   utcMidnightInstant,
   type CalendarDate,
 } from "./householdDate";
@@ -20,10 +20,8 @@ export const WEEKLY_PLAN_WEEK_CHOICES = ["this", "next"] as const;
 
 export type WeeklyPlanWeekChoice = (typeof WEEKLY_PLAN_WEEK_CHOICES)[number];
 
-/** The Monday that starts the week `date` falls in (a Monday is its own; a Sunday goes back six days). */
-export function mondayOf(date: CalendarDate): CalendarDate {
-  return addCalendarDays(date, -((dayOfWeek(date) + 6) % 7));
-}
+/** The Monday that starts the week `date` falls in: the one tracking-week rule, under this file's older name. */
+export const mondayOf = startOfTrackingWeek;
 
 /** The Monday of the chosen week: this week's, or the one after. */
 export function weekForChoice(today: CalendarDate, choice: WeeklyPlanWeekChoice): CalendarDate {
@@ -58,15 +56,6 @@ export function parseSessionWeek(raw: unknown, today: CalendarDate): CalendarDat
 export function parseHistoryWeek(raw: unknown, today: CalendarDate): CalendarDate | null {
   const monday = parseMonday(raw);
   return monday && calendarDaysBetween(monday, mondayOf(today)) > 0 ? monday : null;
-}
-
-/**
- * The planning week whose Monday holds the live Habits & Chores week (Sunday to
- * Saturday) of `today`: the Monday after that week's Sunday. Live progress reads
- * today's habits, so it belongs to this planning week only.
- */
-export function liveHabitsWeek(today: CalendarDate): CalendarDate {
-  return mondayOf(addCalendarDays(startOfWeek(today), 1));
 }
 
 /** The Monday a week earlier. */

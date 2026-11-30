@@ -633,7 +633,8 @@ amendment id.
   `calendarDates.ts` remain the browser-local homes. A server-side
   calendar-day helper goes here; a process-local getter in a server path is
   a bug, and a second zone-explicit helper elsewhere is a BLOCKER. (Added
-  2026-10-09, mission-21; Bryce-approved.) `startOfWeek` (Sunday) and
+  2026-10-09, mission-21; Bryce-approved.) `startOfTrackingWeek` (the
+  Monday week rule, see "The tracking week" below), `storedMealSunday` and
   `startOfMonth` live here too. The wall-clock helpers `wallClockMs`,
   `instantAtWallClock` (which `zoneMidnightInstant` uses) and
   `shiftWallClockInZone` live here, and the browser may import them
@@ -684,6 +685,22 @@ amendment id.
   `~/Desktop/marshee_brand_assets/` and is explicitly not a source — its
   mark is missing the M's centre descender despite its README claiming to
   be authoritative.)
+- **The tracking week runs Monday to Sunday (mission-99).**
+  `startOfTrackingWeek(date)` in `householdDate.ts` is the only "which Monday
+  starts this week" rule for server and pure code; `TRACKING_WEEKDAYS` and
+  `dateInTrackingWeek` are the only Monday-first weekday order. Weekday
+  numbers stay 0 = Sunday everywhere (`dayOfWeek`, the `Habit.weekdays` mask,
+  `ChoreWeekOverride.fromWeekday`/`toWeekday`). `mondayOf` in
+  `weeklyPlanWeek.ts` is an alias, never a second body; `mondayOf(Date)` in
+  `mealPlanDates.ts` is the browser-local twin (two homes because the date
+  types differ, the `formatWeekRange` precedent). `storedMealSunday` only
+  finds a stored Sunday-keyed `MealPlan` row and its `dayOffset`, never a
+  week. Browser `sundayOf` in `mealPlanDates.ts` does the same job, and its
+  only other use is the Calendar's Sunday-first grid (`calendarViewConfig.ts`,
+  `monthLayout.ts`). A new
+  inline Monday offset (`(dayOfWeek(x) + 6) % 7`, `(getDay() + 6) % 7`)
+  outside those functions is a BLOCKER. (Added mission-99, on Captain's
+  ruling; Bryce has not reviewed this rule yet.)
 - **Habits & Chores PR C homes (mission-32).**
   (Rules: docs/structure/habits.md, "Habits & Chores PR C homes".)
 - **Habits & Chores PR D homes (mission-33).**

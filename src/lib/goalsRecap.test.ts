@@ -11,7 +11,7 @@ import type { ScheduleSpec } from "./habits/types";
 import { utcMidnightInstant, type CalendarDate } from "./householdDate";
 
 const d = (year: number, month: number, day: number): CalendarDate => ({ year, month, day });
-const WEEK = d(2026, 10, 25); // the Sunday; the week ends Saturday Oct 31
+const WEEK = d(2026, 10, 26); // the Monday; the week ends Sunday Nov 1
 
 function goal(over: Partial<GoalRow> = {}): GoalRow {
   return {
@@ -69,9 +69,9 @@ function input(over: Partial<RecapGoalInput> = {}): RecapGoalInput {
   return { goal: goal({ measureUnit: null, startValue: null, targetValue: null }), items: [], habits: new Map(), checkIns: [], ...over };
 }
 
-test("isRecapDay: Sunday only", () => {
-  assert.equal(isRecapDay(d(2026, 11, 1)), true);
-  assert.equal(isRecapDay(d(2026, 11, 2)), false);
+test("isRecapDay: Monday only", () => {
+  assert.equal(isRecapDay(d(2026, 11, 2)), true);
+  assert.equal(isRecapDay(d(2026, 11, 1)), false);
   assert.equal(isRecapDay(d(2026, 11, 7)), false);
 });
 
@@ -87,15 +87,15 @@ test("weekRecap: a week habit counts its logs against its target, with the end d
   );
   assert.ok(out);
   assert.deepEqual(out.start, WEEK);
-  assert.deepEqual(out.end, d(2026, 10, 31));
+  assert.deepEqual(out.end, d(2026, 11, 1));
   assert.deepEqual(out.habits, [{ title: "Exercise", count: 3, target: 4, met: false }]);
   assert.deepEqual([out.done, out.total], [3, 4]);
 });
 
 test("weekRecap: an every-day habit's target is 7, and a second check on one day adds nothing", () => {
-  const days = [25, 26, 27, 28, 29, 30, 31].map((n) => d(2026, 10, n));
+  const days = [d(2026, 10, 26), d(2026, 10, 27), d(2026, 10, 28), d(2026, 10, 29), d(2026, 10, 30), d(2026, 10, 31), d(2026, 11, 1)];
   const out = weekRecap(
-    [input({ items: [item()], habits: habitMap({ h1: habitOn([...days, d(2026, 10, 31)], { schedule: "daily" }) }) })],
+    [input({ items: [item()], habits: habitMap({ h1: habitOn([...days, d(2026, 11, 1)], { schedule: "daily" }) }) })],
     WEEK,
   );
   assert.ok(out);
@@ -125,8 +125,8 @@ test("weekRecap: monthly habits are left out", () => {
   assert.equal(out.total, 4);
 });
 
-test("weekRecap: a log on Saturday counts, one on the next Sunday does not", () => {
-  const out = weekRecap([input({ items: [item()], habits: habitMap({ h1: habitOn([d(2026, 10, 31), d(2026, 11, 1), d(2026, 10, 24)]) }) })], WEEK);
+test("weekRecap: a log on the week's Sunday counts, one on the next Monday or the Sunday before does not", () => {
+  const out = weekRecap([input({ items: [item()], habits: habitMap({ h1: habitOn([d(2026, 11, 1), d(2026, 11, 2), d(2026, 10, 25)]) }) })], WEEK);
   assert.ok(out);
   assert.equal(out.habits[0].count, 1);
 });
@@ -150,12 +150,12 @@ test("weekRecap: with no earlier check-in, from is the goal's start value", () =
   assert.deepEqual(out.measures, [{ goalTitle: "Weigh 165", from: "189 lb", to: "187 lb" }]);
 });
 
-test("weekRecap: a check-in at 11:30 pm Denver Saturday is in the week, one at 12:30 am Sunday is not", () => {
-  const late = { value: 182, at: new Date("2026-11-01T05:30:00Z") }; // Sat Oct 31, 11:30 pm MDT (UTC-6)
+test("weekRecap: a check-in at 11:30 pm Denver Sunday is in the week, one at 12:30 am Monday is not", () => {
+  const late = { value: 182, at: new Date("2026-11-02T06:30:00Z") }; // Sun Nov 1, 11:30 pm MST (UTC-7)
   const lateInWeek = weekRecap([input({ goal: goal(), checkIns: [late] })], WEEK);
   assert.ok(lateInWeek);
   assert.equal(lateInWeek.measures[0].to, "182 lb");
-  const after = { value: 181, at: new Date("2026-11-01T06:30:00Z") }; // Sun Nov 1, 12:30 am MDT
+  const after = { value: 181, at: new Date("2026-11-02T07:30:00Z") }; // Mon Nov 2, 12:30 am MST
   assert.equal(weekRecap([input({ goal: goal(), checkIns: [after] })], WEEK), null);
 });
 
@@ -199,9 +199,9 @@ test("weekRecap: a goal created after the week ended is left out", () => {
 });
 
 test("weekRecap: a habit or step created after the week ended is left out; null when it was the only thing", () => {
-  const lateHabit = item({ id: "late", title: "Walk", createdAt: new Date("2026-11-01T18:00:00Z") });
+  const lateHabit = item({ id: "late", title: "Walk", createdAt: new Date("2026-11-02T18:00:00Z") });
   assert.equal(weekRecap([input({ items: [lateHabit] })], WEEK), null);
-  const lateStep = item({ id: "s", kind: "step", timesPerPeriod: null, period: null, habitId: null, doneAt: new Date("2026-10-28T18:00:00Z"), createdAt: new Date("2026-11-01T18:00:00Z") });
+  const lateStep = item({ id: "s", kind: "step", timesPerPeriod: null, period: null, habitId: null, doneAt: new Date("2026-10-28T18:00:00Z"), createdAt: new Date("2026-11-02T18:00:00Z") });
   assert.equal(weekRecap([input({ items: [lateStep] })], WEEK), null);
   const recap = weekRecap([input({ items: [item(), lateHabit] })], WEEK);
   assert.deepEqual(recap?.habits.map((h) => h.title), ["Exercise"]);

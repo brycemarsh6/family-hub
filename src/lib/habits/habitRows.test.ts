@@ -39,8 +39,8 @@ test("specFromRow reads weekly, biweekly (anchor converted) and rejects an unsch
     times: 3,
   });
   assert.deepEqual(
-    specFromRow({ schedule: "biweekly", weekdays: "0100000", times: null, anchorWeek: utc(2026, 11, 1) }),
-    { schedule: "biweekly", days: [1], anchorWeek: { year: 2026, month: 11, day: 1 } },
+    specFromRow({ schedule: "biweekly", weekdays: "0100000", times: null, anchorWeek: utc(2026, 11, 2) }),
+    { schedule: "biweekly", days: [1], anchorWeek: { year: 2026, month: 11, day: 2 } },
   );
   assert.equal(specFromRow({ schedule: "biweekly", weekdays: "0100000", times: null, anchorWeek: null }), null);
 });

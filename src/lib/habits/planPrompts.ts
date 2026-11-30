@@ -71,7 +71,7 @@ export function laterPlannedDay(spec: ScheduleSpec, today: CalendarDate, planned
 /**
  * "Planned for Sat" for a row planned for a later day this period: the short
  * weekday within six days, else the date ("Planned for Nov 21"); null with
- * no such day (decision 162). `dayNames` is Sunday first.
+ * no such day (decision 162). `dayNames` is indexed by weekday number (0 = Sunday).
  */
 export function plannedLaterLabel(
   spec: ScheduleSpec,

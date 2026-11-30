@@ -9,7 +9,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import type { Prisma } from "@/generated/prisma/client";
 import { HOUSEHOLD_TIME_ZONE } from "../constants";
-import { calendarDateInZone, startOfWeek, utcMidnightInstant, type CalendarDate } from "../householdDate";
+import { calendarDateInZone, startOfTrackingWeek, utcMidnightInstant, type CalendarDate } from "../householdDate";
 import { hoursFromRow, logDayFromRow, logsForUser, specFromRow, timeEntryFromRow, vacationFromRow } from "./habitRows";
 import { recomputeAllChoreStreaks, recomputeChoreStreak, recomputeChoreStreaks } from "./choreWrites";
 import { atomically } from "./participantWrites";
@@ -163,7 +163,7 @@ async function storeHoursStreaks(tx: Client, jobs: StreakJob[], today: CalendarD
   const out: Record<string, StreakResult> = {};
   for (const job of jobs) {
     const hours = hoursFromRow(job.habit)!;
-    const startWeek = startOfWeek(hours.since ?? calendarDateInZone(job.habit.createdAt, HOUSEHOLD_TIME_ZONE));
+    const startWeek = startOfTrackingWeek(hours.since ?? calendarDateInZone(job.habit.createdAt, HOUSEHOLD_TIME_ZONE));
     for (const userId of job.userIds) {
       const entries = entryRows.filter((row) => row.habitId === job.habitId && row.userId === userId).map(timeEntryFromRow);
       const vacations = vacationRows.filter((row) => row.userId === userId).map(vacationFromRow);
