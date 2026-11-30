@@ -546,6 +546,64 @@ where a date or day order changes (Bryce's pick 7).
   an empty Dec 7 week" passes, and the existing "an empty planned week"
   test still passes.
 
+### F2 - gate fixes, pass 1 (Vision and Captain)
+- **Status:** DISPATCHED
+- **Objective:** fix Vision's and Captain's pass 1 blockers and the cheap
+  notes, with no change to what any screen shows except removing the empty
+  "next week" Vision found.
+- **Boundaries:** may touch: `src/lib/mealPlanMondayWeeks.ts` + test,
+  `src/lib/mealPlanWrites.ts`, `src/app/actions/mealPlans.ts`,
+  `src/components/MealPlanList.tsx` (only if the reducers' signatures change),
+  `src/lib/mealPlanDates.ts` + test, `src/lib/habits/mondayWeekMove.ts` + test,
+  `src/lib/habits/schedule.ts` + test, `src/lib/habitsStats.ts` + test,
+  `src/components/ReportWeek.tsx`, `src/components/HabitMonthCalendar.tsx`,
+  `src/lib/weeklyPlanMealsRead.ts`, `src/lib/assistant/mealPlanReads.ts`,
+  and comments only in `src/lib/habits/types.ts`, `src/lib/habitsToday.ts`,
+  `src/components/HabitHoursStats.tsx`, `src/lib/assistant/serializeHabits.ts`,
+  `src/lib/habits/progress.ts`. Must not touch: `prisma/`, Calendar files
+  (`MiniMonth.tsx` keeps its own Sunday-first letters), docs (Fury does those),
+  the Assistant `days/[date]/[slot]` route and its undo path.
+- **Fixes:**
+  1. (Vision BLOCKER) A stored row emptied of its last meal by clearing a
+     Sunday (stored `dayOffset` 0) is deleted, and `deleteMealWeek` deletes the
+     row holding the week's Sunday when its offset-0 clear empties it. Mirror
+     both in `withoutMealOnDay` / `withoutMondayWeek`. Change the last test to
+     expect `[]`; add "clearing the only Sunday meal does not make an empty next
+     week" and "deleting the Nov 30 week leaves no Dec 7 week". Comment the known
+     cost (an empty Plan-a-week row that gains and loses a Sunday meal goes too).
+     This pruning is for the family's page actions only; Winnie's day route is
+     unchanged (its undo restores entries, not rows).
+  2. (Captain BLOCKER) The delete-a-week rule and the new prune move into
+     `mealPlanWrites.ts` (`deleteMealWeekRows(monday)` and a family-path
+     clear-and-prune helper): server-only, no session, no revalidate. The
+     actions keep the session and role gates, the Monday check and
+     `refreshMealPlanViews()`.
+  3. (Captain BLOCKER) `mondayWeekMove.ts` uses `dayOfWeek` from
+     `householdDate.ts`; delete `isSunday`. Add the dormant comment: "Dormant on
+     purpose: no app caller; it proves migration 20261130000000_monday_weeks and
+     guards stray Sunday anchors in schedule.ts." (adjust if fix 4 gives it a caller).
+  4. (Vision NOTE, taken) `scheduleFromRow` treats a stray Sunday anchor (from a
+     30-day Assistant undo or the old deployment) as the migration would:
+     `startOfTrackingWeek(anchorAfterMove(anchor))`, with a test.
+  5. (Captain NOTE, taken) `habitsStats.ts:251` uses
+     `calendarDaysBetween(startOfTrackingWeek(first), first)`.
+  6. (Captain NOTE, taken) one Sunday-first `WEEKDAY_LETTERS` beside
+     `SHORT_DAY_NAMES` in `mealPlanDates.ts`, mapped through `TRACKING_WEEKDAYS`
+     in `ReportWeek.tsx` and `HabitMonthCalendar.tsx`.
+  7. (Captain NOTE, taken) move `localCalendarDate` / `localMidnight` from
+     `mealPlanMondayWeeks.ts` into `mealPlanDates.ts`.
+  8. (Captain NOTE, taken) `weeklyPlanMealsRead.ts` and `readMondayWeek` use
+     `mealWeekStoredRanges` for the distinct stored Sundays.
+  9. Comments: `habits/types.ts:40-41`, `habitsToday.ts:134`,
+     `HabitHoursStats.tsx:43`, `serializeHabits.ts:95`, `habits/progress.ts:50`.
+- **Verification:** the preamble's gauntlet plus `npm run build`;
+  `grep -rnE "\(dayOfWeek\([^)]*\) \+ 6\) % 7|getDay\(\) \+ 6\) % 7" src | grep -v generated`
+  shows only `startOfTrackingWeek` and the browser `mondayOf`.
+- **Evidence required:** gauntlet tails with counts, the grep, new test names,
+  `git show --stat HEAD`.
+- **Done criteria:** Vision's probe scenario (plan Nov 30, add Mon and Sun Dec 6,
+  clear Sunday or delete the week) gives no Dec 7 week, in a test.
+
 - **C4 report (Stark):** C4a 13 files (+314/-58): `mealPlanMondayWeeks.ts`
   (119 lines, built on `weeklyPlanMeals.ts`), 9 tests, browser `mondayOf`,
   Assistant `toWeek` Monday shape (`weekOf` Monday, `planId` row holding
@@ -566,6 +624,8 @@ where a date or day order changes (Bryce's pick 7).
 
 | Pass | Gate | Verdict | Blockers | Notes |
 |---|---|---|---|---|
+| 1 | Captain | BLOCKED | 2: `mondayWeekMove.ts:9` private `isSunday` copies `dayOfWeek`; `deleteMealWeek` rule inline in the action, belongs in `mealPlanWrites.ts` | inline Monday offset `habitsStats.ts:251`; letter arrays in `ReportWeek`/`HabitMonthCalendar`; local Date helpers in `mealPlanMondayWeeks.ts`; distinct-Sundays step in 3 readers; dormant comment on `mondayWeekMove.ts`; stale comments `habits/types.ts:40`, `habitsToday.ts:134`; DESIGN.md Sunday cards wording; docs false: STRUCTURE.md `householdDate.ts` entry, `weekly-planning.md` Last week and Meals, `habits.md:161,164` (amendments A to E drafted) |
+| 1 | Vision | BLOCKED | 1: an emptied Sunday row (clear the only Sunday meal, or delete a week) makes an unplanned empty next week appear | stray Sunday anchor via 30-day undo or old deployment flips Mon to Sat (harden); streak caches self-heal on next check, recommend admin Recompute after deploy (status line); stale comments; Friday plan prompt now leaves 3 days; gauntlet green, build green, 10 UTC skips pre-existing in 4 Calendar test files; migration model faithful line for line to 7f3722d |
 
 ## Handoff log
 
