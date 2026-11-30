@@ -11,6 +11,8 @@ import {
   MAX_LISTS,
 } from "./lists/listRules";
 import type { ListColor, ListIcon } from "./lists/listLook";
+import type { TodoGroupKey } from "./lists/todoGroups";
+import { TASK_ANYTIME_LABEL } from "./taskVocabulary";
 
 export const LISTS_PAGE_TITLE = "Lists";
 export const LISTS_SECTION_TITLE = "My lists";
@@ -104,4 +106,23 @@ export function deleteItemLabel(text: string): string {
 
 export function editItemLabel(text: string): string {
   return `Edit ${text}`;
+}
+
+// Added in L3 (To-do).
+export const TODO_TITLE = "To-do";
+export const TODAY_AND_OVERDUE = "Today and overdue";
+export const TODO_GROUP_LABELS: Record<TodoGroupKey, string> = {
+  overdue: "Overdue",
+  today: "Today",
+  week: "This week",
+  later: "Later",
+  anytime: TASK_ANYTIME_LABEL,
+};
+export const NEW_TASK = "New task";
+export const EMPTY_TODO_TITLE = "Nothing to do";
+export const EMPTY_TODO_BODY = "Tasks from the Calendar show up here.";
+
+/** For screen readers: "7 open". */
+export function openCountLabel(n: number): string {
+  return `${n} open`;
 }

@@ -1,7 +1,7 @@
 # Mission: Quick Lists L3, To-do list
 
 **Project:** family-hub (Marshee)
-**Status:** CONTRACTED
+**Status:** BUILDING
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 **Branch:** `claude/quick-lists-l3-todo`, cut from `main` after L1 (PR 173) and L2 (PR 172) merged.
 
@@ -120,7 +120,7 @@ From AGENTS.md (absolute for every agent):
 
 ### C1 - the to-do rules as one pure, tested file
 
-- **Status:** PENDING
+- **Status:** DONE. Stark: 22 tests, Denver and UTC green (2806 total). tsc was red only from a stale generated Prisma client in the worktree; Fury ran `npx prisma generate`, tsc clean.
 - **Objective:** `src/lib/lists/todoGroups.ts` decides a task's to-do group,
   the counts for the two cards, the "done in the last 7 days" filter and the
   row's day words, built on `taskOverdueDay`, tested in Denver and UTC.
@@ -311,6 +311,7 @@ From AGENTS.md (absolute for every agent):
 
 - 2026-11-30: mission written, branch `claude/quick-lists-l3-todo` from main
   `2b06248`. Next: dispatch C1.
+- 2026-11-30: C1 DONE and committed. Next: C2.
 
 ## Delivery
 
