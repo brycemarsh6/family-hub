@@ -1,7 +1,7 @@
 # Mission 101: Weekly Planning build 5, schedule from any step
 
 **Project:** family-hub (Marshee)
-**Status:** GATES PASSED, delivering
+**Status:** MERGED and deployed (2026-11-29)
 **Started:** 2026-11-29 · **Updated:** 2026-11-29
 **Branch:** `claude/weekly-planning-b5-schedule-000028` (from origin/main 5a903c8)
 **Plan:** `.avengers/plans/weekly-planning-v1.md` ("The builds", item 5; decision 9)
@@ -479,3 +479,34 @@ failed record's error would not be seen; Escape during the form's own
 saving still closes (the item still records); header not sticky. Dev data
 left: archived topic "zz Strange b5 meals" and 8 `WeeklyPlanAdd` rows for
 deleted test items (the reader skips them).
+
+## Delivery
+
+**Status: merged and deployed** (2026-11-29).
+
+- PR #155 merged into `main` as 2327c6b (merge commit). Branch
+  `claude/weekly-planning-b5-schedule-000028`: 1c3b54e (C1), 4ac7527 (C2),
+  84f2f46 (F1), plus record commits.
+- Gauntlet check green on the PR (4m15s). No schema change, no migration.
+- Production deploy: Vercel status "Deployment has completed" on 2327c6b.
+- Gates: Vision PASS on pass 2 (including the Google push path from code,
+  Bryce's substitute for the live test), Captain PASS on pass 2, Strange PASS
+  on pass 1 and pass 2. All within the 3-pass budget.
+- Bryce's phone test: `.avengers/status.md`, top of his checklist; it
+  includes the real Google copy check.
+
+**Left on purpose (notes, not this mission's job):**
+- The sheet's header Close still closes while a record is saving, so a
+  failed record's message would not be seen (the item is in Calendar).
+- A task row opens Calendar on its due day in the saved view; in Week view
+  that is two taps to the task (tasks have no page of their own).
+- A record failure has no retry; the sheet header is not sticky.
+- `scheduledSummaryLine("", when)` in the summary (a `scheduledWhenSuffix`
+  helper later); `scheduleSeed`'s doc comment sits above the type.
+- `WeeklyPlanSession.tsx` (338) and `actions/weeklyPlan.ts` (355) must move
+  a block out before their next addition.
+- Later structure work: one `loadCalendarRoster()`; a lib home for
+  `TaskInput` and `CreateTaskResult`; a STRUCTURE.md line allowing a
+  feature's `<feature>Guard.ts` in lib (needs Bryce's yes).
+- Dev data: an archived topic "zz Strange b5 meals" and 8 `WeeklyPlanAdd`
+  rows for deleted test items (the reader skips them).
