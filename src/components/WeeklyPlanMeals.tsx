@@ -13,7 +13,7 @@ import { navLabelForPath } from "@/lib/nav";
 import { addDays, formatDayLabel } from "@/lib/mealPlanDates";
 import type { MealSlot } from "@/lib/constants";
 import type { MealPlanView } from "@/lib/types";
-import type { RecipeListItem } from "./RecipeList";
+import type { RecipePickerData } from "@/lib/recipePicker";
 import { mealWeekDays, type MealEntry } from "@/lib/weeklyPlanMeals";
 import { parseDateParam } from "@/lib/householdDate";
 import { WEEKLY_PLAN_MEALS_LINKS, WEEKLY_PLAN_MEALS_WORDS, openPrepLabel } from "@/lib/weeklyPlanMealsVocabulary";
@@ -53,7 +53,7 @@ export function WeeklyPlanMeals({
   weekKey,
   mondayKey,
   entries: serverEntries,
-  recipes,
+  picker,
   preps,
   eventForm,
   wide,
@@ -65,7 +65,7 @@ export function WeeklyPlanMeals({
   mondayKey: string;
   /** The planning week's meals, `dayOffset` 0 = Monday to 6 = Sunday. */
   entries: MealEntry[];
-  recipes: RecipeListItem[];
+  picker: RecipePickerData;
   preps: Prep[];
   eventForm: PrepEventForm;
   /** The step is wide enough for the seven-column week. */
@@ -154,7 +154,7 @@ export function WeeklyPlanMeals({
           slot={editingSlot.slot}
           currentTitle={editingSlot.currentTitle}
           currentRecipeId={editingSlot.currentRecipeId}
-          recipes={recipes}
+          picker={picker}
           onClose={() => setEditingSlot(null)}
           onSave={handleSave}
           onClear={handleClear}

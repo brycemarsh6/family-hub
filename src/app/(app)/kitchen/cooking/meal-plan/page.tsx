@@ -1,5 +1,6 @@
 import { db } from "@/lib/db";
 import { MealPlanList } from "@/components/MealPlanList";
+import { loadRecipePickerData } from "@/lib/recipePickerRead";
 import { getVerifiedUser } from "@/lib/dal";
 import { MANAGER_ROLES } from "@/lib/constants";
 import type { MealPlanView } from "@/lib/types";
@@ -17,14 +18,12 @@ export default async function MealPlanPage() {
   const user = await getVerifiedUser();
   const canManage = user !== null && MANAGER_ROLES.includes(user.role);
 
-  const [plans, recipes] = await Promise.all([
+  const [plans, picker] = await Promise.all([
     db.mealPlan.findMany({
       include: { entries: true },
       orderBy: { weekStart: "asc" },
     }),
-    db.recipe.findMany({
-      select: { id: true, title: true, ingredients: true },
-    }),
+    loadRecipePickerData(),
   ]);
 
   const views: MealPlanView[] = plans.map((plan) => ({
@@ -48,7 +47,7 @@ export default async function MealPlanPage() {
         This week, and the weeks before it.
       </p>
 
-      <MealPlanList plans={views} recipes={recipes} canManage={canManage} />
+      <MealPlanList plans={views} picker={picker} canManage={canManage} />
     </div>
   );
 }

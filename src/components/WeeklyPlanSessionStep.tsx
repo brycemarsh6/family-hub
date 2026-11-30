@@ -171,7 +171,7 @@ function MealsStep(props: StepProps & { mealsData: WeeklyPlanMealsStepData }) {
         weekKey={props.weekKey}
         mondayKey={meals.mondayKey}
         entries={meals.entries}
-        recipes={meals.recipes}
+        picker={meals.picker}
         preps={meals.preps}
         eventForm={eventForm}
         wide={wide}

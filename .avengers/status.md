@@ -6,6 +6,17 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Recipe picker browses like Recipes (mission recipe-picker-browse)**,
+  about 5 minutes, on Emily's phone, then the iPad. Meal Plan: tap a Dinner
+  slot, "Pick from your recipes". It opens on Cookbooks: each cookbook with
+  its count, plus "Not in a cookbook" if any recipe has none. Tap a
+  cookbook: its recipes, with the filter chips, and "Dinner" lit right after
+  "All". Tap All: every recipe in that cookbook shows. Each row has a second
+  line: the website name (or "Added by hand"), the time and the rating. Try
+  the All recipes tab and the "Search all recipes" box. Tap a recipe: it
+  fills the slot as before. Back arrow steps cookbook, then list, then the
+  slot. Then do the same in Weekly Planning's Meal plan step (not checked on
+  screen before merge: the test data had no meals topic).
 - **Monday weeks (Weekly Planning build 8, mission 99)**, about 10 minutes,
   on your iPhone, then the iPad. First, right after it goes live, an admin
   taps Settings, Recompute streaks once. Habits & Chores: a "3 times a week"
