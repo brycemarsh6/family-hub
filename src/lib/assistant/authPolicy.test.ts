@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { parseBearer, hashToken, isTokenValid } from "./authPolicy";
+import { parseBearer, hashToken, isTokenValid, assistantApiOpen } from "./authPolicy";
 
 test("parseBearer accepts a normal header", () => {
   assert.equal(parseBearer("Bearer abc123"), "abc123");
@@ -55,4 +55,16 @@ test("isTokenValid returns false for a malformed expected hash", () => {
   assert.equal(isTokenValid("secret", "abc"), false);
   assert.equal(isTokenValid("secret", "z".repeat(64)), false);
   assert.equal(isTokenValid("secret", hashToken("secret") + "00"), false);
+});
+
+test("assistantApiOpen is true only on the owner copy with a token hash set", () => {
+  const hash = "a".repeat(64);
+  assert.equal(assistantApiOpen({ ownerCopy: true, tokenHash: hash }), true);
+  assert.equal(assistantApiOpen({ ownerCopy: true, tokenHash: undefined }), false);
+  assert.equal(assistantApiOpen({ ownerCopy: false, tokenHash: hash }), false);
+  assert.equal(assistantApiOpen({ ownerCopy: false, tokenHash: undefined }), false);
+});
+test("assistantApiOpen treats an empty-string hash as missing", () => {
+  assert.equal(assistantApiOpen({ ownerCopy: true, tokenHash: "" }), false);
+  assert.equal(assistantApiOpen({ ownerCopy: false, tokenHash: "" }), false);
 });
