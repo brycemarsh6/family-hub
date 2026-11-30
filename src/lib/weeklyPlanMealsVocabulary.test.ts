@@ -6,6 +6,8 @@ import assert from "node:assert/strict";
 import {
   WEEKLY_PLAN_MEALS_LINKS,
   WEEKLY_PLAN_MEALS_WORDS,
+  openPrepLabel,
+  prepChoiceDayLabel,
   prepRecordError,
   prepSetLine,
 } from "./weeklyPlanMealsVocabulary";
@@ -22,4 +24,14 @@ test("the prep lines carry the label and the action's words", () => {
   assert.equal(prepSetLine("Mon, Nov 30, 2:00 PM"), "Prep set: Mon, Nov 30, 2:00 PM");
   assert.ok(prepRecordError("Try again.").endsWith("Try again."));
   assert.ok(prepRecordError("Try again.").includes("Calendar"));
+});
+
+test("a prep choice reads as its day and slot", () => {
+  assert.equal(prepChoiceDayLabel("2026-11-30", "Dinner"), "Mon dinner");
+  assert.equal(prepChoiceDayLabel("2026-12-06", "Breakfast"), "Sun breakfast");
+  assert.equal(prepChoiceDayLabel("junk", "Lunch"), "lunch");
+});
+
+test("the Open link names its prep", () => {
+  assert.equal(openPrepLabel("Prep: Tacos"), "Open Prep: Tacos");
 });

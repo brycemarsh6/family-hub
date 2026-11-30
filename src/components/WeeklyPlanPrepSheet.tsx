@@ -6,25 +6,22 @@ import { ChevronLeft, X } from "lucide-react";
 import { EventForm } from "./EventForm";
 import type { SyncTarget } from "@/lib/linkedCalendarsRead";
 import type { CalendarPersonView } from "@/lib/types";
-import { SHORT_DAY_NAMES } from "@/lib/mealPlanDates";
-import { parseLocalDateString } from "./EventDateTimeFields";
 import { parseDateParam } from "@/lib/householdDate";
-import { prepChoices, prepDefaultDay, prepTitle, type MealEntry } from "@/lib/weeklyPlanMeals";
-import { WEEKLY_PLAN_MEALS_WORDS, prepRecordError, prepSetLine } from "@/lib/weeklyPlanMealsVocabulary";
+import { PREP_START_HOUR, prepChoices, prepDefaultDay, prepTitle, type MealEntry } from "@/lib/weeklyPlanMeals";
+import { WEEKLY_PLAN_MEALS_WORDS, prepChoiceDayLabel, prepRecordError, prepSetLine } from "@/lib/weeklyPlanMealsVocabulary";
 import { recordWeeklyPlanPrep } from "@/app/actions/weeklyPlan";
 
 /** What the prep's event form needs, the same three things the New event page loads. */
 export type PrepEventForm = { syncTargets: SyncTarget[]; people: CalendarPersonView[]; currentUserId: string };
 
-/** The prep starts at 2 PM (Bryce's call, mission 98). */
-const PREP_START_HOUR = 14;
-
 /**
  * "Plan when to prep": pick which of the week's meals (view 1), then the real
  * event form filled in (view 2). Saving makes a real calendar event, then this
  * records that the event belongs to this step and week, so the step lists it.
- * The sheet shape is SlotEditSheet's: a bottom sheet on a phone, a centred
- * card from `md`.
+ * Once the event exists the form is gone (a second Save would make a second
+ * event): a saving line while the step records it, or the error with only a
+ * Close button. The sheet shape is SlotEditSheet's: a bottom sheet on a
+ * phone, a centred card from `md`.
  */
 export function WeeklyPlanPrepSheet({
   topicId,
@@ -47,6 +44,7 @@ export function WeeklyPlanPrepSheet({
   const router = useRouter();
   const [view, setView] = useState<"pick" | "when">("pick");
   const [pickedKeys, setPickedKeys] = useState<string[]>([]);
+  const [recording, setRecording] = useState(false);
   const [recordError, setRecordError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -68,7 +66,9 @@ export function WeeklyPlanPrepSheet({
 
   function handleSaved(eventId: string) {
     setRecordError(null);
+    setRecording(true);
     void recordWeeklyPlanPrep({ topicId, week: weekKey, eventId, mealKeys: picked.map((choice) => choice.mealKey) }).then((result) => {
+      setRecording(false);
       if (result.error) return setRecordError(prepRecordError(result.error));
       onClose();
       router.refresh();
@@ -122,7 +122,6 @@ export function WeeklyPlanPrepSheet({
             ) : (
               choices.map((choice) => {
                 const already = prepSetFor(choice.mealKey);
-                const dayName = SHORT_DAY_NAMES[parseLocalDateString(choice.dateKey).getDay()];
                 return (
                   <label key={choice.mealKey} className="flex min-h-12 items-center gap-3 border-b border-line py-2 last:border-b-0">
                     <input
@@ -136,7 +135,7 @@ export function WeeklyPlanPrepSheet({
                       {already && <span className="block text-sm text-muted">{prepSetLine(already)}</span>}
                     </span>
                     <span className="shrink-0 text-sm text-muted">
-                      {dayName} {choice.slot.toLowerCase()}
+                      {prepChoiceDayLabel(choice.dateKey, choice.slot)}
                     </span>
                   </label>
                 );
@@ -153,19 +152,37 @@ export function WeeklyPlanPrepSheet({
           </div>
         ) : (
           <div>
-            <EventForm
-              syncTargets={eventForm.syncTargets}
-              people={eventForm.people}
-              currentUserId={eventForm.currentUserId}
-              initialTitle={prepTitle(picked.map((choice) => choice.title))}
-              initialDateISO={prepDefaultDay(picked) ?? undefined}
-              initialStartHour={PREP_START_HOUR}
-              onSaved={handleSaved}
-            />
-            {recordError && (
-              <p role="alert" className="mt-3 rounded-xl bg-warn-soft px-4 py-3 text-sm font-medium text-warn">
-                {recordError}
-              </p>
+            {recording || recordError ? (
+              <div className="flex flex-col gap-3">
+                {recording ? (
+                  <p role="status" className="px-1 py-6 text-center text-base text-muted">
+                    {WEEKLY_PLAN_MEALS_WORDS.savingPrep}
+                  </p>
+                ) : (
+                  <>
+                    <p role="alert" className="rounded-xl bg-warn-soft px-4 py-3 text-sm font-medium text-warn">
+                      {recordError}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={onClose}
+                      className="min-h-12 w-full rounded-xl bg-accent text-base font-semibold text-accent-fg transition-opacity active:opacity-80"
+                    >
+                      {WEEKLY_PLAN_MEALS_WORDS.closeButton}
+                    </button>
+                  </>
+                )}
+              </div>
+            ) : (
+              <EventForm
+                syncTargets={eventForm.syncTargets}
+                people={eventForm.people}
+                currentUserId={eventForm.currentUserId}
+                initialTitle={prepTitle(picked.map((choice) => choice.title))}
+                initialDateISO={prepDefaultDay(picked) ?? undefined}
+                initialStartHour={PREP_START_HOUR}
+                onSaved={handleSaved}
+              />
             )}
           </div>
         )}

@@ -1738,7 +1738,8 @@ model WeeklyPlanRecommit {
 /// "event"; "task" arrives with build 5). `weekStart` is the planning Monday at
 /// UTC midnight. `refId` is the event's id, **deliberately no foreign key** (the
 /// `noteKey` pattern): an event deleted in Calendar just drops off the step's
-/// list. `mealKeys` are the prep's meals, each "YYYY-MM-DD:Slot". Only the
+/// list. `mealKeys` are the prep's meals, each "YYYY-MM-DD:Slot", one key per
+/// line in a plain text column (never a Postgres list: the `Recipe` rule). Only the
 /// person who made it reads it back.
 model WeeklyPlanAdd {
   id String @id @default(cuid())
@@ -1753,7 +1754,7 @@ model WeeklyPlanAdd {
 
   kind     String
   refId    String
-  mealKeys String[] @default([])
+  mealKeys String @default("")
 
   createdAt DateTime @default(now())
 

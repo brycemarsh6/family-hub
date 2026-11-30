@@ -3,7 +3,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mealKey, mealWeekDays, parseMealKeys, prepChoices, prepDefaultDay, prepTitle, stitchMealWeek, type MealEntry } from "./weeklyPlanMeals";
+import { mealKey, mealWeekDays, parseMealKeys, prepChoices, prepDefaultDay, prepTitle, readStoredMealKeys, stitchMealWeek, storeMealKeys, type MealEntry } from "./weeklyPlanMeals";
 import { formatCalendarDate, type CalendarDate } from "./householdDate";
 
 const d = (year: number, month: number, day: number): CalendarDate => ({ year, month, day });
@@ -114,4 +114,17 @@ test("the prep starts on the earliest picked day, whatever order the meals come 
 
 test("no picked meals means no default day", () => {
   assert.equal(prepDefaultDay([]), null);
+});
+
+test("meal keys store one per line and read back the same", () => {
+  const keys = ["2026-11-30:Dinner", "2026-12-01:Lunch"];
+  assert.equal(storeMealKeys(keys), "2026-11-30:Dinner\n2026-12-01:Lunch");
+  assert.deepEqual(readStoredMealKeys(storeMealKeys(keys)), keys);
+  assert.equal(storeMealKeys([]), "");
+});
+
+test("empty or junk stored keys read as none, and only well-formed lines are kept", () => {
+  assert.deepEqual(readStoredMealKeys(""), []);
+  assert.deepEqual(readStoredMealKeys("junk\n\n2026-02-30:Dinner\n2026-11-30:dinner\n2026-11-30:Brunch"), []);
+  assert.deepEqual(readStoredMealKeys("junk\n2026-11-30:Dinner\n"), ["2026-11-30:Dinner"]);
 });

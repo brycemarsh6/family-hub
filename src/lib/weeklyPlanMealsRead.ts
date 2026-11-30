@@ -3,9 +3,9 @@ import "server-only";
 import { db } from "@/lib/db";
 import { weekForDate } from "@/lib/assistant/serializeMealPlan";
 import { findWeekPlan } from "@/lib/mealPlanWrites";
-import { HOUSEHOLD_TIME_ZONE } from "./constants";
-import { calendarDateFromUtcMidnight, calendarDateInZone, formatHouseholdClock, formatWeekdayShortDate, type CalendarDate } from "./householdDate";
-import { mealWeekDays, stitchMealWeek, type MealEntry } from "./weeklyPlanMeals";
+import { calendarDateFromUtcMidnight, formatWeekdayShortDate, type CalendarDate } from "./householdDate";
+import { feedbackTimeLabel } from "./feedbackTime";
+import { mealWeekDays, readStoredMealKeys, stitchMealWeek, type MealEntry } from "./weeklyPlanMeals";
 import { weekKey, weekStartInstant } from "./weeklyPlanWeek";
 
 // The reader behind the Meals step (mission 98). Plain data only: no `Date`
@@ -27,8 +27,7 @@ export type WeeklyPlanMeals = {
 /** "Mon, Nov 30, 2:00 PM", or just "Mon, Nov 30" for an all-day event, in the household zone. */
 function whenLabel(event: { startAt: Date; allDay: boolean }): string {
   if (event.allDay) return formatWeekdayShortDate(calendarDateFromUtcMidnight(event.startAt));
-  const day = formatWeekdayShortDate(calendarDateInZone(event.startAt, HOUSEHOLD_TIME_ZONE));
-  return `${day}, ${formatHouseholdClock(event.startAt, HOUSEHOLD_TIME_ZONE, { dropZeroMinutes: false })}`;
+  return feedbackTimeLabel(event.startAt);
 }
 
 export async function loadWeeklyPlanMeals(viewerId: string, topicId: string, monday: CalendarDate): Promise<WeeklyPlanMeals> {
@@ -63,7 +62,7 @@ export async function loadWeeklyPlanMeals(viewerId: string, topicId: string, mon
   const preps: WeeklyPlanPrep[] = [];
   for (const add of adds) {
     const event = events.find((candidate) => candidate.id === add.refId);
-    if (event) preps.push({ eventId: event.id, title: event.title, whenLabel: whenLabel(event), mealKeys: add.mealKeys });
+    if (event) preps.push({ eventId: event.id, title: event.title, whenLabel: whenLabel(event), mealKeys: readStoredMealKeys(add.mealKeys) });
   }
 
   return { mondayKey: weekKey(monday), entries: stitchMealWeek(monday, plans), recipes, preps };

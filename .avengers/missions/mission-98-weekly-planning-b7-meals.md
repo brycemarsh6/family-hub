@@ -390,8 +390,168 @@ boundary held.
 
 ## Gate results
 
-(none yet)
+### Vision pass 1: BLOCKED (1 blocker, 7 notes)
+
+Gauntlet re-run green (2516 tests; build; tsc; eslint); tests also pass
+under Denver, UTC and Auckland; boundary clean; migration additive.
+
+- BLOCKER: meal changes live only in `WeeklyPlanMeals`' local state and
+  the page is never re-read, so leaving the step and coming back shows the
+  old meals (and the prep sheet offers a meal that was changed, making a
+  real "Prep: Soup" event for what is now Tacos). Fix: `router.refresh()`
+  after a successful day write, once no other write is in flight.
+- NOTE: error undo restores the whole `before` (display only; same as
+  MealPlanList).
+- NOTE: wide and narrow layouts place the parts at different tree
+  positions, so rotating an iPad across the width with the prep sheet open
+  remounts it and loses the ticks.
+- NOTE: EventForm's Save is enabled again while `recordWeeklyPlanPrep`
+  runs, and after a record error, so a second tap makes a second event.
+- NOTE: a client sending no `kind` saves "notes"; every current caller
+  sends it.
+- NOTE: the existing households' Meal Plan topic stays "notes" until the
+  switch is turned on (decision 6); say so in the phone test.
+- NOTE: dates sound across UTC server and Denver browser, DST, month and
+  year ends; EventForm unchanged without the new props; prep guards all
+  present.
+
+### Captain pass 1: BLOCKED (3 blockers, notes)
+
+- BLOCKER: `mealKeys String[]` is a Postgres scalar list ("No Prisma enums
+  or provider-specific schema features"; the `Recipe` comment names this
+  case). Fix: a text column, one key per line, pure store/read pair.
+- BLOCKER: `whenLabel`'s timed branch copies `feedbackTimeLabel`
+  (`src/lib/feedbackTime.ts`, a One source of truth entry). Fix: call it.
+- BLOCKER: a third words file while the companion says there are two.
+  Fix (b): Fury amends `docs/structure/weekly-planning.md` (Captain's draft).
+- NOTES taken in F1: `PREP_START_HOUR` beside `prepDefaultDay`; the "Mon
+  dinner" label as a vocabulary function; link labels through
+  `navLabelForPath`; `MEAL_PRESETS` gets a STRUCTURE.md headline.
+- NOTES left for later (recorded, not this PR): a zone-free
+  `storedWeekOf(date)` in `mealPlanWeek.ts` shared by `weekForDate` and
+  `mealWeekDays`; `clearMealPlanEntryInWeekRow` beside the set; one
+  `loadEventFormPeople()` reader (third copy of the event-form roster); a
+  total per-kind record before build 6 adds a kind; `WEEKLY_PLAN_ADD_KINDS`
+  when "task" arrives; `parseLocalDateString` has two more importers to
+  move; the companion is at 162 lines.
+
+### Strange pass 1: BLOCKED (2 blockers, notes)
+
+Screens at 390 and 1180x820, light and dark, pinned and unpinned menu.
+Words, switch, prep runs, "Prep set", Today highlight, notes step and
+bottom bar all match the mock and DESIGN.md.
+
+- BLOCKER: at 1024px and up the step goes wide but the week stays the
+  phone day list: `MealsStep` re-parents the week, and
+  `useContainerWidth(weekRef)` keeps watching the removed div. Fix: one
+  measurement, `wide` passed in.
+- BLOCKER: a save that throws (network down) leaves the meal on screen as
+  saved, no error (`void send().then(...)` with no catch).
+- NOTES: heading reads "Nov 30 to Dec 6" (WeekCard's own) where the mock
+  had "Meals for Nov 30 to Dec 6"; "Prep set" uses the longer server label;
+  "Open" needs an `aria-label` (taken in F1); Open lands in Calendar after
+  saving; hard reload shows a blank gap, not a skeleton (as Meal Plan
+  does); event form values look muted (pre-existing); People includes
+  Tablet (pre-existing).
+- Dev data: everything created was removed through the app; two
+  `WeeklyPlanAdd` rows remain with their events deleted (dropped with the
+  table in F1's dev fix). No Google events were made (no sync targets on
+  Bryce's dev login).
+
+### Bryce's call on the dev fix
+
+2026-11-29, asked in this session: drop only the new `WeeklyPlanAdd` table
+and its migration record on the dev branch, then re-apply the corrected
+migration. Answer: "Yes, fix it on dev (Recommended)".
+
+### F1 — fix batch (Stark)
+
+**Objective:** clear every blocker above plus the notes marked "taken".
+
+**Boundaries:** May touch `prisma/schema.prisma` (the `mealKeys` line and
+its comment), `prisma/migrations/20261129500000_weekly_plan_adds/migration.sql`,
+`src/lib/weeklyPlanMeals.ts` and its test, `src/lib/weeklyPlanMealsRead.ts`,
+`src/lib/weeklyPlanWrites.ts` (`recordWeeklyPlanAdd` only),
+`src/lib/weeklyPlanMealsVocabulary.ts` and its test,
+`src/components/WeeklyPlanMeals.tsx`, `src/components/WeeklyPlanPrepSheet.tsx`,
+`src/components/WeeklyPlanSessionStep.tsx` (the meals case only). Must not
+touch: `useContainerWidth.ts`, `feedbackTime.ts`, `nav.ts`, docs,
+STRUCTURE.md, EventForm, any database.
+
+**Spec.**
+1. Meals survive leaving the step (Vision): after a successful day write,
+   `router.refresh()` once no other day write is in flight (a pending-count
+   ref), so the page re-reads; the existing prop sync takes the server's
+   entries.
+2. One measurement (Strange B1): `MealsStep` measures once and passes
+   `wide` into `WeeklyPlanMeals` (`WeekGrid` when wide, else `WeekCard`);
+   remove the inner `useContainerWidth`. Keep ONE element tree for both
+   layouts (switch only classes, for example CSS grid placement and
+   `order`), so going wide or narrow never remounts the week, the tools or
+   an open prep sheet (Vision's rotation note).
+3. Thrown saves (Strange B2): a rejected day write is treated as an error:
+   undo, and the warn line "Couldn't save that meal. Check your connection
+   and try again." (words in `weeklyPlanMealsVocabulary.ts`).
+4. `mealKeys` as text (Captain B1): `mealKeys String @default("")` with a
+   comment (one key per line; never a Postgres list, the `Recipe` rule);
+   migration line `"mealKeys" TEXT NOT NULL DEFAULT ''`; pure
+   `storeMealKeys(keys): string` and `readStoredMealKeys(text): string[]` in
+   `weeklyPlanMeals.ts` (empty or junk reads as `[]`; only well-formed keys
+   kept), used by the write and the reader; tests.
+5. `whenLabel`'s timed branch calls `feedbackTimeLabel(event.startAt)`
+   (Captain B2).
+6. Notes: `PREP_START_HOUR = 14` moves beside `prepDefaultDay`;
+   `prepChoiceDayLabel(dateKey, slot)` ("Mon dinner") in the meals
+   vocabulary with a test; link labels come from `navLabelForPath(path)`
+   (only the paths stay in the vocabulary); each prep's "Open" gets
+   `aria-label` "Open {title}" through a vocabulary function.
+7. One prep, one event (Vision note): once `EventForm` has made the event,
+   the sheet stops offering Save: it shows a saving state while
+   `recordWeeklyPlanPrep` runs; on a record error it shows the error with
+   only a Close button (the event already exists in Calendar).
+
+**Verification.** The Gauntlet (prisma validate and generate, tsc, eslint,
+npm test, the TZ=UTC line, build, `@/app` grep, wc -l), `git status`.
+
+**Evidence required.** Outputs, the migration SQL, line counts.
+
+**Done criteria.** All pass; boundary held.
 
 ## Delivery
 
 (not yet)
+
+## Handoff: the Meal Plan page for the "Monday starts the week" build
+
+The planning chat (2026-11-29) folds the Meal Plan page's week order into
+one combined build with habits and chores; this build does not offer it as
+its own card. What this build leaves and what that build needs:
+
+- **What already exists.** `src/lib/weeklyPlanMeals.ts` is a tested,
+  pure Monday to Sunday view over the stored Sunday weeks (`mealWeekDays`,
+  `stitchMealWeek`). `setMealPlanEntryOnDay` / `clearMealPlanEntryOnDay` in
+  `src/app/actions/mealPlans.ts` write any slot by calendar day, finding or
+  creating the stored week. The Weekly Planning step already uses both;
+  `WeekCard`/`WeekGrid` draw a Monday week when given a Monday `weekStart`
+  and Monday-numbered entries.
+- **Storage choice to make first.** `MealPlan.weekStart` is a Sunday
+  instant (a phone's local midnight) and `MealPlanEntry.dayOffset` 0 is
+  Sunday. Two paths: (a) keep storage and make the page a view, as the step
+  does (no data change, safest); (b) re-key rows to Mondays, which moves
+  every saved meal and is a data-changing migration (the danger register
+  says additive only, so it would need Bryce's explicit call). Fury
+  recommends (a).
+- **What on the page assumes one stored row per week** (each needs a
+  rethink under (a)): `MealPlanList.tsx` (current, future and past weeks by
+  `sundayOf`; `Plan a week`; delete week), `CreatePlanSheet.tsx`
+  (`sundayOf(new Date())`, week chips), `WeekSummaryCard.tsx`,
+  `PastMealWeeks.tsx` (`Week of ...`), `AddToMealPlanSheet.tsx` (recipe
+  page's add, picks a plan id), and the dashboard Today's meals tile. Under
+  (a), "delete a week" would clear seven days across two stored rows, and
+  "Plan a week" may no longer be needed (a day-based write creates rows).
+- **Leave alone.** The Assistant API's meal plan routes and summary use
+  Sunday weeks in their contract with Winnie (`serializeMealPlan.ts`,
+  `assistant/summary.ts`); changing them changes Winnie's API.
+- **Then simplify.** Once the page shows Monday weeks, the Weekly Planning
+  step and the page share one view, and `mealWeekDays` becomes the one
+  week rule for both (the Settings week-order choice, if built, feeds it).

@@ -6,7 +6,7 @@ CREATE TABLE "WeeklyPlanAdd" (
     "userId" TEXT NOT NULL,
     "kind" TEXT NOT NULL,
     "refId" TEXT NOT NULL,
-    "mealKeys" TEXT[] DEFAULT ARRAY[]::TEXT[],
+    "mealKeys" TEXT NOT NULL DEFAULT '',
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
 
     CONSTRAINT "WeeklyPlanAdd_pkey" PRIMARY KEY ("id")

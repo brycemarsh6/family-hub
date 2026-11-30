@@ -2,21 +2,21 @@
 
 import { useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { WeekCard } from "./WeekCard";
 import { WeekGrid } from "./WeekGrid";
 import { SlotEditSheet } from "./SlotEditSheet";
 import { WeeklyPlanPrepSheet, type PrepEventForm } from "./WeeklyPlanPrepSheet";
 import { parseLocalDateString } from "./EventDateTimeFields";
 import { useToday } from "@/lib/useToday";
-import { useContainerWidth } from "@/lib/useContainerWidth";
-import { COLUMN_MIN_WIDTH_PX } from "@/lib/splitColumns";
+import { navLabelForPath } from "@/lib/nav";
 import { addDays, formatDayLabel } from "@/lib/mealPlanDates";
 import type { MealSlot } from "@/lib/constants";
 import type { MealPlanView } from "@/lib/types";
 import type { RecipeListItem } from "./RecipeList";
 import { mealWeekDays, type MealEntry } from "@/lib/weeklyPlanMeals";
 import { parseDateParam } from "@/lib/householdDate";
-import { WEEKLY_PLAN_MEALS_LINKS, WEEKLY_PLAN_MEALS_WORDS } from "@/lib/weeklyPlanMealsVocabulary";
+import { WEEKLY_PLAN_MEALS_LINKS, WEEKLY_PLAN_MEALS_WORDS, openPrepLabel } from "@/lib/weeklyPlanMealsVocabulary";
 import { clearMealPlanEntryOnDay, setMealPlanEntryOnDay } from "@/app/actions/mealPlans";
 
 type Prep = { eventId: string; title: string; whenLabel: string; mealKeys: string[] };
@@ -34,17 +34,19 @@ const LINK_CLASSES =
 
 /**
  * The Meals step's own pieces: the real meal plan week (the Meal Plan's
- * WeekGrid when this block's own measured width fits seven columns, WeekCard
- * below that, the real SlotEditSheet) and the tools under it (three links,
+ * WeekGrid when the step is `wide`, WeekCard below that, the real SlotEditSheet) and the tools under it (three links,
  * "Plan when to prep" and the viewer's preps). One component owns the state
  * both halves share, the week's entries (a prep lists the meals as they are
  * now), and hands the two halves to `layout`, so the step can place them in
  * either order without a second copy of that state.
  *
  * Meals cross to the server by day ("YYYY-MM-DD"), so a meal added here lands
- * in the Meal Plan exactly as if added there. This page is never revalidated
- * by those actions, so the entries live in local state: a change shows at
- * once and is undone when the server refuses.
+ * in the Meal Plan exactly as if added there. Those actions do not revalidate
+ * this page, so the entries live in local state: a change shows at once and is
+ * undone when the server refuses (or cannot be reached). Once the last write in
+ * flight has landed the page is re-read, so leaving the step and coming back
+ * shows the saved meals. The step measures its own width once and passes
+ * `wide`; this block never measures, so the week is never re-parented.
  */
 export function WeeklyPlanMeals({
   topicId,
@@ -54,6 +56,7 @@ export function WeeklyPlanMeals({
   recipes,
   preps,
   eventForm,
+  wide,
   layout,
 }: {
   topicId: string;
@@ -65,10 +68,16 @@ export function WeeklyPlanMeals({
   recipes: RecipeListItem[];
   preps: Prep[];
   eventForm: PrepEventForm;
-  /** Places the two halves; the week part owns the measured wrapper. */
+  /** The step is wide enough for the seven-column week. */
+  wide: boolean;
+  /** Places the two halves. */
   layout: (parts: { week: ReactNode; tools: ReactNode }) => ReactNode;
 }) {
   const today = useToday();
+  const router = useRouter();
+  // Day writes in flight, and whether one has saved since the last re-read.
+  const inFlight = useRef(0);
+  const savedSinceRefresh = useRef(false);
   const [entries, setEntries] = useState(serverEntries);
   const [seenServerEntries, setSeenServerEntries] = useState(serverEntries);
   const [error, setError] = useState<string | null>(null);
@@ -80,11 +89,6 @@ export function WeeklyPlanMeals({
     setSeenServerEntries(serverEntries);
     setEntries(serverEntries);
   }
-
-  // The wide grid is decided by this wrapper's own measured width, like the
-  // Meal Plan page. The sheets sit OUTSIDE it (STRUCTURE.md "Wide pages", rule 1).
-  const weekRef = useRef<HTMLDivElement>(null);
-  const wide = useContainerWidth(weekRef) >= COLUMN_MIN_WIDTH_PX[3];
 
   const monday = parseLocalDateString(mondayKey);
   const days = mealWeekDays(parseDateParam(mondayKey)!);
@@ -98,12 +102,22 @@ export function WeeklyPlanMeals({
     const before = entries;
     setError(null);
     setEntries(next);
-    void send().then((result) => {
-      if (result.error) {
-        setEntries(before);
-        setError(result.error);
-      }
-    });
+    inFlight.current += 1;
+    void send()
+      .catch(() => ({ error: WEEKLY_PLAN_MEALS_WORDS.saveFailed }))
+      .then((result) => {
+        inFlight.current -= 1;
+        if (result.error) {
+          setEntries(before);
+          setError(result.error);
+        } else {
+          savedSinceRefresh.current = true;
+        }
+        if (inFlight.current === 0 && savedSinceRefresh.current) {
+          savedSinceRefresh.current = false;
+          router.refresh();
+        }
+      });
   }
 
   function handleSave(title: string, recipeId: string | null = null) {
@@ -128,9 +142,7 @@ export function WeeklyPlanMeals({
   const Week = wide ? WeekGrid : WeekCard;
   const week = (
     <div>
-      <div ref={weekRef}>
-        {today === null ? <div aria-hidden="true" className="h-40" /> : <Week plan={plan} today={today} onSlotTap={openSlot} />}
-      </div>
+      {today === null ? <div aria-hidden="true" className="h-40" /> : <Week plan={plan} today={today} onSlotTap={openSlot} />}
       {error && (
         <p role="alert" className="mt-2 rounded-xl bg-warn-soft px-4 py-3 text-sm font-medium text-warn">
           {error}
@@ -155,13 +167,13 @@ export function WeeklyPlanMeals({
     <div className="flex flex-col gap-3">
       <div className="grid grid-cols-3 gap-2">
         <Link href={WEEKLY_PLAN_MEALS_LINKS.inventory} className={LINK_CLASSES}>
-          {WEEKLY_PLAN_MEALS_WORDS.inventoryLink}
+          {navLabelForPath(WEEKLY_PLAN_MEALS_LINKS.inventory)}
         </Link>
         <Link href={WEEKLY_PLAN_MEALS_LINKS.expiring} className={LINK_CLASSES}>
-          {WEEKLY_PLAN_MEALS_WORDS.expiringLink}
+          {navLabelForPath(WEEKLY_PLAN_MEALS_LINKS.expiring)}
         </Link>
         <Link href={WEEKLY_PLAN_MEALS_LINKS.recipes} className={LINK_CLASSES}>
-          {WEEKLY_PLAN_MEALS_WORDS.recipesLink}
+          {navLabelForPath(WEEKLY_PLAN_MEALS_LINKS.recipes)}
         </Link>
       </div>
 
@@ -179,6 +191,7 @@ export function WeeklyPlanMeals({
               </span>
               <Link
                 href={`/calendar/${prep.eventId}/edit`}
+                aria-label={openPrepLabel(prep.title)}
                 className="flex min-h-12 shrink-0 items-center px-2 text-sm font-semibold text-accent"
               >
                 {WEEKLY_PLAN_MEALS_WORDS.openPrep}

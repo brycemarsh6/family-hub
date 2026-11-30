@@ -119,43 +119,40 @@ function stepParts({ step, text, unsaved, onText, onLeaveBox, onToggleRecommit }
 }
 
 /**
- * The meals step. Phone order: header, last week, the week, the tools, the
- * boxes, Recommit. When this step's own measured width fits two columns
- * (an iPad on its side): header, the week, then tools on the left and last
- * week, boxes, Recommit on the right.
+ * The meals step, ONE element tree whose classes change with the step's own
+ * measured width (so the week, the tools and an open prep sheet are never
+ * remounted when an iPad turns). Phone order: header, last week, the week, the
+ * tools, the boxes, Recommit. Wide (fits seven columns): header, the week
+ * across, then two columns, tools on the left and last week, boxes, Recommit
+ * on the right. The elements keep their phone order in the page; the wide
+ * grid places each by line.
  */
 function MealsStep(props: StepProps & { mealsData: WeeklyPlanMealsStepData }) {
   const ref = useRef<HTMLElement>(null);
   const wide = useContainerWidth(ref) >= COLUMN_MIN_WIDTH_PX[3];
   const { header, lastWeek, boxes, recommit } = stepParts(props);
   const { meals, eventForm } = props.mealsData;
+  const hasBoxes = boxes !== null;
 
-  const layout = ({ week, tools }: { week: ReactNode; tools: ReactNode }) =>
-    wide ? (
-      <>
-        {week}
-        <div className="grid grid-cols-2 items-start gap-4">
-          <div className="flex flex-col gap-4">{tools}</div>
-          <div className="flex flex-col gap-4">
-            {lastWeek}
-            {boxes}
-            {recommit}
-          </div>
-        </div>
-      </>
-    ) : (
-      <>
-        {lastWeek}
-        {week}
-        {tools}
-        {boxes}
-        {recommit}
-      </>
-    );
+  const place = (wideClasses: string) => (wide ? wideClasses : undefined);
+
+  const layout = ({ week, tools }: { week: ReactNode; tools: ReactNode }) => (
+    <>
+      <div className={place("col-start-2 row-start-3")}>{lastWeek}</div>
+      <div className={place("col-span-2 row-start-2")}>{week}</div>
+      <div className={place(hasBoxes ? "col-start-1 row-span-3 row-start-3" : "col-start-1 row-span-2 row-start-3")}>{tools}</div>
+      {boxes && <div className={`flex flex-col gap-4 ${wide ? "col-start-2 row-start-4" : ""}`}>{boxes}</div>}
+      <div className={place(hasBoxes ? "col-start-2 row-start-5" : "col-start-2 row-start-4")}>{recommit}</div>
+    </>
+  );
 
   return (
-    <section ref={ref} className="flex flex-col gap-4" aria-labelledby="weekly-plan-step-title">
-      {header}
+    <section
+      ref={ref}
+      className={wide ? "grid grid-cols-2 items-start gap-4" : "flex flex-col gap-4"}
+      aria-labelledby="weekly-plan-step-title"
+    >
+      <div className={place("col-span-2 row-start-1")}>{header}</div>
       <WeeklyPlanMeals
         topicId={props.step.topicId}
         weekKey={props.weekKey}
@@ -164,6 +161,7 @@ function MealsStep(props: StepProps & { mealsData: WeeklyPlanMealsStepData }) {
         recipes={meals.recipes}
         preps={meals.preps}
         eventForm={eventForm}
+        wide={wide}
         layout={layout}
       />
     </section>

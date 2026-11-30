@@ -74,6 +74,27 @@ export function parseMealKeys(raw: unknown, monday: CalendarDate): string[] | nu
   return [...seen];
 }
 
+/** A prep's meal keys as stored: one per line (a text column, never a Postgres list). */
+export function storeMealKeys(keys: readonly string[]): string {
+  return keys.join("\n");
+}
+
+/** The keys back from storage. Empty or junk reads as none; only well-formed keys ("YYYY-MM-DD:Slot") are kept. */
+export function readStoredMealKeys(text: string): string[] {
+  if (typeof text !== "string") return [];
+  const out: string[] = [];
+  for (const line of text.split("\n")) {
+    const cut = line.indexOf(":");
+    if (cut < 0) continue;
+    const dateKey = line.slice(0, cut);
+    const slot = toMealSlot(line.slice(cut + 1));
+    const date = parseDateParam(dateKey);
+    if (!slot || !date || formatCalendarDate(date) !== dateKey || mealKey(dateKey, slot) !== line) continue;
+    out.push(line);
+  }
+  return out;
+}
+
 export type PrepChoice = { mealKey: string; dateKey: string; dayOffset: number; slot: MealSlot; title: string };
 
 /** True for a quick pick (Leftovers, Takeout, Eating out) in any case: nothing to prep. */
@@ -99,6 +120,9 @@ export function prepChoices(entries: readonly MealEntry[], monday: CalendarDate)
 export function prepTitle(titles: readonly string[]): string {
   return `Prep: ${titles.join(", ")}`;
 }
+
+/** The prep starts at 2 PM (Bryce's call, mission 98). */
+export const PREP_START_HOUR = 14;
 
 /** The day a prep starts on: the earliest day among the picked meals ("YYYY-MM-DD"), or null when none are picked. */
 export function prepDefaultDay(picked: readonly PrepChoice[]): string | null {
