@@ -306,8 +306,12 @@ back to addresses on its list, so every new copy's address goes on it.
    days, so every family would have to re-link every week. Because the app
    is in production but not verified by Google, each person sees a "Google
    hasn't verified this app" screen once and taps **Advanced**, then
-   **Go to …**. The walkthrough on `/settings/calendars` shows them that
-   screen first.
+   **Go to smiths.themarshandco.com (unsafe)**. The app explains this
+   itself: on **Settings**, **Synced calendars** (`/settings/calendars`),
+   a person's first tap on **Link a Google account** opens a four-step
+   guide, "Linking Google, step by step", with pictures of each Google
+   screen and their copy's own address in them. Anyone can reopen it with
+   **How linking works** on the same page. You don't need to explain it.
 7. Leave the **Test users** list alone. It only matters in testing mode.
 8. **The 100-person limit.** An unverified app can be used by at most 100
    Google accounts in total, across every copy, for its whole life. Write
@@ -554,10 +558,17 @@ Tick each one off:
 
 **Google Calendar:**
 
-19. Link a Google account on the rehearsal copy from `/settings/calendars`:
-    the walkthrough, the "hasn't verified this app" screen, **Advanced**,
-    **Go to …**, then the calendars appear. Make an event in Marshee synced
-    to Google and check it appears in Google.
+19. On the rehearsal copy, **Settings**, **Synced calendars**, tap **Link a
+    Google account**. The guide **"Linking Google, step by step"** opens
+    instead of Google. Tap **Show me how** and read the four steps: steps 2
+    and 3 name `rehearsal.themarshandco.com`. Tap **Go to Google**, pick
+    an account, on "Google hasn't verified this app" tap **Advanced**, then
+    **Go to rehearsal.themarshandco.com (unsafe)**, tick every box,
+    **Continue**. Back in Marshee the calendars show as Not synced: set one
+    to **Both ways**. Make an event in Marshee synced to Google and check
+    it appears in Google. Tap **Link a Google account** again: this time it
+    goes straight to Google (the guide only opens by itself the first
+    time); **How linking works** still opens it.
 
 **Your own copy is untouched:**
 

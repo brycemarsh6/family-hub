@@ -104,3 +104,8 @@ the gates know no Stark report exists).
 - 2026-11-26 Bryce: the Google client secret is saved in his password manager. The
   runbook's Google secret check and the "missing secret" fallback are removed; the env
   table says to paste it from the password manager.
+- 2026-11-30 Fury: PR 8 merged (brycemarsh6/family-hub#166). Merged origin/main (one
+  `.avengers/status.md` conflict, both sides kept). Section 5 step 6 and rehearsal check 19
+  rewritten to the shipped guide: `GUIDE_WORDS` and `guideStepWords` in
+  `src/lib/googleLinkGuide.ts`, auto-open rule `shouldAutoOpenGuide`, button words in
+  `src/lib/calendarSyncVocabulary.ts`, wiring in `src/components/SyncedCalendarsList.tsx`.
