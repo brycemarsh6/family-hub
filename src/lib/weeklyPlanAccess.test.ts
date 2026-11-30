@@ -4,6 +4,8 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { mergeNotesText } from "./weeklyPlanNotesText";
+import { WEEKLY_PLAN_NOTE_MAX } from "./weeklyPlanVocabulary";
 import {
   canPickGoal,
   canPickHabit,
@@ -169,13 +171,15 @@ test("the note key must match the topic's setting now", () => {
   assert.equal(canWriteNote(separate, "emily", "bryce"), false);
 });
 
-test("note text is kept as typed, only the boxes sent come back, and 2000 is the limit", () => {
+test("note text is kept as typed, only the boxes sent come back, and the Notes limit is 4002", () => {
   assert.deepEqual(validateNoteText({ review: "  hi \n", plan: "x" }), { review: "  hi \n", plan: "x" });
   assert.deepEqual(validateNoteText({ plan: "x" }), { plan: "x" });
   assert.deepEqual(validateNoteText({ review: "" }), { review: "" });
   assert.deepEqual(validateNoteText({ review: "a".repeat(2000), plan: "b".repeat(2000) }), { review: "a".repeat(2000), plan: "b".repeat(2000) });
-  assert.deepEqual(validateNoteText({ review: "a".repeat(2001) }), { error: NOTE_TEXT_TOO_LONG });
-  assert.deepEqual(validateNoteText({ plan: "b".repeat(2001) }), { error: NOTE_TEXT_TOO_LONG });
+  assert.deepEqual(validateNoteText({ review: "a".repeat(WEEKLY_PLAN_NOTE_MAX + 1) }), { error: NOTE_TEXT_TOO_LONG });
+  assert.deepEqual(validateNoteText({ plan: "b".repeat(WEEKLY_PLAN_NOTE_MAX + 1) }), { error: NOTE_TEXT_TOO_LONG });
+  const merged = mergeNotesText("a".repeat(2000), "b".repeat(2000)); // the longest old pair, as one box
+  assert.deepEqual(validateNoteText({ review: merged }), { review: merged });
 });
 
 test("a save with neither box is refused", () => {

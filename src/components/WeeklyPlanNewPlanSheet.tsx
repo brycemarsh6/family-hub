@@ -30,7 +30,7 @@ export function WeeklyPlanNewPlanSheet({
   togetherWith: string[];
   onClose: () => void;
   /** A habit was made (and filed under the goal, if one was picked): link it to the topic. */
-  onHabitMade: (habitId: string) => void;
+  onHabitMade: (habitId: string, notice?: string) => void;
 }) {
   const title = HABIT_GOAL_WORDS.newHabitOrChoreTitle;
   return (

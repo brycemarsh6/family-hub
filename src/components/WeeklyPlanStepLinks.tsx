@@ -73,6 +73,7 @@ export function WeeklyPlanStepLinks({
   onReload: () => void;
 }) {
   const [sheet, setSheet] = useState<StepSheet | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
   const [addKind, setAddKind] = useState<WeeklyPlanAddKind | null>(null);
   // The control that opened the sheet, so closing puts focus back on it. Taken from the tap (a button tapped in Safari is never "focused"), only while no sheet is open.
   const opener = useRef<HTMLElement | null>(null);
@@ -132,10 +133,18 @@ export function WeeklyPlanStepLinks({
           calendarHref={stepCalendarHref(weekKey, schedule.topicId)}
           onOpenHabit={openTarget}
           onRemoveHabit={(plan) => onRemove({ habitId: plan.habitId })}
-          onAddHabit={() => setSheet({ kind: "newPlan", goalId: editableGoals[0]?.goalId ?? null })}
+          onAddHabit={() => {
+            setNotice(null);
+            setSheet({ kind: "newPlan", goalId: editableGoals[0]?.goalId ?? null });
+          }}
           onAddScheduled={setAddKind}
           onAddExisting={() => setSheet({ kind: "picker", pick: "plan" })}
         />
+      )}
+      {notice && (
+        <p role="status" className="text-sm text-danger">
+          {notice}
+        </p>
       )}
 
       <WeeklyPlanStepSheets
@@ -149,6 +158,7 @@ export function WeeklyPlanStepLinks({
         onToggle={onToggle}
         onMade={onMade}
         onReload={onReload}
+        onNotice={setNotice}
       />
       {addKind && (
         <WeeklyPlanScheduleSheet

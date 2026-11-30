@@ -52,6 +52,7 @@ export function WeeklyPlanStepSheets({
   onToggle,
   onMade,
   onReload,
+  onNotice,
 }: {
   sheet: StepSheet | null;
   onSheet: (next: StepSheet | null) => void;
@@ -67,6 +68,8 @@ export function WeeklyPlanStepSheets({
   onMade: (target: { goalId: string } | { habitId: string }) => void;
   /** Read the topic's links again. */
   onReload: () => void;
+  /** A plan was made but something after it failed (filing it under the goal): the step shows this line. */
+  onNotice: (text: string) => void;
 }) {
   const router = useRouter();
   const [today] = useState(() => calendarDateInZone(new Date(), HOUSEHOLD_TIME_ZONE));
@@ -128,8 +131,9 @@ export function WeeklyPlanStepSheets({
         together={together}
         togetherWith={togetherWith}
         onClose={close}
-        onHabitMade={(habitId) => {
+        onHabitMade={(habitId, notice) => {
           close();
+          if (notice) onNotice(notice);
           linkMade({ habitId });
         }}
       />

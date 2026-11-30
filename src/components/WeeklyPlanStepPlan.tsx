@@ -48,7 +48,7 @@ export function WeeklyPlanStepPlan({
       <h3 className="text-sm font-semibold">{WORDS.planHeading}</h3>
       {habits.map((plan) => (
         <Removable key={plan.linkId ?? plan.habitId} title={plan.title} onRemove={() => onRemoveHabit(plan)}>
-          <KindTag label={WORDS.kindHabit} />
+          <KindTag label={plan.kind === "chore" ? WORDS.kindChore : WORDS.kindHabit} />
           <PlanBlock plan={plan} onOpen={onOpenHabit} />
         </Removable>
       ))}

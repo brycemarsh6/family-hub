@@ -63,16 +63,20 @@ or "+ New plan" closes the picker and opens the form).
   area and on Mine (Separate) or Together (Together topic, where "Keep private"
   is hidden and the goal saved shared). On save the sheet closes and
   `linkWeeklyPlanItem` links it; its `links` replace the topic's.
-- **New plan:** `WeeklyPlanNewPlanSheet`. "For" chips: the topic's goals the
-  viewer may edit, then "On its own"; it starts on the goal it was opened from,
-  else the first goal, else on its own. A goal picked: `PlanItemSheet` (habit
-  only, no delete) then `refreshWeeklyPlanLinks`. On its own: `HabitForm` from
-  `loadHabitFormData()`, then the link. The chips stay drawn while that form loads
-  (`lead`), and both paths read "New plan". `PlanItemSheet` is not on the frame, so
-  its "for <goal>" line and its × (not Cancel) stay. `HabitForm`'s `privateHidden` prop (hides
-  Private and sends not private) is used on a Together topic only when making a habit,
-  because the link refuses a private habit there. Edit everything never passes it: it
-  would save a private habit as shared without the person seeing the switch. Switching a chip starts the other form fresh. On a Together topic the habit form also gets `startTogetherWith` (the step's other people's ids; ids not on the form's roster are dropped, since a topic keeps a deactivated person's id, the `weeklyPlanSchedule.ts` seed rule): Who starts on Together with them picked, still changeable; `/habits/new` and edit never pass it.
+- **New plan:** "Habit or chore" opens `WeeklyPlanNewPlanSheet`: the full `HabitForm`
+  ("New habit or chore", from `loadHabitFormData()`) with an optional Goal chip row (the
+  topic's linked editable goals, then None; the first goal is preselected). With a goal the
+  habit is filed under it via `attachHabitToGoal` (`src/lib/habitGoalWrites.ts`, action in
+  `src/app/actions/planItems.ts`); it is always linked to the step. If filing fails the habit
+  stays and is still linked: `HabitForm` passes a notice as `onSaved(habitId, notice)` and the
+  step shows it in a `role="status"` line under the Plan section. `HabitForm`'s
+  `privateHidden` prop (hides Private and sends not private) is used on a Together topic only
+  when making a habit, because the link refuses a private habit there. Edit everything never
+  passes it: it would save a private habit as shared without the person seeing the switch. On
+  a Together topic the habit form also gets `startTogetherWith` (the step's other people's ids;
+  ids not on the form's roster are dropped, since a topic keeps a deactivated person's id, the
+  `weeklyPlanSchedule.ts` seed rule): Who starts on Together with them picked, still
+  changeable; `/habits/new` and edit never pass it.
 - **Failure words:** a make that worked but whose link failed shows
   `linkedButFailed` in the step's error line and closes.
 - **Tap targets:** a goal's name (when `editable`) opens Edit goal; "Log" (when

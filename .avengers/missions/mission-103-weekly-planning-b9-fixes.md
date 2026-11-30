@@ -157,3 +157,10 @@ the full form.
   under the task form. He is building Lists in a separate chat. Optional
   task days plus the to-do list belong to that chat, not Build 9; Fury gave
   him a handoff prompt for it. Build 9 keeps today's task form.
+- 2026-11-30: C1 done and committed (switches, pencil, count). C3 done and
+  committed (calendarBackLink helper + CalendarBackRow; back param kept
+  through paging; captureScreenshot pins sticky bars via stickyCaptureOffset).
+  C3 needs a real-device check: the back row pushes Calendar ~3rem lower and
+  loading.tsx's skeleton lacks the row; the screenshot fix relies on
+  html-to-image reading live computed styles. C2a and C2b dispatched in
+  parallel.

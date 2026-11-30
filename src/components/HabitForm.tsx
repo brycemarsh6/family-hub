@@ -82,8 +82,8 @@ export function HabitForm({
   goalChoices?: { id: string; title: string }[];
   /** The goal that starts picked; none (or one not in `goalChoices`) starts on None. */
   defaultGoalId?: string | null;
-  /** Called with the habit's id after a save, instead of going to `returnHref` (a sheet that uses the form). Archive and Delete are left out then. */
-  onSaved?: (habitId: string) => void;
+  /** Called with the habit's id after a save, instead of going to `returnHref` (a sheet that uses the form). Archive and Delete are left out then. `notice` is set when the habit saved but filing it under the goal failed. */
+  onSaved?: (habitId: string, notice?: string) => void;
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -99,12 +99,13 @@ export function HabitForm({
     startTransition(async () => {
       try {
         const result = await action();
-        // Filing under the goal comes after the habit exists. If it fails the habit stays and still goes to `onSaved` (the step links it); the error shows only if the sheet is still open.
+        // Filing under the goal comes after the habit exists. If it fails the habit stays and still goes to `onSaved` (the step links it); the notice goes to `onSaved` so the step can show it after the sheet closes.
         const filed = !result.error && result.id && goalId && goals.length > 0 ? await attachHabitToGoal(goalId, result.id) : null;
-        if (filed?.error) setError(`Saved, but not added to the goal. ${filed.error}`);
+        const notice = filed?.error ? `Saved, but not added to the goal. ${filed.error}` : undefined;
+        if (notice) setError(notice);
         if (result.error) setError(result.error);
         else if (!onSaved) router.push(returnHref);
-        else if (result.id ?? initial?.id) onSaved((result.id ?? initial?.id)!);
+        else if (result.id ?? initial?.id) onSaved((result.id ?? initial?.id)!, notice);
         else setError("Couldn't save it. Try again.");
       } catch {
         setError("Couldn't save it. Try again.");
