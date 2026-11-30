@@ -220,6 +220,11 @@ Data-UPDATE precedents: `20260904144140_add_tasks_and_fix_allday_storage`
   it's the biggest?"). Banner's map recorded above. No mock, no code. Resume
   when the planning chat says build 6 merged: sync with main first, re-grep
   (build 4 changes `HabitForm` and the habit sheets), then the mock.
+- 2026-11-29: build 3 merged (PR #154). Its note for this build: switch
+  `liveHabitsWeek` in `src/lib/weeklyPlanWeek.ts` and its test with the week
+  (it becomes `mondayOf(today)`). Known until then: on Sundays the Next week
+  tab's result lines say "this week". Also re-point `weeklyPlanLinkRead.ts`
+  and `weeklyPlanLinkResults.ts` (they call `startOfWeek` / `previousWeek`).
 
 ## Delivery
 
