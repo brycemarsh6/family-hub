@@ -1,7 +1,7 @@
 # Mission 99: Weekly Planning build 8, Monday starts the week
 
 **Project:** family-hub (Marshee)
-**Status:** APPROVED, contracts being written (code waits for build 6 on main)
+**Status:** CONTRACTED (C1a next)
 **Started:** 2026-11-29 · **Updated:** 2026-11-29
 **Branch:** `claude/weekly-planning-b8-monday-week-576b36` (from origin/main 5a903c8)
 **Plan:** `.avengers/plans/weekly-planning-v1.md` (decision 12: the week runs Monday to Sunday)
@@ -47,6 +47,8 @@
      meal moves; 4. the goals recap and chore shout-out move to Monday; 5. no
      Settings week-order choice; 6. Winnie's habit and meal weeks move to
      Monday; 7. no wording or layout changes.
+- 2026-11-29, Bryce directly in this session: "I agree with all your
+  recommendations".
 
 ## Danger register
 
@@ -234,7 +236,249 @@ Data-UPDATE precedents: `20260904144140_add_tasks_and_fix_allday_storage`
 
 ## Contracts
 
-(Written after Bryce's yes on the mock.)
+**Shared for every contract.** Base: branch `claude/weekly-planning-b8-monday-week-576b36`
+synced with main at 7f3722d (builds 3 to 6 in). Run sequentially (they share
+files). Every contract's verification is the gauntlet minus the build:
+`npx tsc --noEmit` (0 errors), `npx eslint .` (0 errors), `npm test` (all pass,
+count reported), and the direct
+`TZ=UTC node --import tsx --test src/lib/*.test.ts src/lib/voice/*.test.ts src/lib/assistant/*.test.ts src/lib/habits/*.test.ts src/lib/google/*.test.ts src/lib/rewards/*.test.ts`
+(all pass, same count). No database commands at all (Fury applies the
+migration). No Calendar file (`calendarViewConfig.ts`, `monthLayout.ts`,
+`calendarDates.ts`, `ScheduleView.tsx`, `TimelineDayHeader.tsx`,
+`DaySection.tsx`, `MonthGrid.tsx`, `MiniMonth.tsx`, `TimelineGrid.tsx`,
+`CalendarViews.tsx`) changes. Stage by explicit path, one commit per contract,
+`git show --stat HEAD` in the report. Words on screen do not change except
+where a date or day order changes (Bryce's pick 7).
+
+**The rule (one source of truth).** In `src/lib/householdDate.ts`:
+- `startOfTrackingWeek(date)` = the Monday on or before `date`
+  (`addCalendarDays(date, -((dayOfWeek(date) + 6) % 7))`). Every week Marshee
+  counts or plans uses it.
+- `lastDayOfTrackingWeek(date)` or equivalent only if a caller needs it.
+- `storedMealSunday(date)` = the Sunday on or before `date`: ONLY for finding
+  the stored `MealPlan` row and its `dayOffset` (storage stays Sunday-keyed,
+  pick 3). Named so no one mistakes it for a week rule.
+- `TRACKING_WEEKDAYS = [1, 2, 3, 4, 5, 6, 0] as const`: the display order of
+  weekdays outside the Calendar. Weekday *numbers* stay 0 = Sunday everywhere
+  (`dayOfWeek`, `Habit.weekdays` mask, `ChoreWeekOverride.fromWeekday/toWeekday`).
+- `startOfWeek` is deleted at the end of C1b, so the compiler proves every
+  caller was chosen on purpose. `mondayOf` in `weeklyPlanWeek.ts` becomes
+  `startOfTrackingWeek` (re-export or replace; one definition).
+
+### C1a - the tracking week for habits, chores and the habit form
+- **Status:** PENDING
+- **Objective:** add the rule above and switch the habits engine, chore chart
+  and habit form to Monday weeks, leaving `startOfWeek` in place (marked
+  deprecated) for C1b's callers.
+- **Boundaries:** may touch: `src/lib/householdDate.ts`, `src/lib/householdDate.test.ts`,
+  `src/lib/habits/schedule.ts`, `src/lib/habits/schedule.test.ts`,
+  `src/lib/habits/weekOverrides.ts`, `src/lib/habits/weekOverrides.test.ts`,
+  `src/lib/habits/choreWrites.ts`, `src/lib/habits/hours.ts`,
+  `src/lib/habits/hours.test.ts`, `src/lib/habits/streakWrites.ts`,
+  `src/lib/habits/choreStreak.ts`, `src/lib/habits/choreStreak.test.ts` (if it exists),
+  `src/lib/habitsHours.ts`, `src/lib/habitsStats.ts`, `src/lib/habitsStatsRead.ts`,
+  `src/lib/habitsReportScope.ts`, `src/lib/habitsRead.ts`, `src/lib/choreChart.ts`,
+  `src/lib/choreChart.test.ts`, `src/lib/habitsReport.test.ts`, `src/lib/habitsStats.test.ts` (if it exists),
+  `src/lib/habitInput.ts`, `src/lib/habitInput.test.ts` (if it exists),
+  `src/lib/habitFormData.ts`, `src/components/HoursLogSheet.tsx`,
+  and only to rename the `thisSunday`/`nextSunday` props to
+  `thisWeekStart`/`nextWeekStart` (Monday date keys): `src/components/HabitForm.tsx`,
+  `src/components/HabitFormWhenWho.tsx`, `src/components/HabitScheduleField.tsx`,
+  `src/components/useHabitFormState.ts`, `src/components/PlanItemSheet.tsx`,
+  `src/components/WeeklyPlanStepFormSheet.tsx`, `src/components/WeeklyPlanStepSheets.tsx`,
+  `src/components/WeeklyPlanNewPlanSheet.tsx`, `src/app/(app)/habits/new/page.tsx`,
+  `src/app/(app)/habits/[id]/edit/page.tsx`, and any other file the compiler
+  names for that rename (list it). Must not touch: the Calendar files, the
+  Meal Plan files, `prisma/`, goals, briefing, Assistant API, Weekly Planning
+  files (C1b), any component's day ORDER (C3).
+- **Specifics:**
+  - `schedule.ts`: `scheduleFromRow` snaps the anchor with
+    `startOfTrackingWeek`; `isDueWeek` and `periodWindow` use it (a week
+    window is Monday to Sunday).
+  - `habitInput.ts`: an anchor must be a Monday (same error words).
+  - `hours.ts`: the hours week is Monday to Sunday; `countedDaysLeft` counts
+    from today to that Sunday inclusive; "monsat" still skips Sundays.
+    Comments that say "Sunday to Saturday" are corrected.
+  - `choreChart.ts`: the chart week starts Monday; the shout-out shows on
+    Monday (pick 4) for the week that ended the day before.
+  - `weeklyPlanWeek.ts:36` (Sunday opens next week's planning) is a planning
+    rule, not a week start: it stays (C1b's file anyway).
+  - Everything else: replace `startOfWeek` with `startOfTrackingWeek`, and any
+    `dayOfWeek(x) === 0` that means "first day of the week" with the Monday
+    test. List every such spot in the report.
+  - Tests: update every Sunday-week expectation to Monday weeks, and add pure
+    tests: `startOfTrackingWeek` for each weekday, a year boundary, and the
+    November and March clock-change weeks; `periodWindow` Monday to Sunday;
+    biweekly parity across a DST week with a Monday anchor; `countedDaysLeft`
+    on a Sunday (1 day, or 0 for monsat) and on a Monday; chore chart week
+    Monday first; shout-out on Monday not Sunday.
+- **Evidence required:** the four gauntlet outputs (tail with counts), the
+  list of changed files, every `=== 0` / Sunday spot changed with file:line,
+  `grep -rn "startOfWeek" src | grep -v generated` showing only C1b's callers.
+- **Done criteria:** Fury re-runs the gauntlet; the grep shows no habits,
+  chore or habit-form caller of `startOfWeek`; tests named above exist and pass
+  in both zones.
+
+### C1b - the tracking week everywhere else, and delete `startOfWeek`
+- **Status:** PENDING (after C1a)
+- **Objective:** switch Plans & Goals, Weekly Planning's reads of habit weeks,
+  the briefing, the Assistant habit and summary reads to Monday weeks, point
+  every stored-meal lookup at `storedMealSunday`, and delete `startOfWeek`.
+- **Boundaries:** may touch: `src/lib/householdDate.ts` (delete `startOfWeek`
+  only), `src/lib/householdDate.test.ts`, `src/lib/goalsRead.ts`,
+  `src/lib/goalsRecap.ts`, `src/lib/goalsRecap.test.ts` (if it exists),
+  `src/lib/goalsWeek.ts`, `src/lib/briefingRead.ts`, `src/lib/briefing.test.ts` (if needed),
+  `src/app/api/assistant/v1/summary/route.ts`, `src/lib/assistant/summary.ts`,
+  `src/lib/assistant/summaryReads.ts`, `src/lib/assistant/habitReads.ts`,
+  `src/lib/assistant/serializeHabits.ts`, `src/lib/assistant/serializeGoals.ts`,
+  `src/lib/assistant/goalReads.ts`, the matching `src/lib/assistant/*.test.ts`,
+  `src/lib/assistant/serializeMealPlan.ts` (only `weekForDate` →
+  `storedMealSunday`; its wire shape is C4), `src/lib/weeklyPlanWeek.ts`,
+  `src/lib/weeklyPlanWeek.test.ts`, `src/lib/weeklyPlanMeals.ts`,
+  `src/lib/weeklyPlanMeals.test.ts`, `src/lib/weeklyPlanLinkRead.ts`,
+  `src/lib/weeklyPlanLinkResults.ts`, `src/lib/weeklyPlanLinkResults.test.ts`,
+  `src/lib/weeklyPlanLinkVocabulary.ts` (comments only),
+  `src/app/(app)/weekly-planning/page.tsx`, `src/lib/dashboard.ts` (only if
+  it calls `startOfWeek`). Must not touch: Calendar files, C1a's files except
+  `householdDate.ts`/its test, Meal Plan components, `prisma/`.
+- **Specifics:**
+  - Plans & Goals "This week" is Monday to Sunday; `goalsRecap.isRecapDay` is
+    Monday and the recap covers the Monday to Sunday that just ended (pick 4).
+  - Weekly Planning: `liveHabitsWeek` is removed (its callers use `mondayOf`,
+    which is `startOfTrackingWeek`); the "last week" window in
+    `weeklyPlanLinkRead.ts:116` and `weeklyPlanLinkResults.ts:89` reads the
+    Monday to Sunday week before the planning week. A test proves that on
+    Sunday Nov 29, 2026 the Next week tab's "last week" is Nov 23 to 29
+    (fixing build 3's known "this week" wording on Sundays).
+  - Assistant: habit `weekStart` on the wire is a Monday; goals `weekStart`
+    too. The briefing and summary find today's meals through
+    `storedMealSunday` (no behaviour change for meals).
+  - `weeklyPlanMeals.ts` uses `storedMealSunday` (no behaviour change; its
+    tests still pass unchanged).
+- **Evidence required:** gauntlet outputs; `grep -rn "startOfWeek" src | grep
+  -v generated` empty; the new Weekly Planning test name; changed file list.
+- **Done criteria:** Fury re-runs; the grep is empty; Calendar files are not
+  in `git diff --stat` for this commit.
+
+### C2 - the data move for every-other-week habits and one-week chore changes
+- **Status:** PENDING (after C1b)
+- **Objective:** a reviewed, additive-only migration that re-keys
+  `Habit.anchorWeek` and `ChoreWeekOverride.weekStart` from Sundays to the
+  Monday weeks Bryce chose, with a pure model of the move proven by tests.
+- **Boundaries:** may touch: new `prisma/migrations/20261130000000_monday_weeks/migration.sql`,
+  `prisma/schema.prisma` (the `///` comments on `anchorWeek`,
+  `ChoreWeekOverride.weekStart`, `fromWeekday`, `toWeekday` only; no column,
+  type, index or constraint change), new `src/lib/habits/mondayWeekMove.ts`,
+  new `src/lib/habits/mondayWeekMove.test.ts`. Must not touch anything else.
+- **The move (pick 1 and 2):**
+  - `Habit.anchorWeek` on a Sunday S becomes S + 1 day (the Monday after).
+    Monday to Saturday keep exactly the same on/off weeks; the Sunday joins
+    the week before (it flips). Rows already on a Monday are left alone
+    (idempotent).
+  - `ChoreWeekOverride` keyed to Sunday S: `fromWeekday` 1 to 6 becomes S + 1;
+    `fromWeekday` 0 becomes S - 6 (that Sunday ends the previous Monday week).
+    `toWeekday` is unchanged (a move to Sunday now means the new week's
+    Sunday, pick 2). Rows already on a Monday are left alone.
+  - Both are single `UPDATE ... WHERE EXTRACT(DOW FROM col) = 0` statements in
+    one migration; a header comment explains the meaning, why no unique key
+    can collide (every new key is a Monday and every old key a Sunday), and
+    that nothing is deleted. Never touches `User`. Add the dry-run `SELECT`s
+    Fury runs first as comments.
+- **Pure model and tests (`mondayWeekMove.ts`):** `anchorAfterMove(anchor)`
+  and `overrideWeekAfterMove(weekStart, fromWeekday)` mirroring the SQL. The
+  test re-implements the OLD Sunday-week rules locally (old `isDueWeek` with
+  a Sunday `startOfWeek`, old `choreDayState` lookup by Sunday week) and
+  compares them with the NEW engine (`schedule.ts`, `weekOverrides.ts`) after
+  the move, day by day over two years spanning both DST changes, for anchors
+  on many Sundays and every weekday mask: Monday to Saturday are identical,
+  Sundays flip exactly as pick 1 says. For overrides: every combination of
+  `fromWeekday` 0 to 6, action skipped or moved, `toWeekday` 0 to 6: the
+  day the turn was taken FROM is excused or moved on the same real date
+  before and after; a move whose target is a weekday 1 to 6 lands on the
+  same real date unless it crosses Sunday (documented in the test name),
+  and a move to Sunday lands on the new week's Sunday.
+- **Evidence required:** the full SQL in the report; test output in both
+  zones; `git diff --stat` showing only the boundary files;
+  `npx prisma validate` passes.
+- **Done criteria:** Fury reads the SQL line by line, runs the dry-run
+  SELECTs on dev, applies with `npx prisma migrate deploy` after the
+  `ep-hidden-pine-` host check, and re-runs the SELECTs (0 Sunday-keyed rows).
+
+### C3 - weekdays read Monday first outside the Calendar
+- **Status:** PENDING (after C2)
+- **Objective:** every weekday list, grid and letter row outside the Calendar
+  shows Monday first using `TRACKING_WEEKDAYS`.
+- **Boundaries:** may touch: `src/components/ChoreChart.tsx`,
+  `src/components/ChoreChartSheet.tsx`, `src/components/ReportWeek.tsx`,
+  `src/components/HabitMonthCalendar.tsx`, `src/components/HabitScheduleField.tsx`,
+  `src/components/HabitManager.tsx`, `src/lib/habitVocabulary.ts` and its
+  test, `src/lib/habitsPrompts.ts`, `src/lib/habitsStats.ts` (labels only),
+  `src/lib/habitsReport.test.ts`, `src/lib/choreChart.ts` (day order only, if
+  C1a's Monday week doesn't already order it), `src/lib/choreChart.test.ts`,
+  `src/lib/mealPlanDates.ts` (only if a Monday-first name list is needed).
+  Must not touch: Calendar files (`MiniMonth.tsx` keeps Sunday first),
+  storage formats (the mask stays Sunday first).
+- **Specifics:** the weekday picker on the habit form and the chore change
+  sheet read M T W T F S S; a schedule summary like "Mon, Wed, Sun" lists
+  Monday first; the Report's seven cells and the habit month calendar's rows
+  start on Monday (the month calendar's leading blanks count from Monday).
+  Saving a habit still writes the same Sunday-first mask (a test proves a
+  Monday-first picker round-trips the same mask).
+- **Evidence required:** gauntlet; a list of each screen changed; the mask
+  round-trip test.
+- **Done criteria:** Fury re-runs; Strange screenshots Habits, chore chart,
+  Report, habit form, habit month calendar, and Calendar (unchanged).
+
+### C4 - Meal Plan shows Monday to Sunday weeks, and Winnie's meal weeks follow
+- **Status:** PENDING (after C3)
+- **Objective:** the Meal Plan page, Plan a week, delete a week, the recipe
+  page's Add to meal plan, and the Assistant meal plan routes all use Monday
+  to Sunday weeks as a VIEW over the unchanged Sunday-keyed rows (pick 3, 6).
+- **Boundaries:** may touch: `src/lib/mealPlanDates.ts` (a browser `mondayOf(Date)`),
+  new `src/lib/mealPlanMondayWeeks.ts` + test (pure: group stored plans into
+  Monday view weeks), `src/lib/weeklyPlanMeals.ts` (reuse, not duplicate),
+  `src/components/MealPlanList.tsx`, `src/components/CreatePlanSheet.tsx`,
+  `src/components/WeekSummaryCard.tsx`, `src/components/PastMealWeeks.tsx`,
+  `src/components/AddToMealPlanSheet.tsx`, `src/components/WeekCard.tsx`,
+  `src/components/WeekGrid.tsx`, `src/app/(app)/kitchen/cooking/meal-plan/page.tsx`,
+  `src/app/actions/mealPlans.ts`, `src/lib/mealPlanWrites.ts`, `src/lib/types.ts`
+  (meal view types only), `src/lib/assistant/serializeMealPlan.ts`,
+  `src/lib/assistant/mealPlanReads.ts`, `src/lib/assistant/openapiMealPlanPaths.ts`,
+  `src/lib/assistant/schemasMealPlan.ts`, the three
+  `src/app/api/assistant/v1/meal-plan/**/route.ts`, matching
+  `src/lib/assistant/*.test.ts`, `src/lib/mealPlanDates.test.ts`,
+  `src/lib/dashboard.ts`/test only if needed. Must not touch: `prisma/`,
+  Calendar files, `WeeklyPlanMeals.tsx` unless the shared view needs a prop
+  change (list it).
+- **Specifics:**
+  - A Monday view week M shows when the stored row for Sunday M - 1 exists or
+    any saved meal falls on M to M + 6. Days are Monday first; Sunday's meals
+    come from the next stored row. Coming up and Past weeks are Monday weeks.
+  - Slot edits use the existing day-based actions (`setMealPlanEntryOnDay`,
+    `clearMealPlanEntryOnDay`), keeping the optimistic update.
+  - Plan a week offers Mondays (this week and the next three, as now); it
+    creates the stored row for Sunday M - 1 through the existing create path.
+  - Delete a week (parents and admins, one tap, no confirm) clears every meal
+    on M to M + 6 across both stored rows and deletes the row for Sunday
+    M - 1 only if it is then empty. New server action with the same role gate
+    as `deleteMealPlan`.
+  - Add to meal plan from a recipe: Monday weeks, day-based write.
+  - "Which week is today" is still decided by the browser clock
+    (`useToday`), as `mealPlanDates.ts` requires.
+  - Assistant: `GET /meal-plan?weekOf=` returns `weekOf` = that day's Monday
+    and seven days Monday to Sunday stitched from up to two stored rows;
+    `planId` = the row holding Monday (or null) and a new `planIds` array of
+    every row used; grocery-needs covers the same Monday week; the OpenAPI
+    text says Monday. Day writes by date are unchanged.
+  - Pure tests: grouping (a week split across two rows, a Sunday-only week,
+    an empty planned week, a DST week), delete-week day range, Assistant
+    `toWeek` Monday shape.
+- **Evidence required:** gauntlet; the new action's role gate quoted; the
+  Assistant response shape before and after.
+- **Done criteria:** Fury re-runs; on dev (Fury or Strange) a meal saved on
+  Sunday Dec 6 shows at the bottom of the Nov 30 week and in Winnie's week
+  for any day Nov 30 to Dec 6; Strange screenshots Meal Plan phone and iPad.
+
 
 ## Gate ledger
 
@@ -256,6 +500,12 @@ Data-UPDATE precedents: `20260904144140_add_tasks_and_fix_allday_storage`
   (it becomes `mondayOf(today)`). Known until then: on Sundays the Next week
   tab's result lines say "this week". Also re-point `weeklyPlanLinkRead.ts`
   and `weeklyPlanLinkResults.ts` (they call `startOfWeek` / `previousWeek`).
+- 2026-11-29: build 6 merged (PR #158); main merged here as 7f3722d. Bryce
+  approved the mock ("yes to both", then directly "I agree with all your
+  recommendations"). Contracts C1a, C1b, C2, C3, C4 written; preflight C1a
+  0 hard failures, REVIEW items settled (`periodWindow` in `calendarPaging.ts`
+  is only a comment; the Sunday `=== 0` checks are exactly the six known).
+  Dispatching Stark on C1a.
 - 2026-11-29: resumed (Bryce: "start build 8 when 4 and 6 merge"). Merged
   main (builds 3, 4, 5) as f74c99f, re-checked the map, counted dev rows,
   published the mock and sent it to the planning chat. Next: Bryce's picks,
