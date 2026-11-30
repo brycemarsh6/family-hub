@@ -29,6 +29,7 @@ a one-line pointer.
 | `brand/` | Master brand vectors (`marshee-mark.svg`, `marshee-wordmark.svg`, `marshee-app-icon.svg`) — the source every other brand asset is generated from. Committed so the artwork and the generated files can't silently drift; **never imported by app code** (the components in `src/components/` carry their own copy of the path data, generated from these) | Generated output — the icon PNG/ICO files live in `src/app/` as Next's file conventions require; anything the app imports at build or runtime |
 | `public/` | Static files served as is. `public/icons/` holds the manifest's sized PNGs, resized (never redrawn) from `src/app/icon.png` (mission-94) | Anything imported by code; new brand artwork (that is `brand/`) |
 | `alexa/` | Alexa skill configuration data (the interaction model), committed so the developer console and the repo can't silently drift. Hand-copied into Amazon's console; never imported by app code | Anything the app imports at build or runtime |
+| `docs/` | Runbooks Bryce follows by hand at the top (`new-family-copy.md`, mission 95); `docs/structure/` binding rule companions; `docs/history/` stories | App rules outside `docs/structure/`, session diaries |
 
 ## Boundary rules
 
@@ -43,7 +44,8 @@ a one-line pointer.
   be a Route Handler in `src/app/api/` whose own auth check (a shared token,
   a bearer secret, or a platform signature plus skill ID) runs before the
   body is parsed and before any lib call — `/api/voice`, `/api/alexa`,
-  `/api/assistant/v1/` (whose gate is the shared `assistantRoute` wrapper)
+  `/api/assistant/v1/` (whose gate is the shared `assistantRoute` wrapper;
+  its first step is the owner-copy check)
   and `/api/cron/briefing` (mission-48: Vercel's cron, gated by a
   constant-time `Authorization: Bearer ${CRON_SECRET}` check that runs first
   and answers 401 when the secret is missing) are the instances. `/api/feedback-inbox`
@@ -82,6 +84,17 @@ a one-line pointer.
   (`import * as writes`) is not one of the forms, because
   `writes.deleteReward(` still collides with the action in a search
   (mission-81).
+- **Owner-only features check `isOwnerCopy()` first.** `isOwnerCopy()`
+  (`src/lib/copyConfig.ts`) is the first step of any feature that belongs
+  to Bryce's own copy (a cron route runs its `CRON_SECRET` check first, then
+  this). On a relative's copy a route answers 404 (the two cron routes answer
+  `{ sent: 0, skipped: "not-owner-copy" }` instead), a page sends the visitor
+  to the dashboard, and a menu row does not render. Instances: `/api/voice`, `/api/alexa`,
+  `/api/feedback-inbox`, `/api/cron/briefing`, `/api/cron/api-announce`, Weekly Planning
+  (`canUseWeeklyPlanning`), and `/api/assistant/v1/` through
+  `assistantApiOpen` in `src/lib/assistant/authPolicy.ts`, pinned first in
+  the wrapper by `ownerGateViolations` (`src/lib/assistant/routeGate.test.ts`).
+  A new owner-only feature without it is a BLOCKER (mission-105).
 - **Browser return routes (mission-55).** A provider that sends a person's
   browser back to Marshee (an OAuth redirect) arrives as a plain GET, so it
   needs a Route Handler at `src/app/api/<provider>/callback/route.ts`.
@@ -204,10 +217,17 @@ a one-line pointer.
   naming: a blanket refusal relaxed for **one specific row**, on a fact
   **read fresh from the database**. (Story: docs/history/structure-rationale.md, "Guard forms: the membership form correction".)
   Pages use the redirecting guards (`requireVerifiedUser`,
-  `requireRole`), never the null-returning ones. Route Handlers for
-  non-browser clients keep their own token/signature gates.
+  `requireRole`), never the null-returning ones. Every `page.tsx` under
+  `src/app/(app)/` awaits one of them, imported from `@/lib/dal`, before
+  it reads data. The `(app)` layout never redirects: `/login` lives under
+  it (a redirect would loop) and layouts don't re-run on navigation.
+  `src/lib/pageGuards.test.ts` checks that the awaited guard is there (not
+  its position, so keep it ahead of every data read); `login/page.tsx` is the only
+  allowlist entry, and a new entry needs its reason written beside it
+  (mission-105). Route Handlers for non-browser clients keep their own
+  token/signature gates.
 - **Hiding UI is never the gate.** A page may compute `canManage`
-  server-side (`getVerifiedUser()` + `MANAGER_ROLES`) and pass a
+  server-side (`requireVerifiedUser()` + `MANAGER_ROLES`) and pass a
   **boolean** into client components to omit controls that would only
   refuse — but the action's own check remains the real gate, and
   components never receive role or user objects for gating purposes.

@@ -8,7 +8,8 @@ import {
   isTransactionStartTimeout,
   isWriteConflictError,
 } from "@/lib/prismaErrors";
-import { parseBearer, isTokenValid } from "./authPolicy";
+import { isOwnerCopy } from "@/lib/copyConfig";
+import { assistantApiOpen, parseBearer, isTokenValid } from "./authPolicy";
 import { ApiError, errorResponse, fromZodError, notFound, unauthorisedResponse } from "./errors";
 import { readJsonBody } from "./body";
 import { isRateLimited } from "./rateLimit";
@@ -32,7 +33,8 @@ import {
 // proxy.ts is a UX layer that can be misconfigured, so the real gate is here,
 // next to the data, and runs before anything is parsed or written. The order
 // below is deliberate and must not be rearranged:
-//   env hash missing -> 404 (the API doesn't exist)
+//   not the owner's copy, or env hash missing -> 404 (the API doesn't exist;
+//                       a relative's copy never exposes Winnie's door)
 //   bearer wrong     -> 401 terse, nothing learned
 //   rate limit       -> 429 + Retry-After (the request's own audit row is
 //                       inserted first, then counted — see rateLimit.ts)
@@ -91,11 +93,11 @@ export function assistantRoute<
   return async (request, context) => {
     const startedAt = Date.now();
 
-    const expectedHash = process.env.ASSISTANT_API_TOKEN_HASH;
-    if (!expectedHash) return Response.json({}, { status: 404 });
+    const gate = { ownerCopy: isOwnerCopy(), tokenHash: process.env.ASSISTANT_API_TOKEN_HASH };
+    if (!assistantApiOpen(gate)) return Response.json({}, { status: 404 });
 
     const token = parseBearer(request.headers.get("authorization"));
-    if (token === null || !isTokenValid(token, expectedHash)) return unauthorisedResponse();
+    if (token === null || !isTokenValid(token, gate.tokenHash)) return unauthorisedResponse();
 
     const now = new Date();
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0].trim() || null;

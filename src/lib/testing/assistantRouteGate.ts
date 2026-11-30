@@ -185,3 +185,37 @@ export function wrapperViolations(source: string, fileName = "route.ts"): string
   if (validExports === 0 && bad.length === 0) bad.push("exports no HTTP method at all");
   return [...new Set(bad)];
 }
+
+// ---- The owner-copy gate must come first in assistantRoute.ts -------------
+
+function firstCallPos(sf: ts.SourceFile, name: string): number {
+  let pos = -1;
+  const visit = (node: ts.Node): void => {
+    if (pos === -1 && ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === name) {
+      pos = node.getStart(sf);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(sf);
+  return pos;
+}
+
+/**
+ * Why the wrapper's first step isn't "not the owner's copy -> 404". Empty means
+ * it is: `isOwnerCopy(` and `assistantApiOpen(` are both really called (not
+ * just named in a comment or string) and both come before `parseBearer(`.
+ */
+export function ownerGateViolations(source: string, fileName = "assistantRoute.ts"): string[] {
+  const sf = parse(source, fileName);
+  const owner = firstCallPos(sf, "isOwnerCopy");
+  const open = firstCallPos(sf, "assistantApiOpen");
+  const bearer = firstCallPos(sf, "parseBearer");
+  const bad: string[] = [];
+  if (owner === -1) bad.push("never calls isOwnerCopy()");
+  if (open === -1) bad.push("never calls assistantApiOpen()");
+  if (bearer === -1) bad.push("never calls parseBearer()");
+  if (bad.length > 0) return bad;
+  if (owner > bearer) bad.push("isOwnerCopy() comes after parseBearer()");
+  if (open > bearer) bad.push("assistantApiOpen() comes after parseBearer()");
+  return bad;
+}
