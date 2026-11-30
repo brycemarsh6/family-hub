@@ -171,7 +171,7 @@ export const WEEKLY_PLAN_WORDS = {
   topicLabel: "Topic",
   lifeAreaLabel: "Life area",
   whoLabel: "Who",
-  notesLabel: "Notes",
+  notesLabel: "Shared or separate",
   onThisPageHeading: "On this page",
   goalLabel: "Goal",
   planLabel: "Plan",

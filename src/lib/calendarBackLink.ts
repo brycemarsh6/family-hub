@@ -7,7 +7,7 @@
 
 export const CALENDAR_BACK_LABEL = "Back to Weekly Planning";
 
-const SESSION_PATH = "/weekly-planning/session";
+export const SESSION_PATH = "/weekly-planning/session";
 const WEEK_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const TOPIC_PATTERN = /^[A-Za-z0-9_-]{1,64}$/;
 

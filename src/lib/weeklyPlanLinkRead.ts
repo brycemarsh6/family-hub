@@ -39,11 +39,10 @@ export type LinkViewer = { userId: string; role: Role; isDevice: boolean };
 
 /**
  * A habit on a step: `linkId` is the link row when it was linked directly, null
- * when it sits under a linked goal. `planItemId` is the goal's plan item behind
- * it (null for a direct link). `target` is what the target sheet starts from,
+ * when it sits under a linked goal. `target` is what the target sheet starts from,
  * null when the viewer may not edit the habit or its target is not a number.
  */
-export type PlanLinkView = { linkId: string | null; habitId: string; title: string; kind: HabitKind; planItemId: string | null; target: HabitTargetView | null } & PlanResult;
+export type PlanLinkView = { linkId: string | null; habitId: string; title: string; kind: HabitKind; target: HabitTargetView | null } & PlanResult;
 
 /** What the Check in sheet reads of a goal with a number: unit, where it started, the target, where it stands. */
 export type GoalCheckIn = { unit: string; start: number; target: number; current: number };
@@ -128,7 +127,7 @@ export async function loadWeeklyPlanLinks(viewer: LinkViewer, topicIds: string[]
       if (!habit || !canShowLinkedHabit(habit, actor)) continue;
       // Read as the viewer's own Habits & Chores does: their checks and hours when on the habit, else the target only.
       const mayEdit = canEditHabit(actor, { isPrivate: habit.isPrivate, participantIds: habit.participantIds });
-      links.plans.push({ linkId: row.id, habitId: habit.id, title: habit.title, kind: habit.kind, planItemId: null, target: mayEdit ? habitTargetOf(habit) : null, ...directLinkResult(habit, viewer.userId, week, today) });
+      links.plans.push({ linkId: row.id, habitId: habit.id, title: habit.title, kind: habit.kind, target: mayEdit ? habitTargetOf(habit) : null, ...directLinkResult(habit, viewer.userId, week, today) });
     }
   }
   return out;

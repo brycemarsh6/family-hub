@@ -2,9 +2,9 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { HABIT_ALREADY_UNDER_GOAL, HABIT_GOAL_HABIT_GONE, habitFilingRefusal, planRepeatForHabit } from "./habitGoalFiling";
+import { HABIT_ALREADY_UNDER_GOAL, HABIT_GOAL_HABIT_GONE, HABIT_PRIVATE_GOAL_SHARED, habitFilingRefusal } from "./habitGoalFiling";
 
-const ok = { habitFound: true, habitEditable: true, alreadyUnderGoal: false };
+const ok = { habitFound: true, habitEditable: true, alreadyUnderGoal: false, habitIsPrivate: false, goalIsPrivate: false };
 
 test("a habit you may edit and that is not yet under the goal can be filed", () => {
   assert.equal(habitFilingRefusal(ok), null);
@@ -19,9 +19,11 @@ test("a habit already under the goal is refused", () => {
   assert.equal(habitFilingRefusal({ ...ok, alreadyUnderGoal: true }), HABIT_ALREADY_UNDER_GOAL);
 });
 
-test("the plan repeat follows the habit's schedule", () => {
-  assert.deepEqual(planRepeatForHabit("daily", null), { timesPerPeriod: 1, period: "day" });
-  assert.deepEqual(planRepeatForHabit("weekly", 3), { timesPerPeriod: 3, period: "week" });
-  assert.deepEqual(planRepeatForHabit("monthly", 2), { timesPerPeriod: 2, period: "month" });
-  assert.deepEqual(planRepeatForHabit("weekdays", null), { timesPerPeriod: 1, period: "week" });
+test("a private habit is refused under a goal others can see", () => {
+  assert.equal(habitFilingRefusal({ ...ok, habitIsPrivate: true }), HABIT_PRIVATE_GOAL_SHARED);
+});
+
+test("a private habit may go under a private goal, and a shared habit under either", () => {
+  assert.equal(habitFilingRefusal({ ...ok, habitIsPrivate: true, goalIsPrivate: true }), null);
+  assert.equal(habitFilingRefusal({ ...ok, goalIsPrivate: true }), null);
 });

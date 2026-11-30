@@ -5,6 +5,7 @@ import { HOUSEHOLD_TIME_ZONE } from "./constants";
 import { calendarDateInZone, type CalendarDate } from "./householdDate";
 import type { LifeArea } from "./goalVocabulary";
 import { WEEKLY_PLAN_TOGETHER_KEY, canReadNote, noteKeyFor, sessionTopicIds } from "./weeklyPlanAccess";
+import { recommitProgress, recommitTopicCount } from "./weeklyPlanStepSwitches";
 import { mergeNotesText } from "./weeklyPlanNotesText";
 import { loadWeeklyPlanSessionTopics, type WeeklyPlanSessionTopic } from "./weeklyPlanRead";
 import { WEEKLY_PLAN_AREA_ORDER, toWeeklyPlanTopicKind, weeklyPlanAreaLabel, type WeeklyPlanSharing, type WeeklyPlanTopicKind } from "./weeklyPlanVocabulary";
@@ -48,7 +49,10 @@ export type WeeklyPlanSessionView = {
   finishedDay: string | null;
   /** The week has begun for this person: a session row, any tick, or a note with text. */
   started: boolean;
+  /** Ticked topics among those with Recommit on (the "N" of "N of M recommitted"). */
   recommittedCount: number;
+  /** Topics with Recommit on (the "M"); a topic with Recommit off is left out. */
+  recommitTotal: number;
 };
 
 /** `topicCount` is how many topics were the person's that week; null when it was never stored. */
@@ -83,9 +87,9 @@ async function loadViewerStepTopics(viewerId: string): Promise<{ topic: WeeklyPl
     });
 }
 
-/** How many steps the viewer's session has right now (written as `topicCount` by the step and Finish saves). */
+/** How many of the viewer's steps count toward "N of M recommitted" (Recommit on), written as `topicCount` by the step and Finish saves, so History agrees with the session. */
 export async function countWeeklyPlanSteps(viewerId: string): Promise<number> {
-  return (await loadViewerStepTopics(viewerId)).length;
+  return recommitTopicCount((await loadViewerStepTopics(viewerId)).map((entry) => entry.topic));
 }
 
 /** The viewer's session for one week: a step per topic they are on, each with their note and tick. */
@@ -140,15 +144,17 @@ export async function loadWeeklyPlanSession(viewerId: string, week: CalendarDate
     };
   });
 
-  const recommittedCount = steps.filter((step) => step.recommitted).length;
+  const anyTick = steps.some((step) => step.recommitted);
+  const { done: recommittedCount, total: recommitTotal } = recommitProgress(steps);
   const resume = session?.lastTopicId ? topicIds.indexOf(session.lastTopicId) : -1;
   return {
     weekKey: weekKey(week),
     steps,
     resumeIndex: resume < 0 ? 0 : resume,
     finishedDay: session?.finishedAt ? weekKey(calendarDateInZone(session.finishedAt, HOUSEHOLD_TIME_ZONE)) : null,
-    started: session !== null || recommittedCount > 0 || steps.some((step) => hasText(step.note)),
+    started: session !== null || anyTick || steps.some((step) => hasText(step.note)),
     recommittedCount,
+    recommitTotal,
   };
 }
 

@@ -9,9 +9,9 @@ import { weeklyPlanNoteSaveError, type WeeklyPlanSaveButton } from "./weeklyPlan
 // mission 102 when it reached the soft cap; one box since mission 103, C2a: it
 // shows the old Review and Plan merged and saves the whole text to `review`
 // with `plan` cleared). Every box's text lives here, so moving between steps keeps it. A box saves only
-// when its text differs from its last good save, and only that box is sent,
-// so two people in different boxes of a Together topic never overwrite each
-// other. A failed save keeps the words, marks the box unsaved and sets
+// when its text differs from its last good save, and only that box is sent.
+// There is one box per topic, so two people editing a Together note is
+// last-save-wins (a box left alone is never sent). A failed save keeps the words, marks the box unsaved and sets
 // `error`. The save action comes in as a parameter (src/lib never imports
 // from src/app).
 

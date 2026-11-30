@@ -4,7 +4,7 @@ import { HabitForm } from "./HabitForm";
 import { StepFormSheet, StepSheetLoader } from "./WeeklyPlanStepFormSheet";
 import { loadHabitFormData } from "@/app/actions/habits";
 import type { LifeArea } from "@/lib/goalVocabulary";
-import { HABIT_GOAL_WORDS } from "@/lib/habitGoalFiling";
+import { WEEKLY_PLAN_LINK_WORDS } from "@/lib/weeklyPlanLinkVocabulary";
 
 /**
  * "Habit or chore" on the step: always the full habit form, made not private on a Together topic. The form's optional Goal row offers
@@ -32,7 +32,7 @@ export function WeeklyPlanNewPlanSheet({
   /** A habit was made (and filed under the goal, if one was picked): link it to the topic. */
   onHabitMade: (habitId: string, notice?: string) => void;
 }) {
-  const title = HABIT_GOAL_WORDS.newHabitOrChoreTitle;
+  const title = WEEKLY_PLAN_LINK_WORDS.newPlanTitle;
   return (
     <StepSheetLoader title={title} load={() => loadHabitFormData()} onClose={onClose}>
       {(data) => (

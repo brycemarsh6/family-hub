@@ -99,27 +99,23 @@ Mission 96. The tables: `WeeklyPlanNote` (review and plan, by topic, week and
 - **Weeks:** stored as the Monday at UTC midnight. `weeklyPlanWeek.ts` is the
   only week rule; a week crosses to the browser only as `YYYY-MM-DD`
   (`weekKey`), never a `Date`. Callers pass `today` from `householdToday`.
-- **Readers:** `src/lib/weeklyPlanSessionRead.ts` is the only reader of the
-  note, Recommit and session tables (every note it returns has passed
-  `canReadNote`); topics still come from `weeklyPlanRead.ts`. Writes are in
-  `weeklyPlanWrites.ts`, no auth, no `revalidatePath`.
-- **A week is "started"** (the main page's card) when a session row exists, any
-  tick exists, or a note has text: one boolean, `started`, from
-  `loadWeeklyPlanSession`.
+- **Readers:** `weeklyPlanSessionRead.ts` is the only reader of the note,
+  Recommit and session tables (every note passes `canReadNote`); topics come
+  from `weeklyPlanRead.ts`. Writes: `weeklyPlanWrites.ts`, no auth, no `revalidatePath`.
+- **A week is "started"** when a session row, any tick or any note text exists:
+  one boolean, `started`, from `loadWeeklyPlanSession`.
 - **Saves never drop text.** The session's `flushAll` sends every box (on any
   step) whose text differs from its last good save, on every move, on unmount
   and on the page being hidden or closed; a failed box is retried by the next
   one. The boxes' text, saves and errors live in `useWeeklyPlanNotes`
   (`src/lib`, the save action passed in); `flushAll` joins its `flush` with the
   feedback hook's. Every fraction is a `ProgressBar` (`size="thick"` on the area sections).
-- **Saves are partial.** A note save sends only the box that changed
-  (`validateNoteText` returns just the boxes sent, at least one), and
-  `upsertWeeklyPlanNote` writes only those, so two people typing in different
-  boxes of a Together note never overwrite each other.
-- **`WeeklyPlanSession.topicCount`** is how many topics were the person's that
-  week, written by the step save and Finish (`countWeeklyPlanSteps`, the same
-  definition of a step the session uses). Null on older rows. The step save
-  refuses an archived topic.
+- **A note save is the one Notes box.** It sends the whole text as `review`
+  with `plan: ""` (the old Plan half is cleared), so two people editing a
+  Together note is last-save-wins. A box that did not change is never sent.
+- **`WeeklyPlanSession.topicCount`** is how many Recommit-on topics were the
+  person's that week, written by the step save and Finish
+  (`countWeeklyPlanSteps`). Null on older rows. The step save refuses an archived topic.
 - **History is past weeks only** (`parseHistoryWeek` stops before this
   week's Monday) and read only; rows are never deleted (only an unticked
   Recommit row goes). A History row shows "N of M recommitted" when
@@ -127,8 +123,8 @@ Mission 96. The tables: `WeeklyPlanNote` (review and plan, by topic, week and
   screens show is in `weeklyPlanSessionVocabulary.ts`, or for the Meals step
   `weeklyPlanMealsVocabulary.ts`.
 - **Why note, Recommit and step saves skip `revalidatePath`:** the pages are
-  `force-dynamic`, the browser already holds the state, and a refresh while
-  someone is typing would fight the boxes. Finish does refresh.
+  `force-dynamic` and the browser holds the state; a refresh mid-typing would
+  fight the boxes. Finish does refresh.
 
 ### Links (mission 97)
 
@@ -223,7 +219,7 @@ Mission 98. The Meals step shows the Meal Plan's real week and plans prep.
   the prep list skips any meal titled with one (any case).
 - **The kind and the switch.** A topic's `kind` is "notes", "meals" or "feedback"
   (`WEEKLY_PLAN_TOPIC_KINDS`). The topic sheet's "Meal plan" switch (under
-  "Review and plan boxes") sets it; the suggested list's "Meal Plan" topic
+  "On this page") sets it; the suggested list's "Meal Plan" topic
   starts as "meals". `validateTopicInput` treats a missing kind as "notes" and
   refuses an unknown one. `canRecordPrep` also needs kind "meals".
 - **The meals step's layout.** `WeeklyPlanSessionStep` has a `meals` case built
@@ -249,12 +245,19 @@ follow the same rules).
   `loadWeeklyPlanLinks` no longer reads a goal's plan items.
 - **Plan** (`WeeklyPlanStepPlan`): one list of the linked habits (target sheet,
   swipe to remove) and what the step scheduled this week (preps left out), each
-  with a kind tag ("Habit", "Task", "Event"; a chore is tagged "Habit" for now,
-  the link read does not carry the habit's kind). Under it "Habit or chore" (the
+  with a kind tag ("Habit", "Chore", "Task", "Event"; the link read carries the
+  habit's kind). Under it "Habit or chore" (the
   `newPlan` sheet, starting on the first editable linked goal, else none),
   "Task" and "Event" (`WeeklyPlanScheduleSheet`), then "Add one you already
   have" (the habit picker) and "View calendar" (`stepCalendarHref`: Calendar on
   the planning Monday with a back link to this step).
+- **The pencil's edit** (`TopicSheet` `onSaved` to `WeeklyPlanSession.topicSaved`):
+  `applyTopicEditToStep` (`weeklyPlanStepSwitches.ts`) updates title, area and
+  switches in place; a change of sharing, people or kind (`topicEditNeedsReload`)
+  flushes the notes then reloads `/weekly-planning/session?week=&topic=`.
+  `recommitProgress` and `openRecommitSteps` leave Recommit-off topics out;
+  `topicCount` (History's M) counts Recommit-on topics. `validateTopicInput`
+  reads a missing switch as on. Filing words: `habitGoalFiling.ts`.
 - **Notes** is ONE box. It shows the stored review, then a blank line and the
   stored plan (`mergeNotesText`); saving writes the whole text to `review` and
   clears `plan`, so old rows need no migration. Last week's check-in shows last
@@ -263,7 +266,7 @@ follow the same rules).
 ### Scheduling from a step (mission 101)
 
 - **Two kinds.** On a notes or feedback step "Task" and "Event" are two of the
-  three buttons under the Plan list (see "The step's layout" below); on Meals
+  three buttons under the Plan list (see "The step's layout" above); on Meals
   "+ Event" and "+ Task" stay in the tools column. Both open
   `WeeklyPlanScheduleSheet`, which holds Calendar's real `EventForm` and
   `TaskForm`. The wizard never writes a `CalendarEvent` or `Task` itself:

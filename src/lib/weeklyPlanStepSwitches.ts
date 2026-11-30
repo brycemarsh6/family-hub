@@ -14,6 +14,25 @@ export function recommitProgress(steps: readonly RecommitStep[]): { done: number
   return { done: counted.filter((step) => step.recommitted).length, total: counted.length };
 }
 
+/** How many topics count toward "N of M recommitted" (Recommit on): the `topicCount` History saves, so session, overview and History agree. */
+export function recommitTopicCount(topics: readonly { showRecommit: boolean }[]): number {
+  return topics.filter((topic) => topic.showRecommit).length;
+}
+
+/**
+ * Whether a pencil save must reload the session page: a change of sharing,
+ * kind or the people on the topic changes which notes row, feedback boxes or
+ * meal plan the step reads, and those come from the server with the page.
+ * Title, area and the part switches update the step in place.
+ */
+export function topicEditNeedsReload(
+  before: { sharing: string; kind: string; people: readonly { id: string }[] },
+  value: Pick<WeeklyPlanTopicInput, "sharing" | "kind" | "personIds">,
+): boolean {
+  const same = before.people.length === value.personIds.length && before.people.every((person) => value.personIds.includes(person.id));
+  return before.sharing !== value.sharing || before.kind !== value.kind || !same;
+}
+
 /** The steps Finish lists as not recommitted yet: Recommit on and not ticked. */
 export function openRecommitSteps<T extends RecommitStep>(steps: readonly T[]): T[] {
   return steps.filter((step) => step.showRecommit && !step.recommitted);

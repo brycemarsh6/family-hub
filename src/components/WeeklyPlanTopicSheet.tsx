@@ -32,6 +32,7 @@ export function WeeklyPlanTopicSheet({
   adults,
   onArchive,
   onSaved,
+  beforeSave,
   onClose,
 }: {
   initial?: WeeklyPlanTopicView;
@@ -40,6 +41,8 @@ export function WeeklyPlanTopicSheet({
   onArchive: (id: string) => void;
   /** Called with the saved topic once the server accepted it (the session step uses it to update at once). */
   onSaved?: (value: WeeklyPlanTopicInput) => void;
+  /** Runs before the save goes out (the session step sends its unsaved notes first, so they land under the old sharing). */
+  beforeSave?: () => Promise<void>;
   onClose: () => void;
 }) {
   const [title, setTitle] = useState(initial?.title ?? "");
@@ -73,6 +76,7 @@ export function WeeklyPlanTopicSheet({
     startTransition(async () => {
       const value = { title, area, sharing, reviewPlan, showGoal, showPlan, showLastWeek, showRecommit, kind, personIds };
       try {
+        await beforeSave?.();
         const result = initial ? await editWeeklyPlanTopic(initial.id, value) : await addWeeklyPlanTopic(value);
         if (result.error) setError(result.error);
         else {
@@ -164,8 +168,13 @@ export function WeeklyPlanTopicSheet({
 
           <Field label={WEEKLY_PLAN_WORDS.onThisPageHeading}>
             {[
-              { label: WEEKLY_PLAN_WORDS.goalLabel, checked: showGoal, onChange: setShowGoal },
-              { label: WEEKLY_PLAN_WORDS.planLabel, checked: showPlan, onChange: setShowPlan },
+              // A Meal plan step has no Goal or Plan part (Bryce, 2026-11-30), so those switches hide there.
+              ...(kind === "meals"
+                ? []
+                : [
+                    { label: WEEKLY_PLAN_WORDS.goalLabel, checked: showGoal, onChange: setShowGoal },
+                    { label: WEEKLY_PLAN_WORDS.planLabel, checked: showPlan, onChange: setShowPlan },
+                  ]),
               { label: WEEKLY_PLAN_WORDS.reviewPlanLabel, checked: reviewPlan, onChange: setReviewPlan },
               { label: WEEKLY_PLAN_WORDS.lastWeekLabel, checked: showLastWeek, onChange: setShowLastWeek },
               { label: WEEKLY_PLAN_WORDS.recommitLabel, checked: showRecommit, onChange: setShowRecommit },

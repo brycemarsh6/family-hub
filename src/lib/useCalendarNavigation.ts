@@ -29,14 +29,14 @@
 //
 // WHO DECIDES WHAT: the SERVER (calendar/page.tsx) only ever turns "?date="
 // into a fetch WINDOW — a range, never a decided day (calendarPaging.ts's
-// header). WHICH day is "today", and which day each event card renders
-// under, is decided here in the browser, from useToday().
+// header). WHICH day is "today", and which each event card renders under, is decided here in the browser, from useToday().
 
 import { useEffect, useRef, useTransition } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useToday } from "./useToday";
 import { useCalendarPeriod, periodAnchor, stepPeriod, withView } from "./useCalendarPeriod";
-import { buildCalendarSearch, parseDateParam, parseViewParam, withCalendarBack } from "./calendarPaging";
+import { buildCalendarSearch, parseDateParam, parseViewParam } from "./calendarPaging";
+import { withCalendarBack } from "./calendarBackLink";
 import type { CalendarPeriodView } from "./calendarViewVocabulary";
 import { useLastCalendarView, writeLastCalendarView } from "./lastCalendarView";
 import { useCanonicalCalendarUrl } from "./useCanonicalCalendarUrl";

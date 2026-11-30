@@ -1,4 +1,5 @@
 import { calendarDateFromUtcMidnight, calendarDaysBetween, formatWeekdayShortDate, type CalendarDate } from "./householdDate";
+import { SESSION_PATH } from "./calendarBackLink";
 import { feedbackTimeLabel } from "./feedbackTime";
 import { readStoredMealKeys } from "./weeklyPlanMeals";
 import { weekKey } from "./weeklyPlanWeek";
@@ -58,6 +59,6 @@ export function summaryScheduled<T>(items: readonly T[], limit = 3): { shown: T[
 
 /** Calendar on the planning week, with its "Back to Weekly Planning" link returning to this step (the Calendar page checks the path itself). */
 export function stepCalendarHref(weekISO: string, topicId: string): string {
-  const back = `/weekly-planning/session?week=${weekISO}&topic=${topicId}`;
+  const back = `${SESSION_PATH}?week=${weekISO}&topic=${topicId}`;
   return `/calendar?date=${weekISO}&back=${encodeURIComponent(back)}`;
 }

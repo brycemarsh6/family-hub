@@ -14,10 +14,9 @@ import { db } from "@/lib/db";
 import { getVerifiedUser, type VerifiedUser } from "@/lib/dal";
 import { householdToday } from "@/lib/assistant/today";
 import { canEdit, canLog, canSee, habitCheckTarget } from "@/lib/goals";
-import { type PlanItemRow, type PlanItemView } from "@/lib/goalsProgress";
-import { loadGoal } from "@/lib/goalsRead";
+import { type PlanItemRow } from "@/lib/goalsProgress";
 import type { CalendarDate } from "@/lib/householdDate";
-import { toGoalVisibility, type LifeArea } from "@/lib/goalVocabulary";
+import { toGoalVisibility } from "@/lib/goalVocabulary";
 import { canLogFor } from "@/lib/habits/access";
 import { checkHabit, deleteHabit, uncheckNewest } from "@/lib/habits/habitWrites";
 import { periodWindow } from "@/lib/habits/schedule";
@@ -25,9 +24,8 @@ import type { ScheduleSpec } from "@/lib/habits/types";
 import { loadHabitsForPlan } from "@/lib/habitsRead";
 import { GOAL_NOT_ALLOWED, type GoalPolicyRow } from "@/lib/goalWrites";
 import { canEditHabit } from "@/lib/habits/access";
-import { attachHabitToGoal as attachHabitToGoalRow } from "@/lib/habitGoalWrites";
-import { createPlanItem as createPlanItemRow, PLAN_ITEM_GONE, planItemRowOf, setStepDone, updatePlanItem as updatePlanItemRow } from "@/lib/planItemWrites";
-import { Prisma } from "@/generated/prisma/client";
+import { attachHabitToGoal as attachHabitToGoalRow, createPlanItem as createPlanItemRow, PLAN_ITEM_GONE, planItemRowOf, setStepDone, updatePlanItem as updatePlanItemRow } from "@/lib/planItemWrites";
+import { isForeignKeyViolationError } from "@/lib/prismaErrors";
 
 export type PlanItemActionResult = { error?: string };
 export type CreatePlanItemResult = PlanItemActionResult & { id?: string };
@@ -38,11 +36,6 @@ const NOT_ALLOWED = GOAL_NOT_ALLOWED;
 const GONE = PLAN_ITEM_GONE;
 const TRACKS_HOURS = "That habit tracks hours.";
 const NOT_LINKED = "This habit needs to be saved once more before it can be checked. Tap Edit, then Save.";
-
-/** P2003: the goal or item was deleted on another phone between the check and the write. */
-function isMissingParentError(error: unknown): boolean {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003";
-}
 
 function refreshPlansViews() {
   revalidatePath("/plans", "layout");
@@ -105,25 +98,6 @@ export async function attachHabitToGoal(goalId: string, habitId: string): Promis
 
   refreshPlansViews();
   return {};
-}
-
-/**
- * What `PlanItemSheet` needs to edit one item in a sheet: the item as the goal
- * page shows it, and its goal's id, title and life area. Guards: session, the
- * tablet refused, then the item's goal judged by `allowed(..., "edit")` (a
- * missing item and a goal that may not be edited answer in different words).
- */
-export async function loadPlanItemForEdit(
-  id: string,
-): Promise<{ error: string } | { item: PlanItemView; goalId: string; goalTitle: string; goalArea: LifeArea }> {
-  const loaded = await loadItem(id, "edit");
-  if ("error" in loaded) return { error: loaded.error };
-
-  const { user, item } = loaded;
-  const goal = await loadGoal(item.goalId, { userId: user.userId, isDevice: user.isDevice }, householdToday(new Date())!);
-  const view = goal?.items.find((candidate) => candidate.id === id);
-  if (!goal || !view) return { error: GONE };
-  return { item: view, goalId: goal.id, goalTitle: goal.title, goalArea: goal.area };
 }
 
 /** Rewrites title, kind and repeat. Turning a step into anything else forgets that it was done. */
@@ -191,7 +165,7 @@ export async function logHabit(id: string): Promise<PlanItemActionResult> {
     );
     if (created === 0) return {};
   } catch (error) {
-    if (isMissingParentError(error)) return { error: GONE };
+    if (isForeignKeyViolationError(error)) return { error: GONE };
     throw error;
   }
 

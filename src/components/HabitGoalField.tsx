@@ -20,6 +20,7 @@ export function HabitGoalField({ goals, value, onChange }: { goals: { id: string
           {WORDS.none}
         </button>
       </div>
+      <p className="text-xs text-muted">{WORDS.helper}</p>
     </div>
   );
 }

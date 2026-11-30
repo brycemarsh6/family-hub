@@ -24,7 +24,7 @@ import { useWeeklyPlanLinks } from "@/lib/useWeeklyPlanLinks";
 import { useWeeklyPlanNotes } from "@/lib/useWeeklyPlanNotes";
 import type { WeeklyPlanScheduledItem } from "@/lib/weeklyPlanAddsRead";
 import type { ScheduleSeed } from "@/lib/weeklyPlanSchedule";
-import { applyTopicEditToStep, openRecommitSteps, recommitProgress } from "@/lib/weeklyPlanStepSwitches";
+import { applyTopicEditToStep, openRecommitSteps, recommitProgress, topicEditNeedsReload } from "@/lib/weeklyPlanStepSwitches";
 import { WEEKLY_PLAN_WORDS } from "@/lib/weeklyPlanVocabulary";
 import {
   WEEKLY_PLAN_SESSION_WORDS as WORDS,
@@ -136,8 +136,19 @@ export function WeeklyPlanSession({
     };
   }, []);
 
+  // A change of sharing, people or kind changes which rows and data the step reads (the notes row, the feedback boxes, the meal plan), and those come from the server with the page. So the notes go out first, then the page reloads on the same step; a plain refresh would not re-seed the state held here.
+  async function reloadOnSameStep(topicId: string) {
+    await flushAll(null);
+    window.location.assign(`/weekly-planning/session?week=${weekKey}&topic=${topicId}`);
+  }
+
   function topicSaved(value: WeeklyPlanTopicInput) {
     const topicId = step.topicId;
+    const before = topicViews[topicId];
+    if (before && topicEditNeedsReload(before, value)) {
+      void reloadOnSameStep(topicId);
+      return;
+    }
     setSteps((all) => all.map((entry) => (entry.topicId === topicId ? applyTopicEditToStep(entry, value, adults, eventForm.currentUserId) : entry)));
     setTopicViews((all) => {
       const current = all[topicId];
@@ -228,7 +239,7 @@ export function WeeklyPlanSession({
   const errors = [notes.error, tickError, linkState.error, feedbackState.error].filter((message): message is string => message !== null);
   const areaIndex = steps.filter((entry) => entry.area === step.area).indexOf(step) + 1;
   const areaTotal = steps.filter((entry) => entry.area === step.area).length;
-  const spouse = feedbackByTopic[step.topicId]?.spouse;
+  const spouse = step.kind === "feedback" ? feedbackByTopic[step.topicId]?.spouse : undefined;
 
   return (
     <>
@@ -287,6 +298,7 @@ export function WeeklyPlanSession({
           adults={adults}
           onArchive={(id) => void archiveTopic(id)}
           onSaved={topicSaved}
+          beforeSave={() => flushAll(null)}
           onClose={() => setEditing(false)}
         />
       )}

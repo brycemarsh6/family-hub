@@ -10,7 +10,7 @@ import type { WeeklyPlanAddKind } from "@/lib/weeklyPlanSchedule";
 import { WEEKLY_PLAN_SESSION_WORDS as WORDS, openScheduledLabel, scheduledByLine } from "@/lib/weeklyPlanSessionVocabulary";
 
 const BUTTON_CLASSES =
-  "flex min-h-12 min-w-0 items-center justify-center gap-1.5 rounded-xl border border-line bg-surface px-2 text-base font-semibold transition-colors active:bg-surface-2";
+  "flex min-h-16 min-w-0 flex-col items-center justify-center gap-1 rounded-xl border border-line bg-surface px-1 py-2 text-center text-[0.8125rem] leading-tight font-semibold transition-colors active:bg-surface-2";
 const LINK_CLASSES = "flex min-h-12 items-center text-base font-semibold text-accent transition-colors active:bg-surface-2";
 
 function KindTag({ label }: { label: string }) {
@@ -77,15 +77,15 @@ export function WeeklyPlanStepPlan({
       })}
       <div className="grid grid-cols-3 gap-2">
         <button type="button" aria-label={WORDS.addHabitLabel} onClick={onAddHabit} className={BUTTON_CLASSES}>
-          <Repeat aria-hidden="true" size={18} className="shrink-0" />
+          <Repeat aria-hidden="true" size={20} className="shrink-0" />
           {WORDS.addHabitButton}
         </button>
         <button type="button" aria-label={WORDS.addTaskLabel} onClick={() => onAddScheduled("task")} className={BUTTON_CLASSES}>
-          <SquareCheck aria-hidden="true" size={18} className="shrink-0" />
+          <SquareCheck aria-hidden="true" size={20} className="shrink-0" />
           {WORDS.addTaskButton}
         </button>
         <button type="button" aria-label={WORDS.addEventLabel} onClick={() => onAddScheduled("event")} className={BUTTON_CLASSES}>
-          <CalendarDays aria-hidden="true" size={18} className="shrink-0" />
+          <CalendarDays aria-hidden="true" size={20} className="shrink-0" />
           {WORDS.addEventButton}
         </button>
       </div>

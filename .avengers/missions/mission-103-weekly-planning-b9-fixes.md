@@ -164,3 +164,29 @@ the full form.
   loading.tsx's skeleton lacks the row; the screenshot fix relies on
   html-to-image reading live computed styles. C2a and C2b dispatched in
   parallel.
+
+## Gates, pass 1 (2026-11-30)
+
+- **Vision: BLOCKED.** Gauntlet green (tsc, eslint, 2681 tests, UTC run,
+  build). Blockers: (1) a private habit could be filed under a shared goal;
+  (2) the overview read only `plan`, which the one Notes box now leaves empty;
+  (3) a pencil Separate to Together change could write private box text into
+  the shared note; (4) the overview card still counted Recommit-off topics.
+- **Captain: BLOCKED.** "New habit or chore" was outside the weekly-plan
+  vocabulary; `planRepeatForHabit` was plan/habit glue outside `goals.ts`;
+  `habitGoalWrites.ts` duplicated `planItemWrites` rules.
+- **Strange: BLOCKED.** Turning Spouse feedback on from the pencil crashed
+  the step, and Meal plan showed nothing until a reload. Everything else in
+  mock A to G matched at 375 and 1180 widths, in light and dark. The feedback
+  screenshot now draws Back/Next at the bottom (checked in the browser). The
+  Calendar back link survives paging and returns to the same step.
+- Fix contracts F2a (habit goal structure and privacy) and F2b (session
+  reload, overview, counts, docs) dispatched in parallel.
+- Open for Bryce: Meal plan steps have no Goal or Plan sections, but those
+  switches show for them; there are two "Notes" controls in the Edit topic
+  sheet; the empty overview text changes to "No notes written."
+- Bryce, 2026-11-30: hide the Goal and Plan switches on a Meal plan topic;
+  rename the Together/Separate control "Shared or separate". F2a done
+  (privacy refusal + hidden Goal row while Private, words moved,
+  planRepeatForHabit in goals.ts, attachHabitToGoal in planItemWrites.ts,
+  habitGoalWrites.ts deleted, dead editItem path removed).

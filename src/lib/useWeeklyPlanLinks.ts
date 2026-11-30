@@ -82,7 +82,7 @@ export function useWeeklyPlanLinks(initial: Record<string, WeeklyPlanTopicLinks>
           const goal = { linkId: `pending:${key}`, goalId: target.goalId, title: draft.title, dateLabel: draft.detail, number: null, editable: false, checkIn: null, plans: [] };
           return { ...current, goals: [...current.goals, goal] };
         }
-        const plan = { linkId: `pending:${key}`, habitId: target.habitId, title: draft.title, kind: "habit" as const, planItemId: null, target: null, targetText: "", lastWeek: null, thisMonth: null, thisWeek: null, isNew: false };
+        const plan = { linkId: `pending:${key}`, habitId: target.habitId, title: draft.title, kind: "habit" as const, target: null, targetText: "", lastWeek: null, thisMonth: null, thisWeek: null, isNew: false };
         return { ...current, plans: [...current.plans, plan] };
       },
       () => actions.link({ topicId, week, ...target }),

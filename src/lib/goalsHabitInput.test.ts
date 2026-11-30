@@ -3,7 +3,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { habitCheckTarget, habitInputFromPlan, habitParticipantsFor, hoursSubject, planHabitFor, validatePlanItemInput } from "./goals";
+import { habitCheckTarget, habitInputFromPlan, habitParticipantsFor, hoursSubject, planHabitFor, planRepeatForHabit, validatePlanItemInput } from "./goals";
 
 test("habitParticipantsFor: a Mine goal's habit is for its owner, a Together goal's for the household", () => {
   assert.deepEqual(habitParticipantsFor({ ownerId: "me" }), ["me"]);
@@ -87,4 +87,11 @@ test("planHabitFor: an hours habit gets its subject; a checks habit is returned 
   assert.equal(planHabitFor(checks, { ownerId: null }, "a"), checks);
   const hours = { ...checks, hours: { targetMinutes: 600, paceDays: "monsat" as const, entries: [], forUserId: null } };
   assert.equal(planHabitFor(hours, { ownerId: null }, "a").hours?.forUserId, "a");
+});
+
+test("planRepeatForHabit: the plan repeat follows the habit's schedule", () => {
+  assert.deepEqual(planRepeatForHabit("daily", null), { timesPerPeriod: 1, period: "day" });
+  assert.deepEqual(planRepeatForHabit("weekly", 3), { timesPerPeriod: 3, period: "week" });
+  assert.deepEqual(planRepeatForHabit("monthly", 2), { timesPerPeriod: 2, period: "month" });
+  assert.deepEqual(planRepeatForHabit("weekdays", null), { timesPerPeriod: 1, period: "week" });
 });

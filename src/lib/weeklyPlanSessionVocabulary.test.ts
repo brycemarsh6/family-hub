@@ -21,6 +21,7 @@ import {
   weeklyPlanFinishedHeading,
   weeklyPlanGroupRuns,
   weeklyPlanHistoryLine,
+  weeklyPlanHistoryNotesLine,
   weeklyPlanJoinNames,
   weeklyPlanNoteSaveError,
   weeklyPlanOpenLabel,
@@ -163,4 +164,9 @@ test("the step's section words are the ones Bryce chose", () => {
   assert.equal(WEEKLY_PLAN_SESSION_WORDS.viewCalendar, "View calendar ›");
   assert.deepEqual([WEEKLY_PLAN_SESSION_WORDS.goalHeading, WEEKLY_PLAN_SESSION_WORDS.planHeading, WEEKLY_PLAN_SESSION_WORDS.notesHeading], ["Goal", "Plan", "Notes"]);
   assert.deepEqual([WEEKLY_PLAN_SESSION_WORDS.kindHabit, WEEKLY_PLAN_SESSION_WORDS.kindChore, WEEKLY_PLAN_SESSION_WORDS.kindTask, WEEKLY_PLAN_SESSION_WORDS.kindEvent], ["Habit", "Chore", "Task", "Event"]);
+});
+
+test("History labels the merged text Notes, and an empty overview row says No notes written", () => {
+  assert.equal(weeklyPlanHistoryNotesLine("Went well.\n\nPray daily"), "Notes: Went well.\n\nPray daily");
+  assert.equal(WEEKLY_PLAN_SESSION_WORDS.noNotesWritten, "No notes written.");
 });

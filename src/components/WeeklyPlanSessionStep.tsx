@@ -204,8 +204,8 @@ export function WeeklyPlanSessionStep(props: StepProps) {
       return <NotesStep {...props} />;
     }
     case "feedback": {
-      if (feedback) return <FeedbackStep {...props} feedback={feedback} />;
-      // A feedback topic without exactly two people has no spouse to write about: draw it as notes.
+      if (feedback?.draft) return <FeedbackStep {...props} feedback={feedback} />;
+      // A feedback topic without exactly two people (or without its boxes yet, right after the kind was switched) has no spouse to write about: draw it as notes.
       return <NotesStep {...props} />;
     }
     case "notes":

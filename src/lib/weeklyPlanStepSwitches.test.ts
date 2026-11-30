@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { WeeklyPlanTopicInput } from "./weeklyPlanAccess";
 import type { WeeklyPlanStep } from "./weeklyPlanSessionRead";
-import { applyTopicEditToStep, openRecommitSteps, recommitProgress } from "./weeklyPlanStepSwitches";
+import { applyTopicEditToStep, openRecommitSteps, recommitProgress, recommitTopicCount, topicEditNeedsReload } from "./weeklyPlanStepSwitches";
 
 const step = (over: Partial<WeeklyPlanStep> = {}): WeeklyPlanStep => ({
   topicId: "t1",
@@ -76,4 +76,22 @@ test("an edit changes the topic's fields and keeps the notes and tick", () => {
 
 test("an edit in the same area keeps the group heading", () => {
   assert.equal(applyTopicEditToStep(step(), { ...value, area: "spiritual" }, adults, "bryce").group, "Daily");
+});
+
+test("the saved topic count is the Recommit-on topics, the same M as the session", () => {
+  const steps = [step(), step({ showRecommit: false }), step({ recommitted: true })];
+  assert.equal(recommitTopicCount(steps), 2);
+  assert.equal(recommitTopicCount(steps), recommitProgress(steps).total);
+  assert.equal(recommitTopicCount([]), 0);
+});
+
+test("a pencil save reloads the page only for sharing, kind or people", () => {
+  const before = { sharing: "each", kind: "notes", people: [{ id: "a" }, { id: "b" }] };
+  const value = { sharing: "each" as const, kind: "notes" as const, personIds: ["b", "a"] };
+  assert.equal(topicEditNeedsReload(before, value), false);
+  assert.equal(topicEditNeedsReload(before, { ...value, sharing: "together" }), true);
+  assert.equal(topicEditNeedsReload(before, { ...value, kind: "feedback" }), true);
+  assert.equal(topicEditNeedsReload(before, { ...value, kind: "meals" }), true);
+  assert.equal(topicEditNeedsReload(before, { ...value, personIds: ["a"] }), true);
+  assert.equal(topicEditNeedsReload(before, { ...value, personIds: ["a", "c"] }), true);
 });

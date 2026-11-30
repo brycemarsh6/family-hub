@@ -178,6 +178,3 @@ export function resolveServerFetchWindow(
   const anchorDay = parseDateParam(dateParam) ?? startOfDay(serverNow);
   return buildFetchWindow(anchorDay);
 }
-
-// The Weekly Planning back link rides along on every paging push (calendarBackLink.ts).
-export { withCalendarBack } from "./calendarBackLink";

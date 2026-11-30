@@ -45,7 +45,7 @@ export const WEEKLY_PLAN_SESSION_WORDS = {
   openButton: "Open",
   everyTopicRecommitted: "Every topic recommitted.",
   seePlanButton: "See the week's plan",
-  noPlanWritten: "No plan written.",
+  noNotesWritten: "No notes written.",
   historyTitle: "History",
   notFinishedPrefix: "Not finished. ",
   historyEmptyTitle: "No past weeks yet.",
@@ -173,13 +173,9 @@ export function weeklyPlanHistoryLine(done: number, total: number | null, finish
   return finished ? line : `${WEEKLY_PLAN_SESSION_WORDS.notFinishedPrefix}${line}`;
 }
 
-/** History's "Review: ..." and "Plan: ..." lines. */
-export function weeklyPlanHistoryReviewLine(text: string): string {
-  return `Review: ${text}`;
-}
-
-export function weeklyPlanHistoryPlanLine(text: string): string {
-  return `Plan: ${text}`;
+/** History's "Notes: ..." line (the old review and plan merged into one text). */
+export function weeklyPlanHistoryNotesLine(text: string): string {
+  return `Notes: ${text}`;
 }
 
 /**

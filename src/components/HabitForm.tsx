@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Field, LifeAreaField, Segmented } from "./HabitFormFields";
 import { HabitEditActions } from "./HabitEditActions";
 import { HabitGoalField } from "./HabitGoalField";
+import { HABIT_GOAL_WORDS } from "@/lib/habitGoalFiling";
 import { HabitFormWhenWho } from "./HabitFormWhenWho";
 import { HabitIconPicker } from "./HabitIconPicker";
 import { HabitStarsField } from "./HabitStarsField";
@@ -93,6 +94,8 @@ export function HabitForm({
 
   const f = useHabitFormState({ people, viewerId, thisWeekStart, initial, canSetStars, forPersonId, defaultLifeArea, privateHidden, startTogetherWith });
   const { kind, hours } = f;
+  // A private habit never goes under a goal others can see (the plan item carries its title), so the row is gone while Private is on.
+  const showGoalRow = goals.length > 0 && !(f.canBePrivate && f.isPrivate);
 
   function run(action: () => Promise<HabitActionResult>) {
     setError(null);
@@ -100,8 +103,8 @@ export function HabitForm({
       try {
         const result = await action();
         // Filing under the goal comes after the habit exists. If it fails the habit stays and still goes to `onSaved` (the step links it); the notice goes to `onSaved` so the step can show it after the sheet closes.
-        const filed = !result.error && result.id && goalId && goals.length > 0 ? await attachHabitToGoal(goalId, result.id) : null;
-        const notice = filed?.error ? `Saved, but not added to the goal. ${filed.error}` : undefined;
+        const filed = !result.error && result.id && goalId && showGoalRow ? await attachHabitToGoal(goalId, result.id) : null;
+        const notice = filed?.error ? `${HABIT_GOAL_WORDS.notFiled} ${filed.error}` : undefined;
         if (notice) setError(notice);
         if (result.error) setError(result.error);
         else if (!onSaved) router.push(returnHref);
@@ -156,7 +159,7 @@ export function HabitForm({
             />
           </label>
 
-          {goals.length > 0 && <HabitGoalField goals={goals} value={goalId} onChange={setGoalId} />}
+          {showGoalRow && <HabitGoalField goals={goals} value={goalId} onChange={setGoalId} />}
 
           {!initial && kind === "chore" && (
             <IdeaChips label={CHORE_IDEAS_LABEL} ideas={CHORE_IDEAS.map((idea) => idea.title)} onPick={f.pickIdea} />
