@@ -44,7 +44,7 @@ and `"each"` (shown as "Separate": each person's notes are private).
 is the only rule for who may open Weekly Planning or call its actions: an
 adult (`MANAGER_ROLES`), not a device login, on the owner copy
 (`isOwnerCopy()`). Pages redirect to the dashboard when it is false; every
-Weekly Planning action file (`weeklyPlan.ts`, `weeklyPlanFeedback.ts`) refuses. Topic validation (`validateTopicInput`) and who may be put on a topic
+Weekly Planning action file (every `src/app/actions/weeklyPlan*.ts` file) refuses. Topic validation (`validateTopicInput`) and who may be put on a topic
 (`validateTopicPeople`: an active adult, or someone already on it) are in
 the same file; actions read the already-on ids on the server. Who sees a topic's notes and
 links (builds 2 and 3) is decided there too, never in a query.
@@ -275,7 +275,8 @@ Mission 98. The Meals step shows the Meal Plan's real week and plans prep.
   page reloads or the viewer's next save (the no-refresh note rule above): the
   other person's later edits do not push into it.
 - **The step.** `WeeklyPlanSessionStep` has a `feedback` case: the notes
-  step's pieces with `WeeklyPlanFeedback` between the boxes and Recommit.
+  step's pieces with the schedule row, then `WeeklyPlanFeedback`, between the
+  boxes and Recommit.
   `WeeklyPlanSession` lets a feedback step that has a spouse use the full page
   width (like meals), never the Finish screen. When the step's own measured
   width is at least `COLUMN_MIN_WIDTH_PX[2]`, Review and Plan sit side by side,

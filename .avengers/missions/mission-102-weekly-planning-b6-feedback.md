@@ -392,6 +392,9 @@ redirect, action error). Archive the scratch topic after.
 | 1 | Vision | BLOCK | Finish ignores an unsaved feedback save; width condition precedence | spouse emptying after reveal stays shown until reload; props seeded once; blank own row gives an empty History card; fcc7a76 alone fails tsc |
 | 1 | Captain | BLOCK | test file named for a module that does not exist, headers | precedence bug; second copy of the completeness count; three guard copies at merge (move all to build 5's weeklyPlanGuard, split off the adults read); header names a file not on this branch; Session ~353 after all three builds (seam: useWeeklyPlanNotes); doc stale in four places; companion size record |
 | 1 | Strange | BLOCK | iPad: Review, Plan, Last week, Recommit stretch to 1133px; Finish screen goes wide | reveal and History not seen; History "this week" on a past week; dashed border invisible in dark |
+| 2 | Vision | PASS | none | guard's adults read unused by the feedback action; doc said feedback sits right after the boxes (fixed); schedule row in column 1 when wide; Session at 349 |
+| 2 | Captain | PASS | none | three wording notes fixed (action-file list, guard comment, companion size record); `field()` now in three files (next action file exports it once); guard adults read; Session 349 with the useWeeklyPlanNotes seam; weekly-planning.md 302, consider a sibling doc |
+| 2 | Strange | PASS | none | top of step at 1180 not in shots: Fury checked, Review and Plan 557px each side by side; Finish screen itself not shot (code fix plain, not tapped to keep dev data clean); hamburger over heading is app-wide |
 
 ## Handoff log
 

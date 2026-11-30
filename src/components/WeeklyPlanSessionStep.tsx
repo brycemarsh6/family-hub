@@ -223,9 +223,9 @@ function NotesStep(props: StepProps) {
 }
 
 /**
- * The notes step with the spouse feedback section between the boxes and
- * Recommit. Like MealsStep it measures its own width: at least two columns
- * wide, Review and Plan sit side by side, and last week's plan and Recommit
+ * The notes step with the schedule row, then the spouse feedback section,
+ * between the boxes and Recommit. Like MealsStep it measures its own width: at least two columns
+ * wide, Review and Plan sit side by side, and last week's plan, the schedule row and Recommit
  * take the first column of a matching two-column grid (above "your" feedback
  * column); narrower, everything is one column in the notes order.
  */
