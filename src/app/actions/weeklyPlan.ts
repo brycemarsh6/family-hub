@@ -8,8 +8,7 @@
 // this file adds the session and the page refresh. The session's note, Recommit
 // and step saves skip the refresh on purpose (the pages are `force-dynamic`, the
 // browser holds the state, and a refresh mid-typing would fight the boxes);
-// Finish refreshes. The two link actions (mission 97) skip it for the same
-// reason and hand back the topic's fresh links, so the step redraws itself.
+// Finish refreshes. The link actions (mission 97) live in weeklyPlanLinks.ts.
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
@@ -18,19 +17,13 @@ import { isOwnerCopy } from "@/lib/copyConfig";
 import { loadHouseholdAdults } from "@/lib/householdPeople";
 import { toLifeArea } from "@/lib/goalVocabulary";
 import { householdToday } from "@/lib/assistant/today";
-import type { CalendarDate } from "@/lib/householdDate";
 import {
   canRecommit,
   canRecordPrep,
   canUseWeeklyPlanning,
-  canPickGoal,
-  canPickHabit,
-  canWriteLink,
   canWriteNote,
   isTopicPerson,
-  linkKeyFor,
   noteKeyFor,
-  validateLinkTarget,
   validateNoteText,
   validateTopicInput,
   validateTopicPeople,
@@ -40,14 +33,10 @@ import {
 import { parseSessionWeek, weekStartInstant } from "@/lib/weeklyPlanWeek";
 import { parseMealKeys } from "@/lib/weeklyPlanMeals";
 import {
-  GOAL_GONE,
-  HABIT_GONE,
   TOPIC_GONE,
-  addWeeklyPlanLink,
   archiveWeeklyPlanTopic,
   createWeeklyPlanTopic,
   finishWeeklyPlanSession,
-  removeWeeklyPlanLink,
   recordWeeklyPlanAdd,
   reorderWeeklyPlanTopics,
   restoreWeeklyPlanTopic,
@@ -59,15 +48,12 @@ import {
   upsertWeeklyPlanNote,
 } from "@/lib/weeklyPlanWrites";
 import { countWeeklyPlanSteps } from "@/lib/weeklyPlanSessionRead";
-import { loadWeeklyPlanGoalToPick, loadWeeklyPlanHabitToPick, loadWeeklyPlanLinkOwner, loadWeeklyPlanLinks, type WeeklyPlanTopicLinks } from "@/lib/weeklyPlanLinkRead";
 import { loadWeeklyPlanTopicAccess, loadWeeklyPlanTopicPersonIds } from "@/lib/weeklyPlanRead";
 
 const NOT_SIGNED_IN = "Not signed in.";
 const NOT_ALLOWED = "Weekly Planning isn't available to you.";
 const WEEK_REFUSED = "That week can't be changed here.";
 const NOTE_NOT_ALLOWED = "You can't change that topic's notes.";
-const LINK_NOT_ALLOWED = "You can't change that topic's links.";
-const TARGET_NOT_ALLOWED = "You can't add that to this topic.";
 const PREP_NOT_ALLOWED = "You can't plan prep on that topic.";
 const PREP_EVENT_INVALID = "That prep event couldn't be found. Try again.";
 const PREP_MEALS_INVALID = "Pick at least one meal from this week to prep.";
@@ -268,72 +254,6 @@ export async function finishWeeklyPlanWeek(raw: { week: string }): Promise<Actio
   await finishWeeklyPlanSession({ userId, weekStart, topicCount: await countWeeklyPlanSteps(userId) });
   refreshWeeklyPlanViews();
   return {};
-}
-
-/** The topic's links as the viewer reads them now, for the step to redraw with. */
-async function freshLinks(user: VerifiedUser, topicId: string, week: CalendarDate): Promise<WeeklyPlanTopicLinks> {
-  const today = householdToday(new Date())!;
-  return (await loadWeeklyPlanLinks(user, [topicId], week, today))[topicId];
-}
-
-/** The planning week a link action names (this week or next, a strict Monday), as a day; null when it is anything else. */
-function sessionWeekDay(raw: unknown): CalendarDate | null {
-  return parseSessionWeek(raw, householdToday(new Date())!);
-}
-
-/** Link one of the viewer's goals or habits to a topic. The target is checked again here, never trusted from the picker. */
-export async function linkWeeklyPlanItem(raw: { topicId: string; week: string; goalId?: string; habitId?: string }): Promise<ActionResult & { links?: WeeklyPlanTopicLinks }> {
-  const allowed = await guard();
-  if ("error" in allowed) return { error: allowed.error };
-
-  const week = sessionWeekDay(field(raw, "week"));
-  if (!week) return { error: WEEK_REFUSED };
-  const topicId = field(raw, "topicId");
-  if (typeof topicId !== "string") return { error: TOPIC_INVALID };
-  const target = validateLinkTarget(raw);
-  if ("error" in target) return { error: target.error };
-
-  const topic = await loadWeeklyPlanTopicAccess(topicId);
-  if (!topic) return { error: TOPIC_GONE };
-  const user = allowed.user;
-  const linkKey = linkKeyFor(topic.sharing, user.userId);
-  if (!canWriteLink(topic, linkKey, user.userId)) return { error: LINK_NOT_ALLOWED };
-
-  if ("goalId" in target) {
-    const goal = await loadWeeklyPlanGoalToPick(target.goalId);
-    if (!goal) return { error: GOAL_GONE };
-    if (!canPickGoal(goal, user, topic.sharing)) return { error: TARGET_NOT_ALLOWED };
-  } else {
-    const habit = await loadWeeklyPlanHabitToPick(target.habitId);
-    if (!habit) return { error: HABIT_GONE };
-    if (!canPickHabit(habit, user, topic.sharing)) return { error: TARGET_NOT_ALLOWED };
-  }
-
-  const result = await addWeeklyPlanLink({ topicId, linkKey, ...target });
-  if ("error" in result) return { error: result.error };
-  return { links: await freshLinks(user, topicId, week) };
-}
-
-/** Remove a link: only the link row goes, never the goal or the habit. */
-export async function unlinkWeeklyPlanItem(raw: { linkId: string; week: string }): Promise<ActionResult & { links?: WeeklyPlanTopicLinks }> {
-  const allowed = await guard();
-  if ("error" in allowed) return { error: allowed.error };
-
-  const week = sessionWeekDay(field(raw, "week"));
-  if (!week) return { error: WEEK_REFUSED };
-  const linkId = field(raw, "linkId");
-  if (typeof linkId !== "string") return { error: TOPIC_INVALID };
-
-  // A link already gone (another phone removed it) is a success with nothing to redraw.
-  const link = await loadWeeklyPlanLinkOwner(linkId);
-  if (!link) return {};
-  const topic = await loadWeeklyPlanTopicAccess(link.topicId);
-  if (!topic) return { error: TOPIC_GONE };
-  const user = allowed.user;
-  if (!canWriteLink(topic, link.linkKey, user.userId)) return { error: LINK_NOT_ALLOWED };
-
-  await removeWeeklyPlanLink(linkId);
-  return { links: await freshLinks(user, link.topicId, week) };
 }
 
 /**

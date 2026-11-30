@@ -77,10 +77,10 @@ export function useWeeklyPlanLinks(initial: Record<string, WeeklyPlanTopicLinks>
         const now = isGoal(target) ? current.goals.some((goal) => goal.goalId === target.goalId) : current.plans.some((plan) => plan.habitId === target.habitId);
         if (now) return current;
         if (isGoal(target)) {
-          const goal = { linkId: `pending:${key}`, goalId: target.goalId, title: draft.title, dateLabel: draft.detail, number: null, plans: [] };
+          const goal = { linkId: `pending:${key}`, goalId: target.goalId, title: draft.title, dateLabel: draft.detail, number: null, editable: false, checkIn: null, plans: [] };
           return { ...current, goals: [...current.goals, goal] };
         }
-        const plan = { linkId: `pending:${key}`, habitId: target.habitId, title: draft.title, targetText: "", lastWeek: null, thisMonth: null, thisWeek: null };
+        const plan = { linkId: `pending:${key}`, habitId: target.habitId, title: draft.title, planItemId: null, target: null, targetText: "", lastWeek: null, thisMonth: null, thisWeek: null, isNew: false };
         return { ...current, plans: [...current.plans, plan] };
       },
       () => actions.link({ topicId, week, ...target }),

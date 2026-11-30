@@ -21,13 +21,34 @@ export const WEEKLY_PLAN_LINK_WORDS = {
   pickPlanTitle: "Add a plan",
   done: "Done",
   otherAreas: "Other areas",
-  noGoals: "No goals yet. Add them in Plans & Goals.",
-  noHabits: "No habits yet. Add them in Habits & Chores.",
+  noGoals: "No goals yet. Make one here.",
+  noHabits: "No habits yet. Make one here.",
   remove: "Remove",
   saveError: "Couldn't save that change. Check your connection and try again.",
+  // Build 4 (mission 100): making and changing goals and plans in the step.
+  newGoal: "+ New goal",
+  newPlan: "+ New plan",
+  newGoalTitle: "New goal",
+  newPlanTitle: "New plan",
+  editGoalTitle: "Edit goal",
+  cancel: "Cancel",
+  forLabel: "For",
+  onItsOwn: "On its own",
+  log: "Log",
+  planForGoal: "+ Plan for this goal",
+  newThisWeek: "New this week",
+  editEverything: "Edit everything",
+  save: "Save",
+  /** A goal or plan was made, but linking it to the topic failed. */
+  linkedButFailed: "Saved, but it couldn't be added to this topic. Add it from the list.",
 } as const;
 
 export { ONGOING_LABEL };
+
+/** The target sheet's note under the stepper: "Was 10. This stays the target every week until you change it." `old` is the number as the stepper shows it ("10", "6½"). */
+export function targetWas(old: string): string {
+  return `Was ${old}. This stays the target every week until you change it.`;
+}
 
 /** A goal's date on a card: "By Dec 31", or "Ongoing" with no date. */
 export function goalDateLabel(targetDate: CalendarDate | null): string {

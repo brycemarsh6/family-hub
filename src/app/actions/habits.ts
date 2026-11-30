@@ -25,9 +25,13 @@ import {
   restoreHabit as restoreHabitRow,
   updateHabit as updateHabitRow,
 } from "@/lib/habits/habitWrites";
+import { checkHabitTarget } from "@/lib/habitTarget";
+import { setHabitTarget as setHabitTargetRow } from "@/lib/planItemWrites";
+import { hoursInitialOf } from "@/lib/habitHoursVocabulary";
+import { addCalendarDays, formatCalendarDate, startOfWeek } from "@/lib/householdDate";
 import { recomputeAllStreaks as rebuildAllStreaks } from "@/lib/habits/streakWrites";
 import { householdParticipantIds, reorderHabits as reorderHabitRows } from "@/lib/habits/participantWrites";
-import { loadHabitForAction } from "@/lib/habitsRead";
+import { loadHabitForAction, loadHabitForEdit, loadHabitRoster } from "@/lib/habitsRead";
 import { loadHouseholdPersonRole } from "@/lib/householdPeople";
 
 export type RecomputeResult = { error?: string; habits?: number };
@@ -120,6 +124,57 @@ export async function updateHabit(habitId: string, input: HabitInput): Promise<H
     console.error("updateHabit failed", err);
     return { error: "Couldn't save it. Try again." };
   }
+}
+
+/**
+ * Change only a habit's weekly target (the Weekly Planning step's target sheet):
+ * `{ times }` or `{ weeklyHours }`, judged by `checkHabitTarget`. Guards: session,
+ * the tablet refused, the habit's row, edit policy, then the request. A habit
+ * under a goal's plan item moves the item's count in the same write.
+ */
+export async function setHabitTarget(habitId: string, raw: unknown): Promise<HabitActionResult> {
+  const user = await getVerifiedUser();
+  if (!user) return { error: NOT_SIGNED_IN };
+  if (user.isDevice) return { error: DEVICE_REFUSAL };
+  if (typeof habitId !== "string") return { error: NOT_FOUND };
+  const habit = await loadHabitForAction(habitId);
+  if (!habit || !mayEditResult(user, habit.isPrivate, habit.participantIds)) return { error: NOT_FOUND };
+  const checked = checkHabitTarget(raw, habit);
+  if ("error" in checked) return checked;
+  try {
+    const result = await setHabitTargetRow(habitId, checked, householdToday(new Date())!);
+    if ("error" in result) return { error: NOT_FOUND };
+    revalidateHabits();
+    return { id: habitId };
+  } catch (err) {
+    console.error("setHabitTarget failed", err);
+    return { error: "Couldn't save it. Try again." };
+  }
+}
+
+/**
+ * What the habit form needs when it opens in a sheet (the pages build the same
+ * from their own reads): the roster, who is looking, the Sundays, and for an id
+ * the habit as the edit page passes it. Guards: session, the tablet refused,
+ * and for an id the habit's row and edit policy (a missing and a refused habit
+ * answer the same words).
+ */
+export async function loadHabitFormData(habitId?: string) {
+  const user = await getVerifiedUser();
+  if (!user) return { error: NOT_SIGNED_IN };
+  if (user.isDevice) return { error: DEVICE_REFUSAL };
+  if (habitId !== undefined && typeof habitId !== "string") return { error: NOT_FOUND };
+  const habit = habitId === undefined ? null : await loadHabitForEdit({ userId: user.userId, role: user.role }, habitId);
+  if (habitId !== undefined && !habit) return { error: NOT_FOUND };
+  const thisSunday = startOfWeek(householdToday(new Date())!);
+  return {
+    people: await loadHabitRoster(),
+    viewerId: user.userId,
+    canSetStars: canSetStars(user.role),
+    thisSunday: formatCalendarDate(thisSunday),
+    nextSunday: formatCalendarDate(addCalendarDays(thisSunday, 7)),
+    initial: habit ? { ...habit, ...hoursInitialOf(habit.hours) } : undefined,
+  };
 }
 
 /** The shared guard for archive, restore and delete: session, row, edit policy. */

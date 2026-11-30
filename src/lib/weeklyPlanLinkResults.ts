@@ -33,6 +33,8 @@ export type PlanResult = {
   thisMonth: ResultLine | null;
   /** "2 of 10 hours this week", at `today`; null for monthly habits and when nobody's week is read. */
   thisWeek: ResultLine | null;
+  /** The habit was made after last week (or last month) ended, so it has no last week to show: the step says "New this week". */
+  isNew: boolean;
 };
 
 /**
@@ -82,7 +84,13 @@ export function planResult(item: PlanItemRow, habit: PlanHabit | null, week: Cal
     now.period === null
       ? ""
       : habitTargetText({ weeklyMinutes: habit?.hours?.targetMinutes ?? null, timesPerPeriod: now.timesPerPeriod ?? 1, period: now.period });
-  if (!habit || !habit.spec) return { targetText, lastWeek: null, thisMonth: null, thisWeek: null };
+  if (!habit || !habit.spec) return { targetText, lastWeek: null, thisMonth: null, thisWeek: null, isNew: false };
+
+  const lastDay = previousWeek(week);
+  const window = periodWindow(habit.spec, lastDay);
+  // A habit made after that week ended has no last week to show.
+  const existed = !habit.startDay || compareDays(habit.startDay, window.end) <= 0;
+  const isNew = !existed;
 
   if (now.windowLabel === "this month") {
     return {
@@ -90,20 +98,17 @@ export function planResult(item: PlanItemRow, habit: PlanHabit | null, week: Cal
       lastWeek: null,
       thisMonth: now.target === 0 ? null : { line: thisMonthLine(now.count, now.target), fraction: fractionOf(now.count, now.target), met: now.done },
       thisWeek: null,
+      isNew,
     };
   }
 
   const current = weekResult(now);
   const thisWeek = current && { line: thisWeekText(current.text), fraction: current.fraction, met: current.met };
 
-  const lastDay = previousWeek(week);
-  const window = periodWindow(habit.spec, lastDay);
-  // A habit made after that week ended has no last week to show.
-  const existed = !habit.startDay || compareDays(habit.startDay, window.end) <= 0;
   const before = existed ? weekResult(buildPlanItemView(item, habit, lastDay)) : null;
   const lastWeek = before && { line: lastWeekLine(window.start, today.year, before.text), fraction: before.fraction, met: before.met };
 
-  return { targetText, lastWeek, thisMonth: null, thisWeek };
+  return { targetText, lastWeek, thisMonth: null, thisWeek, isNew };
 }
 
 /** A directly linked habit as the reader loads it: the engine's shape plus who is on it. */
@@ -127,7 +132,7 @@ export function directLinkHabit(habit: DirectLinkHabit, viewerId: string): PlanH
 /** `planResult` for a directly linked habit: the viewer's own numbers when on it, else the target only. */
 export function directLinkResult(habit: DirectLinkHabit, viewerId: string, week: CalendarDate, today: CalendarDate): PlanResult {
   const result = planResult(habitPlanItem(habit), directLinkHabit(habit, viewerId), week, today);
-  return habit.participantIds.includes(viewerId) ? result : { targetText: result.targetText, lastWeek: null, thisMonth: null, thisWeek: null };
+  return habit.participantIds.includes(viewerId) ? result : { targetText: result.targetText, lastWeek: null, thisMonth: null, thisWeek: null, isNew: result.isNew };
 }
 
 /** The part of a linked plan the progress lines read (structural, so this file never imports the reader). */

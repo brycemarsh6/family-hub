@@ -42,7 +42,7 @@ and `"each"` (shown as "Separate": each person's notes are private).
 is the only rule for who may open Weekly Planning or call its actions: an
 adult (`MANAGER_ROLES`), not a device login, on the owner copy
 (`isOwnerCopy()`). Pages redirect to the dashboard when it is false; every
-action in `src/app/actions/weeklyPlan.ts` refuses. Topic validation (`validateTopicInput`) and who may be put on a topic
+action in `src/app/actions/weeklyPlan.ts` and `weeklyPlanLinks.ts` refuses. Topic validation (`validateTopicInput`) and who may be put on a topic
 (`validateTopicPeople`: an active adult, or someone already on it) are in
 the same file; actions read the already-on ids on the server. Who sees a topic's notes and
 links (builds 2 and 3) is decided there too, never in a query.
@@ -170,6 +170,48 @@ The table is `WeeklyPlanLink` (a topic, a `linkKey`, and exactly one of
 
 Weekly Planning is not part of the Assistant API, so these writes have no
 audit or undo.
+
+### Making and changing (build 4, mission 100)
+
+Mission 100. A step can make a goal or plan and change what it links. The
+server side (the sheets are in `WeeklyPlanStepSheets` and friends):
+
+- **The link actions live in `src/app/actions/weeklyPlanLinks.ts`**
+  (`linkWeeklyPlanItem`, `unlinkWeeklyPlanItem`, `refreshWeeklyPlanLinks`),
+  moved out of `weeklyPlan.ts`, behaviour unchanged. Its own small `guard()`
+  is signed in plus `canUseWeeklyPlanning` (no household read: links never need
+  the adults). `refreshWeeklyPlanLinks({ topicId, week })` changes nothing; it
+  returns the topic's links as the viewer reads them now (the viewer must be
+  able to read the topic's current key). The step calls it after a check-in, a
+  goal edit, a target change or a plan made under a goal, because the links
+  are `useState` in the session and `router.refresh` would not update them.
+- **What the reader adds** (`WeeklyPlanTopicLinks`, no new query: the same
+  six at most): each goal has `editable` (`canEdit` for the viewer) and
+  `checkIn` (`{ unit, start, target, current }`, null with no number); each
+  plan has `planItemId` (the goal's plan item behind it, null for a direct
+  link), `target` (`habitTargetOf`, null when the viewer may not edit the
+  habit, `canEditHabit`, or its target is not a number) and `isNew` (from
+  `planResult`: the habit was made after last week's window ended, the same
+  `startDay` rule that hides "Last week").
+- **One rule for a changed target:** `src/lib/habitTarget.ts`
+  (`checkHabitTarget`, `habitTargetOf`, pure, tested). A checks habit takes
+  `{ times }` (weekly or monthly only; every day, set weekdays and every other
+  week are changed in the full editor), an hours habit `{ weeklyHours }` (the
+  habit form's whole 1 to 80 hours, through `checkHoursTarget`).
+  `setHabitTarget` (`actions/habits.ts`) guards like `updateHabit`, then
+  `setHabitTarget` in `planItemWrites.ts` writes it in one transaction:
+  `updateHabit` with that one column, plus `timesPerPeriod` on every plan item
+  pointing at the habit (an hours goal lives only on the Habit). There is no
+  second copy of the rule.
+- **Form data as actions**, each answering `{ error }` for a refusal:
+  `loadGoalFormValues(goalId)` (`actions/goals.ts`; only when the goal is
+  visible and editable), `loadHabitFormData(habitId?)` (`actions/habits.ts`;
+  the Tablet refused, an id only when `canEditHabit`) and
+  `loadPlanItemForEdit(planItemId)` (`actions/planItems.ts`; only when the
+  goal is editable). They build what the pages' own reads build.
+- **Words** (`weeklyPlanLinkVocabulary.ts`): the new buttons, sheet titles,
+  `targetWas(old)` and `linkedButFailed` (a goal or plan was made but linking it
+  failed).
 
 ### Meals step
 

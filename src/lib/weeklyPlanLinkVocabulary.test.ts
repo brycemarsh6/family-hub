@@ -17,10 +17,12 @@ import {
   pickerSections,
   pickerAreaLine,
   summaryLine,
+  targetWas,
   thisMonthLine,
   thisWeekText,
   underGoalLine,
 } from "./weeklyPlanLinkVocabulary";
+import { formatHours } from "./habitsHours";
 
 test("the plain words are the mock's", () => {
   assert.deepEqual(WEEKLY_PLAN_LINK_WORDS, {
@@ -32,10 +34,24 @@ test("the plain words are the mock's", () => {
     pickPlanTitle: "Add a plan",
     done: "Done",
     otherAreas: "Other areas",
-    noGoals: "No goals yet. Add them in Plans & Goals.",
-    noHabits: "No habits yet. Add them in Habits & Chores.",
+    noGoals: "No goals yet. Make one here.",
+    noHabits: "No habits yet. Make one here.",
     remove: "Remove",
     saveError: "Couldn't save that change. Check your connection and try again.",
+    newGoal: "+ New goal",
+    newPlan: "+ New plan",
+    newGoalTitle: "New goal",
+    newPlanTitle: "New plan",
+    editGoalTitle: "Edit goal",
+    cancel: "Cancel",
+    forLabel: "For",
+    onItsOwn: "On its own",
+    log: "Log",
+    planForGoal: "+ Plan for this goal",
+    newThisWeek: "New this week",
+    editEverything: "Edit everything",
+    save: "Save",
+    linkedButFailed: "Saved, but it couldn't be added to this topic. Add it from the list.",
   });
 });
 
@@ -110,4 +126,10 @@ test("the picker puts the topic's area first, then the others in agenda order, n
   assert.deepEqual(sections.topic.map((item) => item.id), ["c", "e"]);
   assert.deepEqual(sections.other.map((item) => item.id), ["d", "f", "a", "b", "g"]);
   assert.deepEqual(pickerSections("fun", []), { topic: [], other: [] });
+});
+
+test("the target sheet's note carries the old number and says it stays every week", () => {
+  assert.equal(targetWas("10"), "Was 10. This stays the target every week until you change it.");
+  assert.equal(targetWas("6½"), "Was 6½. This stays the target every week until you change it.");
+  assert.equal(targetWas(formatHours(390)), "Was 6½. This stays the target every week until you change it.");
 });

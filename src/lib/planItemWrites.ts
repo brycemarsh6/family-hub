@@ -25,10 +25,12 @@ import { loadHabitForAction } from "./habitsRead";
 import type { PlanItemRow } from "./goalsProgress";
 import type { CalendarDate } from "./householdDate";
 import { isMissingRowError } from "./prismaErrors";
+import type { CheckedHabitTarget } from "./habitTarget";
 import { invalid, missing, type WriteError } from "./writeError";
 
 export const PLAN_ITEM_GONE = "That plan no longer exists.";
 export const ONLY_STEP_CHECKED = "Only a step can be checked off.";
+export const HABIT_TARGET_GONE = "That habit no longer exists.";
 
 /** The item as the plan's views read it (`PlanItemRow`): what a caller needs to tell a habit from a step before writing. */
 export type PlanItemForWrite = PlanItemRow;
@@ -241,4 +243,27 @@ export async function setStepDone(
     if (isMissingRowError(error)) return missing(PLAN_ITEM_GONE);
     throw error;
   }
+}
+
+/**
+ * Changes a habit's weekly target and nothing else (Weekly Planning build 4):
+ * `updateHabit` with only that column, so streaks rebuild as for any schedule
+ * change. A checks habit's count also moves the `timesPerPeriod` of every plan
+ * item pointing at it, in the same transaction, so Plans & Goals and Habits &
+ * Chores agree. An hours goal lives only on the Habit (an hours item's own
+ * repeat fields stand for checks and are never read for it), so no item changes.
+ * `target` has already passed `checkHabitTarget`.
+ */
+export async function setHabitTarget(
+  habitId: string,
+  target: CheckedHabitTarget,
+  today: CalendarDate,
+  client: Client = db,
+): Promise<{ ok: true } | WriteError> {
+  return atomically(client, async (tx) => {
+    const habit = await updateHabit(habitId, "times" in target ? { times: target.times } : { weeklyMinutes: target.weeklyMinutes }, today, tx);
+    if (!habit) return missing(HABIT_TARGET_GONE);
+    if ("times" in target) await tx.planItem.updateMany({ where: { habitId }, data: { timesPerPeriod: target.times } });
+    return { ok: true as const };
+  });
 }

@@ -14,9 +14,10 @@ import { db } from "@/lib/db";
 import { getVerifiedUser, type VerifiedUser } from "@/lib/dal";
 import { householdToday } from "@/lib/assistant/today";
 import { canEdit, canLog, canSee, habitCheckTarget } from "@/lib/goals";
-import { type PlanItemRow } from "@/lib/goalsProgress";
+import { type PlanItemRow, type PlanItemView } from "@/lib/goalsProgress";
+import { loadGoal } from "@/lib/goalsRead";
 import type { CalendarDate } from "@/lib/householdDate";
-import { toGoalVisibility } from "@/lib/goalVocabulary";
+import { toGoalVisibility, type LifeArea } from "@/lib/goalVocabulary";
 import { canLogFor } from "@/lib/habits/access";
 import { checkHabit, deleteHabit, uncheckNewest } from "@/lib/habits/habitWrites";
 import { periodWindow } from "@/lib/habits/schedule";
@@ -84,6 +85,25 @@ export async function createPlanItem(goalId: string, raw: unknown): Promise<Crea
 
   refreshPlansViews();
   return { id: result.item.id };
+}
+
+/**
+ * What `PlanItemSheet` needs to edit one item in a sheet: the item as the goal
+ * page shows it, and its goal's id, title and life area. Guards: session, the
+ * tablet refused, then the item's goal judged by `allowed(..., "edit")` (the
+ * same words for missing and forbidden).
+ */
+export async function loadPlanItemForEdit(
+  id: string,
+): Promise<{ error: string } | { item: PlanItemView; goalId: string; goalTitle: string; goalArea: LifeArea }> {
+  const loaded = await loadItem(id, "edit");
+  if ("error" in loaded) return { error: loaded.error };
+
+  const { user, item } = loaded;
+  const goal = await loadGoal(item.goalId, { userId: user.userId, isDevice: user.isDevice }, householdToday(new Date())!);
+  const view = goal?.items.find((candidate) => candidate.id === id);
+  if (!goal || !view) return { error: GONE };
+  return { item: view, goalId: goal.id, goalTitle: goal.title, goalArea: goal.area };
 }
 
 /** Rewrites title, kind and repeat. Turning a step into anything else forgets that it was done. */
