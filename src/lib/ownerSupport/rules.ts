@@ -3,6 +3,8 @@
 // (rules.test.ts). The key check, the rate counter and the loaders live in
 // src/lib/ownerSupport/door.ts.
 
+import { calendarDateInZone, formatCalendarDate } from "../householdDate";
+
 /** The shortest key the door accepts. */
 export const SUPPORT_KEY_MIN_LENGTH = 32;
 /** At most this many requests that passed the key check, per rolling window. */
@@ -20,8 +22,7 @@ export function usableSupportKey(raw: string | undefined): string | null {
  * A stamp exactly one window old no longer counts.
  */
 export function rateLimited(stamps: readonly number[], now: number): boolean {
-  const recent = stamps.filter((stamp) => now - stamp < RATE_LIMIT_WINDOW_MS && stamp <= now);
-  return recent.length >= RATE_LIMIT_MAX;
+  return pruneStamps(stamps, now).length >= RATE_LIMIT_MAX;
 }
 
 /** The stamps that still count at `now`. */
@@ -49,12 +50,5 @@ export function refusalStatus(input: {
 /** A day as "YYYY-MM-DD" in the household zone, never a time. Null for no instant. */
 export function dayInZone(instant: Date | null, timeZone: string): string | null {
   if (!instant) return null;
-  const parts = new Intl.DateTimeFormat("en-US", {
-    timeZone,
-    year: "numeric",
-    month: "2-digit",
-    day: "2-digit",
-  }).formatToParts(instant);
-  const get = (type: string) => parts.find((part) => part.type === type)?.value ?? "";
-  return `${get("year")}-${get("month")}-${get("day")}`;
+  return formatCalendarDate(calendarDateInZone(instant, timeZone));
 }

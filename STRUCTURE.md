@@ -97,7 +97,9 @@ a one-line pointer.
   (`canUseWeeklyPlanning`), and `/api/assistant/v1/` through
   `assistantApiOpen` in `src/lib/assistant/authPolicy.ts`, pinned first in
   the wrapper by `ownerGateViolations` (`src/lib/assistant/routeGate.test.ts`).
-  A new owner-only feature without it is a BLOCKER (mission-105).
+  A new owner-only feature without it is a BLOCKER (mission-105). A
+  relatives-only feature (the owner support door, `/api/owner/v1/`) is the
+  reverse: it refuses on `isOwnerCopy()` first, with the same 404.
 - **Browser return routes (mission-55).** A provider that sends a person's
   browser back to Marshee (an OAuth redirect) arrives as a plain GET, so it
   needs a Route Handler at `src/app/api/<provider>/callback/route.ts`.

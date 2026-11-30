@@ -3,6 +3,8 @@
 // field added to a row later cannot slip into an answer. The allowed lists
 // below are what answers.test.ts pins the output to.
 
+import { MICRO_USD_PER_CENT } from "../aiMeterPolicy";
+
 export const STATUS_FIELDS = [
   "familyName",
   "version",
@@ -48,7 +50,7 @@ export function shortVersion(sha: string | undefined): string | null {
 
 /** Micro-dollars as whole cents, rounded. */
 export function microUsdToCents(micro: number): number {
-  return Math.round(micro / 10_000);
+  return Math.round(micro / MICRO_USD_PER_CENT);
 }
 
 export function buildStatusAnswer(input: StatusAnswer): StatusAnswer {

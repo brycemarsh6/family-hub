@@ -121,7 +121,7 @@ durable limit can ride on PR C's `OwnerSupportLog` table.
 - **Report:** Stark, 2026-11-30: DONE. Gauntlet green (tsc, eslint 0 errors, npm test 2753/2753, TZ=UTC run 0 fail, build). 14 new tests in `src/lib/ownerSupport/`. Live check on `next dev` against the dev DB: 404 (no key, and owner copy), 401 (missing, wrong), 200 with exactly the allowed keys, 429 from the 31st request on, key never in the dev log; row counts unchanged.
 
 ### C2: Captain pass 1 fixes (people, days, docs)
-- **Status:** DISPATCHED
+- **Status:** DONE
 - **Boundaries:** may touch: `src/lib/ownerSupport/door.ts`, `rules.ts`, `answers.ts` and their
   tests, `docs/structure/owner-support.md`, `docs/structure/feedback.md` (the family-label
   "only" sentence), `STRUCTURE.md` (one sentence under the owner-only rule), `AGENTS.md`
@@ -138,7 +138,7 @@ durable limit can ride on PR C's `OwnerSupportLog` table.
   AGENTS.md glob wording, `rateLimited` reuses `pruneStamps`.
 - **Verification:** full Gauntlet green; privacy tests still pass; a short live recheck (200 keys,
   401, 404 owner copy) with row counts unchanged.
-- **Report:** (pending)
+- **Report:** Stark, 2026-11-30: DONE. Door uses `loadHouseholdPersonInfos()` (counts) and `PERSON_SELECT` + `toPersonInfo` (adults, turned-off last); `dayInZone` uses `calendarDateInZone` + `formatCalendarDate`; `MICRO_USD_PER_CENT` imported; `rateLimited` reuses `pruneStamps`; docs and AGENTS.md wording fixed. Gauntlet green (tsc, eslint 0 errors, npm test 2753/2753, TZ=UTC 0 fail, build). Live recheck: 200 with allowed keys on both routes, 401 wrong key, 404 owner copy, status adults/kids 2/3 equal accounts active adults/kids.
 
 ## Gate ledger
 

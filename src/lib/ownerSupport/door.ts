@@ -3,12 +3,14 @@ import "server-only";
 import { createHash, timingSafeEqual } from "node:crypto";
 import { allowanceCents, loadAiMonthSummary } from "@/lib/aiMeter";
 import { isOwnerCopy } from "@/lib/copyConfig";
-import { HOUSEHOLD_TIME_ZONE } from "@/lib/constants";
+import { HOUSEHOLD_TIME_ZONE, MANAGER_ROLES } from "@/lib/constants";
 import { db } from "@/lib/db";
 import { familyName } from "@/lib/feedbackForward";
+import { loadHouseholdPersonInfos } from "@/lib/householdPeople";
 import { savedFamilyName, setupFinishedAt } from "@/lib/householdSettingsRead";
 import { countActiveLinkedCalendars } from "@/lib/linkedCalendarsRead";
 import { newestSuccessfulSignIns } from "@/lib/loginRateLimit";
+import { PERSON_SELECT, toPersonInfo } from "@/lib/personInfo";
 import {
   buildAccountsAnswer,
   buildStatusAnswer,
@@ -60,40 +62,15 @@ export function supportDoorGate(request: Request): Response | null {
   return status === null ? null : new Response(null, { status });
 }
 
-type PersonRow = {
-  id: string;
-  displayName: string;
-  role: string;
-  hasPassword: boolean;
-  turnedOff: boolean;
-};
-
-/** Adults and kids (never the Tablet), with the password hash turned into a yes or no right here. */
-async function loadPeople(): Promise<PersonRow[]> {
-  const rows = await db.user.findMany({
-    where: { role: { in: ["admin", "parent", "kid"] } },
-    orderBy: { createdAt: "asc" },
-    select: { id: true, displayName: true, role: true, passwordHash: true, deactivatedAt: true },
-  });
-  return rows.map((row) => ({
-    id: row.id,
-    displayName: row.displayName,
-    role: row.role,
-    hasPassword: row.passwordHash !== null && row.passwordHash !== "",
-    turnedOff: row.deactivatedAt !== null,
-  }));
-}
-
 export async function loadStatusAnswer(now: Date = new Date()): Promise<StatusAnswer> {
-  const [saved, finishedAt, signIns, ai, calendars, people] = await Promise.all([
+  const [saved, finishedAt, signIns, ai, calendars, family] = await Promise.all([
     savedFamilyName(),
     setupFinishedAt(),
     newestSuccessfulSignIns(),
     loadAiMonthSummary(now),
     countActiveLinkedCalendars(),
-    loadPeople(),
+    loadHouseholdPersonInfos(),
   ]);
-  const active = people.filter((person) => !person.turnedOff);
   return buildStatusAnswer({
     familyName: familyName(saved ?? process.env.FAMILY_NAME),
     version: shortVersion(process.env.VERCEL_GIT_COMMIT_SHA),
@@ -102,22 +79,33 @@ export async function loadStatusAnswer(now: Date = new Date()): Promise<StatusAn
     lastSignInDay: dayInZone(signIns.overall, HOUSEHOLD_TIME_ZONE),
     ai: { spentCents: microUsdToCents(ai.usedMicroUsd), allowanceCents: allowanceCents() },
     googleCalendarsLinked: calendars,
-    adults: active.filter((person) => person.role !== "kid").length,
-    kids: active.filter((person) => person.role === "kid").length,
+    adults: family.filter((person) => MANAGER_ROLES.includes(person.role)).length,
+    kids: family.filter((person) => person.role === "kid").length,
   });
 }
 
+/** Adults (turned-off included, last) in the household order, then the active kids as a count. */
 export async function loadAccountsAnswer(): Promise<AccountsAnswer> {
-  const [signIns, people] = await Promise.all([newestSuccessfulSignIns(), loadPeople()]);
-  const adults: AccountAdult[] = people
-    .filter((person) => person.role === "admin" || person.role === "parent")
-    .map((person) => ({
-      name: person.displayName,
-      role: person.role as "admin" | "parent",
-      hasPassword: person.hasPassword,
-      turnedOff: person.turnedOff,
-      lastSignInDay: dayInZone(signIns.byUser.get(person.id) ?? null, HOUSEHOLD_TIME_ZONE),
-    }));
-  const kids = people.filter((person) => person.role === "kid" && !person.turnedOff).length;
+  const [signIns, rows, family] = await Promise.all([
+    newestSuccessfulSignIns(),
+    db.user.findMany({
+      where: { role: { in: [...MANAGER_ROLES] } },
+      orderBy: [{ familyOrder: { sort: "asc", nulls: "last" } }, { createdAt: "asc" }],
+      select: PERSON_SELECT,
+    }),
+    loadHouseholdPersonInfos(),
+  ]);
+  const people = rows.map(toPersonInfo);
+  const adults: AccountAdult[] = [
+    ...people.filter((person) => person.deactivatedAt === null),
+    ...people.filter((person) => person.deactivatedAt !== null),
+  ].map((person) => ({
+    name: person.displayName,
+    role: person.role as "admin" | "parent",
+    hasPassword: person.hasAccount,
+    turnedOff: person.deactivatedAt !== null,
+    lastSignInDay: dayInZone(signIns.byUser.get(person.id) ?? null, HOUSEHOLD_TIME_ZONE),
+  }));
+  const kids = family.filter((person) => person.role === "kid").length;
   return buildAccountsAnswer({ adults, kids });
 }

@@ -28,6 +28,9 @@ Accounts only, never family data.
   `loginRateLimit.ts` (`newestSuccessfulSignIns`, read only),
   `linkedCalendarsRead.ts`. The password hash becomes a yes or no inside the
   loader and goes no further.
+- **The family label** is `familyName(savedFamilyName() ?? FAMILY_NAME)` in
+  `loadStatusAnswer`, the same expression `sendFeedback`'s `after()` uses
+  (docs/structure/feedback.md).
 
 ## Two honest limits
 
