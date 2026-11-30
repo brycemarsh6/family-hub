@@ -213,6 +213,35 @@ server side (the sheets are in `WeeklyPlanStepSheets` and friends):
   `targetWas(old)` and `linkedButFailed` (a goal or plan was made but linking it
   failed).
 
+The sheets (C3). `WeeklyPlanStepLinks` keeps one `StepSheet` state per step
+(`WeeklyPlanStepSheets.tsx`), so only one sheet is ever open and one Escape
+closes one; a new sheet replaces the one before it (the picker's "+ New goal"
+or "+ New plan" closes the picker and opens the form).
+
+- **New goal:** `GoalForm` create in a `StepFormSheet`, starting on the topic's
+  area and on Mine (Separate) or Together (Together topic, where "Keep private"
+  is hidden and the goal saved shared). On save the sheet closes and
+  `linkWeeklyPlanItem` links it; its `links` replace the topic's.
+- **New plan:** `WeeklyPlanNewPlanSheet`. "For" chips: the topic's goals the
+  viewer may edit, then "On its own"; it starts on the goal it was opened from,
+  else the first goal, else on its own. A goal picked: `PlanItemSheet` (habit
+  only, no delete) then `refreshWeeklyPlanLinks`. On its own: `HabitForm` from
+  `loadHabitFormData()`, then the link. `HabitForm`'s `privateHidden` prop (hides
+  Private and sends not private) is used on a Together topic, because the link
+  refuses a private habit there. Switching a chip starts the other form fresh.
+- **Failure words:** a make that worked but whose link failed shows
+  `linkedButFailed` in the step's error line and closes.
+- **Tap targets:** a goal's name (when `editable`) opens Edit goal; "Log" (when
+  it has a number) opens Check in; "+ Plan for this goal" opens New plan with
+  that goal picked; a plan (when its `target` is set) opens
+  `WeeklyPlanTargetSheet` (stepper, `targetWas`, Save through `setHabitTarget`,
+  "Edit everything", which swaps to `PlanItemSheet` for a goal's plan or `HabitForm`
+  for a direct one). A daily habit shows no stepper there. After any save the step
+  reads the links again (`refreshWeeklyPlanLinks`) and the session hook's
+  `replace` puts them on screen unless a tap is still on its way.
+- **Loading:** the edit sheets open through `Loaded`, which shows grey blocks
+  while the form's data loads and its refusal or a failure with a Close.
+
 ### Meals step
 
 Mission 98. The Meals step shows the Meal Plan's real week and plans prep.

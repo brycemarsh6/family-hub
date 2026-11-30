@@ -43,6 +43,7 @@ export function useHabitFormState({
   canSetStars,
   forPersonId,
   defaultLifeArea,
+  privateHidden = false,
 }: {
   people: Person[];
   viewerId: string;
@@ -51,6 +52,8 @@ export function useHabitFormState({
   canSetStars: boolean;
   forPersonId?: string;
   defaultLifeArea?: string | null;
+  /** Never private (a Together topic's link refuses a private habit): the Private switch is hidden and a save sends not private. */
+  privateHidden?: boolean;
 }) {
   const [kind, setKind] = useState<HabitKind>(initial?.kind ?? "habit");
   const [title, setTitle] = useState(initial?.title ?? "");
@@ -82,7 +85,7 @@ export function useHabitFormState({
   const peopleCount = who === "me" ? 1 : selectedIds.length;
   const hours = track === "hours";
   const canCarry = !hours && canCarryOver(schedule.schedule, schedule.days);
-  const canBePrivate = (who === "me" ? soloId === viewerId : selectedIds[0] === viewerId) && canBePrivateWith(peopleCount); // only the viewer's own item (mission 89, D6)
+  const canBePrivate = !privateHidden && (who === "me" ? soloId === viewerId : selectedIds[0] === viewerId) && canBePrivateWith(peopleCount); // only the viewer's own item (mission 89, D6)
 
   function pickWho(next: HabitWho) {
     setWho(next);

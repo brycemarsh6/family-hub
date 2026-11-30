@@ -255,11 +255,16 @@ export function WeeklyPlanSession({
               onToggleRecommit={toggleRecommit}
               links={
                 <WeeklyPlanStepLinks
+                  topicId={step.topicId}
+                  week={weekKey}
+                  together={step.sharing === "together"}
                   area={step.area}
                   links={linkState.links[step.topicId]}
                   pickables={step.sharing === "together" ? pickables.together : pickables.each}
                   onToggle={(target, draft) => linkState.toggle(step.topicId, target, draft)}
                   onRemove={(target) => linkState.unlink(step.topicId, target)}
+                  onFresh={(fresh) => linkState.replace(step.topicId, fresh)}
+                  onFail={linkState.fail}
                 />
               }
             />

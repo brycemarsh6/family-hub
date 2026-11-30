@@ -111,5 +111,17 @@ export function useWeeklyPlanLinks(initial: Record<string, WeeklyPlanTopicLinks>
     else link(topicId, target, draft);
   }
 
-  return { links, error, link, unlink, toggle };
+  /** Fresh links for a topic from an action (a goal edited, a number logged, a plan made): they become the server copy, and are drawn unless a tap is still on its way. */
+  function replace(topicId: string, fresh: WeeklyPlanTopicLinks) {
+    setError(null);
+    server.current = { ...server.current, [topicId]: fresh };
+    if ((waiting.current.get(topicId) ?? 0) === 0) setLinks((all) => ({ ...all, [topicId]: fresh }));
+  }
+
+  /** Shows a failure in the step's error line (a sheet's own save worked, but what followed did not). */
+  function fail(message: string) {
+    setError(message);
+  }
+
+  return { links, error, link, unlink, toggle, replace, fail };
 }
