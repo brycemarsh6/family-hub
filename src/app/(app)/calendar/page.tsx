@@ -9,6 +9,8 @@ import { loadPlannedHabitDays } from "@/lib/habitsStatsRead";
 import { localDayToAllDayInstant } from "@/lib/calendarDates";
 import { startOfDay } from "@/lib/mealPlanDates";
 import { CalendarViews } from "@/components/CalendarViews";
+import { CalendarBackRow } from "@/components/CalendarBackRow";
+import { calendarBackHref, CALENDAR_BACK_LABEL } from "@/lib/calendarBackLink";
 import { CalendarPullProvider } from "@/components/CalendarAutoPull";
 import { loadCalendarPullState, loadFilterCalendars } from "@/lib/linkedCalendarsRead";
 import type { CalendarPersonView } from "@/lib/types";
@@ -47,7 +49,7 @@ export default async function CalendarPage({
   // mission-9/C8: `string`, not the reality — Next hands `string[]` for a
   // REPEATED key ("?date=X&date=X"), which the old `{ date?: string }`
   // annotation lied about. See the normalization below.
-  searchParams: Promise<{ date?: string | string[] }>;
+  searchParams: Promise<{ date?: string | string[]; back?: string | string[] }>;
 }) {
   // Only to decide whether CalendarViews should ever show create/edit/
   // delete controls (C4) — the real gate is each write action's own
@@ -58,7 +60,9 @@ export default async function CalendarPage({
   const canManage = user !== null && MANAGER_ROLES.includes(user.role);
   const isTablet = user !== null && tabletMayCompleteAnyTask(user.role);
 
-  const { date: rawDate } = await searchParams;
+  const { date: rawDate, back: rawBack } = await searchParams;
+  // Weekly Planning's "?back=": a link only when it is a checked planning path.
+  const backHref = calendarBackHref(rawBack);
   // A repeated "?date=" key made this coerce to "X,X" (failing
   // parseDateParam's regex and silently centering on today) while
   // CalendarViews.tsx's `searchParams.get("date")` took only the first "X"
@@ -153,6 +157,7 @@ export default async function CalendarPage({
   // mission-46).
   return (
     <div data-page-width="wide" className="py-2 has-[[data-fills-viewport]]:pb-0">
+      {backHref !== null && <CalendarBackRow href={backHref} label={CALENDAR_BACK_LABEL} />}
       <CalendarPullProvider isTablet={isTablet} relinkEmails={pullState.relinkEmails}>
         <CalendarViews
           events={eventViews}

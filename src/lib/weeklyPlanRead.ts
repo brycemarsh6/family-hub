@@ -15,6 +15,10 @@ export type WeeklyPlanTopicView = {
   group: string | null;
   sharing: WeeklyPlanSharing;
   reviewPlan: boolean;
+  showGoal: boolean;
+  showPlan: boolean;
+  showLastWeek: boolean;
+  showRecommit: boolean;
   /** A kind the screens cannot draw reads as "notes". */
   kind: WeeklyPlanTopicKind;
   people: { id: string; displayName: string }[];
@@ -48,6 +52,10 @@ export async function loadWeeklyPlanTopics(): Promise<WeeklyPlanTopicsView> {
         group: row.group,
         sharing: toWeeklyPlanSharing(row.sharing),
         reviewPlan: row.reviewPlan,
+        showGoal: row.showGoal,
+        showPlan: row.showPlan,
+        showLastWeek: row.showLastWeek,
+        showRecommit: row.showRecommit,
         kind: toWeeklyPlanTopicKind(row.kind) ?? "notes",
         people: row.people.map((person) => ({ id: person.user.id, displayName: person.user.displayName })),
       },
@@ -102,6 +110,10 @@ export type WeeklyPlanSessionTopic = {
   kind: string;
   sharing: WeeklyPlanSharing;
   reviewPlan: boolean;
+  showGoal: boolean;
+  showPlan: boolean;
+  showLastWeek: boolean;
+  showRecommit: boolean;
   archived: boolean;
   sortOrder: number;
   people: { id: string; displayName: string }[];
@@ -126,6 +138,10 @@ export async function loadWeeklyPlanSessionTopics(): Promise<WeeklyPlanSessionTo
       kind: row.kind,
       sharing: toWeeklyPlanSharing(row.sharing),
       reviewPlan: row.reviewPlan,
+        showGoal: row.showGoal,
+        showPlan: row.showPlan,
+        showLastWeek: row.showLastWeek,
+        showRecommit: row.showRecommit,
       archived: row.archivedAt !== null,
       sortOrder: row.sortOrder,
       people: row.people.map((person) => ({ id: person.user.id, displayName: person.user.displayName })),

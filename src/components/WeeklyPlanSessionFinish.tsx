@@ -32,35 +32,40 @@ export function WeeklyPlanSessionFinish({
         <p className="mt-1 text-sm text-muted">{weekTitle}</p>
       </div>
 
-      <div>
-        <ProgressBar fraction={total === 0 ? 0 : done / total} label={weeklyPlanRecommittedLine(done, total)} />
-        <p className="mt-2 text-base font-semibold">{weeklyPlanFinishSummary(done, total)}</p>
-      </div>
+      {/* Every topic has Recommit off: there is nothing to count, so no bar, summary or list. */}
+      {total > 0 && (
+        <>
+          <div>
+            <ProgressBar fraction={done / total} label={weeklyPlanRecommittedLine(done, total)} />
+            <p className="mt-2 text-base font-semibold">{weeklyPlanFinishSummary(done, total)}</p>
+          </div>
 
-      <div className="rounded-2xl border border-line bg-surface p-4">
-        {open.length === 0 ? (
-          <p className="text-base">{WORDS.everyTopicRecommitted}</p>
-        ) : (
-          <>
-            <h3 className="text-sm font-semibold">{WORDS.notRecommittedYet}</h3>
-            <ul className="mt-1 divide-y divide-line">
-              {open.map((topic) => (
-                <li key={topic.topicId} className="flex min-h-12 items-center justify-between gap-3">
-                  <span className="text-base">{topic.title}</span>
-                  <button
-                    type="button"
-                    onClick={() => onOpen(topic.topicId)}
-                    aria-label={weeklyPlanOpenLabel(topic.title)}
-                    className="min-h-12 shrink-0 rounded-xl px-4 text-base font-semibold text-accent transition-colors active:bg-surface-2"
-                  >
-                    {WORDS.openButton}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </>
-        )}
-      </div>
+          <div className="rounded-2xl border border-line bg-surface p-4">
+            {open.length === 0 ? (
+              <p className="text-base">{WORDS.everyTopicRecommitted}</p>
+            ) : (
+              <>
+                <h3 className="text-sm font-semibold">{WORDS.notRecommittedYet}</h3>
+                <ul className="mt-1 divide-y divide-line">
+                  {open.map((topic) => (
+                    <li key={topic.topicId} className="flex min-h-12 items-center justify-between gap-3">
+                      <span className="text-base">{topic.title}</span>
+                      <button
+                        type="button"
+                        onClick={() => onOpen(topic.topicId)}
+                        aria-label={weeklyPlanOpenLabel(topic.title)}
+                        className="min-h-12 shrink-0 rounded-xl px-4 text-base font-semibold text-accent transition-colors active:bg-surface-2"
+                      >
+                        {WORDS.openButton}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        </>
+      )}
 
       <Link
         href={`/weekly-planning?week=${weekKey}`}

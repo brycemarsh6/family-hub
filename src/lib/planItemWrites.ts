@@ -16,15 +16,18 @@ import "server-only";
 
 import { db } from "@/lib/db";
 import { Prisma, type Habit, type HabitParticipant, type PlanItem } from "@/generated/prisma/client";
-import { habitInputFromPlan, habitParticipantsFor, validatePlanItemInput, type PlanItemInput } from "./goals";
-import { toHabitPeriod, toPlanKind } from "./goalVocabulary";
+import { habitInputFromPlan, isPrivateGoal, habitParticipantsFor, planRepeatForHabit, validatePlanItemInput, type PlanItemInput } from "./goals";
+import { toGoalVisibility, toHabitPeriod, toPlanKind } from "./goalVocabulary";
 import { GOAL_GONE, GOAL_NOT_ALLOWED, type GoalGuard, type GoalPolicyRow } from "./goalWrites";
+import { habitFilingRefusal } from "./habitGoalFiling";
+import { fitsPrivacyOf } from "./habits/access";
 import { createHabit, deleteHabit, updateHabit } from "./habits/habitWrites";
+import type { HabitAccess } from "./habits/types";
 import { atomically } from "./habits/participantWrites";
 import { loadHabitForAction } from "./habitsRead";
 import type { PlanItemRow } from "./goalsProgress";
 import type { CalendarDate } from "./householdDate";
-import { isMissingRowError } from "./prismaErrors";
+import { isForeignKeyViolationError, isMissingRowError } from "./prismaErrors";
 import type { CheckedHabitTarget } from "./habitTarget";
 import { HABIT_GONE } from "./weeklyPlanWrites";
 import { invalid, missing, type WriteError } from "./writeError";
@@ -35,12 +38,16 @@ export const ONLY_STEP_CHECKED = "Only a step can be checked off.";
 /** The item as the plan's views read it (`PlanItemRow`): what a caller needs to tell a habit from a step before writing. */
 export type PlanItemForWrite = PlanItemRow;
 
-/** P2003: the goal or item was deleted on another phone between the check and the write. */
-function isMissingParentError(error: unknown): boolean {
-  return error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2003";
-}
-
 type Client = Prisma.TransactionClient;
+
+/** The goal a new item goes under, judged by `guard`, and the `sortOrder` that puts the item last in its list. */
+async function guardedGoal(guard: GoalGuard, goalId: string, tx: Client): Promise<{ goal: GoalPolicyRow; sortOrder: number } | WriteError> {
+  const goal = await tx.goal.findUnique({ where: { id: goalId }, select: { ownerId: true, visibility: true, area: true } });
+  if (!goal) return missing(GOAL_GONE);
+  if (!guard(goal)) return missing(GOAL_NOT_ALLOWED);
+  const { _max } = await tx.planItem.aggregate({ where: { goalId }, _max: { sortOrder: true } });
+  return { goal, sortOrder: (_max.sortOrder ?? -1) + 1 };
+}
 
 /** The Habit behind a new habit item: the goal's owner for a Mine goal, every active person for a Together one. */
 async function newHabit(tx: Client, input: PlanItemInput, goal: GoalPolicyRow, createdById: string | null, today: CalendarDate) {
@@ -130,15 +137,14 @@ export async function createPlanItem(
 ): Promise<{ item: PlanItem; habits: Habit[]; participants: HabitParticipant[] } | WriteError> {
   try {
     return await atomically(client, async (tx) => {
-      const goal = await tx.goal.findUnique({ where: { id: goalId }, select: { ownerId: true, visibility: true, area: true } });
-      if (!goal) return missing(GOAL_GONE);
-      if (!guard(goal)) return missing(GOAL_NOT_ALLOWED);
+      const found = await guardedGoal(guard, goalId, tx);
+      if ("error" in found) return found;
+      const { goal, sortOrder } = found;
 
       const checked = validatePlanItemInput(raw);
       if ("error" in checked) return invalid(checked.error);
       const input = checked.ok;
 
-      const { _max } = await tx.planItem.aggregate({ where: { goalId }, _max: { sortOrder: true } });
       const habit = input.kind === "habit" ? await newHabit(tx, input, goal, createdById, today) : null;
       const item = await tx.planItem.create({
         data: {
@@ -148,13 +154,57 @@ export async function createPlanItem(
           timesPerPeriod: input.timesPerPeriod,
           period: input.period,
           habitId: habit?.id ?? null,
-          sortOrder: (_max.sortOrder ?? -1) + 1,
+          sortOrder,
         },
       });
       return { item, ...(await habitsAndPeople(tx, habit ? [habit.id] : [])) };
     });
   } catch (error) {
-    if (isMissingParentError(error)) return missing(GOAL_GONE);
+    if (isForeignKeyViolationError(error)) return missing(GOAL_GONE);
+    throw error;
+  }
+}
+
+/** The habit's access facts, as `canEditHabit` reads them. */
+export type HabitGuard = (habit: HabitAccess) => boolean;
+
+/**
+ * Files a habit that already exists under a goal, as a plan item (Weekly
+ * Planning, mission 103 C2b). `createPlanItem` always makes a NEW habit; this
+ * is the other write: the same goal guard, the same last-in-list `sortOrder`,
+ * no new Habit. A private habit is refused under a goal that is not private.
+ * Rules and words: `habitGoalFiling.ts`.
+ */
+export async function attachHabitToGoal(
+  guard: GoalGuard,
+  habitGuard: HabitGuard,
+  goalId: string,
+  habitId: string,
+  client: Client = db,
+): Promise<{ item: PlanItem } | WriteError> {
+  try {
+    return await atomically(client, async (tx) => {
+      const found = await guardedGoal(guard, goalId, tx);
+      if ("error" in found) return found;
+      const { goal, sortOrder } = found;
+
+      const habit = await tx.habit.findUnique({ where: { id: habitId }, include: { participants: { select: { userId: true } } } });
+      const existing = habit ? await tx.planItem.findFirst({ where: { goalId, habitId }, select: { id: true } }) : null;
+      const refusal = habitFilingRefusal({
+        habitFound: habit !== null,
+        habitEditable: habit !== null && habitGuard({ isPrivate: habit.isPrivate, participantIds: habit.participants.map((p) => p.userId) }),
+        alreadyUnderGoal: existing !== null,
+        privacyFits: habit !== null && fitsPrivacyOf(habit, isPrivateGoal({ visibility: toGoalVisibility(goal.visibility) })),
+      });
+      if (refusal || !habit) return invalid(refusal ?? "");
+
+      const item = await tx.planItem.create({
+        data: { goalId, title: habit.title, kind: "habit", ...planRepeatForHabit(habit.schedule, habit.times), habitId, sortOrder },
+      });
+      return { item };
+    });
+  } catch (error) {
+    if (isForeignKeyViolationError(error)) return missing(GOAL_GONE);
     throw error;
   }
 }

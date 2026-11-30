@@ -23,8 +23,7 @@ server side (the sheets are in `WeeklyPlanStepSheets` and friends):
 - **What the reader adds** (`WeeklyPlanTopicLinks`, no new query: the same
   six at most): each goal has `editable` (`canEdit` for the viewer) and
   `checkIn` (`{ unit, start, target, current }`, null with no number); each
-  plan has `planItemId` (the goal's plan item behind it, null for a direct
-  link), `target` (`habitTargetOf`, null when the viewer may not edit the
+  plan has `target` (`habitTargetOf`, null when the viewer may not edit the
   habit, `canEditHabit`, or its target is not a number) and `isNew` (from
   `planResult`: the habit was made after last week's window ended, the same
   `startDay` rule that hides "Last week").
@@ -40,10 +39,9 @@ server side (the sheets are in `WeeklyPlanStepSheets` and friends):
   second copy of the rule.
 - **Form data as actions**, each answering `{ error }` for a refusal:
   `loadGoalFormValues(goalId)` (`actions/goals.ts`; only when the goal is
-  visible and editable), `loadHabitFormData(habitId?)` (`actions/habits.ts`;
-  the Tablet refused, an id only when `canEditHabit`) and
-  `loadPlanItemForEdit(planItemId)` (`actions/planItems.ts`; only when the
-  goal is editable). They build what the pages' own reads build.
+  visible and editable) and `loadHabitFormData(habitId?)` (`actions/habits.ts`;
+  the Tablet refused, an id only when `canEditHabit`). They build what the
+  pages' own reads build.
 - **Words** (`weeklyPlanLinkVocabulary.ts`): the new buttons, sheet titles,
   `targetWas(old)` and `linkedButFailed` (a goal or plan was made but linking it
   failed).
@@ -63,26 +61,30 @@ or "+ New plan" closes the picker and opens the form).
   area and on Mine (Separate) or Together (Together topic, where "Keep private"
   is hidden and the goal saved shared). On save the sheet closes and
   `linkWeeklyPlanItem` links it; its `links` replace the topic's.
-- **New plan:** `WeeklyPlanNewPlanSheet`. "For" chips: the topic's goals the
-  viewer may edit, then "On its own"; it starts on the goal it was opened from,
-  else the first goal, else on its own. A goal picked: `PlanItemSheet` (habit
-  only, no delete) then `refreshWeeklyPlanLinks`. On its own: `HabitForm` from
-  `loadHabitFormData()`, then the link. The chips stay drawn while that form loads
-  (`lead`), and both paths read "New plan". `PlanItemSheet` is not on the frame, so
-  its "for <goal>" line and its × (not Cancel) stay. `HabitForm`'s `privateHidden` prop (hides
-  Private and sends not private) is used on a Together topic only when making a habit,
-  because the link refuses a private habit there. Edit everything never passes it: it
-  would save a private habit as shared without the person seeing the switch. Switching a chip starts the other form fresh. On a Together topic the habit form also gets `startTogetherWith` (the step's other people's ids; ids not on the form's roster are dropped, since a topic keeps a deactivated person's id, the `weeklyPlanSchedule.ts` seed rule): Who starts on Together with them picked, still changeable; `/habits/new` and edit never pass it.
+- **New plan:** "Habit or chore" opens `WeeklyPlanNewPlanSheet`: the full `HabitForm`
+  ("New habit or chore", from `loadHabitFormData()`) with an optional Goal chip row (the
+  topic's linked editable goals, then None; the first goal is preselected). With a goal the
+  habit is filed under it via `attachHabitToGoal` (`src/lib/planItemWrites.ts`, action in
+  `src/app/actions/planItems.ts`); it is always linked to the step. If filing fails the habit
+  stays and is still linked: `HabitForm` passes a notice as `onSaved(habitId, notice)` and the
+  step shows it in a `role="status"` line under the Plan section. A private habit is refused under a goal that is not private (the rule is `fitsPrivacyOf` in `src/lib/habits/access.ts`, the one habit policy; the plan item carries the habit's title, and goals show every item), so the form hides the Goal row while Private is on. `HabitForm`'s
+  `privateHidden` prop (hides Private and sends not private) is used on a Together topic only
+  when making a habit, because the link refuses a private habit there. Edit everything never
+  passes it: it would save a private habit as shared without the person seeing the switch. On
+  a Together topic the habit form also gets `startTogetherWith` (the step's other people's ids;
+  ids not on the form's roster are dropped, since a topic keeps a deactivated person's id, the
+  `weeklyPlanSchedule.ts` seed rule): Who starts on Together with them picked, still
+  changeable; `/habits/new` and edit never pass it.
 - **Failure words:** a make that worked but whose link failed shows
   `linkedButFailed` in the step's error line and closes.
 - **Tap targets:** a goal's name (when `editable`) opens Edit goal; "Log" (when
-  it has a number) opens Check in; "+ Plan for this goal" opens New plan with
-  that goal picked; a plan (when its `target` is set) opens
+  it has a number) opens Check in; "Habit or chore" (Plan section) opens the new
+  habit form with the first editable linked goal picked; a plan (when its `target` is set) opens
   `WeeklyPlanTargetSheet` (a label line, "Times a week", "Times a month" or
   "Hours a week"; a stepper whose unit is the whole phrase, "3 times a week"; `targetWas(old,
   period)`, "every month" for a monthly habit; Save through `setHabitTarget`,
-  "Edit everything", which swaps to `PlanItemSheet` for a goal's plan or `HabitForm`
-  for a direct one). A daily habit shows no stepper there. Save compares with
+  "Edit everything", which swaps to `HabitForm` (from `loadHabitFormData`) for
+  any plan). A daily habit shows no stepper there. Save compares with
   the stored value (a 6½ hours habit shows 7 and can be saved at 7). `setHabitTarget`
   refuses an archived habit.
 - **Freshness (F1):** after a sheet changes or makes something, the step calls the

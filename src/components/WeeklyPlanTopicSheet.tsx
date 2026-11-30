@@ -6,6 +6,7 @@ import { chipClass } from "./ParticipantPicker";
 import { ToggleSwitch } from "./ToggleSwitch";
 import { addWeeklyPlanTopic, editWeeklyPlanTopic } from "@/app/actions/weeklyPlan";
 import { lifeAreaInfo, type LifeArea } from "@/lib/goalVocabulary";
+import type { WeeklyPlanTopicInput } from "@/lib/weeklyPlanAccess";
 import type { WeeklyPlanTopicView } from "@/lib/weeklyPlanRead";
 import {
   WEEKLY_PLAN_AREA_ORDER,
@@ -21,7 +22,7 @@ import {
 /**
  * Add a topic, or edit the one in `initial` (which adds Archive, one tap, no
  * confirmation; the page does the archiving). Fields: Topic, Life area, Who,
- * Notes (Together or Separate), and the Review and plan, Meal plan and Spouse feedback switches. A new
+ * Notes (Together or Separate), and the switches: On this page (Goal, Plan, Notes, Last week's check-in, Recommit), Meal plan and Spouse feedback. A new
  * topic starts Separate, on the viewer, in the first area. Save waits for the
  * server and shows a refusal on the form. The page decides who sees it.
  */
@@ -30,12 +31,18 @@ export function WeeklyPlanTopicSheet({
   viewerId,
   adults,
   onArchive,
+  onSaved,
+  beforeSave,
   onClose,
 }: {
   initial?: WeeklyPlanTopicView;
   viewerId: string;
   adults: { id: string; displayName: string }[];
   onArchive: (id: string) => void;
+  /** Called with the saved topic once the server accepted it (the session step uses it to update at once). */
+  onSaved?: (value: WeeklyPlanTopicInput) => void;
+  /** Runs before the save goes out (the session step sends its unsaved notes first, so they land under the old sharing). Resolves false when anything is still unsaved; the save then stops. */
+  beforeSave?: () => Promise<boolean>;
   onClose: () => void;
 }) {
   const [title, setTitle] = useState(initial?.title ?? "");
@@ -43,6 +50,10 @@ export function WeeklyPlanTopicSheet({
   const [personIds, setPersonIds] = useState<string[]>(initial ? initial.people.map((person) => person.id) : [viewerId]);
   const [sharing, setSharing] = useState<WeeklyPlanSharing>(initial?.sharing ?? "each");
   const [reviewPlan, setReviewPlan] = useState(initial?.reviewPlan ?? true);
+  const [showGoal, setShowGoal] = useState(initial?.showGoal ?? true);
+  const [showPlan, setShowPlan] = useState(initial?.showPlan ?? true);
+  const [showLastWeek, setShowLastWeek] = useState(initial?.showLastWeek ?? true);
+  const [showRecommit, setShowRecommit] = useState(initial?.showRecommit ?? true);
   const [kind, setKind] = useState<WeeklyPlanTopicKind>(initial?.kind ?? "notes");
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -63,11 +74,18 @@ export function WeeklyPlanTopicSheet({
     if (!title.trim() || pending) return;
     setError(null);
     startTransition(async () => {
-      const value = { title, area, sharing, reviewPlan, kind, personIds };
+      const value = { title, area, sharing, reviewPlan, showGoal, showPlan, showLastWeek, showRecommit, kind, personIds };
       try {
+        if (beforeSave && !(await beforeSave())) {
+          setError(WEEKLY_PLAN_WORDS.notesUnsavedError);
+          return;
+        }
         const result = initial ? await editWeeklyPlanTopic(initial.id, value) : await addWeeklyPlanTopic(value);
         if (result.error) setError(result.error);
-        else onClose();
+        else {
+          onSaved?.(value as WeeklyPlanTopicInput);
+          onClose();
+        }
       } catch {
         setError(WEEKLY_PLAN_WORDS.offlineError);
       }
@@ -141,9 +159,9 @@ export function WeeklyPlanTopicSheet({
             </div>
           </Field>
 
-          <Field label={WEEKLY_PLAN_WORDS.notesLabel}>
+          <Field label={WEEKLY_PLAN_WORDS.sharingLabel}>
             <Segmented
-              label={WEEKLY_PLAN_WORDS.notesLabel}
+              label={WEEKLY_PLAN_WORDS.sharingLabel}
               value={sharing}
               options={WEEKLY_PLAN_SHARINGS.map((key) => ({ key, label: WEEKLY_PLAN_SHARING_LABELS[key] }))}
               onChange={setSharing}
@@ -151,10 +169,25 @@ export function WeeklyPlanTopicSheet({
             {WEEKLY_PLAN_SHARING_HINTS[sharing] && <p className="text-[0.8125rem] text-muted">{WEEKLY_PLAN_SHARING_HINTS[sharing]}</p>}
           </Field>
 
-          <div className="flex min-h-12 items-center justify-between gap-3">
-            <span className="text-base">{WEEKLY_PLAN_WORDS.reviewPlanLabel}</span>
-            <ToggleSwitch checked={reviewPlan} onChange={setReviewPlan} label={WEEKLY_PLAN_WORDS.reviewPlanLabel} />
-          </div>
+          <Field label={WEEKLY_PLAN_WORDS.onThisPageHeading}>
+            {[
+              // A Meal plan step has no Goal or Plan part (Bryce, 2026-11-30), so those switches hide there.
+              ...(kind === "meals"
+                ? []
+                : [
+                    { label: WEEKLY_PLAN_WORDS.goalLabel, checked: showGoal, onChange: setShowGoal },
+                    { label: WEEKLY_PLAN_WORDS.planLabel, checked: showPlan, onChange: setShowPlan },
+                  ]),
+              { label: WEEKLY_PLAN_WORDS.reviewPlanLabel, checked: reviewPlan, onChange: setReviewPlan },
+              { label: WEEKLY_PLAN_WORDS.lastWeekLabel, checked: showLastWeek, onChange: setShowLastWeek },
+              { label: WEEKLY_PLAN_WORDS.recommitLabel, checked: showRecommit, onChange: setShowRecommit },
+            ].map((part) => (
+              <div key={part.label} className="flex min-h-12 items-center justify-between gap-3">
+                <span className="text-base">{part.label}</span>
+                <ToggleSwitch checked={part.checked} onChange={part.onChange} label={part.label} />
+              </div>
+            ))}
+          </Field>
 
           <div className="flex min-h-12 items-center justify-between gap-3">
             <span className="text-base">{WEEKLY_PLAN_WORDS.mealPlanLabel}</span>

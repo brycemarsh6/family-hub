@@ -1,8 +1,9 @@
 import type { WeeklyPlanHistoryWeekView } from "@/lib/weeklyPlanSessionRead";
-import { weeklyPlanGroupRuns, weeklyPlanHistoryPlanLine, weeklyPlanHistoryReviewLine } from "@/lib/weeklyPlanSessionVocabulary";
+import { mergeNotesText } from "@/lib/weeklyPlanNotesText";
+import { weeklyPlanGroupRuns, weeklyPlanHistoryNotesLine } from "@/lib/weeklyPlanSessionVocabulary";
 import { WeeklyPlanSubHeading, WeeklyPlanTickMark } from "./WeeklyPlanWeekGroups";
 
-/** One past week, read only: areas with Work and Money sub-headings, each topic with its tick and the Review and Plan lines that have text. */
+/** One past week, read only: areas with Work and Money sub-headings, each topic with its tick and its notes (review and plan merged) when it has text. */
 export function WeeklyPlanHistoryWeekTopics({ areas }: { areas: WeeklyPlanHistoryWeekView["areas"] }) {
   return (
     <div className="@container">
@@ -19,8 +20,9 @@ export function WeeklyPlanHistoryWeekTopics({ areas }: { areas: WeeklyPlanHistor
                       <WeeklyPlanTickMark done={topic.recommitted} />
                       <span className="flex min-w-0 flex-1 flex-col">
                         <span className="text-base">{topic.title}</span>
-                        {topic.review.trim() && <span className="whitespace-pre-wrap break-words text-sm text-muted">{weeklyPlanHistoryReviewLine(topic.review)}</span>}
-                        {topic.plan.trim() && <span className="whitespace-pre-wrap break-words text-sm text-muted">{weeklyPlanHistoryPlanLine(topic.plan)}</span>}
+                        {mergeNotesText(topic.review, topic.plan).trim() && (
+                          <span className="whitespace-pre-wrap break-words text-sm text-muted">{weeklyPlanHistoryNotesLine(mergeNotesText(topic.review, topic.plan))}</span>
+                        )}
                       </span>
                     </li>
                   ))}

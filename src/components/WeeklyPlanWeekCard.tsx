@@ -25,6 +25,7 @@ export function WeeklyPlanWeekCard({
   choice,
   done,
   total,
+  recommitTotal,
   plannedDay,
   resumeTitle,
 }: {
@@ -33,7 +34,10 @@ export function WeeklyPlanWeekCard({
   week: string;
   choice: WeeklyPlanWeekChoice;
   done: number;
+  /** Every topic that is the person's (the not-started line). */
   total: number;
+  /** Topics with Recommit on: the "M" of "N of M recommitted". */
+  recommitTotal: number;
   /** "Sun, Nov 29" (finished only). */
   plannedDay: string | null;
   /** The step Continue goes to (started only). */
@@ -54,10 +58,14 @@ export function WeeklyPlanWeekCard({
       )}
       {state === "started" && (
         <>
-          <div className="mt-3">
-            <ProgressBar fraction={total === 0 ? 0 : done / total} label={weeklyPlanRecommittedLine(done, total)} />
-          </div>
-          <p className="mt-2 text-sm text-muted">{weeklyPlanRecommittedLine(done, total)}</p>
+          {recommitTotal > 0 && (
+            <>
+              <div className="mt-3">
+                <ProgressBar fraction={done / recommitTotal} label={weeklyPlanRecommittedLine(done, recommitTotal)} />
+              </div>
+              <p className="mt-2 text-sm text-muted">{weeklyPlanRecommittedLine(done, recommitTotal)}</p>
+            </>
+          )}
           <Link href={session} className={`mt-3 ${PRIMARY}`}>
             {weeklyPlanContinueLabel(resumeTitle ?? "")}
           </Link>
@@ -65,7 +73,7 @@ export function WeeklyPlanWeekCard({
       )}
       {state === "finished" && (
         <>
-          <p className="mt-1 text-sm text-muted">{weeklyPlanPlannedLine(plannedDay ?? "", done, total)}</p>
+          <p className="mt-1 text-sm text-muted">{weeklyPlanPlannedLine(plannedDay ?? "", done, recommitTotal)}</p>
           <Link href={`${session}&again=1`} className={`mt-3 ${SECONDARY}`}>
             {WEEKLY_PLAN_SESSION_WORDS.goAgainButton}
           </Link>

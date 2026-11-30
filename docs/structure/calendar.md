@@ -254,3 +254,12 @@ anywhere else.
   classes, unchanged.
 - The palette (`AVATAR_COLORS`, `constants.ts`) keeps its names; the hexes
   must keep white text at 4.5:1 or better (tested in `color.test.ts`).
+
+## The Calendar page's back link
+
+- **`?back=` is a Weekly Planning step, checked in one place.**
+  `src/lib/calendarBackLink.ts` (`calendarBackHref`, `withCalendarBack`,
+  `SESSION_PATH`) accepts only `/weekly-planning/session` with a `week` and a
+  `topic`; the page draws "Back to Weekly Planning" from it, and every paging
+  push, the canonical-URL rewrite and the Year view's month tap keep it through
+  `withCalendarBack`. Import it from `calendarBackLink`, not `calendarPaging`.

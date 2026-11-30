@@ -44,8 +44,15 @@ export function toWeeklyPlanTopicKind(raw: unknown): WeeklyPlanTopicKind | null 
 
 export const WEEKLY_PLAN_TITLE_MAX = 60;
 
-/** The most characters one note box (review or plan) holds, the feedback limit. */
-export const WEEKLY_PLAN_NOTE_MAX = 2000;
+/** The most characters one of the two old note boxes (review, plan) held. */
+const WEEKLY_PLAN_OLD_NOTE_MAX = 2000;
+
+/**
+ * The most characters the one Notes text holds: both old limits plus the blank
+ * line `mergeNotesText` puts between them, so an old long review and plan merged
+ * into one box can always be saved.
+ */
+export const WEEKLY_PLAN_NOTE_MAX = WEEKLY_PLAN_OLD_NOTE_MAX * 2 + "\n\n".length;
 
 /** The most characters one spouse-feedback box holds. */
 export const WEEKLY_PLAN_FEEDBACK_MAX = 500;
@@ -164,14 +171,21 @@ export const WEEKLY_PLAN_WORDS = {
   topicLabel: "Topic",
   lifeAreaLabel: "Life area",
   whoLabel: "Who",
-  notesLabel: "Notes",
-  reviewPlanLabel: "Review and plan boxes",
+  sharingLabel: "Shared or separate",
+  notesUnsavedError: "Your notes didn't save. Try again before changing this.",
+  onThisPageHeading: "On this page",
+  goalLabel: "Goal",
+  planLabel: "Plan",
+  reviewPlanLabel: "Notes",
+  lastWeekLabel: "Last week's check-in",
+  recommitLabel: "Recommit",
   mealPlanLabel: "Meal plan",
   spouseFeedbackLabel: "Spouse feedback",
   spouseFeedbackHint: "Needs exactly two people on the topic.",
   topicsHint: "Tap a topic to edit. Drag to reorder inside its area. Swipe left to archive.",
   sheetEditHeading: "Edit topic",
   sheetNewHeading: "New topic",
+  editTopicLabel: "Edit topic",
   closeLabel: "Close",
   emptyTopicsTitle: "No topics yet",
   emptyTopicsHint: "Tap Add to make your first one.",

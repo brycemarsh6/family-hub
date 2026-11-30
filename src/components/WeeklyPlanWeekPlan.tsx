@@ -7,11 +7,11 @@ import { WEEKLY_PLAN_SESSION_WORDS, scheduledMore, scheduledSummaryLine, weeklyP
 import { ScheduledItemIcon } from "./ScheduledItemIcon";
 import { WeeklyPlanSubHeading, WeeklyPlanTickMark } from "./WeeklyPlanWeekGroups";
 
-type PlanTopic = { topicId: string; title: string; group: string | null; plan: string; recommitted: boolean; reviewPlan: boolean; area: LifeArea; areaLabel: string; progress: string[]; scheduled: WeeklyPlanScheduledItem[] };
+type PlanTopic = { topicId: string; title: string; group: string | null; notes: string; recommitted: boolean; reviewPlan: boolean; area: LifeArea; areaLabel: string; progress: string[]; scheduled: WeeklyPlanScheduledItem[] };
 
 /**
  * This week's plan: the viewer's topics by area in order, a tick or circle,
- * the title and the plan text (plain text, never HTML) or "No plan written.",
+ * the title and the notes text (the old review and plan merged; plain text, never HTML) or "No notes written.",
  * then one muted line per linked plan with its live progress, then up to
  * three scheduled items (events, tasks, preps) and "+ N more".
  * Each row links to that topic's step in the session.
@@ -42,8 +42,8 @@ export function WeeklyPlanWeekPlan({ week, topics }: { week: string; topics: rea
                               {topic.title}
                               <span className="sr-only"> {topic.recommitted ? WEEKLY_PLAN_SESSION_WORDS.recommittedPill : WEEKLY_PLAN_SESSION_WORDS.notRecommittedPill}</span>
                             </span>
-                            {(topic.plan.trim() || topic.reviewPlan) && (
-                              <span className="whitespace-pre-wrap break-words text-sm text-muted">{topic.plan.trim() || WEEKLY_PLAN_SESSION_WORDS.noPlanWritten}</span>
+                            {(topic.notes.trim() || topic.reviewPlan) && (
+                              <span className="whitespace-pre-wrap break-words text-sm text-muted">{topic.notes.trim() || WEEKLY_PLAN_SESSION_WORDS.noNotesWritten}</span>
                             )}
                             {topic.progress.map((line, at) => (
                               <span key={at} className="break-words text-sm text-muted">
