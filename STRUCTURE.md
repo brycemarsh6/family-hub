@@ -84,9 +84,10 @@ a one-line pointer.
   (mission-81).
 - **Owner-only features check `isOwnerCopy()` first.** `isOwnerCopy()`
   (`src/lib/copyConfig.ts`) is the first step of any feature that belongs
-  to Bryce's own copy: a route answers 404 (the briefing cron answers an
-  empty "skipped" instead), and a page or menu row simply does not render, on
-  a relative's copy. Instances: `/api/voice`, `/api/alexa`,
+  to Bryce's own copy (a cron route runs its `CRON_SECRET` check first, then
+  this). On a relative's copy a route answers 404 (the briefing cron answers
+  `{ sent: 0, skipped: "not-owner-copy" }` instead), a page sends the visitor
+  to the dashboard, and a menu row does not render. Instances: `/api/voice`, `/api/alexa`,
   `/api/feedback-inbox`, `/api/cron/briefing`, Weekly Planning
   (`canUseWeeklyPlanning`), and `/api/assistant/v1/` through
   `assistantApiOpen` in `src/lib/assistant/authPolicy.ts`, pinned first in
@@ -218,7 +219,8 @@ a one-line pointer.
   `src/app/(app)/` awaits one of them, imported from `@/lib/dal`, before
   it reads data. The `(app)` layout never redirects: `/login` lives under
   it (a redirect would loop) and layouts don't re-run on navigation.
-  `src/lib/pageGuards.test.ts` enforces this; `login/page.tsx` is the only
+  `src/lib/pageGuards.test.ts` checks that the awaited guard is there (not
+  its position, so keep it ahead of every data read); `login/page.tsx` is the only
   allowlist entry, and a new entry needs its reason written beside it
   (mission-104). Route Handlers for non-browser clients keep their own
   token/signature gates.
