@@ -21,7 +21,7 @@ import {
 /**
  * Add a topic, or edit the one in `initial` (which adds Archive, one tap, no
  * confirmation; the page does the archiving). Fields: Topic, Life area, Who,
- * Notes (Together or Separate), and the Review and plan boxes switch. A new
+ * Notes (Together or Separate), and the Review and plan, Meal plan and Spouse feedback switches. A new
  * topic starts Separate, on the viewer, in the first area. Save waits for the
  * server and shows a refusal on the form. The page decides who sees it.
  */
@@ -159,6 +159,15 @@ export function WeeklyPlanTopicSheet({
           <div className="flex min-h-12 items-center justify-between gap-3">
             <span className="text-base">{WEEKLY_PLAN_WORDS.mealPlanLabel}</span>
             <ToggleSwitch checked={kind === "meals"} onChange={(on) => setKind(on ? "meals" : "notes")} label={WEEKLY_PLAN_WORDS.mealPlanLabel} />
+          </div>
+
+          {/* A topic is one kind: this switch and Meal plan turn each other off. */}
+          <div className="flex min-h-12 items-center justify-between gap-3">
+            <span className="flex flex-col">
+              <span className="text-base">{WEEKLY_PLAN_WORDS.spouseFeedbackLabel}</span>
+              <span className="text-[0.8125rem] text-muted">{WEEKLY_PLAN_WORDS.spouseFeedbackHint}</span>
+            </span>
+            <ToggleSwitch checked={kind === "feedback"} onChange={(on) => setKind(on ? "feedback" : "notes")} label={WEEKLY_PLAN_WORDS.spouseFeedbackLabel} />
           </div>
         </div>
 

@@ -12,7 +12,7 @@ import { canUseWeeklyPlanning } from "@/lib/weeklyPlanAccess";
 const NOT_SIGNED_IN = "Not signed in.";
 const NOT_ALLOWED = "Weekly Planning isn't available to you.";
 
-/** What both action files say when the week asked for can't be changed. */
+/** What every Weekly Planning action file says when the week asked for can't be changed. */
 export const WEEK_REFUSED = "That week can't be changed here.";
 
 /** The one guard: a signed-in person who may use Weekly Planning, with the active adults. */

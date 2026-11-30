@@ -6,6 +6,20 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Weekly Planning spouse feedback (build 6, mission 102)**, about 10
+  minutes, on your iPhone and Emily's phone, then the iPad. First turn it on
+  (it is off on your real topic): Weekly Planning, Edit topics, Marriage
+  improvement, turn on "Spouse feedback", Save. Start a session and go to
+  Marriage improvement: under the boxes, "Feedback for Emily" has five
+  numbered boxes and "1 thing Emily can improve this week". Fill in three:
+  it says "3 of 6 filled in", and below it "Emily wrote about you" says it
+  stays hidden until you fill in yours. Fill all six: it says "Waiting for
+  Emily". On Emily's phone, her step says "Feedback for Bryce"; she can't
+  see a word of yours. When she fills her six in, both of you see the
+  other's right away (pull the page down on yours to refresh). Empty one of
+  your boxes: hers hides again. On the iPad (sideways) yours and hers sit
+  side by side. Next week, History shows that week's feedback once both
+  were complete.
 - **Weekly Planning make and change in a step (build 4, mission 100)**,
   about 10 minutes, on your iPhone, then the iPad. Start a session and go to
   a notes topic such as Goals & Habits. Tap "Add goal": your goals show, with

@@ -10,6 +10,7 @@ import { formatWeekTitle } from "@/lib/householdDate";
 import { loadWeeklyPlanLinks, loadWeeklyPlanPickables } from "@/lib/weeklyPlanLinkRead";
 import { loadSyncTargets } from "@/lib/linkedCalendarsRead";
 import { canUseWeeklyPlanning } from "@/lib/weeklyPlanAccess";
+import { loadWeeklyPlanStepFeedback } from "@/lib/weeklyPlanFeedbackRead";
 import { loadWeeklyPlanScheduled } from "@/lib/weeklyPlanAddsRead";
 import { scheduleSeed } from "@/lib/weeklyPlanSchedule";
 import { loadWeeklyPlanMeals } from "@/lib/weeklyPlanMealsRead";
@@ -58,6 +59,9 @@ export default async function WeeklyPlanSessionPage({
     mealsByTopic[step.topicId] = { meals: loadedMeals[at], eventForm };
   });
 
+  // Feedback loads only when a step is feedback; the reader hands back the spouse's words only inside a revealed view.
+  const feedbackByTopic = session.steps.some((step) => step.kind === "feedback") ? await loadWeeklyPlanStepFeedback(user.userId, session.steps, week) : {};
+
   return (
     <div className="py-2" data-page-width="wide">
       <WeeklyPlanSession
@@ -66,6 +70,7 @@ export default async function WeeklyPlanSessionPage({
         weekTitle={formatWeekTitle(week, today.year)}
         startIndex={startIndex}
         mealsByTopic={mealsByTopic}
+        feedbackByTopic={feedbackByTopic}
         links={links}
         pickables={pickables}
         scheduled={scheduled}

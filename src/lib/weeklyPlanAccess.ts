@@ -4,6 +4,7 @@ import { canSee, isPrivateGoal, type GoalRow, type Viewer } from "./goals";
 import { canSeeHabit } from "./habits/access";
 import type { HabitActor } from "./habits/types";
 import {
+  WEEKLY_PLAN_FEEDBACK_MAX,
   WEEKLY_PLAN_NOTE_MAX,
   WEEKLY_PLAN_SHARINGS,
   WEEKLY_PLAN_TITLE_MAX,
@@ -241,4 +242,83 @@ export function validateLinkTarget(raw: unknown): { goalId: string } | { habitId
   if (hasGoal === hasHabit) return { error: LINK_TARGET_INVALID };
   if (hasGoal) return typeof goalId === "string" && goalId.length > 0 ? { goalId } : { error: LINK_TARGET_INVALID };
   return typeof habitId === "string" && habitId.length > 0 ? { habitId } : { error: LINK_TARGET_INVALID };
+}
+
+// Spouse feedback (mission 102). The privacy rule: what one person wrote about
+// the other is read by the other only once BOTH have filled in all six boxes.
+// `spouseFeedbackView` is the ONLY function that puts the other person's words
+// into a value; every reader and action goes through it.
+
+/** Five things done well, per feedback form. */
+export const WEEKLY_PLAN_FEEDBACK_WIN_COUNT = 5;
+
+export const FEEDBACK_TEXT_INVALID = "Something is wrong with that feedback. Check it and try again.";
+export const FEEDBACK_TEXT_TOO_LONG = `Keep each box to ${WEEKLY_PLAN_FEEDBACK_MAX} characters or fewer.`;
+
+/** One person's feedback words: five wins and one thing to improve. */
+export type WeeklyPlanFeedbackText = { wins: string[]; improve: string };
+
+/** A stored feedback row as the rules read it. */
+type FeedbackRow = WeeklyPlanFeedbackText & { authorId: string; aboutId: string };
+
+/** What the viewer may see of the other person's feedback: nothing, a wait, or the words. */
+export type SpouseFeedbackView = { state: "hidden" } | { state: "waiting" } | { state: "revealed"; wins: string[]; improve: string };
+
+/** The other person on a feedback topic with exactly two distinct people, one of them the viewer; else null. */
+export function feedbackSpouseId(topic: { kind: string; personIds: readonly string[] }, viewerId: string): string | null {
+  if (topic.kind !== "feedback") return null;
+  const people = [...new Set(topic.personIds)];
+  if (people.length !== 2 || topic.personIds.length !== 2 || !people.includes(viewerId)) return null;
+  return people.find((id) => id !== viewerId) ?? null;
+}
+
+/** Whether the viewer may write feedback about `aboutId` on a topic: their spouse on it, not archived. */
+export function canWriteFeedback(topic: { kind: string; personIds: readonly string[]; archived: boolean }, viewerId: string, aboutId: string): boolean {
+  return !topic.archived && feedbackSpouseId(topic, viewerId) === aboutId;
+}
+
+/** How many of the six boxes (five wins and the improve) have text beyond spaces. */
+export function feedbackFilledCount(text: WeeklyPlanFeedbackText): number {
+  return [...text.wins, text.improve].filter((box) => box.trim().length > 0).length;
+}
+
+/** All five wins and the improve box have text beyond spaces. */
+export function isFeedbackComplete(text: WeeklyPlanFeedbackText | null): boolean {
+  if (!text || text.wins.length !== WEEKLY_PLAN_FEEDBACK_WIN_COUNT) return false;
+  return text.wins.every((win) => win.trim().length > 0) && text.improve.trim().length > 0;
+}
+
+/**
+ * What the viewer sees of the other's feedback. `mine` is the viewer's own row
+ * (they wrote it), `theirs` the row about the viewer. Hidden until the viewer's
+ * own is complete; waiting until the other's is complete too and the pair
+ * matches (theirs is by the person mine is about, about the viewer). Only then
+ * do the other's words go into the returned value, as fresh copies.
+ */
+export function spouseFeedbackView(viewerId: string, mine: FeedbackRow | null, theirs: FeedbackRow | null): SpouseFeedbackView {
+  if (!mine || mine.authorId !== viewerId || mine.aboutId === viewerId || !isFeedbackComplete(mine)) return { state: "hidden" };
+  if (!theirs || theirs.aboutId !== viewerId || theirs.authorId !== mine.aboutId || !isFeedbackComplete(theirs)) return { state: "waiting" };
+  return { state: "revealed", wins: [...theirs.wins], improve: theirs.improve };
+}
+
+/** Checks a submitted feedback form: an object with exactly five string wins and a string improve, each within the limit, kept as typed. */
+export function validateFeedbackText(raw: unknown): WeeklyPlanFeedbackText | { error: string } {
+  if (typeof raw !== "object" || raw === null) return { error: FEEDBACK_TEXT_INVALID };
+  const { wins, improve } = raw as Record<string, unknown>;
+  if (!Array.isArray(wins) || wins.length !== WEEKLY_PLAN_FEEDBACK_WIN_COUNT || typeof improve !== "string") return { error: FEEDBACK_TEXT_INVALID };
+  if (!wins.every((win) => typeof win === "string")) return { error: FEEDBACK_TEXT_INVALID };
+  if (improve.length > WEEKLY_PLAN_FEEDBACK_MAX || wins.some((win: string) => win.length > WEEKLY_PLAN_FEEDBACK_MAX)) return { error: FEEDBACK_TEXT_TOO_LONG };
+  return { wins: [...(wins as string[])], improve };
+}
+
+/** The stored wins as exactly five strings: anything malformed becomes empty boxes, short is padded, extras dropped. */
+export function parseFeedbackWins(stored: string): string[] {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(stored);
+  } catch {
+    parsed = null;
+  }
+  const list = Array.isArray(parsed) ? parsed : [];
+  return Array.from({ length: WEEKLY_PLAN_FEEDBACK_WIN_COUNT }, (_, index) => (typeof list[index] === "string" ? list[index] : ""));
 }
