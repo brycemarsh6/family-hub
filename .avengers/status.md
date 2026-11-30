@@ -6,6 +6,20 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Weekly Planning make and change in a step (build 4, mission 100)**,
+  about 10 minutes, on your iPhone, then the iPad. Start a session and go to
+  a notes topic such as Goals & Habits. Tap "Add goal": your goals show, with
+  "+ New goal" at the bottom. Tap it, make a goal with a number, tap "Add
+  goal": you're back on the step and it's linked. Tap "Log" on it, change the
+  number, Save. Tap the goal's name, change it, Save. Tap "+ Plan for this
+  goal", make a habit 3 times a week: it shows inside the goal card with "New
+  this week". Tap that habit, step it to 4, Save. Tap "Add plan", "+ New
+  plan", pick "On its own", make one: it links on its own. Check Plans &
+  Goals and Habits & Chores show all of it with the new numbers. On a
+  Together topic (Marriage improvement), "+ New goal" starts on Together
+  with no Keep private. On the iPad, after a sheet closes the page may
+  scroll a little: say if it bothers you. Delete your test goal and habits
+  in Plans & Goals and Habits after.
 - **Weekly Planning schedule from a step (build 5, mission 101)**, about 5
   minutes, on your iPhone, then the iPad. Start a session and go to any
   notes topic. Under "Plan to do better" tap "+ Task": the sheet says "Add

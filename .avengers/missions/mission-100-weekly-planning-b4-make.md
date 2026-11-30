@@ -1,7 +1,7 @@
 # Mission 100: Weekly Planning build 4, make and change goals and plans in the step
 
 **Project:** family-hub (Marshee)
-**Status:** BUILDING (contracts written)
+**Status:** DELIVERING (all gates PASS; merge check with main pending)
 **Started:** 2026-11-29 · **Updated:** 2026-11-29
 **Branch:** `claude/weekly-planning-b4-make-e58ca6` (rebase onto `main` after build 3 merges)
 **Plan:** `.avengers/plans/weekly-planning-v1.md` ("The builds", item 4)
@@ -528,3 +528,66 @@ HabitForm files, `package.json`.
   `cmx2oo4bk000cdajmb1wc8f63`, habit `cmx2olssh0003dajml9qaqlh7` (private),
   " pass2" text on Goals & Habits and Prayers notes.
 - **All gates PASS:** Vision 2, Captain 2, Strange 2.
+- Fury: merged `origin/main` (build 5, mission 101) as 0139f39. Conflicts:
+  `actions/weeklyPlan.ts` imports and STRUCTURE.md trend lines. Took
+  mission 101's shared `src/lib/weeklyPlanGuard.ts` in `weeklyPlanLinks.ts`
+  too (closes Captain's guard-copy note). After the merge: tsc, eslint,
+  2590 tests (UTC 2580 + 10 known DST skips), build all pass.
+  `WeeklyPlanSession.tsx` 342, `weekly-planning.md` 350 (trend lines say the
+  next build splits first). Vision merge check (pass 3) dispatched.
+
+- **Bryce, 2026-11-29, in this session:** a habit made "On its own" on a
+  Together topic starts on Who "Together" (his answer: "Together").
+
+### F2: Together topic habits start on Together
+
+**Objective:** New plan, On its own, on a Together topic opens HabitForm
+with Who "Together" and the topic's people picked.
+
+**May touch:** `src/components/useHabitFormState.ts`, `src/components/HabitForm.tsx`
+(prop pass-through), `src/components/WeeklyPlanNewPlanSheet.tsx`,
+`src/components/WeeklyPlanStepSheets.tsx`, `src/components/WeeklyPlanStepLinks.tsx`,
+`src/components/WeeklyPlanSession.tsx` (pass the step's `others` ids only;
+it is 342 lines, stay at or under 345), `docs/structure/weekly-planning.md`
+(one line).
+**Must not touch:** everything else.
+**Spec:** HabitForm gets optional `startTogetherWith?: string[]` (create
+only; ignored with `initial`). When it has ids: Who starts "together",
+`selectedIds` starts as the solo person plus those ids (no duplicates),
+and nothing else changes (the person can still pick Just me or Side by
+side; Hours still turns Together into Side by side). The step passes the
+step's other people's ids on a Together topic only (the `others` the
+session reader already returns). `/habits/new` and edit never pass it.
+**Verification:** the gauntlet incl. `npm run build`; `wc -l`.
+**Evidence:** tails, line counts, the prop's doc comment pasted.
+**Done:** gauntlet green; no other behaviour changes.
+
+## Delivery
+
+- **Shipped:** from any notes step, make a goal or a plan (under a goal or
+  on its own), already linked; change a habit's weekly target; log a goal's
+  number; edit a goal; "+ Plan for this goal". Words as Bryce approved,
+  plus "Couldn't load that. Try again." (his pick); a habit made on a
+  Together topic starts on Together (his pick).
+- **Gates:** Vision PASS (pass 2, merge check pass 3), Captain PASS
+  (pass 2), Strange PASS (pass 2).
+- **Deliberately not done / follow-ups:**
+  - The reader still gives an archived habit a target sheet (Save refuses).
+  - A habit made "On its own" without the viewer as a participant is made,
+    then its link is refused (error shown).
+  - A manager's Edit everything on another adult's goal habit shows an error.
+  - The goal path of New plan keeps PlanItemSheet's own frame.
+  - A monthly habit made this month gets no "New this week".
+  - 2px gap between the stepper number and its words; square focus outline
+    in dark; no scroll lock behind sheets.
+  - Doc tidy: `habits.md` size watch (462), registry entries for
+    `checkWeeklyHours`, `clampWeeklyHours`, `timesRangeMessage`; move
+    `timesUnit` to `habitVocabulary.ts`; `HABIT_GONE` into a shared
+    vocabulary.
+  - Captain's proposed amendment on hooks in `src/components/`
+    (`useHabitFormState.ts`) for Bryce.
+  - Dev data from the gates, all "ZZZ Strange" (ids in the Log).
+- **Vision pass 3 (merge check): PASS.** Both builds' wiring intact; link
+  actions refuse exactly as before with the shared guard (one extra read
+  of household adults after the refusals). STRUCTURE.md count fixed to 274.
+  F2 dispatched.
