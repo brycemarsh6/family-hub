@@ -71,7 +71,7 @@ export async function searchCalendar(input: {
       user.userId,
     ),
     getTasksByIds(
-      sides.flatMap((day) => day.taskIds),
+      [...sides.flatMap((day) => day.taskIds), ...arranged.anytime],
       user.userId,
     ),
   ]);
@@ -82,6 +82,7 @@ export async function searchCalendar(input: {
     upcoming: fillDays(arranged.upcoming, events, tasks),
     past: fillDays(arranged.past, events, tasks),
     repeatingEventIds: arranged.repeatingEventIds,
+    anytime: arranged.anytime.flatMap((id) => tasks.get(id) ?? []),
     hasMoreUpcoming: arranged.hasMoreUpcoming,
     hasMorePast: arranged.hasMorePast,
   };

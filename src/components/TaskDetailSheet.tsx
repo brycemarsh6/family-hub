@@ -6,6 +6,7 @@ import { AvatarBadge } from "./AvatarBadge";
 import { TaskForm } from "./TaskForm";
 import { completeTask, deleteTask, uncompleteTask } from "@/app/actions/tasks";
 import { allDayInstantToLocalDay } from "@/lib/calendarDates";
+import { TASK_ANYTIME_LABEL, taskDeadlineLine, taskDoItOnLine } from "@/lib/taskVocabulary";
 import { mayCompleteTask } from "@/lib/taskUndoRules";
 import { formatDayLabel } from "@/lib/mealPlanDates";
 import type { CalendarPersonView, CalendarTaskView } from "@/lib/types";
@@ -83,7 +84,7 @@ export function TaskDetailSheet({
    * uncomplete never move the due date, so they call this with no
    * argument and the caller's existing single-day refresh is still
    * correct for them. */
-  onChanged: (updated?: { dueDate: Date }) => void;
+  onChanged: (updated?: { dueDate: Date | null; deadline: Date | null }) => void;
   /** Mission 74: called after a successful mark-complete instead of
    * `onChanged`. The parent closes the sheet, refreshes and shows the
    * "Task completed, Undo" bar. */
@@ -190,7 +191,7 @@ export function TaskDetailSheet({
     });
   }
 
-  const dueLabel = formatDayLabel(allDayInstantToLocalDay(current.dueDate));
+  const dayLine = (day: Date) => formatDayLabel(allDayInstantToLocalDay(day));
 
   const headerText = view === "edit" ? "Edit task" : current.title;
 
@@ -276,17 +277,22 @@ export function TaskDetailSheet({
               title: current.title,
               details: current.details ?? "",
               dueDate: current.dueDate,
+              deadline: current.deadline,
               userIds: current.people.map((person) => person.userId),
             }}
             onSaved={(updated) => {
               setCurrent((prev) => ({ ...prev, ...updated }));
               setView("main");
-              onChanged({ dueDate: updated.dueDate });
+              onChanged({ dueDate: updated.dueDate, deadline: updated.deadline });
             }}
           />
         ) : (
           <>
-            <p className="mb-4 text-sm text-muted">Due {dueLabel}</p>
+            <div className="mb-4 text-sm text-muted">
+              {current.dueDate && <p>{taskDoItOnLine(dayLine(current.dueDate))}</p>}
+              {current.deadline && <p>{taskDeadlineLine(dayLine(current.deadline))}</p>}
+              {!current.dueDate && !current.deadline && <p>{TASK_ANYTIME_LABEL}</p>}
+            </div>
 
             {current.people.length > 0 && (
               <div className="mb-4 flex flex-wrap gap-2">

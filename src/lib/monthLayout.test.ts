@@ -341,10 +341,21 @@ test("daysWithItems: a timed event, a 3-day all-day event and a task each mark t
       { startAt: d(2026, 10, 3, 9), endAt: d(2026, 10, 3, 10), allDay: false },
       { startAt: allDayStart, endAt: allDayEndExclusive, allDay: true },
     ],
-    [{ dueDate: new Date(Date.UTC(2026, 10, 20)) }],
+    [{ dueDate: new Date(Date.UTC(2026, 10, 20)), deadline: null }],
   );
   assert.deepEqual(
     [...keys].sort(),
     ["2026-11-03", "2026-11-10", "2026-11-11", "2026-11-12", "2026-11-20"],
   );
+});
+
+test("daysWithItems: a deadline-only task dots its deadline day, a no-day task dots nothing", () => {
+  const keys = daysWithItems(
+    [],
+    [
+      { dueDate: null, deadline: new Date(Date.UTC(2026, 10, 21)) },
+      { dueDate: null, deadline: null },
+    ],
+  );
+  assert.deepEqual([...keys], ["2026-11-21"]);
 });

@@ -1,5 +1,7 @@
 import { AvatarBadge } from "./AvatarBadge";
 import { HighlightedText } from "./EventCard";
+import { taskCalendarDay } from "@/lib/taskDays";
+import { TASK_DUE_MARK, taskDueTitle } from "@/lib/taskVocabulary";
 import type { CalendarTaskView } from "@/lib/types";
 
 /**
@@ -43,6 +45,9 @@ export function TaskCard({
   onOpen: () => void;
 }) {
   const completed = task.completedAt !== null;
+  // A deadline-only task wears the Due mark (taskDays.ts decides).
+  const isDue = taskCalendarDay(task)?.isDue ?? false;
+  const name = isDue ? taskDueTitle(task.title) : task.title;
 
   return (
     <button
@@ -53,7 +58,7 @@ export function TaskCard({
       // readers don't announce it, so "done" has to be said in words
       // somewhere. The visible title text is still there for sighted
       // readers; aria-label replaces (not duplicates) the accessible name.
-      aria-label={completed ? `${task.title}, completed` : task.title}
+      aria-label={completed ? `${name}, completed` : name}
       className="flex min-h-12 w-full items-center gap-3 rounded-xl border border-line p-3 text-left"
     >
       {/* Display-only checkbox affordance — mark-complete is C4's job
@@ -83,6 +88,7 @@ export function TaskCard({
             completed ? "font-medium text-muted line-through" : "font-semibold text-fg"
           }`}
         >
+          {isDue && <>{TASK_DUE_MARK} </>}
           <HighlightedText text={task.title} words={highlightWords} />
         </p>
       </div>

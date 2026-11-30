@@ -1,5 +1,6 @@
 import { addDays, isSameDay, startOfDay, SHORT_DAY_NAMES } from "./mealPlanDates";
 import { allDayInstantToLocalDay, daysEventCovers, formatClockTime, isPast } from "./calendarDates";
+import { taskCalendarDay } from "./taskDays";
 import { compareEvents } from "./scheduleWindow";
 import { CALENDAR_WIDGET_WORDS } from "./dashboardWidgets";
 import type { CalendarWidgetOptions } from "./dashboardWidgetOptions";
@@ -62,7 +63,9 @@ export function nextCalendarItem(
     let best: { task: CalendarTaskView; day: Date } | null = null;
     for (const task of data.tasks) {
       if (task.completedAt !== null) continue;
-      const day = allDayInstantToLocalDay(task.dueDate);
+      const placed = taskCalendarDay(task);
+      if (!placed) continue;
+      const day = allDayInstantToLocalDay(placed.day);
       if (!days.some((d) => isSameDay(d, day))) continue;
       if (best === null || day.getTime() < best.day.getTime()) best = { task, day };
     }
@@ -125,7 +128,10 @@ export function calendarDayItems(
   { hideEnded }: { hideEnded: boolean },
 ): DayItems {
   const tasks = openFirst(
-    data.tasks.filter((task) => isSameDay(allDayInstantToLocalDay(task.dueDate), day)),
+    data.tasks.filter((task) => {
+      const placed = taskCalendarDay(task);
+      return placed !== null && isSameDay(allDayInstantToLocalDay(placed.day), day);
+    }),
     taskDone,
   );
   if (options.tasksOnly) return { tasks, habitDays: [], events: [], endedHidden: 0 };

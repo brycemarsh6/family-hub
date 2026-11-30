@@ -33,6 +33,7 @@ function task(id: string, day: Date): CalendarTaskView {
     title: id,
     details: null,
     dueDate: localDayToAllDayInstant(day),
+    deadline: null,
     completedAt: null,
     people: [],
     isMine: true,
@@ -100,4 +101,13 @@ test("pageAllDayHiddenCount: counts events and tasks past two lanes from raw inp
   const events = [allDayEvent("a", DAY_ONE), allDayEvent("b", DAY_ONE)];
   assert.equal(pageAllDayHiddenCount(COLUMNS, events, [], []), 0);
   assert.equal(pageAllDayHiddenCount(COLUMNS, events, [task("t", DAY_ONE)], []), 1);
+});
+
+test("timelineAllDayItems: a deadline-only task takes its deadline day, a no-day task is left out", () => {
+  const deadlineOnly: CalendarTaskView = { ...task("dl", DAY_ONE), dueDate: null, deadline: localDayToAllDayInstant(DAY_TWO) };
+  const noDay: CalendarTaskView = { ...task("nd", DAY_ONE), dueDate: null, deadline: null };
+  const items = timelineAllDayItems([], [deadlineOnly, noDay], []);
+  assert.deepEqual(items.map((item) => item.id), ["dl"]);
+  assert.equal(items[0].startAt.getTime(), localDayToAllDayInstant(DAY_TWO).getTime());
+  assert.equal(items[0].endAt.getTime(), localDayToAllDayInstant(DAY_THREE).getTime());
 });
