@@ -5,16 +5,16 @@ import { useRouter } from "next/navigation";
 import { Ellipsis, Lock, Pencil, Trash2 } from "lucide-react";
 import { ActionSheet } from "./ActionSheet";
 import { BackLink } from "./BackLink";
+import { ListsPortal } from "./ListsSplit";
 import { NewItemLine, QuickListItemRow } from "./QuickListItemRow";
 import { QuickListItemSheet } from "./QuickListItemSheet";
 import { QuickListSheet, type ListSheetFields } from "./QuickListSheet";
 import { UndoBar } from "./UndoBar";
-import { handOverListUndo, showListUndoBar } from "./listUndo";
+import { handOverListDelete, showListUndoBar } from "./listUndo";
 import {
   addItem,
   clearDone,
   deleteItem,
-  deleteList,
   restoreItems,
   setItemChecked,
   updateItem,
@@ -72,7 +72,12 @@ const TEMP_PREFIX = "temp-";
 export function QuickListView({ list, viewer }: { list: ListDetail; viewer: ListViewer }) {
   const router = useRouter();
   const [meta, applyMeta] = useOptimistic<Meta, ListSheetFields>(
-    { name: list.name, color: list.color, icon: list.icon, isPrivate: list.isPrivate },
+    {
+      name: list.name,
+      color: list.color,
+      icon: list.icon,
+      isPrivate: list.isPrivate,
+    },
     (current, fields) => ({ ...current, ...fields }),
   );
   const [items, applyItems] = useOptimistic(list.items, applyItemChange);
@@ -131,7 +136,12 @@ export function QuickListView({ list, viewer }: { list: ListDetail; viewer: List
       applyItems({ type: "delete", id: item.id });
       const snapshot = (await attempt(() => deleteItem(item.id)))?.snapshot;
       if (snapshot) {
-        showListUndoBar({ showBar, closeBar, message: ITEM_DELETED_MESSAGE, restore: () => restoreItems(list.id, [snapshot]) });
+        showListUndoBar({
+          showBar,
+          closeBar,
+          message: ITEM_DELETED_MESSAGE,
+          restore: () => restoreItems(list.id, [snapshot]),
+        });
       }
     });
   }
@@ -142,7 +152,12 @@ export function QuickListView({ list, viewer }: { list: ListDetail; viewer: List
       applyItems({ type: "clear" });
       const snapshots = (await attempt(() => clearDone(list.id)))?.snapshots;
       if (snapshots && snapshots.length > 0) {
-        showListUndoBar({ showBar, closeBar, message: DONE_CLEARED_MESSAGE, restore: () => restoreItems(list.id, snapshots) });
+        showListUndoBar({
+          showBar,
+          closeBar,
+          message: DONE_CLEARED_MESSAGE,
+          restore: () => restoreItems(list.id, snapshots),
+        });
       }
     });
   }
@@ -209,13 +224,10 @@ export function QuickListView({ list, viewer }: { list: ListDetail; viewer: List
 
   function removeList() {
     setMenuOpen(false);
-    startTransition(async () => {
-      const result = await attempt(() => deleteList(list.id));
-      if (!result) return;
-      // Lists home raises the Undo bar (listUndo.ts hands it over).
-      if (result.snapshot) handOverListUndo(result.snapshot);
-      router.push("/lists");
-    });
+    // Lists home runs the delete and raises the Undo bar (listUndo.ts), so this
+    // page is already gone when the list is and never flashes the 404.
+    handOverListDelete(list.id);
+    router.push("/lists");
   }
 
   function renderRow(entry: { item: ListItemRow }, checked: boolean) {
@@ -233,15 +245,25 @@ export function QuickListView({ list, viewer }: { list: ListDetail; viewer: List
     );
   }
 
+  const titleBody = (
+    <>
+      <span className="min-w-0 break-words">{meta.name}</span>
+      {meta.isPrivate && <Lock role="img" aria-label={PRIVATE_ICON_LABEL} size={18} className="shrink-0 text-muted" />}
+    </>
+  );
+
   return (
-    <div className="py-2">
+    <div>
       <div className="flex items-start justify-between">
-        <BackLink href="/lists" label={LISTS_PAGE_TITLE} />
+        {/* On a wide screen the lists beside this pane are the way back. */}
+        <div className="@min-[52rem]:hidden">
+          <BackLink href="/lists" label={LISTS_PAGE_TITLE} />
+        </div>
         <button
           type="button"
           onClick={() => setMenuOpen(true)}
           aria-label={LIST_OPTIONS_LABEL}
-          className="flex h-11 w-11 items-center justify-center text-accent active:opacity-70"
+          className="ml-auto flex h-11 w-11 items-center justify-center text-accent active:opacity-70"
         >
           <span className="flex h-8 w-8 items-center justify-center rounded-full border-2 border-current">
             <Ellipsis aria-hidden="true" size={18} />
@@ -249,13 +271,19 @@ export function QuickListView({ list, viewer }: { list: ListDetail; viewer: List
         </button>
       </div>
 
+      {/* The page's h1 on one screen, an h2 under "Lists" when both panes show (display:none keeps the other out of the outline). */}
       <h1
-        className="mb-3 flex items-center gap-2 text-3xl font-bold tracking-tight"
+        className="mb-3 flex items-center gap-2 text-3xl font-bold tracking-tight @min-[52rem]:hidden"
         style={{ color: listColorVar(meta.color) }}
       >
-        <span className="min-w-0 break-words">{meta.name}</span>
-        {meta.isPrivate && <Lock role="img" aria-label={PRIVATE_ICON_LABEL} size={18} className="shrink-0 text-muted" />}
+        {titleBody}
       </h1>
+      <h2
+        className="mb-3 hidden items-center gap-2 text-3xl font-bold tracking-tight @min-[52rem]:flex"
+        style={{ color: listColorVar(meta.color) }}
+      >
+        {titleBody}
+      </h2>
 
       <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
         {inPlace.map((entry) => renderRow(entry, entry.item.checkedAt !== null))}
@@ -304,46 +332,50 @@ export function QuickListView({ list, viewer }: { list: ListDetail; viewer: List
         </ul>
       )}
 
-      {menuOpen && (
-        <ActionSheet
-          title={LIST_OPTIONS_LABEL}
-          onClose={() => setMenuOpen(false)}
-          items={[
-            {
-              label: EDIT_LIST_TITLE,
-              icon: <Pencil aria-hidden="true" size={20} />,
-              onClick: () => {
-                setMenuOpen(false);
-                setEditingList(true);
-              },
-            },
-            {
-              label: DELETE_LIST,
-              icon: <Trash2 aria-hidden="true" size={20} />,
-              onClick: removeList,
-              destructive: true,
-            },
-          ]}
-        />
-      )}
-      {editingList && (
-        <QuickListSheet
-          list={{ ...meta, createdById: list.createdById }}
-          viewer={viewer}
-          onSubmit={saveList}
-          onClose={() => setEditingList(false)}
-        />
-      )}
-      {editingItem && (
-        <QuickListItemSheet
-          text={editingItem.text}
-          note={editingItem.note}
-          onSave={(fields) => saveItem(editingItem.id, fields)}
-          onClose={() => setEditingItemId(null)}
-        />
-      )}
+      {(menuOpen || editingList || editingItem || bar) && (
+        <ListsPortal>
+          {menuOpen && (
+            <ActionSheet
+              title={LIST_OPTIONS_LABEL}
+              onClose={() => setMenuOpen(false)}
+              items={[
+                {
+                  label: EDIT_LIST_TITLE,
+                  icon: <Pencil aria-hidden="true" size={20} />,
+                  onClick: () => {
+                    setMenuOpen(false);
+                    setEditingList(true);
+                  },
+                },
+                {
+                  label: DELETE_LIST,
+                  icon: <Trash2 aria-hidden="true" size={20} />,
+                  onClick: removeList,
+                  destructive: true,
+                },
+              ]}
+            />
+          )}
+          {editingList && (
+            <QuickListSheet
+              list={{ ...meta, createdById: list.createdById }}
+              viewer={viewer}
+              onSubmit={saveList}
+              onClose={() => setEditingList(false)}
+            />
+          )}
+          {editingItem && (
+            <QuickListItemSheet
+              text={editingItem.text}
+              note={editingItem.note}
+              onSave={(fields) => saveItem(editingItem.id, fields)}
+              onClose={() => setEditingItemId(null)}
+            />
+          )}
 
-      {bar && <UndoBar key={bar.id} {...bar} onClose={closeBar} />}
+          {bar && <UndoBar key={bar.id} {...bar} onClose={closeBar} />}
+        </ListsPortal>
+      )}
     </div>
   );
 }

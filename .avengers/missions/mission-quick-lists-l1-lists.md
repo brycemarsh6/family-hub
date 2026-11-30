@@ -317,7 +317,7 @@ Access rules (structure, Fury's call within the plan's defaults):
 - **Report:** see handoff log
 
 ### C3 - iPad landscape: lists left, open list right; Lists as a start page
-- **Status:** PENDING (after C2; Bryce said yes 2026-11-30, relayed by the
+- **Status:** DONE (gating). Bryce said yes 2026-11-30, relayed by the
   planning chat, his words: "I'm good with all those recommendations.")
 - **Objective:** on a wide container, show the lists on the left and the
   open list on the right (the first list when none is chosen), exactly as
@@ -437,6 +437,19 @@ Access rules (structure, Fury's call within the plan's defaults):
   a 4-column grid; `EmptyState` takes an emoji (📝), which the shared
   component's API forces; Add list right-aligned under the card, not
   pinned. Two go to C3 (title wording, the 404 flash). C2 committed.
+- 2026-11-30: C3 reported DONE: tsc, eslint clean, Denver 2684 pass, build
+  ok. `ListsSplit.tsx` holds the one `@container` (two panes only), every
+  sheet and the Undo bar portaled through `ListsPortal`; switch at
+  `@min-[52rem]`; "My lists"; delete from the open list hands the id to
+  `listUndo.ts` and Lists home runs it (no 404 flash); Lists offered in
+  "Open Marshee on" with tests. NOTES: `QuickListView.tsx` 381 lines (over
+  the 350 soft cap); the left pane's scroll is not kept between lists (no
+  shared layout in the boundary); the hidden pane is still read on a phone.
+  Fury wrote `docs/structure/lists.md`, the STRUCTURE.md entry and size log,
+  the layout.md wide-pages lines and CLAUDE.md's Lists line (cut three
+  bullets first; 250 lines). Committed; gates dispatched: Vision, Strange,
+  Captain in parallel (Strange's temporary harness, if any, lives only in
+  the working tree and is removed before the next commit).
 
 ## Delivery
 

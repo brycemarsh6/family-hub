@@ -1,10 +1,23 @@
-import { SkeletonBlock, SkeletonPage } from "@/components/Skeleton";
+import { SkeletonBlock } from "@/components/Skeleton";
+import { ListsSplit } from "@/components/ListsSplit";
 
 export default function Loading() {
   return (
-    <SkeletonPage>
-      <SkeletonBlock className="h-5 w-24" />
-      <SkeletonBlock className="mt-2 h-44 w-full rounded-2xl" />
-    </SkeletonPage>
+    <ListsSplit
+      loading
+      phone="left"
+      left={
+        <>
+          <SkeletonBlock className="mb-4 h-9 w-24" />
+          <SkeletonBlock className="h-52 w-full rounded-2xl" />
+        </>
+      }
+      right={
+        <>
+          <SkeletonBlock className="mb-3 h-9 w-56" />
+          <SkeletonBlock className="h-52 w-full rounded-2xl" />
+        </>
+      }
+    />
   );
 }

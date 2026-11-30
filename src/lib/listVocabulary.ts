@@ -13,7 +13,7 @@ import {
 import type { ListColor, ListIcon } from "./lists/listLook";
 
 export const LISTS_PAGE_TITLE = "Lists";
-export const LISTS_SECTION_TITLE = "Your lists";
+export const LISTS_SECTION_TITLE = "My lists";
 export const ADD_LIST = "Add list";
 export const NEW_LIST_TITLE = "New list";
 export const EDIT_LIST_TITLE = "Edit list";

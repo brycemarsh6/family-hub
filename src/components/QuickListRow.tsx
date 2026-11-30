@@ -4,6 +4,7 @@ import Link from "next/link";
 import { ChevronRight, Lock, Pencil, Trash2 } from "lucide-react";
 import { ListIconCircle } from "./ListIcon";
 import { SwipeActions } from "./SwipeActions";
+import { listColorVar } from "@/lib/lists/listLook";
 import type { ListSummary } from "@/lib/listsRead";
 import { DELETE, EDIT, LEFT_SUFFIX, PRIVATE_ICON_LABEL, deleteListLabel, editListLabel } from "@/lib/listVocabulary";
 
@@ -11,12 +12,15 @@ import { DELETE, EDIT, LEFT_SUFFIX, PRIVATE_ICON_LABEL, deleteListLabel, editLis
 export function QuickListRow({
   list,
   saving,
+  active = false,
   onEdit,
   onDelete,
 }: {
   list: ListSummary;
   /** True for a list the server has not confirmed yet: no page to open, no swipe actions. */
   saving: boolean;
+  /** True for the list open in the right pane on a wide screen: aria-current and a soft tint of its color. */
+  active?: boolean;
   onEdit: () => void;
   onDelete: () => void;
 }) {
@@ -25,7 +29,9 @@ export function QuickListRow({
       <ListIconCircle icon={list.icon} color={list.color} />
       <span className="flex min-w-0 flex-1 items-center gap-2">
         <span className="truncate text-base">{list.name}</span>
-        {list.isPrivate && <Lock role="img" aria-label={PRIVATE_ICON_LABEL} size={14} className="shrink-0 text-muted" />}
+        {list.isPrivate && (
+          <Lock role="img" aria-label={PRIVATE_ICON_LABEL} size={14} className="shrink-0 text-muted" />
+        )}
       </span>
       <span className="flex shrink-0 items-center gap-1.5 text-base text-muted">
         <span>
@@ -63,7 +69,18 @@ export function QuickListRow({
             },
           ]}
         >
-          <Link href={`/lists/${list.id}`} className={`${rowClass} transition-colors active:bg-surface-2`}>
+          <Link
+            href={`/lists/${list.id}`}
+            aria-current={active ? "page" : undefined}
+            style={
+              active
+                ? {
+                    backgroundColor: `color-mix(in srgb, ${listColorVar(list.color)} 14%, var(--surface))`,
+                  }
+                : undefined
+            }
+            className={`${rowClass} transition-colors active:bg-surface-2`}
+          >
             {body}
           </Link>
         </SwipeActions>

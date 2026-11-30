@@ -1,11 +1,10 @@
 // The one Undo bar line for Quick Lists (C2), and the tiny store that carries a
-// deleted list's Undo from its own page to Lists home. Not a component: the
+// list's pending delete from its own page to Lists home. Not a component: the
 // bar itself is useUndoBar() + one <UndoBar> per screen, as CalendarViews mounts
 // it. The restoring action comes in as an argument, so this file never imports
 // from app/ (the same shape as showTaskCompleted in useUndoBar.ts).
 
 import type { ShowBar } from "@/lib/useUndoBar";
-import type { ListSnapshot } from "@/lib/listWrites";
 import { UNDO, UNDO_FAILED } from "@/lib/listVocabulary";
 
 /** Shows "<message>" with Undo. Undo closes the bar and calls `restore`; a refusal or a thrown error shows a warn bar. The action's own revalidate redraws the page. */
@@ -36,27 +35,28 @@ export function showListUndoBar({
   });
 }
 
-// A list deleted from its own page: the page routes to /lists, so the snapshot
-// waits here until Lists home mounts and raises the bar. Read with
+// A list deleted from its own page: the page routes to /lists and Lists home
+// runs the delete there, so the open page is gone before the list is (no 404
+// flash). The list id waits here until Lists home sees it on /lists. Read with
 // useSyncExternalStore (DESIGN.md: browser-only reads), never with state set in an effect.
-let pending: ListSnapshot | null = null;
+let pending: string | null = null;
 const listeners = new Set<() => void>();
 
 function emit() {
   listeners.forEach((listener) => listener());
 }
 
-export function handOverListUndo(snapshot: ListSnapshot) {
-  pending = snapshot;
+export function handOverListDelete(id: string) {
+  pending = id;
   emit();
 }
 
-/** Takes the waiting snapshot (and empties the store), or null. */
-export function takeListUndo(): ListSnapshot | null {
-  const snapshot = pending;
+/** Takes the waiting list id (and empties the store), or null. */
+export function takeListDelete(): string | null {
+  const id = pending;
   pending = null;
-  if (snapshot) emit();
-  return snapshot;
+  if (id) emit();
+  return id;
 }
 
 export function subscribeListUndo(listener: () => void): () => void {
@@ -66,10 +66,10 @@ export function subscribeListUndo(listener: () => void): () => void {
   };
 }
 
-export function peekListUndo(): ListSnapshot | null {
+export function peekListDelete(): string | null {
   return pending;
 }
 
-export function peekListUndoOnServer(): ListSnapshot | null {
+export function peekListDeleteOnServer(): string | null {
   return null;
 }

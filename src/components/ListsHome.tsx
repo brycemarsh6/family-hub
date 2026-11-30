@@ -1,8 +1,10 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useOptimistic, useState, useSyncExternalStore, useTransition } from "react";
 import { Plus } from "lucide-react";
 import { EmptyState } from "./EmptyState";
+import { ListsPortal } from "./ListsSplit";
 import { QuickListRow } from "./QuickListRow";
 import { QuickListSheet, type ListSheetFields } from "./QuickListSheet";
 import { UndoBar } from "./UndoBar";
@@ -19,7 +21,7 @@ import {
   LIST_DELETED_MESSAGE,
   SAVE_FAILED,
 } from "@/lib/listVocabulary";
-import { peekListUndo, peekListUndoOnServer, showListUndoBar, subscribeListUndo, takeListUndo } from "./listUndo";
+import { peekListDelete, peekListDeleteOnServer, showListUndoBar, subscribeListUndo, takeListDelete } from "./listUndo";
 
 type Change =
   | { type: "add"; list: ListSummary }
@@ -40,7 +42,15 @@ function applyChange(lists: ListSummary[], change: Change): ListSummary[] {
 const TEMP_PREFIX = "temp-";
 
 /** The Lists home body: the "My lists" card (or the empty state) and Add list. The page owns the h1. */
-export function ListsHome({ lists, viewer }: { lists: ListSummary[]; viewer: ListViewer }) {
+export function ListsHome({
+  lists,
+  viewer,
+  activeId,
+}: {
+  lists: ListSummary[];
+  viewer: ListViewer;
+  activeId?: string;
+}) {
   const [optimisticLists, applyOptimistic] = useOptimistic(lists, applyChange);
   const [, startTransition] = useTransition();
   // null = closed, "new" = the New list sheet, else the id being edited.
@@ -48,18 +58,25 @@ export function ListsHome({ lists, viewer }: { lists: ListSummary[]; viewer: Lis
   const { bar, showBar, closeBar } = useUndoBar();
   const editing = sheet && sheet !== "new" ? optimisticLists.find((list) => list.id === sheet) : undefined;
 
-  // A list deleted from its own page leaves its Undo for us (listUndo.ts).
-  const handedOver = useSyncExternalStore(subscribeListUndo, peekListUndo, peekListUndoOnServer);
+  // A list deleted from its own page leaves its delete for us (listUndo.ts). Only
+  // the copy on /lists takes it: on /lists/[id] this one is still beside the open page.
+  const onListsPage = usePathname() === "/lists";
+  const handedOver = useSyncExternalStore(subscribeListUndo, peekListDelete, peekListDeleteOnServer);
   useEffect(() => {
-    if (!handedOver) return;
-    const snapshot = takeListUndo();
-    if (snapshot) showUndoFor(snapshot);
-    // showUndoFor only reads stable values from this render's closure.
+    if (!handedOver || !onListsPage) return;
+    const id = takeListDelete();
+    if (id) remove(id);
+    // remove only reads stable values from this render's closure.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [handedOver]);
+  }, [handedOver, onListsPage]);
 
   function showUndoFor(snapshot: ListSnapshot) {
-    showListUndoBar({ showBar, closeBar, message: LIST_DELETED_MESSAGE, restore: () => restoreList(snapshot) });
+    showListUndoBar({
+      showBar,
+      closeBar,
+      message: LIST_DELETED_MESSAGE,
+      restore: () => restoreList(snapshot),
+    });
   }
 
   function save(fields: ListSheetFields, id: string | null): Promise<string | null> {
@@ -106,7 +123,7 @@ export function ListsHome({ lists, viewer }: { lists: ListSummary[]; viewer: Lis
 
   return (
     <div className="flex flex-col gap-4">
-      {/* L3: the To-do card and the "Today and overdue" card go here, above "Your lists". */}
+      {/* L3: the To-do card and the "Today and overdue" card go here, above "My lists". */}
 
       {optimisticLists.length === 0 ? (
         <EmptyState emoji="📝" title={EMPTY_LISTS_TITLE} hint={EMPTY_LISTS_BODY} />
@@ -119,6 +136,7 @@ export function ListsHome({ lists, viewer }: { lists: ListSummary[]; viewer: Lis
                 key={list.id}
                 list={list}
                 saving={list.id.startsWith(TEMP_PREFIX)}
+                active={list.id === activeId}
                 onEdit={() => setSheet(list.id)}
                 onDelete={() => remove(list.id)}
               />
@@ -136,14 +154,27 @@ export function ListsHome({ lists, viewer }: { lists: ListSummary[]; viewer: Lis
         {ADD_LIST}
       </button>
 
-      {sheet === "new" && (
-        <QuickListSheet list={null} viewer={viewer} onSubmit={(fields) => save(fields, null)} onClose={() => setSheet(null)} />
+      {(sheet || bar) && (
+        <ListsPortal>
+          {sheet === "new" && (
+            <QuickListSheet
+              list={null}
+              viewer={viewer}
+              onSubmit={(fields) => save(fields, null)}
+              onClose={() => setSheet(null)}
+            />
+          )}
+          {editing && (
+            <QuickListSheet
+              list={editing}
+              viewer={viewer}
+              onSubmit={(fields) => save(fields, editing.id)}
+              onClose={() => setSheet(null)}
+            />
+          )}
+          {bar && <UndoBar key={bar.id} {...bar} onClose={closeBar} />}
+        </ListsPortal>
       )}
-      {editing && (
-        <QuickListSheet list={editing} viewer={viewer} onSubmit={(fields) => save(fields, editing.id)} onClose={() => setSheet(null)} />
-      )}
-
-      {bar && <UndoBar key={bar.id} {...bar} onClose={closeBar} />}
     </div>
   );
 }

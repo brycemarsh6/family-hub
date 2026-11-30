@@ -1,5 +1,5 @@
-// Pins the "Open Marshee on" vocabulary: ten pages, Dashboard first, Lists and
-// Settings absent, and a toStartPage that never throws and never lets an
+// Pins the "Open Marshee on" vocabulary: eleven pages, Dashboard first, Lists
+// offered, Settings absent, and a toStartPage that never throws and never lets an
 // unknown or off-site value through.
 
 import { test } from "node:test";
@@ -13,12 +13,12 @@ import {
   toStartPage,
 } from "./startPage";
 
-test("START_PAGE_OPTIONS: ten pages, Dashboard first, no Lists, no Settings", () => {
-  assert.equal(START_PAGE_OPTIONS.length, 10);
+test("START_PAGE_OPTIONS: eleven pages, Dashboard first, Lists yes, no Settings", () => {
+  assert.equal(START_PAGE_OPTIONS.length, 11);
   assert.equal(START_PAGE_OPTIONS[0].href, "/");
   assert.equal(START_PAGE_OPTIONS[0].label, "Dashboard");
   const hrefs = START_PAGE_OPTIONS.map((option) => option.href);
-  assert.ok(!hrefs.includes("/lists"));
+  assert.ok(hrefs.includes("/lists"));
   assert.ok(!hrefs.includes("/settings"));
   assert.equal(new Set(hrefs).size, hrefs.length);
 });
@@ -32,6 +32,11 @@ test("DEFAULT_START_PAGE is the Dashboard", () => {
   assert.equal(DEFAULT_START_PAGE, "/");
 });
 
+test("Lists is offered as a start page", () => {
+  assert.equal(toStartPage("/lists"), "/lists");
+  assert.equal(isStartPage("/lists"), true);
+});
+
 test("toStartPage: every option passes through", () => {
   for (const option of START_PAGE_OPTIONS) assert.equal(toStartPage(option.href), option.href);
 });
@@ -41,7 +46,7 @@ test("toStartPage: garbage falls back to the Dashboard without throwing", () => 
     null,
     undefined,
     "",
-    "/lists",
+    "/lists/abc",
     "/settings",
     "https://evil.example",
     "//evil.example",
@@ -55,7 +60,7 @@ test("toStartPage: garbage falls back to the Dashboard without throwing", () => 
 
 test("startPageLabel: names each option, unknown reads as Dashboard", () => {
   for (const option of START_PAGE_OPTIONS) assert.equal(startPageLabel(option.href), option.label);
-  assert.equal(startPageLabel("/lists"), "Dashboard");
+  assert.equal(startPageLabel("/lists"), "Lists");
   assert.equal(startPageLabel(null), "Dashboard");
 });
 
@@ -72,7 +77,7 @@ test("START_PAGE_WORDS are pinned", () => {
 
 test("isStartPage: true for every option, false for anything else", () => {
   for (const option of START_PAGE_OPTIONS) assert.equal(isStartPage(option.href), true);
-  for (const raw of [null, undefined, "", "/lists", "/settings", "https://evil.example", 5, {}]) {
+  for (const raw of [null, undefined, "", "/lists/abc", "/settings", "https://evil.example", 5, {}]) {
     assert.equal(isStartPage(raw), false);
   }
 });
