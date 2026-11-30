@@ -3,7 +3,7 @@
 (Mission number is given at merge time: check the highest number on fresh main first, numbers have clashed.)
 
 **Project:** family-hub (Marshee)
-**Status:** BUILDING
+**Status:** AT-THE-GATES
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 
 ## Brief
@@ -98,7 +98,7 @@ durable limit can ride on PR C's `OwnerSupportLog` table.
 ## Contracts
 
 ### C1: build the read-only support door with its pure rules, tests, proxy entries and docs
-- **Status:** BUILT (awaiting gates)
+- **Status:** DONE
 - **Boundaries:** may touch (new): `src/lib/ownerSupport/` (pure rules + tests, plus one
   `server-only` file for the key check, rate counter and loaders), `src/app/api/owner/v1/status/route.ts`,
   `src/app/api/owner/v1/accounts/route.ts`, `docs/structure/owner-support.md`.
@@ -120,14 +120,37 @@ durable limit can ride on PR C's `OwnerSupportLog` table.
   Captain passes.
 - **Report:** Stark, 2026-11-30: DONE. Gauntlet green (tsc, eslint 0 errors, npm test 2753/2753, TZ=UTC run 0 fail, build). 14 new tests in `src/lib/ownerSupport/`. Live check on `next dev` against the dev DB: 404 (no key, and owner copy), 401 (missing, wrong), 200 with exactly the allowed keys, 429 from the 31st request on, key never in the dev log; row counts unchanged.
 
+### C2: Captain pass 1 fixes (people, days, docs)
+- **Status:** DISPATCHED
+- **Boundaries:** may touch: `src/lib/ownerSupport/door.ts`, `rules.ts`, `answers.ts` and their
+  tests, `docs/structure/owner-support.md`, `docs/structure/feedback.md` (the family-label
+  "only" sentence), `STRUCTURE.md` (one sentence under the owner-only rule), `AGENTS.md`
+  ("five-directory" wording only), this mission file's C2 Report line. Must not touch:
+  `src/lib/personInfo.ts`, `src/lib/householdPeople.ts`, `src/lib/householdDate.ts`,
+  `src/lib/aiMeterPolicy.ts` (import only), `docs/new-family-copy.md`, `prisma/`.
+- **Fixes:** (1) adults read with `PERSON_SELECT` + `toPersonInfo` (`hasPassword = hasAccount`), no
+  `passwordHash` select in the door; (2) active counts from `loadHouseholdPersonInfos()`, split by
+  `MANAGER_ROLES` vs kid; the `/accounts` adult list (turned-off included) queries
+  `role in MANAGER_ROLES` with `PERSON_SELECT`, in household order (`familyOrder`, then
+  createdAt) with turned-off adults last; (3) `dayInZone` built from `calendarDateInZone` +
+  `formatCalendarDate`; (4) feedback.md names both family-label builders, owner-support.md
+  "Reads" adds it; NOTEs: `MICRO_USD_PER_CENT` imported, STRUCTURE.md relatives-only sentence,
+  AGENTS.md glob wording, `rateLimited` reuses `pruneStamps`.
+- **Verification:** full Gauntlet green; privacy tests still pass; a short live recheck (200 keys,
+  401, 404 owner copy) with row counts unchanged.
+- **Report:** (pending)
+
 ## Gate ledger
 
 | Pass | Gate | Verdict | Blockers | Notes |
 |---|---|---|---|---|
+| 1 | Vision | PASS | none | kids in /accounts are active only (intended, matches /status); per-person last sign-in can be null (known) |
+| 1 | Captain | BLOCKED | personInfo second definition; household people filter re-written; own day formatting instead of householdDate.ts; runbook settings table not updated (family-copies.md rule) vs contract's "don't touch the runbook"; feedback.md "only" sentence now false | MICRO_USD_PER_CENT, relatives-only sentence, familyOrder ordering, AGENTS.md "five-directory" wording |
 
 ## Handoff log
 
 - 2026-11-30: mission opened on branch `claude/owner-console-pra-door-9ec91d` from main 3819692. C1 written and dispatched to Stark.
+- 2026-11-30: C1 built (dc69b44). Vision PASS, Captain BLOCKED (5). Merged origin/main (plan PR 177 landed). C2 dispatched; runbook row question sent to the parent chat.
 
 ## Delivery
 
