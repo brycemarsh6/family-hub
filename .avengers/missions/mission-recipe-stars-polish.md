@@ -1,7 +1,7 @@
 # Mission: Recipe stars polish
 
 **Project:** family-hub (Marshee)
-**Status:** IN PROGRESS
+**Status:** DELIVERED (merge pending at time of writing; see Delivery)
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 **Branch:** `claude/recipe-stars-polish-075793` (from origin/main d04d825)
 **Why:** the design gate of mission recipe-picker-browse (its "Follow-ups
@@ -11,8 +11,8 @@ from the gates") found two small issues. Bryce approved fixing both.
 
 - **Goal:** (1) recipe rating stars stop using the warning amber; (2) the
   Recipes filter bar's sort button ("A to Z") reaches the 44px tap floor.
-- **Done means:** every filled recipe rating star (recipe page, Recipes and
-  cookbook filter bar, meal slot picker row) is `fill-star text-star`, no
+- **Done means:** every filled recipe rating star (recipe page, the
+  cookbook page's filter bar, meal slot picker row) is `fill-star text-star`, no
   `fill-warn` is left in `src`; DESIGN.md names recipe ratings as a place
   the gold star is allowed; the sort button is at least 44px tall with no
   other visual change. Checked at 375px and iPad landscape, light and dark.
@@ -66,9 +66,14 @@ secrets never in git or chat.
 
 ## Gates
 
-- Vision: pending
-- Strange: pending
+| Pass | Gate | Verdict | Notes |
+|---|---|---|---|
+| 1 | Vision | PASS | Re-ran the full Gauntlet (green); diff is exactly the 6 declared files; `fill-star`/`text-star` ship in the built CSS; no other warn star in `src`. NOTE: DESIGN.md said the star is filled with `fill="currentColor"` while recipe stars use the `fill-star` class; Fury widened the wording. |
+| 1 | Strange | PASS | Filled stars compute to `--star` (light #a87500, dark #f4d26b) on all three surfaces at 375px and 1180x820, both themes, forcing verified. Sort button 45.9 x 44px. NOTES: at 375px "A to Z" already wrapped onto its own line, which is now 8px taller (the cost of the 44px floor); the All Recipes view has no `RecipeFilterBar`, only cookbook pages and the picker do (Done means and the phone test corrected). Dev data: rated one recipe then cleared it; `db:seed-meal-plans` then `db:clean-meal-plans`, both scoped. |
 
 ## Delivery
 
-Pending.
+- Gauntlet green (Fury and Vision, independently).
+- Phone test line in `.avengers/status.md`.
+- PR, merge and production check: see the PR on branch
+  `claude/recipe-stars-polish-075793`.

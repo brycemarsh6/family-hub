@@ -193,7 +193,7 @@ tell when a rule's reason has expired.
   outlines either. (Decorative one-off emoji in empty states are outside the
   icon system and tolerated.)
   A third exception (mission 79, Bryce 2026-11-24): the **star** is one
-  filled Lucide `Star` (`fill="currentColor"`) in `--star`, used only for
+  filled Lucide `Star` (`fill="currentColor"` or the `fill-star` class) in `--star`, used only for
   stars: the row chip (`StarChip`), the star bank (`StarBank`), the
   star flight's ring (`StarFlightLayer`, mission 80) and the small star
   beside the word Earned on an earned reward card (mission 81). Recipe
