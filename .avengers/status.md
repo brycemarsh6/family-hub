@@ -612,12 +612,12 @@ it is done. The pre-cleanup text is in
   "zz m39 Tablet" device on dev whenever.
 
 **Waiting on Bryce:**
-- **Deletes that show Undo (Quick Lists L1, a design rule):** Lists and
-  Grocery remove a deleted row at once and offer Undo, but DESIGN.md says a
-  delete waits for the server. Fury recommends writing in a named
-  exception ("a delete that raises an Undo bar may be optimistic; a failed
-  save brings the row back with a warn bar"), because Undo is the stronger
-  safety and Grocery already works that way. Say yes or no.
+- **Grocery delete has no Undo (found 2026-11-30, Quick Lists planning
+  chat):** Grocery's delete removes the row at once (`GroceryList.tsx`,
+  `useOptimistic`) but offers no Undo bar, so it fits neither DESIGN.md's
+  "delete waits for the server" rule nor the new "optimistic with Undo"
+  exception. Recommendation: give it the same Undo bar as Lists in a small
+  PR. Say yes or no.
 - **Google copy test (mission 56, about 5 minutes):** follow "Bryce's test"
   in `.avengers/missions/mission-56-calendar-sync-pr2.md`: add "Marshee
   test" tomorrow with your main calendar ticked, check Google; edit the
