@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Repeat } from "lucide-react";
-import { createTask, updateTask, type TaskInput } from "@/app/actions/tasks";
+import { createTask, updateTask, type CreateTaskResult, type TaskInput } from "@/app/actions/tasks";
 import { allDayInstantToLocalDay, localDayToAllDayInstant } from "@/lib/calendarDates";
 import { parseLocalDateString } from "./EventDateTimeFields";
 import { EventPeopleField } from "./EventPeopleField";
@@ -71,6 +71,8 @@ export function TaskForm({
   defaultValues,
   initialDateISO, // "YYYY-MM-DD" day in view when "+" was tapped, ignored
   // once editing — a string, built into a Date only here (see new/task/page.tsx).
+  initialTitle,
+  initialUserIds,
   onSaved,
 }: {
   people: CalendarPersonView[];
@@ -81,10 +83,16 @@ export function TaskForm({
   currentUserId?: string;
   defaultValues?: TaskFormDefaults;
   initialDateISO?: string;
+  /** Seeds the title of a new task (Weekly Planning's quick picks). */
+  initialTitle?: string;
+  /** Who a new task starts ticked for, instead of just the current user (Weekly Planning's schedule sheet). */
+  initialUserIds?: string[];
   /** Supplied only by TaskDetailSheet's inline edit view. When present,
    * a successful save calls this instead of `router.push("/calendar")` —
    * see this component's own header comment for why. */
   onSaved?: (updated: {
+    /** The new task's id after a create, `defaultValues.id` after an edit. */
+    id: string;
     title: string;
     details: string | null;
     dueDate: Date;
@@ -94,13 +102,13 @@ export function TaskForm({
   const router = useRouter();
   const isEdit = defaultValues !== undefined;
 
-  const [title, setTitle] = useState(defaultValues?.title ?? "");
+  const [title, setTitle] = useState(defaultValues?.title ?? initialTitle ?? "");
   const [details, setDetails] = useState(defaultValues?.details ?? "");
   const [dueDay, setDueDay] = useState<Date | null>(
     defaultValues ? allDayInstantToLocalDay(defaultValues.dueDate) : null,
   );
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>(
-    defaultValues?.userIds ?? (currentUserId ? [currentUserId] : []),
+    defaultValues?.userIds ?? initialUserIds ?? (currentUserId ? [currentUserId] : []),
   );
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -145,8 +153,10 @@ export function TaskForm({
         ? await updateTask(defaultValues.id, input)
         : await createTask(input);
       if (result.error) return setError(result.error);
-      if (onSaved) {
+      const savedId = isEdit ? defaultValues.id : (result as CreateTaskResult).id;
+      if (onSaved && savedId) {
         onSaved({
+          id: savedId,
           title: input.title,
           details: input.details ?? null,
           dueDate: input.dueDate,
@@ -167,6 +177,7 @@ export function TaskForm({
           onChange={(e) => setTitle(e.target.value)}
           autoComplete="off"
           autoFocus
+          onFocus={initialTitle ? (e) => e.currentTarget.setSelectionRange(e.currentTarget.value.length, e.currentTarget.value.length) : undefined}
           className="min-h-12 w-full rounded-xl bg-surface-2 px-4 text-base outline-none"
         />
       </Field>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { HoursFields, TrackField, initialWeeklyHours, type HoursInitial } from "./HabitHoursFields";
 import { IdeaChips } from "./IdeaChips";
 import { QuantityStepper } from "./QuantityStepper";
@@ -33,6 +33,9 @@ export function PlanItemSheet({
   goalTitle,
   goalArea,
   initial,
+  habitOnly = false,
+  header,
+  title: titleOverride,
   onClose,
   onSaved,
 }: {
@@ -40,13 +43,19 @@ export function PlanItemSheet({
   goalTitle: string;
   goalArea: LifeArea;
   initial?: PlanItemView;
+  /** Hides the Kind choice (the item is a habit) and the Delete button; the Weekly Planning step makes and changes plans, never steps or reminders, and never deletes. */
+  habitOnly?: boolean;
+  /** Drawn above the fields, under the heading (the step's "For" chips). */
+  header?: ReactNode;
+  /** Replaces the heading ("Add to the plan" or "Edit plan item"). */
+  title?: string;
   onClose: () => void;
   onSaved: () => void;
 }) {
   // An hours item opens as Hours with its own goal and pace; anything else opens as Checks (decision 198).
   const start: HoursInitial | undefined = initial && hoursInitialOf(initial.hours ? { weeklyMinutes: initial.hours.target, paceDays: initial.hours.paceDays } : null);
   const [title, setTitle] = useState(initial?.title ?? "");
-  const [kind, setKind] = useState<PlanKind>(initial?.kind ?? "habit");
+  const [kind, setKind] = useState<PlanKind>(habitOnly ? "habit" : (initial?.kind ?? "habit"));
   const [times, setTimes] = useState(initial?.timesPerPeriod ?? 3);
   const [period, setPeriod] = useState<HabitPeriod>(initial?.period ?? "week");
   const maxTimes = HABIT_TIMES_MAX[period];
@@ -105,7 +114,7 @@ export function PlanItemSheet({
     });
   }
 
-  const heading = initial ? "Edit plan item" : "Add to the plan";
+  const heading = titleOverride ?? (initial ? "Edit plan item" : "Add to the plan");
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center md:items-center">
@@ -138,6 +147,8 @@ export function PlanItemSheet({
           </button>
         </div>
 
+        {header}
+
         <div className="flex flex-col gap-4">
           <label className="block text-sm text-muted">
             <span className="mb-1 block">What will you do?</span>
@@ -155,27 +166,29 @@ export function PlanItemSheet({
             />
           </label>
 
-          <div role="group" aria-label="Kind">
-            <span className="mb-2 block text-sm text-muted">Kind</span>
-            <div className="grid grid-cols-3 gap-2">
-              {PLAN_KINDS.map((option) => (
-                <button
-                  key={option}
-                  type="button"
-                  onClick={() => setKind(option)}
-                  aria-pressed={kind === option}
-                  className={`min-h-16 rounded-xl border px-2 text-sm font-semibold transition-colors ${
-                    kind === option
-                      ? "border-accent bg-accent-soft text-fg"
-                      : "border-line bg-surface-2 text-fg"
-                  }`}
-                >
-                  {PLAN_KIND_LABELS[option].label}
-                  <span className="block text-xs font-normal">{PLAN_KIND_LABELS[option].hint}</span>
-                </button>
-              ))}
+          {!habitOnly && (
+            <div role="group" aria-label="Kind">
+              <span className="mb-2 block text-sm text-muted">Kind</span>
+              <div className="grid grid-cols-3 gap-2">
+                {PLAN_KINDS.map((option) => (
+                  <button
+                    key={option}
+                    type="button"
+                    onClick={() => setKind(option)}
+                    aria-pressed={kind === option}
+                    className={`min-h-16 rounded-xl border px-2 text-sm font-semibold transition-colors ${
+                      kind === option
+                        ? "border-accent bg-accent-soft text-fg"
+                        : "border-line bg-surface-2 text-fg"
+                    }`}
+                  >
+                    {PLAN_KIND_LABELS[option].label}
+                    <span className="block text-xs font-normal">{PLAN_KIND_LABELS[option].hint}</span>
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           {kind === "habit" && (
             <TrackField
@@ -245,7 +258,7 @@ export function PlanItemSheet({
           >
             {pending && !deleting ? "Saving…" : initial ? "Save" : "Add"}
           </button>
-          {initial && (
+          {initial && !habitOnly && (
             <button
               type="button"
               onClick={handleDelete}

@@ -3,7 +3,7 @@ import "server-only";
 // The writes on Weekly Planning topics (mission 95, C1): set up from the
 // suggested list, add, edit, set who is on one, reorder within an area,
 // archive and restore; and (mission 96) the week's notes, Recommit ticks and
-// session rows. One `server-only` module with NO session check and NO
+// session rows; and (mission 97) the goals and habits a topic links. One `server-only` module with NO session check and NO
 // `revalidatePath`: `src/app/actions/weeklyPlan.ts` adds the guard and the
 // page refresh. Topics are household-wide, so no write judges whose a topic is.
 //
@@ -19,9 +19,14 @@ import { invalid, missing, type WriteError } from "./writeError";
 import type { WeeklyPlanTopicInput } from "./weeklyPlanAccess";
 import { WEEKLY_PLAN_TEMPLATE } from "./weeklyPlanVocabulary";
 import { storeMealKeys } from "./weeklyPlanMeals";
+import type { WeeklyPlanAddKind } from "./weeklyPlanSchedule";
+import { GOAL_GONE } from "./goalWrites";
+
+export { GOAL_GONE };
 
 export const TOPIC_GONE = "That topic no longer exists.";
 export const SETUP_ALREADY_DONE = "The topics are already set up. Open Topics to change them.";
+export const HABIT_GONE = "That habit no longer exists.";
 export const REORDER_MISMATCH = "The topics changed while you were dragging. Reload and try again.";
 
 type Tx = Prisma.TransactionClient;
@@ -260,9 +265,36 @@ export async function finishWeeklyPlanSession(input: { userId: string; weekStart
   return { ok: true };
 }
 
-/** Remember something a person scheduled from a step (mission 98): today a prep's calendar event, by its id (no foreign key on `refId`). */
-export async function recordWeeklyPlanAdd(input: { topicId: string; weekStart: Date; userId: string; kind: "event"; refId: string; mealKeys: readonly string[] }): Promise<{ ok: true } | WriteError> {
-  const { topicId, weekStart, userId, kind, refId, mealKeys } = input;
+/**
+ * Link a goal or a habit to a topic for one key ("together" or a person's id),
+ * at the end of that key's links. Linking the same thing twice is a success
+ * (the unique key already holds it). Writes the link row only: never a goal,
+ * plan item or habit.
+ */
+export async function addWeeklyPlanLink(input: { topicId: string; linkKey: string; goalId: string } | { topicId: string; linkKey: string; habitId: string }): Promise<{ ok: true } | WriteError> {
+  const { topicId, linkKey } = input;
+  const target = "goalId" in input ? { goalId: input.goalId } : { habitId: input.habitId };
+  try {
+    const last = await db.weeklyPlanLink.aggregate({ where: { topicId, linkKey }, _max: { sortOrder: true } });
+    await db.weeklyPlanLink.create({ data: { topicId, linkKey, ...target, sortOrder: last._max.sortOrder === null ? 0 : last._max.sortOrder + 1 } });
+    return { ok: true };
+  } catch (error) {
+    if (isUniqueViolationError(error)) return { ok: true };
+    // The topic, goal or habit was deleted while the sheet was open.
+    if (isForeignKeyViolationError(error)) return missing("goalId" in target ? GOAL_GONE : HABIT_GONE);
+    throw error;
+  }
+}
+
+/** Remove one link. Only that row goes; the goal and the habit are left alone. A link already gone is a success. */
+export async function removeWeeklyPlanLink(linkId: string): Promise<{ ok: true }> {
+  await db.weeklyPlanLink.deleteMany({ where: { id: linkId } });
+  return { ok: true };
+}
+
+/** Remember something a person scheduled from a step (missions 98 and 101): an event or a task, by its id (no foreign key on `refId`). A prep is an event with meal keys. */
+export async function recordWeeklyPlanAdd(input: { topicId: string; weekStart: Date; userId: string; kind: WeeklyPlanAddKind; refId: string; mealKeys?: readonly string[] }): Promise<{ ok: true } | WriteError> {
+  const { topicId, weekStart, userId, kind, refId, mealKeys = [] } = input;
   try {
     await db.weeklyPlanAdd.create({ data: { topicId, weekStart, userId, kind, refId, mealKeys: storeMealKeys(mealKeys) } });
     return { ok: true };

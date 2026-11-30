@@ -7,8 +7,11 @@ import { householdToday } from "@/lib/assistant/today";
 import { isOwnerCopy } from "@/lib/copyConfig";
 import { requireVerifiedUser } from "@/lib/dal";
 import { formatWeekTitle } from "@/lib/householdDate";
+import { loadWeeklyPlanLinks, loadWeeklyPlanPickables } from "@/lib/weeklyPlanLinkRead";
 import { loadSyncTargets } from "@/lib/linkedCalendarsRead";
 import { canUseWeeklyPlanning } from "@/lib/weeklyPlanAccess";
+import { loadWeeklyPlanScheduled } from "@/lib/weeklyPlanAddsRead";
+import { scheduleSeed } from "@/lib/weeklyPlanSchedule";
 import { loadWeeklyPlanMeals } from "@/lib/weeklyPlanMealsRead";
 import { defaultWeekChoice, parseSessionWeek, weekForChoice, weekKey } from "@/lib/weeklyPlanWeek";
 
@@ -26,31 +29,34 @@ export default async function WeeklyPlanSessionPage({
   const params = await searchParams;
   const today = householdToday(new Date())!;
   const week = parseSessionWeek(params.week, today) ?? weekForChoice(today, defaultWeekChoice(today));
-  const session = await loadWeeklyPlanSession(user.userId, week);
+  const [session, pickables] = await Promise.all([loadWeeklyPlanSession(user.userId, week), loadWeeklyPlanPickables(user, today)]);
   if (session.steps.length === 0) redirect(`/weekly-planning?week=${weekKey(week)}`);
 
   const topicIndex = typeof params.topic === "string" ? session.steps.findIndex((step) => step.topicId === params.topic) : -1;
+  const topicIds = session.steps.map((step) => step.topicId);
   const startIndex = params.again === "1" ? 0 : topicIndex >= 0 ? topicIndex : session.resumeIndex;
 
-  // A meals step brings the week's meals, the household roster and the sync targets (the prep's event form); nothing extra loads otherwise.
+  // The links and what the steps scheduled need the step ids, so they follow the session read (their queries run together here).
+  // Every step brings the household roster (kids included, an event can be for a kid; the New event page's narrow select) and the sync targets: the schedule sheet's forms.
+  const [links, scheduled, people, syncTargets] = await Promise.all([
+    loadWeeklyPlanLinks(user, topicIds, week, today),
+    loadWeeklyPlanScheduled(user.userId, topicIds, week),
+    db.user.findMany({ where: { deactivatedAt: null }, select: { id: true, displayName: true, avatarColor: true }, orderBy: { createdAt: "asc" } }),
+    loadSyncTargets(user.userId),
+  ]);
+  const eventForm = {
+    syncTargets,
+    people: people.map((person) => ({ userId: person.id, displayName: person.displayName, avatarColor: person.avatarColor })),
+    currentUserId: user.userId,
+  };
+
+  // A meals step also brings the week's meals; nothing extra loads otherwise.
   const mealsByTopic: Record<string, WeeklyPlanMealsStepData> = {};
   const mealsSteps = session.steps.filter((step) => step.kind === "meals");
-  if (mealsSteps.length > 0) {
-    // The full roster, kids included (an event can be for a kid), same narrow select as the New event page.
-    const [people, syncTargets, loaded] = await Promise.all([
-      db.user.findMany({ where: { deactivatedAt: null }, select: { id: true, displayName: true, avatarColor: true }, orderBy: { createdAt: "asc" } }),
-      loadSyncTargets(user.userId),
-      Promise.all(mealsSteps.map((step) => loadWeeklyPlanMeals(user.userId, step.topicId, week))),
-    ]);
-    const eventForm = {
-      syncTargets,
-      people: people.map((person) => ({ userId: person.id, displayName: person.displayName, avatarColor: person.avatarColor })),
-      currentUserId: user.userId,
-    };
-    mealsSteps.forEach((step, at) => {
-      mealsByTopic[step.topicId] = { meals: loaded[at], eventForm };
-    });
-  }
+  const loadedMeals = await Promise.all(mealsSteps.map((step) => loadWeeklyPlanMeals(user.userId, step.topicId, week)));
+  mealsSteps.forEach((step, at) => {
+    mealsByTopic[step.topicId] = { meals: loadedMeals[at], eventForm };
+  });
 
   return (
     <div className="py-2" data-page-width="wide">
@@ -60,6 +66,11 @@ export default async function WeeklyPlanSessionPage({
         weekTitle={formatWeekTitle(week, today.year)}
         startIndex={startIndex}
         mealsByTopic={mealsByTopic}
+        links={links}
+        pickables={pickables}
+        scheduled={scheduled}
+        eventForm={eventForm}
+        seed={scheduleSeed(week, today)}
       />
     </div>
   );

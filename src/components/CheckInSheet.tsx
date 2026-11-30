@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import type { GoalView } from "@/lib/goals";
 import { formatMeasure, measureStep, parseTypedNumber } from "@/lib/goalsProgress";
 import { checkInGoal } from "@/app/actions/goals";
 
@@ -9,6 +8,15 @@ import { checkInGoal } from "@/app/actions/goals";
 function toText(value: number): string {
   return String(Number(value.toFixed(2)));
 }
+
+/** What the sheet reads of a goal; a GoalView fits, and so does the small object the Weekly Planning step holds. */
+export type CheckInGoal = {
+  id: string;
+  measureUnit: string | null;
+  startValue: number | null;
+  targetValue: number | null;
+  currentValue: number | null;
+};
 
 /**
  * "Where is your number now?" A weigh-in or a dollar figure is a measurement,
@@ -22,7 +30,7 @@ export function CheckInSheet({
   onClose,
   onSaved,
 }: {
-  goal: GoalView;
+  goal: CheckInGoal;
   onClose: () => void;
   onSaved: (value: number) => void;
 }) {

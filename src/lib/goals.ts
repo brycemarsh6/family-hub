@@ -1,4 +1,4 @@
-import { HABIT_TIMES_LIMITS } from "./habitVocabulary";
+import { HABIT_TIMES_LIMITS, timesRangeMessage } from "./habitVocabulary";
 import { HABIT_TRACKS, checkHoursTarget, type HabitTrack, type PaceDays } from "./habitHoursVocabulary";
 import {
   GOAL_OWNERSHIPS,
@@ -249,7 +249,7 @@ export function validatePlanItemInput(raw: unknown): { ok: PlanItemInput } | { e
   if (!habitPeriod) return { error: "Pick every day, a week, or a month." };
   const max = HABIT_TIMES_MAX[habitPeriod];
   if (typeof times !== "number" || !Number.isInteger(times) || times < 1 || times > max) {
-    return { error: habitPeriod === "day" ? "A habit gets one check a day." : `Pick how many times, from 1 to ${max}.` };
+    return { error: habitPeriod === "day" ? "A habit gets one check a day." : timesRangeMessage(max) };
   }
   return { ok: { title, kind, timesPerPeriod: times, period: habitPeriod, ...(track === "checks" ? { track } : {}) } };
 }

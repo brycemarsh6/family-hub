@@ -33,6 +33,10 @@ type StepProps = {
   mealsData?: WeeklyPlanMealsStepData;
   /** The session week, sent back when a prep is recorded. */
   weekKey: string;
+  /** The step's linked goals and plans (mission 97); the notes layout draws them under the header. */
+  links?: ReactNode;
+  /** The "+ Event" / "+ Task" block and what the step scheduled (mission 101); drawn after the boxes, before Recommit. */
+  schedule?: ReactNode;
 };
 
 /** The pieces every kind shares, built once so the kinds only choose their order. */
@@ -140,7 +144,12 @@ function MealsStep(props: StepProps & { mealsData: WeeklyPlanMealsStepData }) {
     <>
       <div className={place("col-start-2 row-start-3")}>{lastWeek}</div>
       <div className={place("col-span-2 row-start-2")}>{week}</div>
-      <div className={place(hasBoxes ? "col-start-1 row-span-3 row-start-3" : "col-start-1 row-span-2 row-start-3")}>{tools}</div>
+      <div className={place(hasBoxes ? "col-start-1 row-span-3 row-start-3" : "col-start-1 row-span-2 row-start-3")}>
+        <div className="flex flex-col gap-4">
+          {tools}
+          {props.schedule}
+        </div>
+      </div>
       {boxes && <div className={`flex flex-col gap-4 ${wide ? "col-start-2 row-start-4" : ""}`}>{boxes}</div>}
       <div className={place(hasBoxes ? "col-start-2 row-start-5" : "col-start-2 row-start-4")}>{recommit}</div>
     </>
@@ -195,8 +204,10 @@ function NotesStep(props: StepProps) {
   return (
     <section className="flex flex-col gap-4" aria-labelledby="weekly-plan-step-title">
       {header}
+      {props.links}
       {lastWeek}
       {boxes}
+      {props.schedule}
       {recommit}
     </section>
   );

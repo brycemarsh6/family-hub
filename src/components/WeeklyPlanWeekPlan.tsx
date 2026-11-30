@@ -1,14 +1,19 @@
 import Link from "next/link";
 import type { LifeArea } from "@/lib/goalVocabulary";
 import { WEEKLY_PLAN_AREA_ORDER } from "@/lib/weeklyPlanVocabulary";
-import { WEEKLY_PLAN_SESSION_WORDS, weeklyPlanGroupRuns } from "@/lib/weeklyPlanSessionVocabulary";
+import type { WeeklyPlanScheduledItem } from "@/lib/weeklyPlanAddsRead";
+import { summaryScheduled } from "@/lib/weeklyPlanSchedule";
+import { WEEKLY_PLAN_SESSION_WORDS, scheduledMore, scheduledSummaryLine, weeklyPlanGroupRuns } from "@/lib/weeklyPlanSessionVocabulary";
+import { ScheduledItemIcon } from "./ScheduledItemIcon";
 import { WeeklyPlanSubHeading, WeeklyPlanTickMark } from "./WeeklyPlanWeekGroups";
 
-type PlanTopic = { topicId: string; title: string; group: string | null; plan: string; recommitted: boolean; reviewPlan: boolean; area: LifeArea; areaLabel: string };
+type PlanTopic = { topicId: string; title: string; group: string | null; plan: string; recommitted: boolean; reviewPlan: boolean; area: LifeArea; areaLabel: string; progress: string[]; scheduled: WeeklyPlanScheduledItem[] };
 
 /**
  * This week's plan: the viewer's topics by area in order, a tick or circle,
- * the title and the plan text (plain text, never HTML) or "No plan written.".
+ * the title and the plan text (plain text, never HTML) or "No plan written.",
+ * then one muted line per linked plan with its live progress, then up to
+ * three scheduled items (events, tasks, preps) and "+ N more".
  * Each row links to that topic's step in the session.
  */
 export function WeeklyPlanWeekPlan({ week, topics }: { week: string; topics: readonly PlanTopic[] }) {
@@ -40,6 +45,12 @@ export function WeeklyPlanWeekPlan({ week, topics }: { week: string; topics: rea
                             {(topic.plan.trim() || topic.reviewPlan) && (
                               <span className="whitespace-pre-wrap break-words text-sm text-muted">{topic.plan.trim() || WEEKLY_PLAN_SESSION_WORDS.noPlanWritten}</span>
                             )}
+                            {topic.progress.map((line, at) => (
+                              <span key={at} className="break-words text-sm text-muted">
+                                {line}
+                              </span>
+                            ))}
+                            <ScheduledLines items={topic.scheduled} />
                           </span>
                         </Link>
                       </li>
@@ -52,5 +63,28 @@ export function WeeklyPlanWeekPlan({ week, topics }: { week: string; topics: rea
         })}
       </div>
     </div>
+  );
+}
+
+function ScheduledLines({ items }: { items: readonly WeeklyPlanScheduledItem[] }) {
+  const { shown, more } = summaryScheduled(items);
+  if (shown.length === 0) return null;
+  return (
+    <>
+      {shown.map((item) => {
+        const doneTask = item.kind === "task" && item.done;
+        return (
+          <span key={item.addId} className="flex items-start gap-1.5 text-sm text-muted">
+            <ScheduledItemIcon kind={item.kind} done={doneTask} size={14} className="mt-1" />
+            <span className="min-w-0 break-words">
+              <span className={doneTask ? "line-through" : ""}>{item.title}</span>
+              {scheduledSummaryLine("", item.whenLabel)}
+              {doneTask && ` · ${WEEKLY_PLAN_SESSION_WORDS.taskDone}`}
+            </span>
+          </span>
+        );
+      })}
+      {more > 0 && <span className="text-sm text-muted">{scheduledMore(more)}</span>}
+    </>
   );
 }

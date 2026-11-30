@@ -64,7 +64,7 @@ test("the sharing narrower repairs anything unknown to the private reading", () 
 
 test("the sharing words and hints are Bryce's", () => {
   assert.deepEqual(WEEKLY_PLAN_SHARING_LABELS, { together: "Together", each: "Separate" });
-  assert.equal(WEEKLY_PLAN_SHARING_HINTS.each, "Separate: each person's notes are private.");
+  assert.equal(WEEKLY_PLAN_SHARING_HINTS.each, "");
   assert.equal(WEEKLY_PLAN_SHARING_HINTS.together, "Together: one set of notes you both see and edit.");
 });
 

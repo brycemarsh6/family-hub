@@ -6,6 +6,44 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Weekly Planning make and change in a step (build 4, mission 100)**,
+  about 10 minutes, on your iPhone, then the iPad. Start a session and go to
+  a notes topic such as Goals & Habits. Tap "Add goal": your goals show, with
+  "+ New goal" at the bottom. Tap it, make a goal with a number, tap "Add
+  goal": you're back on the step and it's linked. Tap "Log" on it, change the
+  number, Save. Tap the goal's name, change it, Save. Tap "+ Plan for this
+  goal", make a habit 3 times a week: it shows inside the goal card with "New
+  this week". Tap that habit, step it to 4, Save. Tap "Add plan", "+ New
+  plan", pick "On its own", make one: it links on its own. Check Plans &
+  Goals and Habits & Chores show all of it with the new numbers. On a
+  Together topic (Marriage improvement), "+ New goal" starts on Together
+  with no Keep private. On the iPad, after a sheet closes the page may
+  scroll a little: say if it bothers you. Delete your test goal and habits
+  in Plans & Goals and Habits after.
+- **Weekly Planning schedule from a step (build 5, mission 101)**, about 5
+  minutes, on your iPhone, then the iPad. Start a session and go to any
+  notes topic. Under "Plan to do better" tap "+ Task": the sheet says "Add
+  to this week", starts on Task, due Monday when you plan next week. Save:
+  you stay on the step and it shows under "Scheduled this week". Tap "+
+  Event", type a title, Save: it shows there too, and tapping it opens the
+  event in Calendar. On a Fun or Relationships topic, tap "Text someone": the
+  title reads "Text " ready for a name. On a Together topic both of you start
+  ticked. Back on the main page, This week's plan lists what you scheduled
+  under each topic. Add an event from a step with a Google calendar ticked
+  under Sync to, then check it shows up in Google Calendar (delete it after).
+  On Emily's phone: what you scheduled on a Together topic shows with "Added
+  by Bryce"; a Separate topic's never shows.
+- **Weekly Planning goals and plans (build 3, mission 97)**, about 5
+  minutes, on your iPhone, then the iPad. Start a session, go to a notes
+  topic such as Goals & Habits. Tap "Add goal": your goals list with this
+  topic's area first. Pick one: its card shows its date (or "Ongoing"), its
+  number and its habits with "Last week" and this week. Tap "Add plan" and
+  pick a habit: it shows its weekly target and last week's result. Swipe a
+  card left and tap Remove: it goes, and the goal or habit is still in Plans
+  & Goals. On a Together topic, a private goal is not in the list. Back on
+  the main page, the week that holds today shows a progress line under each
+  plan. A goal that goes down (a weight) reads like its Plans & Goals card,
+  "180 lb · now 190 lb". On Emily's phone: your Separate links never show.
 - **Weekly Planning meals step (build 7, mission 98)**, about 5 minutes, on
   your iPhone, then the iPad. Your Meal Plan topic stays a notes topic until
   you switch it: Weekly Planning, Edit topics, Meal Plan, turn on "Meal
