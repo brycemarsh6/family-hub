@@ -1,7 +1,7 @@
 # Mission 99: Weekly Planning build 8, Monday starts the week
 
 **Project:** family-hub (Marshee)
-**Status:** CONTRACTED (C1a next)
+**Status:** AT-THE-GATES
 **Started:** 2026-11-29 · **Updated:** 2026-11-29
 **Branch:** `claude/weekly-planning-b8-monday-week-576b36` (from origin/main 5a903c8)
 **Plan:** `.avengers/plans/weekly-planning-v1.md` (decision 12: the week runs Monday to Sunday)
@@ -527,7 +527,7 @@ where a date or day order changes (Bryce's pick 7).
   "Sunday" wording left that means the week's start.
 
 ### F1 - a Sunday-only row does not invent a week, and the dead meal actions go
-- **Status:** DISPATCHED
+- **Status:** DONE
 - **Objective:** a stored row for Sunday S makes the Monday week S + 1 appear
   only when the row has no meals at all (a week planned with "Plan a week")
   or has a meal on Monday to Saturday (offsets 1 to 6); a row whose only meals
@@ -555,6 +555,12 @@ where a date or day order changes (Bryce's pick 7).
   CreatePlanSheet and AddToMealPlanSheet on Mondays. 2640 pass Denver and
   UTC. Fury found a rule gap (a Sunday-only row invents an empty next week):
   F1.
+- **F1 report (Stark):** 4 files (+25/-61); rule fixed; the three dead
+  actions deleted (grep empty); tests "a meal saved only on Sunday Dec 6 does
+  not make an empty Dec 7 week" and "a row with a Sunday meal and a Monday to
+  Saturday meal shows both weeks, and clearing the last weekday meal drops the
+  next week". Optimistic view runs the same `mondayWeekViews` over the
+  reduced rows, so it matches the server. 2642 pass Denver and UTC.
 
 ## Gate ledger
 
