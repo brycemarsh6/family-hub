@@ -21,7 +21,7 @@ a one-line pointer.
 | `src/app/setup/` | A relative's first-run setup page (own root layout like `/privacy`, no chrome, `noindex`; `notFound()` unless `isSetupOpen()`; no `loading.tsx`, so the 404 is a real HTTP 404 and not a 200 with a not-found screen) | A `loading.tsx`; any session read |
 | `src/app/api/` | Route Handlers for non-browser clients (e.g. `/api/voice`, `/api/assistant/v1/`), plus **session-gated GET routes for bytes a page cannot inline** (an `<img src>`), where a Server Action cannot serve the response: `/api/feedback/[id]/screenshot` (mission-38) and `/api/slideshow/[id]/image` (mission-57) are the two instances. Such a route calls `getVerifiedUser()` itself, answers 404 to anyone not allowed (the same answer as an unknown id), reads through the domain's one reader, never writes, and is never added to proxy.ts's public lists. It sends `Cache-Control: private, no-store` by default. It may send `private, max-age=31536000, immutable` only when the bytes behind a URL can never change: the id in the path is made by the server, and the stored file is written once with overwrite refused (the slideshow image). That choice accepts that a copy stays in one device's own cache after sign-out or delete, so it is for household photos, never for anything a person reports or edits. Also **browser return routes**, where a third party sends a person's browser back and a Server Action cannot receive the GET: `/api/google/callback` is the one instance (mission-55; rules under "Browser return routes" below). A handler may run its own reads the way a page does — one `Promise.all`, a narrow `select`, shaped by a lib serializer; every write, and any rule the app also applies (a threshold, a bucket, a filter), is a lib call | Logic that belongs in an action or lib — writes and shared rules above all |
 | `src/app/actions/` | Server Actions — **every exported action opens with a DAL guard, except `auth.ts`'s `login`/`logout`/`resetPasswordWithRecoveryCode` and `setup.ts`'s `checkSetupLink`/`createFamily`** (`logout` reads the session only to send a device login back to `/settings`; the tablet signs out through `logoutWithAdminPassword`, which is guard form (a) and not part of the exception) — a login action can't require the session it exists to create. The recovery and setup actions are reachable with no session by design: the recovery code and the setup code are their gates, each rechecked, rate limited and refused before any write (`src/lib/recoveryFlow.ts`, `src/lib/setupFlow.ts`); `prisma/setup-attack-smoke.ts` proves it in CI. Two forms, chosen by who can reach the trigger, never by taste (see the guard-form rule below) | Unguarded exports outside those named exceptions; pure logic (goes in lib); hiding a control instead of guarding its action; **type re-exports** (mission-53, A-L3-10: a component takes a type from its lib home, never through a `"use server"` file, because Turbopack dev threw `HabitInput is not defined` on `export type { HabitInput };`. A new one is a BLOCKER; existing debt to fix on the next touch: `groceriesRecipes.ts:35`, `groceriesPutAway.ts:28-33`) |
-| `src/proxy.ts` | The Next 16 proxy — redirect-to-login UX, plus the narrow public routes (`/login`, `/privacy`, `/api/voice`, `/api/alexa`, `/api/cron/briefing`, `/api/cron/calendar-pull`, `/api/google/callback`, `/api/feedback-inbox`, `/setup` — exact matches) and prefixes (`/share/recipe/`, `/share/cookbook/`, `/api/assistant/v1/`) | A second `middleware.ts` file (won't run under Next 16); treating this as the real auth gate — that's the in-action `getVerifiedSession()` guard, this is only UX |
+| `src/proxy.ts` | The Next 16 proxy — redirect-to-login UX, plus the narrow public routes (`/login`, `/privacy`, `/api/voice`, `/api/alexa`, `/api/cron/briefing`, `/api/cron/calendar-pull`, `/api/cron/api-announce`, `/api/google/callback`, `/api/feedback-inbox`, `/setup` — exact matches) and prefixes (`/share/recipe/`, `/share/cookbook/`, `/api/assistant/v1/`) | A second `middleware.ts` file (won't run under Next 16); treating this as the real auth gate — that's the in-action `getVerifiedSession()` guard, this is only UX |
 | `src/lib/` | Pure helpers, `server-only` AI/external-call wrappers (no auth checks of their own — the wrapping Server Action guards), and the auth/db infrastructure itself (`dal.ts`, `session.ts`, `db.ts`) | Anything importing from `app/` or `components/` |
 | `src/components/` | Shared client components, flat directory, PascalCase | Server-only logic |
 | `src/generated/` | Generated Prisma client — never hand-edited, exempt from all caps | Everything else |
@@ -58,8 +58,9 @@ a one-line pointer.
   first-line `CRON_SECRET` check, and gets its own exact entry in
   `PUBLIC_ROUTES`; `/api/cron/` is never a public prefix (A-48-1).
   `src/lib/cronAuth.ts` (`server-only`) is the one `CRON_SECRET` check;
-  `/api/cron/briefing` and `/api/cron/calendar-pull` (mission-60) call it
-  first, and a second copy of the check is a BLOCKER.
+  `/api/cron/briefing`, `/api/cron/calendar-pull` (mission-60) and
+  `/api/cron/api-announce` (mission-104) call it first, and a second copy
+  of the check is a BLOCKER.
   The invariant is the same either way: the pure `server-only` call carries
   no auth, and exactly one guarded caller does.
   **Domain write modules** (added 2026-10-09, mission-21; Bryce-approved). A
@@ -546,14 +547,14 @@ amendment id.
   `src/lib/winnieEvents.ts`, tested with a fake fetch; `describeAttempt`
   takes no URL or key so a log line cannot leak them. Its callers are
   `sendWinnieTestEvent` (`actions/winnie.ts`, guard form a, admin only) and
-  the morning briefing cron route `src/app/api/cron/briefing/route.ts`
-  (`CRON_SECRET` gate, mission-48). Like a domain write module it may have
+  the cron routes `briefing` (mission-48) and `api-announce` (mission-104),
+  each `CRON_SECRET` gated. Like a domain write module it may have
   several guarded callers, each carrying its own gate; it never carries one.
-  Instances of where event words live: `briefing.daily`'s title and body are
-  built only in `briefing.ts`; `connection.test`'s one-line title and body
-  stay in `actions/winnie.ts`; the next event type with more than a sentence
-  of words follows `briefing.ts`. (Added 2026-11-06, mission-42; Bryce
-  approved the plan. Callers amended mission-48, A-48-2, Hill approved.)
+  Event words live only in their builder: `briefing.daily` in `briefing.ts`,
+  `api.updated` in `assistant/apiAnnounce.ts`; `connection.test`'s one line
+  stays in `actions/winnie.ts`; a new type with more words gets its own pure
+  builder. (Added 2026-11-06, mission-42; Bryce approved the plan. Callers
+  amended mission-48, A-48-2, Hill approved, and mission-104.)
 - **Server fetches of user-supplied URLs (mission-86).**
   `src/lib/safeFetch.ts` (`server-only`, no auth; callers guard) is the only
   way server code fetches an address that came from a person, or one that a
@@ -580,6 +581,20 @@ amendment id.
   `householdPeople.ts` is the only "who gets a briefing" rule. Their one
   caller outside the briefing modules is the `CRON_SECRET`-gated route. (Added mission-48, A-48-6, Hill
   approved.)
+- **Winnie's API announcements (mission-104).**
+  `src/lib/assistant/apiAnnounce.ts` is the pure rule and the only home of
+  the `api.updated` words (no `db`, env or clock; it takes the registry as
+  an argument and never imports `openapi.ts`). A change is a `METHOD /path`
+  added or removed, compared as a set; a field change on an existing
+  endpoint is not detected on purpose (mission-104 F4). A new Assistant API
+  row announces itself on the next daily run: nothing else to update.
+  `apiAnnounceBaseline.ts` is read only while no `WinnieApiAnnouncement` row
+  exists; never edit it. `src/lib/apiAnnounceSent.ts` (`server-only`, no
+  auth, never imports `assistant/`) is the only reader and writer of that
+  table; the claim (insert before send, unique `followsId`) is the
+  never-twice guard, and a failed send deletes it. Their one caller is
+  `src/app/api/cron/api-announce/route.ts` (`CRON_SECRET`, then
+  `isOwnerCopy()`). (Added mission-104, on Captain's ruling.)
 - **Which household days an event covers** is `eventDayRange` and
   `bucketEventsByDay` (all-day: UTC midnights, end exclusive; timed:
   `[startAt, endAt)` in the household zone), and **which stored plan is a
