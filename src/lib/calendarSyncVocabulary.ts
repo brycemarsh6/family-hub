@@ -76,8 +76,6 @@ export const SYNCED_CALENDARS_EXTRA_WORDS = {
   emptyHint: "Link a Google account to bring its calendars in.",
   syncHowItWorks:
     "Marshee copies an event to a calendar when that calendar is set to sync and you tick it. Calendars set to Both ways also bring their events into Marshee.",
-  unverifiedHint:
-    'Google may say it hasn\'t verified this app. That\'s expected for a private family app. Tap Advanced, then "Go to themarshandco.com (unsafe)".',
   readOnly: "Read only",
   ownerOnlyNote: "You can only change or unlink accounts you linked.",
   directionSheetTitle: "Sync direction",
