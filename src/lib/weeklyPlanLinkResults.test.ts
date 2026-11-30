@@ -11,6 +11,7 @@ import { windowProgress } from "./habits/progress";
 import type { HabitLogDay, ScheduleSpec, TimeEntry } from "./habits/types";
 import { formatHours } from "./habitsHours";
 import type { CalendarDate } from "./householdDate";
+import { weekForChoice } from "./weeklyPlanWeek";
 import { directLinkHabit, directLinkResult, habitPlanItem, liveProgressLines, planResult, type DirectLinkHabit } from "./weeklyPlanLinkResults";
 
 const d = (year: number, month: number, day: number): CalendarDate => ({ year, month, day });
@@ -129,6 +130,15 @@ test("a daily habit's target is 7, or the days left of its first week", () => {
   assert.equal(planResult(item, young, WEEK, WEEK).lastWeek?.line, "Last week (Nov 23 to 29): 2 of 4");
   // Made after that week ended: no last week to show.
   assert.equal(planResult(item, checks(spec, [], d(2026, 11, 30)), WEEK, WEEK).lastWeek, null);
+});
+
+test("on Sunday Nov 29 2026 the Next week tab's last week is Nov 23 to 29, not this week", () => {
+  const sunday = d(2026, 11, 29);
+  const nextWeek = weekForChoice(sunday, "next");
+  assert.deepEqual(nextWeek, WEEK);
+  const spec: ScheduleSpec = { schedule: "daily" };
+  const all = [23, 24, 25, 26, 27, 28, 29].map((day) => d(2026, 11, day));
+  assert.equal(planResult(item, checks(spec, all), nextWeek, sunday).lastWeek?.line, "Last week (Nov 23 to 29): 7 of 7");
 });
 
 test("isNew is true for a habit made after last week ended, and false for one that existed then", () => {

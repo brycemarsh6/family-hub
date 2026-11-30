@@ -74,8 +74,8 @@ function weekResult(view: PlanItemView): { text: string; fraction: number; met: 
 
 /**
  * A habit's target, last week's result and the live progress. Last week is the
- * habit's own Habits & Chores week (Sunday to Saturday) holding the Monday a
- * week before the planning week. `habit` null (or one that cannot be scheduled)
+ * habit's own Habits & Chores week (Monday to Sunday) that is the week
+ * before the planning week. `habit` null (or one that cannot be scheduled)
  * gives the target from the item's own columns and no results.
  */
 export function planResult(item: PlanItemRow, habit: PlanHabit | null, week: CalendarDate, today: CalendarDate): PlanResult {

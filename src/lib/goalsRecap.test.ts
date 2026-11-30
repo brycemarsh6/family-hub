@@ -69,9 +69,9 @@ function input(over: Partial<RecapGoalInput> = {}): RecapGoalInput {
   return { goal: goal({ measureUnit: null, startValue: null, targetValue: null }), items: [], habits: new Map(), checkIns: [], ...over };
 }
 
-test("isRecapDay: Sunday only", () => {
-  assert.equal(isRecapDay(d(2026, 11, 1)), true);
-  assert.equal(isRecapDay(d(2026, 11, 2)), false);
+test("isRecapDay: Monday only", () => {
+  assert.equal(isRecapDay(d(2026, 11, 2)), true);
+  assert.equal(isRecapDay(d(2026, 11, 1)), false);
   assert.equal(isRecapDay(d(2026, 11, 7)), false);
 });
 

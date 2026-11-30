@@ -191,15 +191,6 @@ export function calendarDateFromUtcMidnight(stored: Date): CalendarDate {
   return calendarDateInZone(stored, "UTC");
 }
 
-/**
- * @deprecated The week Marshee counts and plans starts on Monday: use
- * `startOfTrackingWeek`. This Sunday version stays only until the last callers
- * move over (mission 99, C1b), then it is deleted.
- */
-export function startOfWeek(date: CalendarDate): CalendarDate {
-  return addCalendarDays(date, -dayOfWeek(date));
-}
-
 /** The Monday that starts the week `date` falls in (a Monday is its own; a Sunday goes back six days). Every week Marshee counts or plans uses it. */
 export function startOfTrackingWeek(date: CalendarDate): CalendarDate {
   return addCalendarDays(date, -((dayOfWeek(date) + 6) % 7));

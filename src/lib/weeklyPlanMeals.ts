@@ -1,5 +1,5 @@
 import { MEAL_SLOTS, toMealSlot, type MealSlot } from "./constants";
-import { addCalendarDays, calendarDaysBetween, formatCalendarDate, parseDateParam, startOfWeek, type CalendarDate } from "./householdDate";
+import { addCalendarDays, calendarDaysBetween, formatCalendarDate, parseDateParam, storedMealSunday, type CalendarDate } from "./householdDate";
 import { MEAL_PRESETS } from "./mealPresets";
 
 // The Meals step's rules (mission 98). Pure: no db, no zone, no clock.
@@ -22,7 +22,7 @@ export type MealWeekDay = {
 export function mealWeekDays(monday: CalendarDate): MealWeekDay[] {
   return Array.from({ length: 7 }, (_, index) => {
     const date = addCalendarDays(monday, index);
-    const sunday = startOfWeek(date);
+    const sunday = storedMealSunday(date);
     return { date, dateKey: formatCalendarDate(date), sunday, storedOffset: calendarDaysBetween(sunday, date) };
   });
 }

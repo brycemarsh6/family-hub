@@ -15,7 +15,7 @@ import {
   addCalendarDays,
   calendarDaysBetween,
   formatCalendarDate,
-  startOfWeek,
+  storedMealSunday,
 } from "@/lib/householdDate";
 
 // Not dashboard.ts's `todaysMeals`: that compares process-local dates, which
@@ -26,7 +26,7 @@ export const GET = assistantRoute({
   handler: async ({ query, now }) => {
     const today = requireHouseholdToday(now, query.date);
     const tomorrow = addCalendarDays(today, 1);
-    const sunday = startOfWeek(today);
+    const sunday = storedMealSunday(today);
 
     const [{ pantry, groceries, recipeCount, plans, events }, stars] = await Promise.all([
       readSummaryData(today, sunday),

@@ -11,7 +11,7 @@ export type { Weekday };
 /**
  * A habit's schedule as the engine reads it, a union by schedule. `days` is
  * the set of weekdays (Sunday = 0); biweekly with no days means "any day of a
- * due week", and `anchorWeek` is the Sunday of its first due week.
+ * due week", and `anchorWeek` is the Monday of its first due week.
  */
 export type ScheduleSpec =
   | { schedule: "daily" }

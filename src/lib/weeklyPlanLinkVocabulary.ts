@@ -118,7 +118,7 @@ export function thisWeekText(resultText: string): string {
   return `${resultText} this week`;
 }
 
-/** Last week's result with its dates: "Last week (Nov 22 to 28): 6½ of 10 hours". `weekStart` is the Sunday that opened the Habits & Chores week; `formatWeekTitle` writes the range, and a month change reads "Nov 29 to Dec 5". */
+/** Last week's result with its dates: "Last week (Nov 22 to 28): 6½ of 10 hours". `weekStart` is the Monday that opened the Habits & Chores week; `formatWeekTitle` writes the range, and a month change reads "Nov 29 to Dec 5". */
 export function lastWeekLine(weekStart: CalendarDate, currentYear: number, resultText: string): string {
   return `Last week (${formatWeekTitle(weekStart, currentYear)}): ${resultText}`;
 }

@@ -3,7 +3,7 @@ import {
   addCalendarDays,
   calendarDaysBetween,
   formatCalendarDate,
-  startOfWeek,
+  storedMealSunday,
   zoneMidnightInstant,
   type CalendarDate,
 } from "@/lib/householdDate";
@@ -16,7 +16,7 @@ import {
  * stored at (zone midnight, which a Denver phone's `isSameDay` matches), and
  * the date's offset into the week. */
 export function weekForDate(date: CalendarDate) {
-  const sunday = startOfWeek(date);
+  const sunday = storedMealSunday(date);
   return {
     sunday,
     instant: zoneMidnightInstant(sunday, HOUSEHOLD_TIME_ZONE),

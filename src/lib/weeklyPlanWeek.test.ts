@@ -7,7 +7,6 @@ import { householdToday } from "./assistant/today";
 import {
   choiceForWeek,
   defaultWeekChoice,
-  liveHabitsWeek,
   mondayOf,
   parseHistoryWeek,
   parseSessionWeek,
@@ -106,11 +105,4 @@ test("a week round trips through its stored UTC-midnight instant", () => {
   const stored = weekStartInstant(week);
   assert.equal(stored.toISOString(), "2026-11-30T00:00:00.000Z");
   assert.deepEqual(weekFromStored(stored), week);
-});
-
-test("liveHabitsWeek is the Monday after the Habits week's Sunday, for a Sunday, a Monday and a Saturday", () => {
-  assert.equal(weekKey(liveHabitsWeek(day("2026-11-29"))), "2026-11-30");
-  assert.equal(weekKey(liveHabitsWeek(day("2026-11-30"))), "2026-11-30");
-  assert.equal(weekKey(liveHabitsWeek(day("2026-12-05"))), "2026-11-30");
-  assert.equal(weekKey(liveHabitsWeek(day("2026-12-06"))), "2026-12-07");
 });

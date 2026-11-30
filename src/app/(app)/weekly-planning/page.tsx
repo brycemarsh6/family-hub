@@ -19,7 +19,7 @@ import { loadWeeklyPlanSession } from "@/lib/weeklyPlanSessionRead";
 import { liveProgressLines } from "@/lib/weeklyPlanLinkResults";
 import { WEEKLY_PLAN_SESSION_WORDS, weeklyPlanTopicNames } from "@/lib/weeklyPlanSessionVocabulary";
 import { WEEKLY_PLAN_WORDS } from "@/lib/weeklyPlanVocabulary";
-import { choiceForWeek, defaultWeekChoice, liveHabitsWeek, parseSessionWeek, weekForChoice, weekKey, type WeeklyPlanWeekChoice } from "@/lib/weeklyPlanWeek";
+import { choiceForWeek, defaultWeekChoice, mondayOf, parseSessionWeek, weekForChoice, weekKey, type WeeklyPlanWeekChoice } from "@/lib/weeklyPlanWeek";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +40,7 @@ export default async function WeeklyPlanningPage({ searchParams }: { searchParam
   const started = session?.started ?? false;
   const topicNames = weeklyPlanTopicNames((session?.steps ?? []).map((step) => ({ id: step.topicId, title: step.title, area: step.area })));
   // Live progress lines under each plan, only once the week has started and only on the week the live Habits week belongs to (the overview needs none; another week would show the wrong numbers).
-  const showProgress = started && session !== null && calendarDaysBetween(week, liveHabitsWeek(today)) === 0;
+  const showProgress = started && session !== null && calendarDaysBetween(week, mondayOf(today)) === 0;
   const topicIds = session?.steps.map((step) => step.topicId) ?? [];
   const [links, scheduled] = await Promise.all([
     showProgress ? loadWeeklyPlanLinks(user, topicIds, week, today) : Promise.resolve<Awaited<ReturnType<typeof loadWeeklyPlanLinks>>>({}),
