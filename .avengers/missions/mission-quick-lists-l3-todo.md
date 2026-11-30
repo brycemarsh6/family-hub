@@ -322,12 +322,24 @@ From AGENTS.md (absolute for every agent):
 - **Evidence required:** command outputs, `git diff --stat`, the full diff of `useTaskDone.ts`, `TodoView.tsx`'s new check/uncheck code, test counts before and after.
 - **Done criteria:** Vision, Captain and Strange pass 2 pass.
 
+### C5 - pass 2 notes: un-check closes its own Undo bar; one-way imports
+- **Status:** PENDING
+- **Objective:** a To-do un-check closes that task's "Task completed, Undo" bar (Vision and Captain pass 2 NOTE), and `listVocabulary.ts` and `todoGroups.ts` stop importing each other (Captain pass 2 NOTE).
+- **Boundaries:** may touch: `src/components/TodoView.tsx` (the `uncheck` function only), `src/lib/listVocabulary.ts`, `src/lib/lists/todoGroups.ts`. Must not touch: everything else.
+- **Spec:** (1) in `uncheck`, call `clearTaskDone(task.id)` immediately before `markNotDone(task.id)` (closes that task's bar through `taskBarFor`; the null override set next still wins), with a one-line comment. (2) Move the `TodoGroupKey` union and `TODO_GROUP_ORDER` into `listVocabulary.ts` beside `TODO_GROUP_LABELS` (the way `habitVocabulary.ts` owns its kinds); `todoGroups.ts` imports them from there and re-exports both names so no importer changes; `listVocabulary.ts` no longer imports `todoGroups.ts` at all.
+- **Verification:** the Gauntlet (tsc, eslint, Denver, UTC, LA, build).
+- **Evidence required:** the diff, command outputs.
+- **Done criteria:** Vision pass 3 PASS.
+
 ## Gate ledger
 
 | Pass | Gate | Verdict | Blockers | Notes |
 |---|---|---|---|---|
 | 1 | Vision (2347e63) | BLOCKED | 2: a thrown `completeTask`/`uncompleteTask` (network) is never caught, so a false tick stays; un-check waits on the server (DESIGN.md "reversible state flip must be optimistic"; Fury's C2 spec caused it) | Gauntlet green in Denver, UTC, LA (2806); extra zones for todoGroups; late-evening Denver probe correct; boundaries clean. NOTES: pointer between task-day and to-do docs (taken, A3); done rows keep warn (Strange's blocker); stale today across midnight (as Calendar); redundant count query on /lists/todo (accepted) |
 | 1 | Captain (2347e63) | BLOCKED | 2: hand-written tap-and-save shape instead of `useOptimisticRun` (STRUCTURE.md); a fourth `uncompleteTask` importer vs a closed list (doc fixed, A1) | Amendments A1 to A6 written by Fury. NOTES taken into C4: words out of todoGroups, SHORT_DAY_NAMES, one overdue check, `todoDoneSince`, loading re-export. Not taken: rename `getTodoTasks` (naming only). Pending rule A4 (one roster reader) recorded in STRUCTURE.md |
+| 2 | Vision (dad9998) | PASS | none | Gauntlet green Denver/UTC/LA (2809); both blockers closed (probes on `settleAction` and the override map); boundary clean. NOTE: un-check leaves the "Task completed" bar up for up to 5s (one line, taken as C5); `useOptimisticRun<never>` uses only the save half (fine) |
+| 2 | Captain (dad9998) | PASS | none | Every amendment claim checked. NOTES: `listVocabulary` and `todoGroups` import each other (one edge type-only; recorded debt, see Deliberate leftovers); `markNotDone` doc lines (written by Fury); `doItOnLate` reads `dueDate` for a word color only |
+| 2 | Strange (dad9998) | PASS | none | Done rows have no warn (light and dark), un-check flips in 20ms (was 524), only the passed part is amber, 375 cards even (118px). Test tasks made and deleted through the app; search shows none |
 | 1 | Strange (2347e63) | BLOCKED | 2: a finished late task keeps amber dates; un-check waits on the server | Every target 48px+, contrast measured light and dark, two panes at 1180, New task starts with no day. NOTES: per-part lateness and `h-full` cards taken into C4; DESIGN.md amendment for the cards' list colors written by Fury; "a passed Do it on next to Due Fri" wording question sent to the planning chat; disabled check only DOM-simulated (kid sign-in goes on Bryce's phone test); Tablet appears in the People picker (existing roster) |
 
 ## Handoff log
@@ -339,6 +351,7 @@ From AGENTS.md (absolute for every agent):
 - 2026-11-30: C3 DONE and committed. Next: Vision, Strange, Captain pass 1.
 - 2026-11-30: pass 1 all BLOCKED (ledger). Fury wrote Captain's A1 to A6, the lists.md wording fixes and Strange's DESIGN.md amendment. Next: C4 (one fix batch), then pass 2.
 - 2026-11-30: C4 DONE and committed. Next: pass 2, all three gates.
+- 2026-11-30: pass 2 all PASS. Fury wrote the `markNotDone` doc lines. Next: C5 (one line), Vision pass 3.
 
 ## Delivery
 
