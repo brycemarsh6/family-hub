@@ -158,10 +158,10 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   chore-change policy: a shared chore is a parent's or admin's, decision
   125). `src/lib/choreChart.ts` holds
   the chore pages' pure builders (the chart, the chore header with its
-  streak and Sunday flag, the vacation list order); its loaders live in the
+  streak and Monday shout-out flag (decision 122; Mondays since mission 99), the vacation list order); its loaders live in the
   two habit readers above, which now also read `ChoreWeekOverride`,
   `VacationPeriod` and the chore streak columns. On the family view the
-  chore streak and Sunday flag count private chores, but only the number
+  chore streak and Monday shout-out flag count private chores, but only the number
   and the flag leave the server. **Dependency direction:**
   `choreChart.ts` imports only `habits/`, `habitVocabulary.ts`,
   `householdDate.ts` and `mealPlanDates.ts`. `habitsToday.ts`,

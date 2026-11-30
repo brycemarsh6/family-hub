@@ -513,7 +513,7 @@ A new one-off that duplicates one of these jobs is a design violation:
   `--streak` flame and "N days" in Mine's subtitle and next to each
   person's count (2 or more, the Show streaks switch, always on the tablet); a person
   on vacation reads "On vacation" under their name and their rows are
-  excused (sorted with finished rows); on a Sunday after a clean chore week
+  excused (sorted with finished rows); on a Monday after a clean chore week (Sunday until mission 99)
   Today and the card carry a `--streak-soft` line. `VacationCard` (Settings):
   From and Through date inputs, "Turn on vacation mode", and a list with a
   one-tap Delete
@@ -561,7 +561,7 @@ A new one-off that duplicates one of these jobs is a design violation:
   Rating + Cooked, Nutrition, Cookbooks, Tags. No cookbook names or tags
   are repeated in the header line (they have live sections with Add).
 - `DashboardWidgetList` (the dashboard's widget grid and Customize button,
-  and the nudge and Sunday cards above the grid) /
+  and the nudge and Monday cards above the grid) /
   `DashboardCustomizeSheet`: the only way to add, size, reorder, pick or
   remove dashboard widgets (mission-43). The dashboard has no page title
   or subtitle on any size: the wordmark header already says where you are,
@@ -695,7 +695,7 @@ A new one-off that duplicates one of these jobs is a design violation:
   (its icon box, title on up to two lines, its own day chips and "Other
   day"). Each chip plans at once and the block leaves; the card leaves with
   the last. Never one card per habit. Order on both screens (159): nudges,
-  vacation and Sunday cards, Planned today (dashboard only), then Pick a day
+  vacation and Monday cards, Planned today (dashboard only), then Pick a day
 - `PlannedTodayCard` (decision 145): the dashboard's live habit rows planned
   for today; those rows leave the Habits tile. Today shows no such card;
   the row's meta says "Planned for today" (or "Planned for Sat" for a later
@@ -706,7 +706,7 @@ A new one-off that duplicates one of these jobs is a design violation:
   (`HabitDayPill`) and the Schedule row (`HabitDayCard`) show the habit's
   icon and link to `/habits/[id]`. Done means a check that day or the
   period's target met. Shown only to the habit's own people
-- `WeekRecapCard`: the Sunday recap at the top of This week, a
+- `WeekRecapCard`: the Monday recap (of the Monday to Sunday week just ended; Sunday until mission 99) at the top of This week, a
   `bg-accent-soft` card with a small uppercase label. The label uses
   `text-muted-strong`, because `text-muted` on `bg-accent-soft` is 4.35:1,
   under the 4.5:1 floor. It has no dismiss button by Bryce's call, so it
