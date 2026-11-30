@@ -993,10 +993,11 @@ model VisionStatement {
 /// `to*` narrowers repair anything odd. `schedule` decides what is due and
 /// when; `weekdays` is a 7-character mask of 0/1, Sunday first. `times` is the
 /// target for weekly (1..7) and monthly (1..31) and stays null for daily.
-/// `anchorWeek` is the Sunday of a biweekly habit's first due week, at UTC
-/// midnight. Every day column in the habit tables is a household (Denver) day
-/// stored at UTC midnight, the Task.dueDate convention. Who may see, edit or
-/// check a habit is decided in src/lib/habits/access.ts, never in a query.
+/// `anchorWeek` is the Monday of a biweekly habit's first due week, at UTC
+/// midnight (moved from Sundays by migration 20261130000000_monday_weeks).
+/// Every day column in the habit tables is a household (Denver) day stored at
+/// UTC midnight, the Task.dueDate convention. Who may see, edit or check a
+/// habit is decided in src/lib/habits/access.ts, never in a query.
 model Habit {
   id String @id @default(cuid())
 
@@ -1183,8 +1184,10 @@ model HabitPlannedDay {
 }
 
 /// A one-week change to a chore's schedule: move one weekday's turn to another
-/// weekday, or skip it. `weekStart` is that week's Sunday at UTC midnight;
-/// `fromWeekday` (and `toWeekday`) are 0 = Sunday to 6 = Saturday.
+/// weekday, or skip it. `weekStart` is that week's Monday at UTC midnight
+/// (moved from Sundays by migration 20261130000000_monday_weeks); `fromWeekday`
+/// and `toWeekday` stay 0 = Sunday to 6 = Saturday, so a move to 0 means the
+/// week's closing Sunday.
 model ChoreWeekOverride {
   id String @id @default(cuid())
 
