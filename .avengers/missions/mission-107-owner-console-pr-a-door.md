@@ -1,9 +1,9 @@
-# Mission: Owner console PR A, the read-only support door
+# Mission 107: Owner console PR A, the read-only support door
 
-(Mission number is given at merge time: check the highest number on fresh main first, numbers have clashed.)
+(Numbered at merge: main's highest was 105 and open PR 170 claims 106.)
 
 **Project:** family-hub (Marshee)
-**Status:** AT-THE-GATES
+**Status:** DELIVERING (all gates PASS; PR opening)
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 
 ## Brief
@@ -155,12 +155,16 @@ durable limit can ride on PR C's `OwnerSupportLog` table.
 | 1 | Captain | BLOCKED | personInfo second definition; household people filter re-written; own day formatting instead of householdDate.ts; runbook settings table not updated (family-copies.md rule) vs contract's "don't touch the runbook"; feedback.md "only" sentence now false | MICRO_USD_PER_CENT, relatives-only sentence, familyOrder ordering, AGENTS.md "five-directory" wording |
 | 2 | Vision | PASS | none | runbook row approval recorded below; turned-off-last order proven by reasoning only (C3 adds a test); 401s not rate limited (no DB work) |
 | 2 | Captain | BLOCKED | /accounts restates the household orderBy (HOUSEHOLD_ORDER_BY is not exported; rule: never a second orderBy) | runbook step 13 row count now off by one when the key is skipped (outside the approved one row: passed to the parent chat); VERCEL_* vars need no runbook row (a clause could be added to family-copies.md with Bryce's yes) |
+| 3 | Captain | PASS | none | runbook step 13 count wording (passed to the parent chat); proposed `VERCEL_*` clause for family-copies.md (needs Bryce) |
+| 3 | Vision | PASS | none | turned-off adults ordered by createdAt (as contracted); unknown role reads as kid via shared `toRole` (pre-existing) |
 
 ## Handoff log
 
 - 2026-11-30: mission opened on branch `claude/owner-console-pra-door-9ec91d` from main 3819692. C1 written and dispatched to Stark.
 - 2026-11-30: C1 built (dc69b44). Vision PASS, Captain BLOCKED (5). Merged origin/main (plan PR 177 landed). C2 dispatched; runbook row question sent to the parent chat.
 - 2026-11-30: parent chat answered (a): add the one OWNER_SUPPORT_KEY row to section 2 of docs/new-family-copy.md; the earlier "don't touch the runbook" limit was the parent chat's, not Bryce's, and the house rule wins. Added in 62a6dba ("Fresh for every copy" table). Gate pass 2: Vision PASS, Captain one BLOCKER. C3 dispatched.
+
+- 2026-11-30: gate pass 3 all PASS at c33dc43. Merged origin/main (Quick Lists L1): test glob conflict in package.json and AGENTS.md resolved keeping both `lists` and `ownerSupport`; Fury also added `ownerSupport` to the two timezone legs in `.github/workflows/ci.yml`, which keep their own copy of the list and would otherwise have skipped these tests in CI. After `npx prisma generate`: tsc 0, eslint 0 errors, npm test 2800/2800, TZ=UTC 2790 pass 10 skipped 0 fail, build 0. Numbered 107.
 
 ## Delivery
 
