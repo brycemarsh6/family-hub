@@ -96,10 +96,12 @@ Shared facts for every contract (Banner's brief, 2026-11-30):
   `npx prisma migrate diff`), never `prisma migrate dev`, never `reset`.
   Fury reviews the SQL and applies it to the dev branch with
   `npx prisma migrate deploy` after checking the `ep-hidden-pine-` host.
-- Test globs live in FOUR places: `package.json` `test`, and
-  `.github/workflows/ci.yml` lines with `npm test`'s two TZ siblings (UTC,
-  America/Los_Angeles). All get `src/lib/lists/*.test.ts` in the same commit
-  as the first test.
+- Test globs live in THREE places: `package.json` `test`, and the two
+  `.github/workflows/ci.yml` lines that repeat it under TZ=UTC and
+  TZ=America/Los_Angeles. All get `src/lib/lists/*.test.ts` in the same
+  commit as the first test. (First written as "four places"; Stark's C1
+  report counted three, which `grep -n 'src/lib/rewards' package.json
+  .github/workflows/ci.yml` confirms.)
 
 Access rules (structure, Fury's call within the plan's defaults):
 - A shared list (`isPrivate` false) is seen and changed by every login, kids
@@ -115,7 +117,7 @@ Access rules (structure, Fury's call within the plan's defaults):
   (`LIST_NOT_ALLOWED`), so a private list's existence never leaks.
 
 ### C1 - the data layer: tables, rules, writes, reads, actions, tests
-- **Status:** DISPATCHED
+- **Status:** DONE (gating with C2)
 - **Objective:** add `QuickList` and `QuickListItem`, the pure rules in
   `src/lib/lists/`, the shared writes, the one reader and the Server
   Actions, every one of them enforcing the access rules above, with tests.
@@ -219,7 +221,7 @@ Access rules (structure, Fury's call within the plan's defaults):
   .` -> 0 errors; `npm test` -> all pass, count higher than before by this
   mission's tests; the TZ=UTC direct command with the new glob -> pass;
   `grep -c 'src/lib/lists' package.json .github/workflows/ci.yml` shows the
-  glob in all four places.
+  glob in all three places.
 - **Evidence required:** the full `migration.sql`; the `migrate diff`
   output; test counts before and after (Denver and UTC); tsc and eslint
   output; `git diff --stat`; a `git diff prisma/schema.prisma` showing only
@@ -227,7 +229,7 @@ Access rules (structure, Fury's call within the plan's defaults):
 - **Done criteria:** Fury reads the SQL and the diff of the schema; Vision
   re-runs the gauntlet and hunts for any write path that skips
   `canSeeList` or lets a non-manager set Private.
-- **Report:** (pending)
+- **Report:** see handoff log
 
 ### C2 - the phone screens: Lists home, one list, the sheets, the colors
 - **Status:** PENDING (after C1)
@@ -312,7 +314,7 @@ Access rules (structure, Fury's call within the plan's defaults):
 - **Done criteria:** Strange reviews the running screens against DESIGN.md
   and the mock; Vision re-runs the gauntlet and checks the optimistic paths
   and that no screen shows a control the server would refuse.
-- **Report:** (pending)
+- **Report:** see handoff log
 
 ### C3 - iPad landscape: lists left, open list right
 - **Status:** WAITING on Bryce's yes to the mock
@@ -334,6 +336,14 @@ Access rules (structure, Fury's call within the plan's defaults):
   STRUCTURE.md exempts ("the schema stays exempt"); C2's one is
   `src/lib/listVocabulary.ts`, which C1 creates. Both accepted. C1 dispatched
   to Stark.
+- 2026-11-30: C1 reported DONE (tsc, eslint clean; Denver 2683 pass; UTC
+  2673 pass, 10 skipped, Vision to check the skips predate this mission).
+  `migrate diff --from-migrations` needs a shadow database, so Stark diffed
+  against HEAD's schema instead; migration.sql equals that output. Fury read
+  the SQL (two CREATE TABLE, two indexes, four FKs on the new tables only),
+  checked the `ep-hidden-pine-` host and applied it with `npx prisma migrate
+  deploy` (dev also holds another chat's `20261130185031_weekly_plan_topic_parts`,
+  not ours). C1 committed; C2 dispatched.
 
 ## Delivery
 
