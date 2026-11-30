@@ -99,3 +99,12 @@ step 2 names this copy's own web address.
   2445 pass, 0 fail; direct `TZ=UTC` run 0 fail (10 Denver-only skips).
 - Bryce's phone test: open Synced calendars on a phone, walk the guide, link
   for real once.
+
+## Follow-up: X close button (2026-11-30)
+
+Bryce, relayed by the planning chat: "yes, auto-merge 166 and add the X".
+Strange's NOTE (no visible close button) becomes a small follow-up PR on
+branch `claude/family-copies-pr8-guide-close`: a 48px Lucide `X` in the
+sheet header (HoursLogSheet's pattern), labelled `GUIDE_WORDS.closeLabel`,
+disabled while the hand-off is in flight. Backdrop and Escape still close it.
+Gates: Vision, plus a quick Strange look.
