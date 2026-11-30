@@ -570,6 +570,13 @@ else.
 
 **Done criteria.** All pass; boundary held.
 
+### Vision pass 3: PASS
+
+Re-ran the whole Gauntlet (2521 tests; the UTC line 2511 pass, 10 skipped;
+build exit 0). The F2 catch clears the pass 2 blocker; both notes cleared;
+boundary clean. NOTE (left for later): the sheet's backdrop button still reads
+"Close without saving" to a screen reader once the event exists.
+
 ## Delivery
 
 (not yet)
