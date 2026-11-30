@@ -83,6 +83,15 @@ export async function loadWeeklyPlanTopicAccess(id: string): Promise<{ sharing: 
   return { sharing: toWeeklyPlanSharing(row.sharing), personIds: row.people.map((person) => person.userId), archived: row.archivedAt !== null, kind: row.kind };
 }
 
+/** Each named topic's sharing and who is on it, read fresh, for the scheduled-items reader. A missing topic has no entry. */
+export async function loadWeeklyPlanTopicSharing(ids: string[]): Promise<Map<string, { sharing: WeeklyPlanSharing; personIds: string[] }>> {
+  const rows = await db.weeklyPlanTopic.findMany({
+    where: { id: { in: ids } },
+    select: { id: true, sharing: true, people: { select: { userId: true } } },
+  });
+  return new Map(rows.map((row) => [row.id, { sharing: toWeeklyPlanSharing(row.sharing), personIds: row.people.map((person) => person.userId) }]));
+}
+
 /** A topic as the session screens read it: archived ones included, with the fields the topic lists don't carry. */
 export type WeeklyPlanSessionTopic = {
   id: string;

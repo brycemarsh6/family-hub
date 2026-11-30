@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { BackLink } from "./BackLink";
+import { WeeklyPlanSchedule } from "./WeeklyPlanSchedule";
+import type { PrepEventForm } from "./WeeklyPlanPrepSheet";
 import { WeeklyPlanSessionAreas } from "./WeeklyPlanSessionAreas";
 import { WeeklyPlanSessionFinish } from "./WeeklyPlanSessionFinish";
 import { WeeklyPlanStepLinks } from "./WeeklyPlanStepLinks";
@@ -15,6 +17,8 @@ import type { WeeklyPlanStep } from "@/lib/weeklyPlanSessionRead";
 import type { Pickables, WeeklyPlanTopicLinks } from "@/lib/weeklyPlanLinkRead";
 import { useWeeklyPlanFeedback } from "@/lib/useWeeklyPlanFeedback";
 import { useWeeklyPlanLinks } from "@/lib/useWeeklyPlanLinks";
+import type { WeeklyPlanScheduledItem } from "@/lib/weeklyPlanAddsRead";
+import { scheduleSeedPeople, type ScheduleSeed } from "@/lib/weeklyPlanSchedule";
 import { WEEKLY_PLAN_WORDS } from "@/lib/weeklyPlanVocabulary";
 import {
   WEEKLY_PLAN_SESSION_WORDS as WORDS,
@@ -52,6 +56,9 @@ export function WeeklyPlanSession({
   pickables,
   mealsByTopic,
   feedbackByTopic,
+  scheduled,
+  eventForm,
+  seed,
 }: {
   steps: WeeklyPlanStep[];
   weekKey: string;
@@ -65,6 +72,12 @@ export function WeeklyPlanSession({
   mealsByTopic: Record<string, WeeklyPlanMealsStepData>;
   /** The feedback steps' own boxes and the spouse's view, by topic id (empty when no step is feedback). */
   feedbackByTopic: Record<string, WeeklyPlanStepFeedback>;
+  /** What each step scheduled this week, by topic id (mission 101). */
+  scheduled: Record<string, WeeklyPlanScheduledItem[]>;
+  /** The event and task forms' inputs: sync targets, the roster and the viewer. */
+  eventForm: PrepEventForm;
+  /** Where the schedule sheet's forms start. */
+  seed: ScheduleSeed;
 }) {
   const [steps, setSteps] = useState(initialSteps);
   const [index, setIndex] = useState(startIndex);
@@ -263,6 +276,17 @@ export function WeeklyPlanSession({
               onLeaveBox={(field) => void saveBox(step.topicId, field, null)}
               onToggleRecommit={toggleRecommit}
               feedback={spouse && feedbackState.stepData(step.topicId, spouse.displayName)}
+              schedule={
+                <WeeklyPlanSchedule
+                  topicId={step.topicId}
+                  weekKey={weekKey}
+                  area={step.area}
+                  seedPeople={scheduleSeedPeople(step, eventForm.currentUserId, eventForm.people.map((person) => person.userId))}
+                  seed={seed}
+                  eventForm={eventForm}
+                  items={scheduled[step.topicId] ?? []}
+                />
+              }
               links={
                 <WeeklyPlanStepLinks
                   area={step.area}

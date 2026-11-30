@@ -19,6 +19,7 @@ import { invalid, missing, type WriteError } from "./writeError";
 import type { WeeklyPlanTopicInput } from "./weeklyPlanAccess";
 import { WEEKLY_PLAN_TEMPLATE } from "./weeklyPlanVocabulary";
 import { storeMealKeys } from "./weeklyPlanMeals";
+import type { WeeklyPlanAddKind } from "./weeklyPlanSchedule";
 import { GOAL_GONE } from "./goalWrites";
 
 export { GOAL_GONE };
@@ -291,9 +292,9 @@ export async function removeWeeklyPlanLink(linkId: string): Promise<{ ok: true }
   return { ok: true };
 }
 
-/** Remember something a person scheduled from a step (mission 98): today a prep's calendar event, by its id (no foreign key on `refId`). */
-export async function recordWeeklyPlanAdd(input: { topicId: string; weekStart: Date; userId: string; kind: "event"; refId: string; mealKeys: readonly string[] }): Promise<{ ok: true } | WriteError> {
-  const { topicId, weekStart, userId, kind, refId, mealKeys } = input;
+/** Remember something a person scheduled from a step (missions 98 and 101): an event or a task, by its id (no foreign key on `refId`). A prep is an event with meal keys. */
+export async function recordWeeklyPlanAdd(input: { topicId: string; weekStart: Date; userId: string; kind: WeeklyPlanAddKind; refId: string; mealKeys?: readonly string[] }): Promise<{ ok: true } | WriteError> {
+  const { topicId, weekStart, userId, kind, refId, mealKeys = [] } = input;
   try {
     await db.weeklyPlanAdd.create({ data: { topicId, weekStart, userId, kind, refId, mealKeys: storeMealKeys(mealKeys) } });
     return { ok: true };

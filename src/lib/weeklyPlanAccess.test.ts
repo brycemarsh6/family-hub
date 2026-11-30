@@ -15,7 +15,9 @@ import {
   linkKeyFor,
   validateLinkTarget,
   LINK_TARGET_INVALID,
+  canReadAdd,
   canReadNote,
+  canRecordAdd,
   canRecordPrep,
   canRecommit,
   canUseWeeklyPlanning,
@@ -306,4 +308,19 @@ test("a person on an active meals topic may record a prep; not on it, archived, 
   assert.equal(canRecordPrep({ personIds: ["bryce"], archived: false, kind: "meals" }, "emily"), false);
   assert.equal(canRecordPrep({ personIds: ["bryce"], archived: true, kind: "meals" }, "bryce"), false);
   assert.equal(canRecordPrep({ personIds: ["bryce"], archived: false, kind: "notes" }, "bryce"), false);
+});
+
+test("anyone on an active topic may record an add, of any kind; not on it or archived, may not", () => {
+  assert.equal(canRecordAdd({ personIds: ["bryce"], archived: false }, "bryce"), true);
+  assert.equal(canRecordAdd({ personIds: ["bryce"], archived: false }, "emily"), false);
+  assert.equal(canRecordAdd({ personIds: ["bryce"], archived: true }, "bryce"), false);
+});
+
+test("an add: the author reads their own; others only on a Together topic they are on", () => {
+  assert.equal(canReadAdd({ sharing: "each", personIds: ["bryce", "emily"] }, "bryce", "bryce"), true);
+  assert.equal(canReadAdd({ sharing: "each", personIds: ["bryce", "emily"] }, "bryce", "emily"), false);
+  assert.equal(canReadAdd({ sharing: "together", personIds: ["bryce", "emily"] }, "bryce", "emily"), true);
+  assert.equal(canReadAdd({ sharing: "together", personIds: ["bryce"] }, "bryce", "emily"), false);
+  assert.equal(canReadAdd({ sharing: "together", personIds: [] }, "bryce", "bryce"), true);
+  assert.equal(canReadAdd({ sharing: "each", personIds: [] }, "bryce", "bryce"), true);
 });
