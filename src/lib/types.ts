@@ -189,7 +189,10 @@ export type CalendarTaskView = {
   id: string;
   title: string;
   details: string | null;
-  dueDate: Date;
+  /** The "Do it on" day at UTC midnight, or null when the task has none (Quick Lists L2). */
+  dueDate: Date | null;
+  /** The optional Deadline day at UTC midnight. Which day the task sits on is decided in taskDays.ts. */
+  deadline: Date | null;
   completedAt: Date | null;
   people: CalendarPersonView[];
   /**

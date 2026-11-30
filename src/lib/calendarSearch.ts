@@ -19,6 +19,7 @@
 import { rawTokens, tokens } from "./match";
 import { calendarDateInZone, type CalendarDate } from "./householdDate";
 import { compareEvents } from "./scheduleWindow";
+import { taskCalendarDay } from "./taskDays";
 import type { CalendarEventView, CalendarTaskView } from "./types";
 
 export const DEFAULT_SEARCH_LIMIT = 25;
@@ -40,7 +41,8 @@ export type SearchTaskRow = {
   id: string;
   title: string;
   details: string | null;
-  dueDate: Date;
+  dueDate: Date | null;
+  deadline: Date | null;
 };
 
 export type SearchDayIds = { day: string; eventIds: string[]; taskIds: string[] };
@@ -50,6 +52,8 @@ export type SearchArrangement = {
   past: SearchDayIds[];
   /** Ids of events that stand for a repeating series. */
   repeatingEventIds: string[];
+  /** Ids of matching tasks with no calendar day (taskDays.ts), in title order, never capped by the limits. */
+  anytime: string[];
   hasMoreUpcoming: boolean;
   hasMorePast: boolean;
 };
@@ -62,6 +66,8 @@ export type CalendarSearchResult = {
   upcoming: SearchResultDay[];
   past: SearchResultDay[];
   repeatingEventIds: string[];
+  /** Matching tasks with no calendar day, in title order. */
+  anytime: CalendarTaskView[];
   hasMoreUpcoming: boolean;
   hasMorePast: boolean;
 };
@@ -220,6 +226,7 @@ export function arrangeSearch(input: {
     upcoming: [],
     past: [],
     repeatingEventIds: [],
+    anytime: [],
     hasMoreUpcoming: false,
     hasMorePast: false,
   };
@@ -243,10 +250,18 @@ export function arrangeSearch(input: {
     const entry: Entry = { kind: "event", day: eventDayKey(event, input.zone), event };
     (eventIsUpcoming(event, input.now, todayKey) ? upcoming : past).push(entry);
   }
+  const anytime: SearchTaskRow[] = [];
   for (const task of matchedTasks) {
-    const entry: Entry = { kind: "task", day: utcDayKey(task.dueDate), task };
+    // A deadline-only task is filed on its deadline day; a task with no day goes to Anytime.
+    const placed = taskCalendarDay(task);
+    if (!placed) {
+      anytime.push(task);
+      continue;
+    }
+    const entry: Entry = { kind: "task", day: utcDayKey(placed.day), task };
     (entry.day >= todayKey ? upcoming : past).push(entry);
   }
+  anytime.sort((a, b) => a.title.localeCompare(b.title) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 
   upcoming.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : compareWithinDay(a, b)));
   past.sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : compareWithinDay(a, b)));
@@ -261,6 +276,7 @@ export function arrangeSearch(input: {
     upcoming: groupByDay(shownUpcoming),
     past: groupByDay(shownPast),
     repeatingEventIds: collapsed.repeatingIds.filter((id) => shownEventIds.has(id)),
+    anytime: anytime.map((task) => task.id),
     hasMoreUpcoming: upcoming.length > upcomingLimit,
     hasMorePast: past.length > pastLimit,
   };

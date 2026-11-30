@@ -54,6 +54,7 @@ function task(people: string[]): CalendarTaskView {
     title: "Task",
     details: null,
     dueDate: new Date(2026, 10, 12),
+    deadline: null,
     completedAt: null,
     people: people.map(person),
     isMine: false,

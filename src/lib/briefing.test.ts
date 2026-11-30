@@ -62,12 +62,12 @@ test("joinNames", () => {
 test("tasks: due today first, overdue most recent first, future dropped, singular and plural", () => {
   const out = briefingTasks(
     [
-      { title: "Old", dueDate: utcDay(2026, 11, 10) },
-      { title: "Soon", dueDate: utcDay(2026, 11, 14) },
-      { title: "Yesterday A", dueDate: utcDay(2026, 11, 12) },
-      { title: "Today A", dueDate: utcDay(2026, 11, 13) },
-      { title: "Yesterday B", dueDate: utcDay(2026, 11, 12) },
-      { title: "Today B", dueDate: utcDay(2026, 11, 13) },
+      { title: "Old", dueDate: utcDay(2026, 11, 10), deadline: null },
+      { title: "Soon", dueDate: utcDay(2026, 11, 14), deadline: null },
+      { title: "Yesterday A", dueDate: utcDay(2026, 11, 12), deadline: null },
+      { title: "Today A", dueDate: utcDay(2026, 11, 13), deadline: null },
+      { title: "Yesterday B", dueDate: utcDay(2026, 11, 12), deadline: null },
+      { title: "Today B", dueDate: utcDay(2026, 11, 13), deadline: null },
     ],
     FRI,
   );
@@ -193,4 +193,40 @@ test("no output holds an en dash, an em dash or a narrow no-break space", () => 
     ),
   ];
   for (const text of outputs) assert.doesNotMatch(text, /[\u2013\u2014\u202f]/);
+});
+
+test("tasks with a deadline: deadline-only today reads Due, overdue keeps the Due words, no day is dropped", () => {
+  const out = briefingTasks(
+    [
+      { title: "Call", dueDate: null, deadline: utcDay(2026, 11, 13) },
+      { title: "Renew", dueDate: null, deadline: utcDay(2026, 11, 11) },
+      { title: "Someday", dueDate: null, deadline: null },
+      { title: "Later", dueDate: null, deadline: utcDay(2026, 11, 20) },
+    ],
+    FRI,
+  );
+  assert.deepEqual(out, ["Due: Call", "Due: Renew (2 days overdue)"]);
+});
+
+test("tasks with both days: Do it on today shows plainly, passed Do it on with the deadline ahead is left out, a missed deadline is overdue from the deadline", () => {
+  const out = briefingTasks(
+    [
+      { title: "On today", dueDate: utcDay(2026, 11, 13), deadline: utcDay(2026, 11, 20) },
+      { title: "Passed but ahead", dueDate: utcDay(2026, 11, 10), deadline: utcDay(2026, 11, 20) },
+      { title: "Missed", dueDate: utcDay(2026, 11, 8), deadline: utcDay(2026, 11, 12) },
+    ],
+    FRI,
+  );
+  assert.deepEqual(out, ["On today", "Missed (1 day overdue)"]);
+});
+
+test("a task whose deadline is today but whose Do it on day passed reads Due, never 0 days overdue", () => {
+  const out = briefingTasks(
+    [
+      { title: "Passed, due today", dueDate: utcDay(2026, 11, 10), deadline: utcDay(2026, 11, 13) },
+      { title: "Both today", dueDate: utcDay(2026, 11, 13), deadline: utcDay(2026, 11, 13) },
+    ],
+    FRI,
+  );
+  assert.deepEqual(out, ["Due: Passed, due today", "Both today"]);
 });

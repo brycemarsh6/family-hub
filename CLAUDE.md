@@ -127,12 +127,11 @@ files named beside it.
   one of six life areas, a target date or "Ongoing", Mine or Together,
   optionally private, optionally a number tracked with check-ins. Plan items
   under a goal are habits, steps or reminders. The Vision tab holds one
-  statement per life area at 5, 10 or 15 years. Plan:
-  `.avengers/plans/plans-goals-v1.md`.
+  statement per life area at 5, 10 or 15 years. Plan: `.avengers/plans/plans-goals-v1.md`.
 - **Lists** (`/lists`, Quick Lists L1): shared family lists with colors,
   icons, notes and Clear; a parent's or admin's list can be Private (its
   maker only, not even admins or the Tablet). Rules `docs/structure/lists.md`,
-  plan `.avengers/plans/quick-lists-v1.md` (L2 to L4 still to come).
+  plan `.avengers/plans/quick-lists-v1.md` (L3, L4 still to come).
 - **Habits & Chores** (`/habits`): Today, Manage, Whole family, chore chart,
   streaks, nudges, vacation mode, plan the day, Report, stats, hours habits.
   Rules are pure code in `src/lib/habits/`, words in `habitVocabulary.ts`.
@@ -140,10 +139,11 @@ files named beside it.
   `.avengers/plans/habits-chores-v1.md`.
 - **Rewards** (all 5 PRs, plan finished): checks pay stars into a star bank, flying there (Celebrations switch). `/rewards`: parents add and
   redeem rewards; kids and the Tablet redeem and add wishes behind a parent PIN (Settings); `/rewards/manage` gives or takes stars, wishes, recent redeems; history opens from a bank. Rules `docs/structure/rewards.md`, plan `.avengers/plans/rewards-v1.md`.
-- **Calendar**: Month, Year, Schedule and hour-timeline views, tasks, a month
-  dropdown (iPad side panel, 72), swipe (69), pinch zoom (65), drag (70, 71),
-  task Undo (74), Search (75), Filter (78), no Refresh. Read `.avengers/plans/calendar-fullscreen-v1.md`
-  and `docs/structure/calendar.md` (plus `calendar-tasks-search.md`) before any calendar work.
+- **Calendar**: Month, Year, Schedule and hour-timeline views, tasks (days
+  optional: "Do it on" and "Hard deadline", placed only by `taskDays.ts`), a
+  month dropdown (an iPad side panel, 72), sliding swipe (69), pinch zoom
+  (65), drag (70) and its This one or All of them (71), task Undo (74),
+  Search (75), a Filter by person and calendar (78), no Refresh. Read `.avengers/plans/calendar-fullscreen-v1.md` and `docs/structure/calendar.md` (plus `calendar-tasks-search.md`) before any calendar work.
 - **Google Calendar link** (`/settings/calendars`, parents and admins): link
   Google accounts, choose each calendar's sync direction; refresh tokens
   encrypted. Marshee to Google: the event form's "Sync to" copies an event

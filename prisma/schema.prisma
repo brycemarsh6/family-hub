@@ -687,7 +687,15 @@ model Task {
   /// all-day event stored as local midnight renders a day early once the
   /// device is west of Mountain). A task's due date is read with UTC
   /// getters everywhere, the same fix CT1 applies to CalendarEvent.
-  dueDate DateTime
+  /// Quick Lists L2: this is the "Do it on" day and it is now OPTIONAL
+  /// (null = no day of its own). Which calendar day a task sits on is
+  /// decided in one place, src/lib/taskDays.ts.
+  dueDate DateTime?
+
+  /// Quick Lists L2: the optional "Deadline" day. Same convention as
+  /// dueDate: stored at UTC midnight, read with UTC getters. With no
+  /// dueDate, a deadline puts the task on the calendar that day, marked Due.
+  deadline DateTime?
 
   completedAt DateTime?
 
@@ -708,6 +716,7 @@ model Task {
 
   /// The calendar's main query for tasks: "what's due in this range."
   @@index([dueDate])
+  @@index([deadline])
   @@index([createdById])
 }
 

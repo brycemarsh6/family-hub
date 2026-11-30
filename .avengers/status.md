@@ -18,6 +18,19 @@ it is done. The pre-cleanup text is in
   left, the open list on the right; swipe the open list's row left, tap
   Delete: you land on Lists with Undo, tap Undo. On the wall tablet: tick an
   item off a shared list. Settings, "Open Marshee on": Lists is a choice.
+- **Tasks with optional days (Quick Lists L2, mission quick-lists-l2-tasks)**,
+  about 5 minutes, on your iPhone, then the iPad. Calendar, + Task: the day
+  field is now two switch rows, "Do it on" (on, today) and "Hard deadline"
+  (off). Make three tasks: (1) turn Do it on off and Hard deadline on, pick
+  Friday; (2) both on; (3) both off. Task 1 shows on Friday with a small
+  flag before its name on the phone's Month view, and with the word "Due" in
+  front on Schedule, the day view and the iPad's Month. Task 2 shows on its
+  "Do it on" day only. Task 3 is on no day: find it with Calendar's Search
+  (magnifier), under "Anytime" (its real home, the to-do list, comes in L3).
+  Open each one: the sheet reads "Do it on ...", "Hard deadline ...", or
+  "Anytime". Edit task 2 and move its Do it on day: it moves. Check an old
+  task still sits on the same day as before. Next morning, a deadline-only
+  task due that day comes in the briefing as "Due: name". Delete the three.
 - **Security fixes 1, 2, 4 (mission 105)**, about 5 minutes, on your
   iPhone, then the iPad. Ask Winnie something that reads Marshee (for
   example "what's on the grocery list?"): she still answers. Tap through

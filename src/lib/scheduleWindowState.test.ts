@@ -81,6 +81,7 @@ function fakeTask(id: string, dueDate: Date, completedAt: Date | null = null): C
     title: `task ${id}`,
     details: null,
     dueDate,
+    deadline: null,
     completedAt,
     people: [],
     isMine: false,
