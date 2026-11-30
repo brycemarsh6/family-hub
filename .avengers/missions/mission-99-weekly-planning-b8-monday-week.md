@@ -434,7 +434,7 @@ where a date or day order changes (Bryce's pick 7).
   Report, habit form, habit month calendar, and Calendar (unchanged).
 
 ### C4 - Meal Plan shows Monday to Sunday weeks, and Winnie's meal weeks follow
-- **Status:** DISPATCHED
+- **Status:** DONE (edf7204 lib and Assistant, 8d79388 page)
 - **Added after C3:** may also fix the comment "The Sunday shout-out" at
   `src/lib/habitVocabulary.ts:261` (comment only).
 - **Objective:** the Meal Plan page, Plan a week, delete a week, the recipe
@@ -525,6 +525,36 @@ where a date or day order changes (Bryce's pick 7).
   "weekday mask: a Monday-first picker (M T W T F S S) saves the same
   Sunday-first mask". 2631 pass Denver and UTC. Fury grep: no user-visible
   "Sunday" wording left that means the week's start.
+
+### F1 - a Sunday-only row does not invent a week, and the dead meal actions go
+- **Status:** DISPATCHED
+- **Objective:** a stored row for Sunday S makes the Monday week S + 1 appear
+  only when the row has no meals at all (a week planned with "Plan a week")
+  or has a meal on Monday to Saturday (offsets 1 to 6); a row whose only meals
+  are on its Sunday shows just the week before. Remove the Server Actions
+  left with no caller after C4.
+- **Boundaries:** may touch: `src/lib/mealPlanMondayWeeks.ts`,
+  `src/lib/mealPlanMondayWeeks.test.ts`, `src/app/actions/mealPlans.ts`
+  (delete `deleteMealPlan`, `setMealPlanEntry`, `clearMealPlanEntry` and any
+  helper or import only they used), `src/components/WeekCard.tsx` (the comment
+  naming `deleteMealPlan` only). Must not touch anything else.
+- **Verification:** the preamble's gauntlet; `grep -rnw -e deleteMealPlan -e
+  setMealPlanEntry -e clearMealPlanEntry src | grep -v generated` empty
+  (comments included).
+- **Evidence required:** gauntlet tails with counts; the grep; new test names.
+- **Done criteria:** a test "a meal saved only on Sunday Dec 6 does not make
+  an empty Dec 7 week" passes, and the existing "an empty planned week"
+  test still passes.
+
+- **C4 report (Stark):** C4a 13 files (+314/-58): `mealPlanMondayWeeks.ts`
+  (119 lines, built on `weeklyPlanMeals.ts`), 9 tests, browser `mondayOf`,
+  Assistant `toWeek` Monday shape (`weekOf` Monday, `planId` row holding
+  Monday, new `planIds`, days Mon to Sun), OpenAPI text for meals, habits,
+  goals. C4b 5 files (+105/-112): `deleteMealWeek` (gate `getVerifiedUser` +
+  `MANAGER_ROLES`, one transaction), MealPlanList 360 to 336 lines,
+  CreatePlanSheet and AddToMealPlanSheet on Mondays. 2640 pass Denver and
+  UTC. Fury found a rule gap (a Sunday-only row invents an empty next week):
+  F1.
 
 ## Gate ledger
 
