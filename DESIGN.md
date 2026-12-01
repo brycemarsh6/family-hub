@@ -731,8 +731,11 @@ A new one-off that duplicates one of these jobs is a design violation:
 - `DashboardTile`'s second shape, for a tile with controls inside (the
   Habits and Chores today tiles, decision 132): the card is not a link;
   only its header row (icon and title) links to the page, and each row
-  keeps its own tap (the live `HabitRow`). One shell, one prop that says
-  which shape, never a nested link or a button inside a link
+  keeps its own tap (the live `HabitRow`). Its third shape, `plain`
+  (mission-108, the Small Habits ring), is the same card with no header and
+  no link, children only, centered; its controls and any link sit side by
+  side inside it. One shell, one prop that says which shape, never a nested
+  link or a button inside a link
 - `PlanDayCard` (mission-35, decision 161): the one "Pick a day" card on
   Today and the dashboard. The header shows once, then one block per habit
   (its icon box, title on up to two lines, its own day chips and "Other

@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import DashboardWidgetGallery, { kindHasStyles } from "./DashboardWidgetGallery";
+import DashboardWidgetGallery from "./DashboardWidgetGallery";
 import {
   DASHBOARD_WIDGETS,
   defaultStyle,
+  kindHasStyles,
   DASHBOARD_WIDGET_KINDS,
   DASHBOARD_WIDGET_WORDS,
 } from "@/lib/dashboardWidgets";

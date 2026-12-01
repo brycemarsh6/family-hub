@@ -139,14 +139,14 @@ type FillRow = Pick<HabitRowView, "doneToday" | "skippedToday" | "openKind" | "t
 /** How full a row's ring or bar is, 0 to 1 (decision 286): hours by the week's fraction, a weekly or monthly habit by count of target, any other habit empty or full for today. */
 export function habitFill(row: FillRow): number {
   if (row.hours) return Math.max(0, Math.min(1, row.hours.fraction));
-  if (row.openKind && row.progress) return Math.min(1, row.progress.count / row.progress.target);
+  if (row.openKind && row.progress && row.progress.target > 0) return Math.min(1, row.progress.count / row.progress.target);
   return row.doneToday ? 1 : 0;
 }
 
 /** The small text by a bar: "6½ of 10 hours this week", "2 of 3 this week", or Done, Skipped or Not yet today. */
 export function habitBarLabel(row: FillRow): string {
   if (row.hours) return row.hours.doneText;
-  if (row.openKind && row.progress) return `${row.progress.count} of ${row.progress.target} ${row.progress.label}`;
+  if (row.openKind && row.progress && row.progress.target > 0) return `${row.progress.count} of ${row.progress.target} ${row.progress.label}`;
   if (row.doneToday) return HABIT_WIDGET_WORDS.doneToday;
   return row.skippedToday ? HABIT_WIDGET_WORDS.skippedToday : HABIT_WIDGET_WORDS.notYetToday;
 }

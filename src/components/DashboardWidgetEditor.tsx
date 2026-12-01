@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import DashboardWidgetGallery, { kindHasStyles } from "./DashboardWidgetGallery";
+import DashboardWidgetGallery from "./DashboardWidgetGallery";
 import { Segmented } from "./HabitFormFields";
 import { ToggleSwitch } from "./ToggleSwitch";
 import type { DashboardWidget } from "@/lib/dashboardLayout";
@@ -13,6 +13,7 @@ import {
   DASHBOARD_PICKER_LABELS,
   DASHBOARD_WIDGET_WORDS,
   isPickableWidget,
+  kindHasStyles,
 } from "@/lib/dashboardWidgets";
 import type { WidgetSize, WidgetStyle } from "@/lib/dashboardWidgets";
 

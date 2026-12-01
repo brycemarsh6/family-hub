@@ -83,6 +83,11 @@ export function defaultStyle(kind: DashboardWidgetKind, size: WidgetSize): Widge
   return stylesFor(kind, size)[0];
 }
 
+/** Whether the kind has a style at any size (Habits, Chores): the edit and Add strip's heading then reads "Size and style" (decision 292). */
+export function kindHasStyles(kind: DashboardWidgetKind): boolean {
+  return DASHBOARD_WIDGETS[kind].sizes.some((size) => stylesFor(kind, size).length > 0);
+}
+
 /** The widgets whose rows can be picked in Customize (decisions 44, 49): the layout keeps an `items` list for these only. */
 export const PICKABLE_WIDGET_IDS = ["habits", "goals"] as const satisfies readonly DashboardWidgetKind[];
 export type PickableWidgetId = (typeof PICKABLE_WIDGET_IDS)[number];

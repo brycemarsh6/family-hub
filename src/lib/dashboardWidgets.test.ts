@@ -15,6 +15,7 @@ import {
   WIDGET_STYLES,
   WIDGET_STYLE_LABELS,
   defaultStyle,
+  kindHasStyles,
   stylesFor,
 } from "./dashboardWidgets";
 
@@ -84,4 +85,10 @@ test("styles (W3, decision 289): every list non-empty and named, habits default 
 test("the strip heading for a kind with styles reads Size and style (decision 292)", () => {
   assert.equal(DASHBOARD_WIDGET_WORDS.sizeAndStyle, "Size and style");
   assert.equal(DASHBOARD_WIDGET_WORDS.size, "Size");
+});
+
+test("kindHasStyles: Habits and Chores have styles, Calendar does not", () => {
+  assert.equal(kindHasStyles("habits"), true);
+  assert.equal(kindHasStyles("chores"), true);
+  assert.equal(kindHasStyles("calendar"), false);
 });

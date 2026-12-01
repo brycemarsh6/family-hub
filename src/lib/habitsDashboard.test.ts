@@ -260,6 +260,13 @@ test("habitFill: daily done or not, an open schedule by count of target, capped,
   assert.equal(habitFill(fr({ openKind: true, progress: prog(2, 3), hours: { fraction: 0.65, doneText: "x" } })), 0.65);
 });
 
+test("habitFill and habitBarLabel: an open row with a target of 0 falls back to today's done or skipped", () => {
+  assert.equal(habitFill(fr({ openKind: true, doneToday: true, progress: prog(1, 0) })), 1);
+  assert.equal(habitBarLabel(fr({ openKind: true, doneToday: true, progress: prog(1, 0) })), HABIT_WIDGET_WORDS.doneToday);
+  assert.equal(habitFill(fr({ openKind: true, skippedToday: true, progress: prog(0, 0) })), 0);
+  assert.equal(habitBarLabel(fr({ openKind: true, skippedToday: true, progress: prog(0, 0) })), HABIT_WIDGET_WORDS.skippedToday);
+});
+
 test("habitFill: weekdays done today gives 1", () => {
   assert.equal(habitFill(fr({ doneToday: true, progress: prog(3, 5) })), 1);
 });

@@ -10,11 +10,6 @@ import type { DashboardWidgetKind, WidgetSize, WidgetStyle } from "@/lib/dashboa
 /** One card of the gallery: a size, and a style when the kind has styles at that size. */
 type Look = { size: WidgetSize; style?: WidgetStyle };
 
-/** Whether the kind has a style at any size (Habits, Chores): the strip's heading then reads "Size and style". */
-export function kindHasStyles(kind: DashboardWidgetKind): boolean {
-  return DASHBOARD_WIDGETS[kind].sizes.some((size) => stylesFor(kind, size).length > 0);
-}
-
 /**
  * The size and style picker (decisions 206, 289): a horizontal swipe strip of
  * drawn previews, one per allowed size and style pair (sizes in order, each

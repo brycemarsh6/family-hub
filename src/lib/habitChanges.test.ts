@@ -116,3 +116,58 @@ test("addTime changes nothing on a checks row or for another person", () => {
   const mine = row({ hours: hoursView(0) });
   assert.deepEqual(applyHabitChange([mine], { type: "addTime", habitId: "h1", minutes: 60, userId: "kid" }), [mine]);
 });
+
+// The period `progress` count a check or uncheck moves (mission-108). The row below has only the viewer as a participant.
+const progressRow = (over: Partial<HabitRowState> = {}): HabitRowState =>
+  row({ participants: [{ userId: "me", done: false, skipped: false }], ...over });
+
+const progress = (count: number) => ({ count, target: 3, label: "this week" as const, doneToday: false });
+
+test("a check adds one to the count", () => {
+  const [out] = applyHabitChange([progressRow({ progress: progress(1) })], { type: "check", habitId: "h1" });
+  assert.equal(out.progress?.count, 2);
+  assert.equal(out.progress?.target, 3);
+});
+
+test("an uncheck takes one off the count", () => {
+  const done = progressRow({ doneToday: true, progress: progress(2), participants: [{ userId: "me", done: true, skipped: false }] });
+  const [out] = applyHabitChange([done], { type: "uncheck", habitId: "h1" });
+  assert.equal(out.progress?.count, 1);
+});
+
+test("the count never goes below zero", () => {
+  const done = progressRow({ doneToday: true, progress: progress(0), participants: [{ userId: "me", done: true, skipped: false }] });
+  const [out] = applyHabitChange([done], { type: "uncheck", habitId: "h1" });
+  assert.equal(out.progress?.count, 0);
+});
+
+test("skip and unskip leave the count alone", () => {
+  const [skipped] = applyHabitChange([progressRow({ progress: progress(1) })], { type: "skip", habitId: "h1" });
+  assert.equal(skipped.progress?.count, 1);
+  const [back] = applyHabitChange([skipped], { type: "unskip", habitId: "h1" });
+  assert.equal(back.progress?.count, 1);
+});
+
+test("a check that changes nothing (already skipped) leaves the count alone", () => {
+  const [out] = applyHabitChange([progressRow({ skippedToday: true, progress: progress(1) })], { type: "check", habitId: "h1" });
+  assert.equal(out.progress?.count, 1);
+});
+
+test("a row with no progress gets none", () => {
+  const [out] = applyHabitChange([progressRow()], { type: "check", habitId: "h1" });
+  assert.equal("progress" in out, false);
+  const [none] = applyHabitChange([progressRow({ progress: null })], { type: "check", habitId: "h1" });
+  assert.equal(none.progress, null);
+});
+
+test("an Each check for someone else does not move the viewer's count", () => {
+  const two = progressRow({ progress: progress(1), participants: [{ userId: "me", done: false, skipped: false }, { userId: "kid", done: false, skipped: false }] });
+  const [out] = applyHabitChange([two], { type: "check", habitId: "h1", userId: "kid" });
+  assert.equal(out.progress?.count, 1);
+});
+
+test("a late check of a carried row leaves the count alone", () => {
+  const [out] = applyHabitChange([progressRow({ carriedFrom: { year: 2026, month: 11, day: 28 }, progress: progress(1) })], { type: "check", habitId: "h1" });
+  assert.equal(out.doneToday, true);
+  assert.equal(out.progress?.count, 1);
+});

@@ -72,7 +72,7 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   `isTapDayAllowed` / `TAP_DAYS_BACK` followed in mission-35, so
   `habitsStats.ts` and `actions/habitChecks.ts` take it from the engine); it is pure, and `habitsRead.ts` fetches and calls it.
   `src/lib/habitChanges.ts`'s `applyHabitChange` is the only optimistic
-  reducer for Today rows (the `planItemChanges.ts` precedent).
+  reducer for Today rows (the `planItemChanges.ts` precedent). Since mission-108 it also moves the viewer's period `progress.count` on a check or uncheck (skip leaves it), so no row or tile recounts it in the browser.
   `src/components/HabitIcon.tsx`'s record is the only habit icon-name to
   Lucide map, total over `HABIT_ICONS`. `src/components/SortableList.tsx` is
   the only file that imports `@dnd-kit`. Tap actions live in
@@ -105,7 +105,7 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   legend (stats page and Report). `src/lib/habitsFamily.ts` builds the family view and
   the stats page data (`buildFamilyPage`, `buildStatsData`,
   `statsSubject`), and holds `doneCounts` / `doneCountLabel`, the one
-  "x of y done" rule for Today and the family view. Both files are pure:
+  "x of y done" rule for Today, the family view and the dashboard's Rings and Bars grid headings (mission-108). Both files are pure:
   no `db`, and callers pass `today`. The row streak (`displayStreak`,
   `streakUnitOf`) lives in `habits/streaks.ts`; `habitsToday.ts` keeps the
   confetti rule `allRequiredDoneToday`. **Dependency direction:** `habitsFamily.ts` may
