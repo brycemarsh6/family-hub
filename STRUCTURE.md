@@ -336,13 +336,26 @@ amendment id.
   `ThisWeekList`, `VisionBoard`, `HabitManager`, `GoalDetail`, `ChoreChart`,
   `VacationCard`, `HabitTileRows` (in `HabitsTile.tsx`, used by both dashboard habit
   tiles) `DashboardWidgetList` (moved over in mission-34), `PlanDayCard` and
-  `PlannedTodayCard` (mission-35), `HoursEntryList` (mission-37), `FeedbackList` (mission-38), `TextSizeSetting` (mission-58), `useEventMoves` (mission-70, through `onError`), `RewardActivityList` and `StarAdjustForm` (mission-83), `ListsHome` and `QuickListView` (Quick Lists L1, the warn bar and Undo through `onError` / `onSuccess`);
+  `PlannedTodayCard` (mission-35), `HoursEntryList` (mission-37), `FeedbackList` (mission-38), `TextSizeSetting` (mission-58), `useEventMoves` (mission-70, through `onError`), `RewardActivityList` and `StarAdjustForm` (mission-83), `ListsHome` and `QuickListView` (Quick Lists L1, the warn bar and Undo through `onError` / `onSuccess`), `GroceryList`'s delete (mission-grocery-undo-delete, the same way);
   `HoursLogSheet` takes its caller's `run` (typed `RunChange`) and never
   wraps a save itself)
   calls it with the action as a closure, so lib never imports `app/`. A second
   copy of that shape, or the message typed again, is a BLOCKER. Left out on
   purpose, to move over later: the differently worded saves in `HabitsChoresSettings`,
-  `NavModeSetting` and `NudgeButton`.
+  `NavModeSetting` and `NudgeButton`, and `GroceryList`'s toggle, quantity
+  and edit taps (its own `run`, which shows no failure).
+
+- **`readGrocerySnapshot` in `src/lib/grocerySnapshot.ts`** (pure, tested)
+  is the only narrower of a grocery Undo snapshot; `groceryWrites.ts`'s
+  `restoreGroceryItem` takes only its output and puts the row back with its
+  same id (`createMany` with `skipDuplicates`, so a second Undo does
+  nothing). Shopping's Undo bar reuses `showListUndoBar`
+  (`src/lib/listUndo.ts`) and `ITEM_DELETED_MESSAGE` / `UNDO`
+  (`src/lib/listVocabulary.ts`) rather than a second copy; moving those to a
+  shared home is a follow-up once Quick Lists Build 3 has merged. The
+  Assistant API's DELETE keeps the plain `deleteGroceryItem` (its undo is the
+  audit log). A server file takes `UNDO_FAILED` from `src/lib/undoWords.ts`,
+  never from the `"use client"` `useUndoBar.ts`. (mission-grocery-undo-delete.)
 
 - `src/lib/constants.ts` — categories, locations, meal slots, the built-in
   default stores (`STORES`; the household's saved list and its rules are
@@ -1092,8 +1105,11 @@ amendment id.
   (was 281; the next Meal Plan feature moves the wide branch of
   `renderList` into its own component), `RecipeList.tsx` 346 / about 250
   code (was 322 before the rail moved to `RecipeLetterRail.tsx`).
-  `groceryWrites.ts` 381 / about 262 code (family copies PR 4, was 367; not
-  a split candidate while its code stays under the cap).
+  `groceryWrites.ts` 458 / about 323 code (mission-grocery-undo-delete: the
+  Undo delete and restore; was 381 / about 262 after family copies PR 4; not
+  a split candidate while its code stays under the cap; its next growth
+  moves the Undo pair, `snapshotOf`, `deleteGroceryItemWithSnapshot` and
+  `restoreGroceryItem`, into `src/lib/groceryUndoWrites.ts`).
   Quick Lists trend (mission-quick-lists-l1-lists): `QuickListView.tsx`
   reached 381 / 345 code in C3; C5 moved the item reducer to
   `src/lib/lists/listItemChanges.ts` and the saves onto `useOptimisticRun`.
