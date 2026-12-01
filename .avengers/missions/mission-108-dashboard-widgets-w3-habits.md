@@ -413,6 +413,41 @@ From AGENTS.md, absolute for every agent:
   tsc 0 errors, lint, `npm test`, the UTC run.
 - **Evidence required:** tails, line counts, `git status --short`.
 
+### F3 - gate fixes, pass 2
+- **Status:** DISPATCHED
+- **Boundaries:** may touch: `src/lib/habitsDashboard.ts`, `src/lib/habitsDashboard.test.ts`,
+  `src/lib/habitChanges.ts`, `src/lib/habitChanges.test.ts`,
+  `src/lib/habitChangesProgress.test.ts` (delete), `src/lib/dashboardWidgets.ts`,
+  `src/lib/dashboardWidgets.test.ts`, `src/components/DashboardWidgetGallery.tsx`,
+  `src/components/DashboardWidgetEditor.tsx`, `src/components/DashboardAddWidget.tsx`
+  (the `kindHasStyles` import only), `docs/structure/dashboard.md`,
+  `docs/structure/habits.md`, `DESIGN.md` (the DashboardTile entry's last
+  sentence only) · must not touch: anything else.
+- **Spec:**
+  1. Vision B1: `habitFill` and `habitBarLabel` take the open branch only
+     when `row.openKind && row.progress && row.progress.target > 0`; tests:
+     `prog(1, 0)` done gives 1 and "Done today"; skipped with `prog(0, 0)`
+     gives 0 and "Skipped today".
+  2. `changeRow` leaves `progress` alone when the row has `carriedFrom`
+     (a late check belongs to the missed day's period; Vision note). Test.
+  3. `progress` on `HabitRowState` is typed as `Pick<WindowProgress,
+     "count" | "target" | "label" | "doneToday">` via `import type` from
+     `./habits/progress` (Captain note).
+  4. Captain B1: move the progress tests and fixture into
+     `habitChanges.test.ts`; delete `habitChangesProgress.test.ts`; same
+     test count (plus F3's new tests).
+  5. Captain B2: `kindHasStyles(kind)` moves to `dashboardWidgets.ts` after
+     `defaultStyle`, with a test (habits true, chores true, calendar
+     false); Editor and Add import it from there; the Gallery no longer
+     exports it.
+  6. Docs, exact text from Captain pass 2: dashboard.md the
+     `kindHasStyles` sentence, the `plain` shape sentence, the
+     `inPickedOrder` wording; habits.md the `applyHabitChange` progress
+     sentence and the `doneCounts` users; DESIGN.md the DashboardTile
+     entry's last sentence.
+- **Verification:** tsc 0, lint, `npm test`, the UTC run (no build: Fury).
+- **Evidence required:** tails with test counts before and after, `git status --short`.
+
 ## Resume here (next session)
 
 1. Re-run the whole Gauntlet yourself (tsc, lint, `npm test`, the UTC
@@ -494,3 +529,4 @@ For Bryce first: 295.
 | 1 | Captain | BLOCKED | 5: (1) habitsReport.ts imports habits/perfectDays and habitsFamily outside habits.md:307 list (amend the rule); (2) `doneCount` is a second x-of-y rule and decides skipped outside weekOverrides (use `doneCounts` from habitsFamily); (3) `resizeWidget` has no app caller (delete, tests use setWidgetLook); (4) split test headers do not name module and sibling; (5) Week tiles skip `keepOwnPicks` and hold a third picked-order flatMap (add `inPickedOrder`) | docs due: dashboard.md (style, edits list, styles paragraph, third reader, hook), habits.md size line, STRUCTURE.md size trend, CLAUDE.md Dashboard bullet swap; one `widgetLookLabel`; one `habitBarName`; shared streak flame; weekday letter row twice; row counts in tiles and previews; habitVocabulary 282 code lines near its 300 seam; page.tsx 295; DESIGN.md: HabitRing as a second fraction drawing, `thick` ProgressBar, Small Ring card copies the tile shell |
 | 1 | Strange | BLOCKED | 4: (1) count-filled rings and the heading wait about 1s for the server (`changeRow` never updates `progress`); (2) weekly and monthly habits say "Not yet today" (target > 1 test; mock drew "0 of 1 this week"); (3) Week report rows stretch 1133px at 1180 (706px gap; DESIGN.md row width rule); (4) ring size in px, not rem (Text size) | Bars grid at 375 label overflow (Hill call); heading count rule (resolved by Fury: `doneCounts`); faint empty track 1.24:1; ring names cut at 375 (fine per 284); gallery Small Ring oval (shrink-0) and header; gallery Week report count column on the wrong side; strip heading "Size" (Hill); Week report lacks the week range aside (Hill); Week tile 18px spacer; not verified: Habits 2, streak under a ring, hours ring log, empty state, real Text size |
 | 2 | Captain | BLOCKED | 3 new (all 5 from pass 1 fixed): (1) `habitChangesProgress.test.ts` splits a 118-line test file (merge into `habitChanges.test.ts`); (2) `kindHasStyles` is a pure helper in a component file (move to `dashboardWidgets.ts` with a test, dashboard.md line); (3) Small Ring `plain` shape contradicts dashboard.md's "controls inside use panel" and DESIGN.md's DashboardTile entry (docs only, exact text given) | `inPickedOrder` "the one" overclaims (Goals still orders itself until W5); habits.md: applyHabitChange moves progress, doneCounts third user; `progress` type should Pick from WindowProgress; page.tsx 298 (W4 helper, `needsWeek` twice, ReportWeekRow cast); sizes habitsRead 419, habitsToday 390; size-trend conflict expected on sync; headings count shown rows only; weekday letter row and doubled Week report rows wait for W4 |
+| 2 | Vision | BLOCKED | 1 new (both pass-1 blockers fixed, probed with the real `buildTodayRows` across every schedule): an open every-other-week habit checked in its off week has target 0, so tiles read "1 of 0 this week" (and 0/0 gives NaN when skipped); guard `target > 0` | carried-row late check moves this period's count optimistically (briefly too high when the carried day is in the last period; skip when `carriedFrom`); uncheck of a late check routing predates; Together/Each fan-out correct; hours-only Rings reads "0 of 0 today" like Today; inPickedOrder, resizeWidget gone, plain shape, two Week report layouts, StreakFlame all clean |
