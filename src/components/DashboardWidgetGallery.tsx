@@ -3,35 +3,49 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import DashboardWidgetPreview from "./DashboardWidgetPreview";
-import { DASHBOARD_WIDGETS, WIDGET_SIZE_LABELS } from "@/lib/dashboardWidgets";
-import type { DashboardWidgetKind, WidgetSize } from "@/lib/dashboardWidgets";
+import { DASHBOARD_WIDGETS, stylesFor } from "@/lib/dashboardWidgets";
+import { widgetLookLabel } from "@/lib/dashboardWidgetOptions";
+import type { DashboardWidgetKind, WidgetSize, WidgetStyle } from "@/lib/dashboardWidgets";
+
+/** One card of the gallery: a size, and a style when the kind has styles at that size. */
+type Look = { size: WidgetSize; style?: WidgetStyle };
 
 /**
- * The size picker (decision 206): a horizontal swipe strip of drawn previews,
- * one per size the kind allows, with dots under it when there are two or more.
- * CSS scroll snap does the swiping. Every preview is a real button
- * (`aria-pressed`, named by its size), so nothing needs the swipe: the
- * selected one has an accent ring and a check and is scrolled into view on
- * open. It holds no choice of its own; `onSelect` says which size was tapped.
+ * The size and style picker (decisions 206, 289): a horizontal swipe strip of
+ * drawn previews, one per allowed size and style pair (sizes in order, each
+ * size's styles in registry order; a kind without styles has one per size),
+ * with dots under it when there are two or more. CSS scroll snap does the
+ * swiping. Every preview is a real button (`aria-pressed`, named like "Large,
+ * Week"), so nothing needs the swipe: the selected one has an accent ring and
+ * a check and is scrolled into view on open. It holds no choice of its own;
+ * `onSelect` says which size and style was tapped.
  */
 export default function DashboardWidgetGallery({
   kind,
   selected,
+  selectedStyle,
   onSelect,
 }: {
   kind: DashboardWidgetKind;
   selected: WidgetSize;
-  onSelect: (size: WidgetSize) => void;
+  /** The selected card's style; undefined for a kind without styles. */
+  selectedStyle?: WidgetStyle;
+  onSelect: (size: WidgetSize, style?: WidgetStyle) => void;
 }) {
-  const { sizes } = DASHBOARD_WIDGETS[kind];
+  const looks: Look[] = DASHBOARD_WIDGETS[kind].sizes.flatMap((size) => {
+    const styles = stylesFor(kind, size);
+    return styles.length ? styles.map((style) => ({ size, style })) : [{ size }];
+  });
+  const isLook = (look: Look) => look.size === selected && look.style === selectedStyle;
+  const selectedIndex = Math.max(0, looks.findIndex(isLook));
   const strip = useRef<HTMLDivElement>(null);
-  const [inView, setInView] = useState(Math.max(0, sizes.indexOf(selected)));
+  const [inView, setInView] = useState(selectedIndex);
   const [scrolls, setScrolls] = useState(false);
 
   // Open with the selected card showing: set the strip's own scroll, so the page never jumps.
   useEffect(() => {
     const el = strip.current;
-    const card = el?.children[Math.max(0, sizes.indexOf(selected))] as HTMLElement | undefined;
+    const card = el?.children[selectedIndex] as HTMLElement | undefined;
     if (!el || !card) return;
     el.scrollLeft = card.offsetLeft - (el.clientWidth - card.offsetWidth) / 2;
     // Only on open: a later tap must not make the strip jump under the finger.
@@ -80,16 +94,18 @@ export default function DashboardWidgetGallery({
         onScrollEnd={onScroll}
         className="relative flex snap-x snap-mandatory items-end gap-3 overflow-x-auto px-3 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
       >
-        {sizes.map((size) => {
-          const isSelected = size === selected;
+        {looks.map((look) => {
+          const { size, style } = look;
+          const isSelected = isLook(look);
+          const name = widgetLookLabel(kind, size, style);
           return (
             <button
-              key={size}
+              key={`${size}-${style ?? ""}`}
               type="button"
               aria-pressed={isSelected}
-              aria-label={WIDGET_SIZE_LABELS[size]}
+              aria-label={name}
               onClick={(event) => {
-                onSelect(size);
+                onSelect(size, style);
                 event.currentTarget.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
               }}
               className="flex min-h-12 shrink-0 snap-center flex-col items-center gap-1.5 rounded-2xl p-1.5 transition-colors active:bg-surface-2"
@@ -97,7 +113,7 @@ export default function DashboardWidgetGallery({
               <span
                 className={`relative rounded-xl ${isSelected ? "ring-2 ring-accent ring-offset-2 ring-offset-surface" : ""}`}
               >
-                <DashboardWidgetPreview kind={kind} size={size} />
+                <DashboardWidgetPreview kind={kind} size={size} style={style} />
                 {isSelected && (
                   <span
                     aria-hidden="true"
@@ -108,17 +124,17 @@ export default function DashboardWidgetGallery({
                 )}
               </span>
               <span aria-hidden="true" className={`text-sm ${isSelected ? "font-semibold text-fg" : "text-muted"}`}>
-                {WIDGET_SIZE_LABELS[size]}
+                {name}
               </span>
             </button>
           );
         })}
       </div>
-      {sizes.length >= 2 && scrolls && (
+      {looks.length >= 2 && scrolls && (
         <div aria-hidden="true" className="mt-1 flex justify-center gap-1.5">
-          {sizes.map((size, i) => (
+          {looks.map((look, i) => (
             <span
-              key={size}
+              key={`${look.size}-${look.style ?? ""}`}
               className={`h-2 w-2 rounded-full ${i === inView ? "bg-accent" : "bg-muted/40"}`}
             />
           ))}

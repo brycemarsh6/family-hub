@@ -1,6 +1,6 @@
 // Real unit tests (node:test, zero new dependencies) for the edit helpers in
 // dashboardLayout.ts that the Customize sheet uses: nextWidgetUid, addWidget,
-// removeWidget, resizeWidget and reorderWidgets. Run with `npm test`.
+// removeWidget, setWidgetLook and reorderWidgets. Run with `npm test`.
 // Siblings: dashboardLayoutParse.test.ts (parsing and the default),
 // dashboardLayoutUpgrade.test.ts and dashboardLayoutItems.test.ts.
 
@@ -12,7 +12,7 @@ import {
   nextWidgetUid,
   removeWidget,
   reorderWidgets,
-  resizeWidget,
+  setWidgetLook,
   type DashboardLayout,
 } from "./dashboardLayout";
 import { MAX_DASHBOARD_WIDGETS } from "./dashboardWidgets";
@@ -38,8 +38,8 @@ test("addWidget: appends with the next free uid, snaps the size, does not mutate
   assert.equal(JSON.stringify(DEFAULT_DASHBOARD_LAYOUT), before);
   assert.deepEqual(one.widgets[8], { uid: "habits-2", kind: "habits", size: "m" });
   assert.equal(one.widgets.length, 9);
-  const two = addWidget(one, "habits", "xl");
-  assert.deepEqual(two.widgets[9], { uid: "habits-3", kind: "habits", size: "l" });
+  const two = addWidget(one, "chores", "xl");
+  assert.deepEqual(two.widgets[9], { uid: "chores-2", kind: "chores", size: "l" });
   assert.equal(addWidget(DEFAULT_DASHBOARD_LAYOUT, "todayMeals", "s").widgets[8].size, "m");
 });
 
@@ -60,15 +60,15 @@ test("removeWidget: drops one instance by uid, leaves the rest, ignores an unkno
   assert.deepEqual(removeWidget({ version: 2, widgets: [{ uid: "a", kind: "recipes", size: "s" }] }, "a").widgets, []);
 });
 
-test("resizeWidget: changes one instance, snaps, keeps items, does not mutate", () => {
+test("setWidgetLook at a new size: changes one instance, snaps, does not mutate", () => {
   const before = JSON.stringify(DEFAULT_DASHBOARD_LAYOUT);
-  const out = resizeWidget(DEFAULT_DASHBOARD_LAYOUT, "inventory", "m");
+  const out = setWidgetLook(DEFAULT_DASHBOARD_LAYOUT, "inventory", "m");
   assert.equal(JSON.stringify(DEFAULT_DASHBOARD_LAYOUT), before);
   assert.equal(out.widgets.find((w) => w.uid === "inventory")?.size, "m");
   assert.equal(out.widgets.filter((w) => w.size === "s").length, 1);
-  assert.equal(resizeWidget(DEFAULT_DASHBOARD_LAYOUT, "inventory", "xl").widgets[5].size, "m");
-  assert.equal(resizeWidget(DEFAULT_DASHBOARD_LAYOUT, "habits", "s").widgets[2].size, "m");
-  assert.deepEqual(resizeWidget(DEFAULT_DASHBOARD_LAYOUT, "nope", "m"), DEFAULT_DASHBOARD_LAYOUT);
+  assert.equal(setWidgetLook(DEFAULT_DASHBOARD_LAYOUT, "inventory", "xl").widgets[5].size, "m");
+  assert.equal(setWidgetLook(DEFAULT_DASHBOARD_LAYOUT, "chores", "s").widgets[3].size, "m");
+  assert.deepEqual(setWidgetLook(DEFAULT_DASHBOARD_LAYOUT, "nope", "m"), DEFAULT_DASHBOARD_LAYOUT);
 });
 
 // --- reorder ----------------------------------------------------------
@@ -93,4 +93,38 @@ test("reorderWidgets tells two instances of one kind apart", () => {
   const two = addWidget(DEFAULT_DASHBOARD_LAYOUT, "habits", "m");
   const moved = reorderWidgets(two, ["habits-2", ...uids(two).filter((u) => u !== "habits-2")]);
   assert.deepEqual(moved.widgets[0], { uid: "habits-2", kind: "habits", size: "m" });
+});
+
+// --- styles (W3) ---------------------------------------------------------
+
+const habitsLayout = (size: "s" | "m" | "l" | "xl", style?: "list" | "rings" | "bars" | "week" | "ring" | "barsGrid" | "weekReport"): DashboardLayout => ({
+  version: 2,
+  widgets: [{ uid: "habits", kind: "habits", size, ...(style ? { style } : {}) }],
+});
+
+test("setWidgetLook: sets size and style together, keeps the style only when allowed", () => {
+  assert.deepEqual(setWidgetLook(habitsLayout("m"), "habits", "l", "week").widgets[0], { uid: "habits", kind: "habits", size: "l", style: "week" });
+  assert.equal(setWidgetLook(habitsLayout("l", "week"), "habits", "m", "week").widgets[0].style, undefined);
+  assert.equal(setWidgetLook(habitsLayout("l", "week"), "habits", "xl").widgets[0].style, undefined);
+  // a size the kind lacks snaps first, then the style is checked at the snapped size
+  assert.deepEqual(setWidgetLook({ version: 2, widgets: [{ uid: "chores", kind: "chores", size: "m" }] }, "chores", "xl", "list").widgets[0], {
+    uid: "chores",
+    kind: "chores",
+    size: "l",
+    style: "list",
+  });
+  assert.equal(setWidgetLook(habitsLayout("l", "week"), "other", "s", "ring").widgets[0].style, "week");
+});
+
+test("setWidgetLook with the widget's own style: kept when still allowed at the new size, else dropped", () => {
+  assert.equal(setWidgetLook(habitsLayout("l", "bars"), "habits", "m", "bars").widgets[0].style, "bars");
+  assert.equal(setWidgetLook(habitsLayout("l", "week"), "habits", "m", "week").widgets[0].style, undefined);
+  assert.equal(setWidgetLook(habitsLayout("l", "bars"), "habits", "xl", "bars").widgets[0].style, undefined);
+  assert.equal(setWidgetLook(habitsLayout("l"), "habits", "m").widgets[0].size, "m");
+});
+
+test("addWidget: keeps an allowed style, drops a disallowed one", () => {
+  assert.equal(addWidget({ version: 2, widgets: [] }, "habits", "l", "week").widgets[0].style, "week");
+  assert.equal(addWidget({ version: 2, widgets: [] }, "habits", "m", "week").widgets[0].style, undefined);
+  assert.equal("style" in addWidget({ version: 2, widgets: [] }, "recipes", "m", "list").widgets[0], false);
 });

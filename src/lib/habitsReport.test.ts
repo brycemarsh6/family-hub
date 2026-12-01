@@ -2,6 +2,7 @@
 // URL params, the week, month and year data, and the pager titles
 // (decisions 163 to 171). Plain calendar days, so the results are the same in
 // every time zone. "Today" is Thursday 2026-11-05 unless a test says otherwise.
+// The week view's perfect-days count is pinned in habitsReportPerfectDays.test.ts.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

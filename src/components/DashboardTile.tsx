@@ -1,6 +1,20 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 
+type TileProps =
+  | {
+      href: string;
+      icon: React.ReactNode;
+      title: string;
+      badge?: string;
+      /** Extra header content after the title (the chores flame). */
+      aside?: React.ReactNode;
+      /** "link": the whole card is the link. "panel": only the header row is. "plain": no header, children only. */
+      shape?: "link" | "panel";
+      children: React.ReactNode;
+    }
+  | { shape: "plain"; children: React.ReactNode };
+
 /**
  * The shared shell behind all four dashboard tiles: a header row (icon,
  * title, an optional "go look at this" badge) and a body of whatever
@@ -19,6 +33,10 @@ import { ChevronRight } from "lucide-react";
  * their own taps. Same shell and header, one prop; never a link around a button.
  * The panel header ends in a chevron so it reads as a link (decision 148).
  *
+ * The third shape, `shape="plain"`, is the same card with no header and no
+ * link: children only, centered (the Small Habits ring, whose own controls sit
+ * inside it). It takes no `href`, `icon` or `title`.
+ *
  * `icon` takes an already-rendered element (`<Package size={20} .../>`),
  * never a bare component reference. This is the landing-page tile
  * (PlanWeekTile) lesson again: TodayMealsTile is a Client Component, and a function
@@ -27,26 +45,12 @@ import { ChevronRight } from "lucide-react";
  * dashboard page renders its icon the same way, so nobody "fixes" one
  * tile back into that bug later.
  */
-export default function DashboardTile({
-  href,
-  icon,
-  title,
-  badge,
-  aside,
-  shape = "link",
-  children,
-}: {
-  href: string;
-  icon: React.ReactNode;
-  title: string;
-  badge?: string;
-  /** Extra header content after the title (the chores flame). */
-  aside?: React.ReactNode;
-  /** "link": the whole card is the link. "panel": only the header row is. */
-  shape?: "link" | "panel";
-  children: React.ReactNode;
-}) {
+export default function DashboardTile(props: TileProps) {
   const cardClass = "flex h-full flex-col gap-2 rounded-2xl border border-line bg-surface p-4";
+  if (props.shape === "plain") {
+    return <div className={`${cardClass} items-center justify-center`}>{props.children}</div>;
+  }
+  const { href, icon, title, badge, aside, shape = "link", children } = props;
   if (shape === "panel") {
     // Only the header row links; the rows below keep their own taps.
     return (

@@ -742,8 +742,11 @@ A new one-off that duplicates one of these jobs is a design violation:
 - `DashboardTile`'s second shape, for a tile with controls inside (the
   Habits and Chores today tiles, decision 132): the card is not a link;
   only its header row (icon and title) links to the page, and each row
-  keeps its own tap (the live `HabitRow`). One shell, one prop that says
-  which shape, never a nested link or a button inside a link
+  keeps its own tap (the live `HabitRow`). Its third shape, `plain`
+  (mission-108, the Small Habits ring), is the same card with no header and
+  no link, children only, centered; its controls and any link sit side by
+  side inside it. One shell, one prop that says which shape, never a nested
+  link or a button inside a link
 - `PlanDayCard` (mission-35, decision 161): the one "Pick a day" card on
   Today and the dashboard. The header shows once, then one block per habit
   (its icon box, title on up to two lines, its own day chips and "Other
@@ -771,7 +774,8 @@ A new one-off that duplicates one of these jobs is a design violation:
   server** instead of being optimistic, like the other destructive verbs.
   The Delete label names the value ("Delete 183 lb check-in from Nov 4"),
   because two rows can share a date
-- `ProgressBar` — the only way to show a fraction; `size="thick"` (h-3) is only for the Weekly Planning session's area sections (a sectioned progress row), everything else uses the default thin bar
+- `ProgressBar`: the way to show a fraction (the one exception is `HabitRing`); `size="thick"` (h-3) is only for the Weekly Planning session's area sections (a sectioned progress row), everything else uses the default thin bar
+- `HabitRing`: the Habits widget's ring (decisions 284 to 286), the one other fraction drawing. Sage fill by this period's progress on the same `surface-2` track as `ProgressBar`; the habit's icon in the middle, or a check once full; the name and streak under it. The whole ring is one button of at least 56px that checks the habit off (an hours ring opens its log). Every other fraction is a `ProgressBar`.
 - `ToggleSwitch`: the only on/off switch (`DashboardItemPicker`, `HabitForm`, `GoalForm` and `HabitsChoresSettings` use it)
 - `LogButton` — the round log/undo control for habits (a 30px circle in a 44px tap target, Bryce 2026-11-24); `CheckMarker` is its read-only twin
 - The sheet family: `RadioSheet` (pick one), `ActionSheet` (⋯ menus),

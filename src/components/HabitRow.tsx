@@ -21,6 +21,16 @@ import { FULL_DAY_NAMES, formatDayLabel } from "@/lib/mealPlanDates";
 export const QUIT_TAG_CLASS = "rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-muted-strong whitespace-nowrap";
 const TAG_CLASS = "rounded-full bg-warn-soft px-2 py-0.5 text-xs font-semibold text-warn whitespace-nowrap";
 
+/** The streak: the flame and its count ("3 days"), in the streak color. One drawing for the list row and the ring. */
+export function StreakFlame({ label }: { label: string }) {
+  return (
+    <span className="inline-flex items-center gap-0.5 text-sm font-semibold text-streak">
+      <Flame aria-hidden="true" size={14} />
+      {label}
+    </span>
+  );
+}
+
 /**
  * One Today row: an icon tile, the title (with Carried over / Quit tags), a
  * line of who and when, and the round 44px check. It holds no state; the list
@@ -77,12 +87,7 @@ export function HabitRow({
   const skippedMark = row.skippedToday || (row.skippedThisWeek && !row.doneToday);
   // Side by side: show the other people who have already done theirs.
   const othersDone = row.sharing === "each" ? row.participants.filter((p) => p.userId !== row.viewerId && p.done) : [];
-  const streak = showStreaks && row.streakLabel ? (
-    <span className="inline-flex items-center gap-0.5 text-sm font-semibold text-streak">
-      <Flame aria-hidden="true" size={14} />
-      {row.streakLabel}
-    </span>
-  ) : null;
+  const streak = showStreaks && row.streakLabel ? <StreakFlame label={row.streakLabel} /> : null;
   // A row with stars carries a small chip beside the streak (mission 79); never without stars.
   const starChip = <StarChip stars={rowStars(row.stars, !!row.carriedFrom, lateStars)} />;
   const shownPeople = row.sharing === "together" ? row.participants : othersDone;

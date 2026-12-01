@@ -8,16 +8,18 @@ import {
   CALENDAR_WIDGET_DEFAULTS,
   calendarOptionsOf,
   cleanWidgetOptions,
+  widgetLookLabel,
   widgetRowDetail,
+  widgetRowNames,
 } from "./dashboardWidgetOptions";
 import {
   DEFAULT_DASHBOARD_LAYOUT,
   addWidget,
   parseDashboardLayout,
   reorderWidgets,
-  resizeWidget,
   serializeDashboardLayout,
   setWidgetItems,
+  setWidgetLook,
   setWidgetOptions,
   type DashboardLayout,
 } from "./dashboardLayout";
@@ -55,7 +57,7 @@ test("widgetRowDetail: size, plus Tasks only on a Calendar that has it on", () =
   assert.equal(widgetRowDetail({ kind: "calendar", size: "l" }), "Large");
   assert.equal(widgetRowDetail({ kind: "calendar", size: "l", options: { wholeDay: true } }), "Large");
   assert.equal(widgetRowDetail({ kind: "calendar", size: "l", options: { tasksOnly: true } }), "Large, Tasks only");
-  assert.equal(widgetRowDetail({ kind: "habits", size: "m" }), "Medium");
+  assert.equal(widgetRowDetail({ kind: "habits", size: "m" }), "Medium, List");
 });
 
 test("parse: calendar options are kept and cleaned, other kinds lose theirs", () => {
@@ -81,13 +83,42 @@ test("setWidgetOptions: merges, cleans, ignores an unknown uid and a kind with n
   assert.deepEqual(setWidgetOptions(DEFAULT_DASHBOARD_LAYOUT, "habits", { tasksOnly: true }), DEFAULT_DASHBOARD_LAYOUT);
 });
 
-test("options survive resize, add, reorder and setWidgetItems", () => {
+test("options survive setWidgetLook, add, reorder and setWidgetItems", () => {
   const set = setWidgetOptions(DEFAULT_DASHBOARD_LAYOUT, "calendar", { wholeDay: true, days: 7 });
   const want = { wholeDay: true, days: 7 };
-  assert.deepEqual(calendarOf(resizeWidget(set, "calendar", "xl"))?.options, want);
+  assert.deepEqual(calendarOf(setWidgetLook(set, "calendar", "xl"))?.options, want);
   assert.deepEqual(calendarOf(addWidget(set, "calendar", "m"))?.options, want);
   assert.deepEqual(calendarOf(reorderWidgets(set, ["recipes", "calendar"]))?.options, want);
   assert.deepEqual(calendarOf(setWidgetItems(set, "habits", ["h1"]))?.options, want);
   assert.equal(addWidget(set, "calendar", "m").widgets.at(-1)?.uid, "calendar-2");
   assert.ok(!("options" in addWidget(set, "calendar", "m").widgets.at(-1)!));
+});
+
+// --- styles in the Customize row (W3, decisions 212 and 289) ---------------
+
+test("widgetRowDetail: size, then style for a kind with styles, then Tasks only", () => {
+  assert.equal(widgetRowDetail({ kind: "habits", size: "m" }), "Medium, List");
+  assert.equal(widgetRowDetail({ kind: "habits", size: "l", style: "week" }), "Large, Week");
+  assert.equal(widgetRowDetail({ kind: "habits", size: "m", style: "week" }), "Medium, List");
+  assert.equal(widgetRowDetail({ kind: "habits", size: "xl", style: "weekReport" }), "Extra large, Week report");
+  assert.equal(widgetRowDetail({ kind: "chores", size: "m" }), "Medium, List");
+  assert.equal(widgetRowDetail({ kind: "calendar", size: "l", options: { tasksOnly: true } }), "Large, Tasks only");
+  assert.equal(widgetRowDetail({ kind: "inventory", size: "s" }), "Small");
+});
+
+test("widgetLookLabel: size then style for a kind with styles, size alone without, a disallowed style reads as the default", () => {
+  assert.equal(widgetLookLabel("habits", "l", "week"), "Large, Week");
+  assert.equal(widgetLookLabel("habits", "l"), "Large, List");
+  assert.equal(widgetLookLabel("habits", "m", "week"), "Medium, List");
+  assert.equal(widgetLookLabel("habits", "s", "ring"), "Small, Ring");
+  assert.equal(widgetLookLabel("inventory", "m"), "Medium");
+  assert.equal(widgetLookLabel("inventory", "m", "list"), "Medium");
+});
+
+test("widgetRowNames: numbers only widgets that read the same (decision 212)", () => {
+  const w = (uid: string, size: "s" | "m" | "l", style?: "ring" | "week") => ({ uid, kind: "habits" as const, size, ...(style ? { style } : {}) });
+  assert.deepEqual(widgetRowNames([w("a", "s", "ring"), w("b", "s", "ring")]), { a: "Habits", b: "Habits 2" });
+  assert.deepEqual(widgetRowNames([w("a", "s", "ring"), w("b", "l", "week")]), { a: "Habits", b: "Habits" });
+  assert.deepEqual(widgetRowNames([w("a", "s", "ring"), w("b", "s", "ring"), w("c", "s", "ring")]), { a: "Habits", b: "Habits 2", c: "Habits 3" });
+  assert.deepEqual(widgetRowNames([{ uid: "x", kind: "recipes", size: "m" }]), { x: "Recipes" });
 });

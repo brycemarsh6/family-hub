@@ -1,5 +1,7 @@
 import { addCalendarDays, formatCalendarDate, formatWeekTitle, startOfMonth, type CalendarDate } from "./householdDate";
 import { compareDays } from "./habits/schedule";
+import { perfectDaysInRange } from "./habits/perfectDays";
+import { perfectDayEntries } from "./habitsFamily";
 import type { HabitLogDay, Vacation, WeekOverride } from "./habits/types";
 import { monthCalendar, nothingDueText, openCountOf, openCountText, statsMonthTitle, type CellReason, type MonthCellState, type StatsInput } from "./habitsStats";
 import { monthParam, weekParam, type ReportFilterOption, type ReportItem, type ReportScope, type ReportView, type ScopedItem } from "./habitsReportScope";
@@ -41,6 +43,8 @@ export type HabitReport = {
   pager: ReportPager;
   /** Week and Month: Habits then Chores; empty sections are left out. */
   sections: ReportSection<ReportWeekRow | ReportMonthCard>[];
+  /** Week only, else null: the shown person's perfect days from the week's Monday through today (or the week's end when it is past), by the stats page's rule (`perfectDayEntries` and `perfectDaysInRange`: habits only, hours habits and chores left out). Counts the habits drawn, so only an unfiltered Report gives the stats page's number. */
+  perfectDays: number | null;
   /** Year only, else null. `chosenId` is the item drawn; `months` are its twelve grids. */
   year: { chosenId: string | null; choices: ReportItem[]; months: ReportYearMonth[]; totals: string | null } | null;
 };
@@ -149,7 +153,10 @@ export function buildHabitReport(scope: ReportScope, data: ReportData, today: Ca
       const { id, title, icon, kind, canOpenStats } = item;
       return { id, title, icon, kind, canOpenStats, count: countText(item, input, cells, "week", scope), cells };
     });
-    return { ...base, sections: sectionsOf(rows), year: null };
+    const habits = scope.items.map((item) => ({ kind: item.kind, spec: item.spec, since: item.since, logs: data.logsByHabit.get(item.id) ?? [] }));
+    const lastDay = compareDays(scope.to, today) < 0 ? scope.to : today;
+    const perfectDays = perfectDaysInRange(scope.from, lastDay, perfectDayEntries(habits, data.vacations)).length;
+    return { ...base, sections: sectionsOf(rows), perfectDays, year: null };
   }
   if (scope.view === "month") {
     const rows = scope.items.map((item): ReportMonthCard => {
@@ -159,7 +166,7 @@ export function buildHabitReport(scope: ReportScope, data: ReportData, today: Ca
       const { id, title, icon, kind, canOpenStats } = item;
       return { id, title, icon, kind, canOpenStats, count: countText(item, input, cells, "month", scope), leading: calendar.leading, cells };
     });
-    return { ...base, sections: sectionsOf(rows), year: null };
+    return { ...base, sections: sectionsOf(rows), perfectDays: null, year: null };
   }
   const item = scope.items[0];
   const months = item
@@ -172,5 +179,5 @@ export function buildHabitReport(scope: ReportScope, data: ReportData, today: Ca
   const totals = item
     ? reportYearTotals({ done: all.filter(isChecked).length, missed: all.filter((cell) => cell.state === "missed").length, skipped: all.filter((cell) => cell.state === "skipped").length })
     : null;
-  return { ...base, sections: [], year: { chosenId: item?.id ?? null, choices: scope.choices, months, totals } };
+  return { ...base, sections: [], perfectDays: null, year: { chosenId: item?.id ?? null, choices: scope.choices, months, totals } };
 }
