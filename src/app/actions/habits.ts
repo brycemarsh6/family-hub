@@ -23,6 +23,7 @@ import {
   createHabit as createHabitRow,
   deleteHabit as deleteHabitRow,
   restoreHabit as restoreHabitRow,
+  HabitPrivateRefused,
   updateHabit as updateHabitRow,
 } from "@/lib/habits/habitWrites";
 import { checkHabitTarget } from "@/lib/habitTarget";
@@ -101,7 +102,7 @@ export async function createHabit(input: HabitInput): Promise<HabitActionResult>
   }
 }
 
-/** Save the editor. Guards: session, the habit's row, edit policy on it, fields, then edit policy on the result. */
+/** Save the editor. Guards: session, the habit's row, edit policy on it, fields, edit policy on the result, then (inside the write) not private under a goal others can see. */
 export async function updateHabit(habitId: string, input: HabitInput): Promise<HabitActionResult> {
   const user = await getVerifiedUser();
   if (!user) return { error: NOT_SIGNED_IN };
@@ -120,6 +121,7 @@ export async function updateHabit(habitId: string, input: HabitInput): Promise<H
     revalidateHabits();
     return { id: habitId };
   } catch (err) {
+    if (err instanceof HabitPrivateRefused) return { error: err.message };
     console.error("updateHabit failed", err);
     return { error: "Couldn't save it. Try again." };
   }
