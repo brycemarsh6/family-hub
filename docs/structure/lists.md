@@ -68,11 +68,12 @@ To-do list (L3) and the dashboard tile (L4) add their sections here.
   `src/lib/lists/listLook.ts` (the six color keys and the seven icon keys,
   their narrowers, `listColorVar`); the key-to-Lucide map lives only in
   `src/components/ListIcon.tsx`, which also holds `ListColorCircle` (the
-  only filled list-color circle; `ListIconCircle` and `TodoIconCircle` are
+  only filled list-color badge; `ListIconCircle` and `TodoIconCircle` are
   built on it, used by the list rows, the To-do cards, Customize and the
-  tile). `RoundCheck` (`src/components/RoundCheck.tsx`) is the only round
-  check circle (list items, To-do rows, the tile, and `dashed` for the New
-  item and New task lines); a second hand-drawn circle is a BLOCKER. Words: `src/lib/listVocabulary.ts`.
+  tile). `RoundCheck` (`src/components/RoundCheck.tsx`) is the only check circle
+  on a list item, a To-do row or the Lists tile (and, `dashed`, on the New
+  item and New task lines); a second hand-drawn check circle on those rows
+  is a BLOCKER. Customize's miniatures are drawings, not checks. Words: `src/lib/listVocabulary.ts`.
 - Tests: `src/lib/lists/*.test.ts`, in the test glob in `package.json` and
   in both TZ legs of `.github/workflows/ci.yml`.
 
@@ -154,10 +155,17 @@ option and loader are in `dashboard.md` ("Lists (mission-109)").
   action revalidates, so the tile gets fresh props without the row; the
   panels never remount (the list panel is keyed by the list id) and rebuild
   from the fresh props: `holdTileItems` in `listItemChanges.ts` for a list
-  (ticked rows and rows added on the tile stay, inside the row limit),
+  (ticked rows, rows added on the tile and rows unticked on the tile stay
+  in place until the server agrees; `trackTileChange` is the one step that
+  records which ids the tile holds),
   `holdTodoRows` for To-do (a held task is drawn from the To-do `done`).
-  `tileItemsLeft` is the only "N left" count. Item changes go through
+  `tileItemsLeft` is the only "N left" count. A fourth dashboard tile
+  that keeps checked rows on screen reuses `holdTileItems`, `holdTodoRows`
+  or the Habits tiles' `keepShownRows`, or consolidates them; it never adds
+  a fourth. Item changes go through
   `applyItemChange`, never inline.
+- **Wide tiles:** from a 40rem container the Extra large list and To-do
+  panels use two columns (DESIGN.md: a row keeps about its phone width).
 - **Screens:** `ListsWidgetTile` (server: Small counts, Medium read-only
   rows) and `ListsWidgetPanels` (client: the Large and Extra large panels,
   `useTaskDone` for To-do, `useOptimisticRun`, one `UndoBar` in

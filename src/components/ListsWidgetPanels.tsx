@@ -14,7 +14,18 @@ import { addItem, setItemChecked } from "@/app/actions/lists";
 import { completeTask, uncompleteTask } from "@/app/actions/tasks";
 import { DASHBOARD_WIDGET_WORDS } from "@/lib/dashboardWidgets";
 import type { CalendarDate } from "@/lib/householdDate";
-import { TEMP_PREFIX, applyItemChange, holdTileItems, isTempId, tileItemsLeft, type ItemChange } from "@/lib/lists/listItemChanges";
+import {
+  NO_TILE_SETS,
+  TEMP_PREFIX,
+  applyItemChange,
+  holdTileItems,
+  isTempId,
+  settleTileSets,
+  tileItemsLeft,
+  trackTileChange,
+  type ItemChange,
+  type TileSets,
+} from "@/lib/lists/listItemChanges";
 import type { ListIcon, ListColor } from "@/lib/lists/listLook";
 import { holdTodoRows, type HeldTask, type ListChoice } from "@/lib/lists/listsTile";
 import type { TodoGroupKey } from "@/lib/lists/todoGroups";
@@ -109,18 +120,22 @@ export function TodoTilePanel({
   return (
     <DashboardTile href="/lists/todo" icon={<ListsTileIcon list={null} />} title={TODO_TITLE} shape="panel">
       {shown.length === 0 && <p className="text-sm text-muted">{LISTS_WIDGET_WORDS.todoEmpty}</p>}
-      {shown.map((group) => (
-        <section key={group.key}>
-          <h3
-            className={`mb-1 mt-2 px-1 text-xs font-semibold uppercase tracking-wide ${
-              group.key === "overdue" ? "text-warn" : "text-muted"
-            }`}
-          >
-            {TODO_GROUP_LABELS[group.key]}
-          </h3>
-          <ul className="divide-y divide-line">{group.tasks.map((task, index) => renderRow(task, group.key, index))}</ul>
-        </section>
-      ))}
+      <div className="@container">
+        <div className="@min-[40rem]:grid @min-[40rem]:grid-cols-2 @min-[40rem]:gap-x-6">
+          {shown.map((group) => (
+            <section key={group.key}>
+              <h3
+                className={`mb-1 mt-2 px-1 text-xs font-semibold uppercase tracking-wide ${
+                  group.key === "overdue" ? "text-warn" : "text-muted"
+                }`}
+              >
+                {TODO_GROUP_LABELS[group.key]}
+              </h3>
+              <ul className="divide-y divide-line">{group.tasks.map((task, index) => renderRow(task, group.key, index))}</ul>
+            </section>
+          ))}
+        </div>
+      </div>
       {more > 0 && <p className="mt-1 px-1 text-sm text-muted">{DASHBOARD_WIDGET_WORDS.moreRows(more)}</p>}
       {bar && (
         <ListsPortal>
@@ -131,9 +146,13 @@ export function TodoTilePanel({
   );
 }
 
+/** A wide (Extra large) tile lays rows in two columns, each row keeping about its phone width; narrower tiles stay one column. */
+const TWO_COLUMNS =
+  "divide-y divide-line @min-[40rem]:grid @min-[40rem]:grid-cols-2 @min-[40rem]:gap-x-6 @min-[40rem]:divide-y-0 @min-[40rem]:[&>li]:border-b @min-[40rem]:[&>li]:border-line";
+
 /** A row on the list tile: `checkedAt` is a stand-in `new Date()` while a tick is held here. */
 type Row = TileItem & { checkedAt: Date | null };
-type TileState = { rows: Row[]; more: number; added: ReadonlySet<string>; server: Row[] };
+type TileState = { rows: Row[]; more: number; sets: TileSets; server: Row[] };
 
 /**
  * Large and Extra large list: items you tick off at once. A ticked row stays,
@@ -154,12 +173,12 @@ export function ListTilePanel({
   withNewItem: boolean;
 }) {
   const serverOpen = useMemo<Row[]>(() => items.map((item) => ({ ...item, checkedAt: null })), [items]);
-  // `added` is the ids of rows added here (temp, then real): they stay until the page reloads. `server` is the latest open items, so a late answer holds against fresh data.
-  const [shown, setShown] = useState<TileState>(() => ({ ...holdTileItems<Row>([], serverOpen, rows), added: new Set(), server: serverOpen }));
+  // `sets.added` is the ids of rows added here (temp, then real): they stay until the page reloads. `sets.untickedHere` keeps an unticked row in place until the server lists it. `server` is the latest open items, so a late answer holds against fresh data.
+  const [shown, setShown] = useState<TileState>(() => ({ ...holdTileItems<Row>([], serverOpen, rows), sets: NO_TILE_SETS, server: serverOpen }));
   const [seenItems, setSeenItems] = useState(items);
   if (seenItems !== items) {
     setSeenItems(items);
-    setShown({ ...holdTileItems(shown.rows, serverOpen, rows, shown.added), added: shown.added, server: serverOpen });
+    setShown({ ...holdTileItems(shown.rows, serverOpen, rows, shown.sets), sets: settleTileSets(shown.sets, serverOpen), server: serverOpen });
   }
   const entries = shown.rows;
   const more = shown.more;
@@ -168,18 +187,13 @@ export function ListTilePanel({
   const { bar, showBar, closeBar } = useUndoBar();
   const { run } = useOptimisticRun<never>(() => {});
   const fail = (message: string) => showBar({ message, tone: "warn" });
-  const left = tileItemsLeft(entries, serverOpen, shown.added);
+  const left = tileItemsLeft(entries, serverOpen, shown.sets);
   const href = `/lists/${list.id}`;
 
   function change(next: ItemChange<Row>) {
     setShown((current) => {
-      const added = new Set(current.added);
-      if (next.type === "add") added.add(next.item.id);
-      else if (next.type === "confirm") {
-        added.delete(next.tempId);
-        added.add(next.id);
-      } else if (next.type === "delete") added.delete(next.id);
-      return { ...holdTileItems(applyItemChange(current.rows, next), current.server, rows, added), added, server: current.server };
+      const sets = trackTileChange(current.sets, next);
+      return { ...holdTileItems(applyItemChange(current.rows, next), current.server, rows, sets), sets, server: current.server };
     });
   }
 
@@ -226,30 +240,32 @@ export function ListTilePanel({
       shape="panel"
     >
       {entries.length === 0 && <p className="text-sm text-muted">{LISTS_WIDGET_WORDS.listEmpty}</p>}
-      <ul className="divide-y divide-line">
-        {entries.map((entry) => {
-          const checked = entry.checkedAt !== null;
-          return (
-            <li key={entry.id} className={`flex min-h-14 items-center ${isTempId(entry.id) ? "opacity-60" : ""}`}>
-              <button
-                type="button"
-                onClick={() => toggle(entry)}
-                disabled={isTempId(entry.id)}
-                aria-pressed={checked}
-                aria-label={entry.text}
-                className="flex h-12 w-12 shrink-0 items-center justify-center"
-              >
-                <RoundCheck checked={checked} color={list.color} />
-              </button>
-              <Link href={href} className="flex min-h-14 min-w-0 flex-1 flex-col justify-center py-2 pr-1 text-left">
-                <span className={`block break-words text-base ${checked ? "text-muted line-through" : ""}`}>{entry.text}</span>
-                {entry.note && <span className="block break-words text-sm text-muted">{entry.note}</span>}
-              </Link>
-            </li>
-          );
-        })}
-        {withNewItem && <NewItemLine draft={draft} onDraft={setDraft} onSubmit={submitDraft} />}
-      </ul>
+      <div className="@container">
+        <ul className={TWO_COLUMNS}>
+          {entries.map((entry) => {
+            const checked = entry.checkedAt !== null;
+            return (
+              <li key={entry.id} className={`flex min-h-14 items-center ${isTempId(entry.id) ? "opacity-60" : ""}`}>
+                <button
+                  type="button"
+                  onClick={() => toggle(entry)}
+                  disabled={isTempId(entry.id)}
+                  aria-pressed={checked}
+                  aria-label={entry.text}
+                  className="flex h-12 w-12 shrink-0 items-center justify-center"
+                >
+                  <RoundCheck checked={checked} color={list.color} />
+                </button>
+                <Link href={href} className="flex min-h-14 min-w-0 flex-1 flex-col justify-center py-2 pr-1 text-left">
+                  <span className={`block break-words text-base ${checked ? "text-muted line-through" : ""}`}>{entry.text}</span>
+                  {entry.note && <span className="block break-words text-sm text-muted">{entry.note}</span>}
+                </Link>
+              </li>
+            );
+          })}
+          {withNewItem && <NewItemLine draft={draft} onDraft={setDraft} onSubmit={submitDraft} />}
+        </ul>
+      </div>
       {more > 0 && <p className="mt-1 px-1 text-sm text-muted">{DASHBOARD_WIDGET_WORDS.moreRows(more)}</p>}
       {bar && (
         <ListsPortal>

@@ -1,6 +1,8 @@
 // The optimistic half of a list's items (L1): what a tap shows before the server
 // answers, as one pure reducer, plus the "temp-" ids that mark a row the server
-// has not confirmed. No React, no db, so it is tested with node:test.
+// has not confirmed. It also holds the L4 dashboard tile's hold rules
+// (`holdTileItems`, `tileItemsLeft`, and the `trackTileChange` / `settleTileSets`
+// steps that keep the sets they read). No React, no db, so it is tested with node:test.
 
 import type { ListItemRow } from "../listsRead";
 
@@ -44,6 +46,48 @@ export function applyItemChange<T extends ChangeRow>(items: T[], change: ItemCha
 
 type TileRow = { id: string; checkedAt: Date | null };
 
+/** The ids a tile pins: rows added here (temp, then real) and rows unticked here that the server may not list yet. */
+export type TileSets = { added: ReadonlySet<string>; untickedHere: ReadonlySet<string> };
+
+export const NO_TILE_SETS: TileSets = { added: new Set(), untickedHere: new Set() };
+
+/** The sets after `change`: an add or confirm pins the row, a delete forgets it, a toggle moves it in or out of `untickedHere`. */
+export function trackTileChange<T extends ChangeRow>(sets: TileSets, change: ItemChange<T>): TileSets {
+  const added = new Set(sets.added);
+  const untickedHere = new Set(sets.untickedHere);
+  switch (change.type) {
+    case "add":
+      added.add(change.item.id);
+      break;
+    case "confirm":
+      added.delete(change.tempId);
+      added.add(change.id);
+      if (untickedHere.delete(change.tempId)) untickedHere.add(change.id);
+      break;
+    case "delete":
+      added.delete(change.id);
+      untickedHere.delete(change.id);
+      break;
+    case "toggle":
+      if (change.checkedAt === null) untickedHere.add(change.id);
+      else untickedHere.delete(change.id);
+      break;
+  }
+  return { added, untickedHere };
+}
+
+/** Once the server lists a row again, it no longer needs holding in place. */
+export function settleTileSets(sets: TileSets, serverOpen: readonly { id: string }[]): TileSets {
+  const listed = new Set(serverOpen.map((item) => item.id));
+  return { added: sets.added, untickedHere: new Set([...sets.untickedHere].filter((id) => !listed.has(id))) };
+}
+
+/** An open row the server does not list yet: still a temp row, or one added or unticked here. */
+function isPendingRow(entry: TileRow, listed: ReadonlySet<string>, sets: TileSets): boolean {
+  if (entry.checkedAt !== null) return false;
+  return isTempId(entry.id) || ((sets.added.has(entry.id) || sets.untickedHere.has(entry.id)) && !listed.has(entry.id));
+}
+
 /**
  * The rows a dashboard list tile draws after the server sent fresh open items
  * (L4, decision 3: a ticked row stays, struck through, until the page reloads).
@@ -52,15 +96,17 @@ type TileRow = { id: string; checkedAt: Date | null };
  * the server still lists stays ticked, a pending `temp-` row stays at the end,
  * an unticked row the server dropped goes. Held rows count toward `limit`, so
  * the tile never grows; `more` is the server rows left out. A row added here
- * (`addedHere`: its temp id, then its real id once confirmed) is pinned like a
+ * (`sets.added`: its temp id, then its real id once confirmed) is pinned like a
  * ticked one: it keeps the server's place once listed, and stays at the end
- * until then, so an add never vanishes into "+N more".
+ * until then, so an add never vanishes into "+N more". A row unticked here
+ * (`sets.untickedHere`) that the server dropped stays at its old place, pinned,
+ * until the server lists it again.
  */
 export function holdTileItems<T extends TileRow>(
   prev: readonly T[],
   serverOpen: readonly T[],
   limit: number,
-  addedHere: ReadonlySet<string> = new Set(),
+  sets: TileSets = NO_TILE_SETS,
 ): { rows: T[]; more: number } {
   const serverIds = new Set(serverOpen.map((item) => item.id));
   const tickedHere = new Map<string, T>();
@@ -68,13 +114,14 @@ export function holdTileItems<T extends TileRow>(
   // Each entry is [row, pinned]: pinned rows are held here and always shown; the rest are the server's, shown up to the room left.
   const merged: [T, boolean][] = serverOpen.map((item): [T, boolean] => {
     const held = tickedHere.get(item.id);
-    return held ? [held, true] : [item, addedHere.has(item.id)];
+    return held ? [held, true] : [item, sets.added.has(item.id)];
   });
+  const inPlace = (entry: T) => isPendingRow(entry, serverIds, sets) && sets.untickedHere.has(entry.id) && !isTempId(entry.id);
   prev.forEach((entry, index) => {
-    if (entry.checkedAt !== null && !serverIds.has(entry.id)) merged.splice(Math.min(index, merged.length), 0, [entry, true]);
+    if ((entry.checkedAt !== null && !serverIds.has(entry.id)) || inPlace(entry)) merged.splice(Math.min(index, merged.length), 0, [entry, true]);
   });
   for (const entry of prev) {
-    if (entry.checkedAt === null && (isTempId(entry.id) || (addedHere.has(entry.id) && !serverIds.has(entry.id)))) merged.push([entry, true]);
+    if (isPendingRow(entry, serverIds, sets) && !inPlace(entry)) merged.push([entry, true]);
   }
   const pinned = merged.filter(([, held]) => held).length;
   let room = Math.max(0, limit - pinned);
@@ -90,16 +137,14 @@ export function holdTileItems<T extends TileRow>(
   return { rows, more };
 }
 
-/** The "N left" number: the server's open rows not ticked here, plus adds the server does not list yet (waiting on their id, or on the fresh page). Never only the shown rows. */
+/** The "N left" number: the server's open rows not ticked here, plus rows the server does not list yet (adds waiting on their id or the fresh page, and unticks the server has not caught up with). Never only the shown rows. */
 export function tileItemsLeft<T extends TileRow>(
   entries: readonly T[],
   serverOpen: readonly { id: string }[],
-  addedHere: ReadonlySet<string> = new Set(),
+  sets: TileSets = NO_TILE_SETS,
 ): number {
   const ticked = new Set(entries.filter((entry) => entry.checkedAt !== null).map((entry) => entry.id));
   const listed = new Set(serverOpen.map((item) => item.id));
-  const pending = entries.filter(
-    (entry) => entry.checkedAt === null && (isTempId(entry.id) || (addedHere.has(entry.id) && !listed.has(entry.id))),
-  ).length;
+  const pending = entries.filter((entry) => isPendingRow(entry, listed, sets)).length;
   return serverOpen.filter((item) => !ticked.has(item.id)).length + pending;
 }

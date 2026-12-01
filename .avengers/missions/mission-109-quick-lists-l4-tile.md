@@ -232,6 +232,30 @@ prompts; both files were in bounds as dispatched.
 |---|---|---|---|---|
 | 1 | Vision | BLOCKED | 4: (1) decision 3 broken, checked rows vanish (revalidatePath re-renders `/`, panel keyed by item ids remounts; also erases the New item draft and focus) = F-a; (2) To-do panel `serverTasks` lacks `done`, so a done override is never pruned (Tablet shows a task done after a parent unchecks it, until reload); (3) "N left" counts shown rows = F-b; (4) paperwork: `ListsWidgetRows.tsx`, `dashboardLayoutUpgrade.test.ts` not in the mission file's may-touch lists | privacy traced clean (no leak, crafted private id resolves to To-do, Tablet always To-do); done-criterion test only feeds hand-made ids: add one through `canSeeList` with a device viewer and a positive control; fallback correct everywhere; habits extraction identical; RoundCheck DOM identical; saved layouts fine; two tiles can stack two Undo bars; whole open item arrays sent; stale docs listed |
 | 1 | Captain | BLOCKED | 3: (1) `HabitsWidgetTile.tsx` in `src/components/` value-imports server-only `habitsRead` (move beside the page, `src/app/(app)/(home)/`); (2) `TODO_CHOICE` in listsTile.ts is a second definition of the Lists option default (define `LISTS_TODO_CHOICE` in dashboardWidgetOptions.ts); (3) `ListTilePanel` writes its own optimistic item changes (route through `listItemChanges.ts`, generic rows, a `confirm` case) | four copies of the filled list-color circle (`ListColorCircle` / `TodoIconCircle` in ListIcon.tsx); `TodoTilePanel` copies TodoView's check sequence (`useTodoChecks`); habits `limit` computed twice; `ListsWidgetRows` name and three list shapes; `RoundCheck` dashed needs no color; preview miniature counts comment; options type per kind later; docs list for C4 (12 items) |
+| 2 | Captain | PASS | none (all three pass 1 blockers confirmed fixed) | docs wording fixed by Fury at once: STRUCTURE.md layout-map example (`LoginForm.tsx` is a client component), RoundCheck and ListColorCircle rules narrowed in lists.md, companion size trend (lists.md 172, dashboard.md 114), panels size as total / code, dashboard.md loaders line, a "no fourth held-rows rule" line. Left for a later touch: `listItemChanges.ts` header still describes only L1; a pure `trackAddedHere` and one shared "pending add" predicate; `TODO_COLOR` for the literal "sage" (mostly L3); one duplicate defaults test |
+| 2 | Vision | BLOCKED | 1: F2's `change` rebuilds every edit through `holdTileItems`, which drops an unticked row the server does not list yet: tick "a", the reply drops it, untick "a": it vanishes, a cut row slides up, "N left" stays; a failed untick cannot find the row to revert (gone until reload). Worked in F1 | all pass 1 blockers and Captain's three confirmed fixed; privacy intact, the new test truly runs `canSeeList` and `visibleListsWhere`; docs match the code; possible brief double row on a not-full tile when the fresh page lands before `addItem`'s answer (confirm cleans it); pinned adds may pass the row limit (9 adds on a full Extra large show 9 rows; kept on purpose: an add you made stays); a failed add loses the typed text (warn bar only); phone test lacked a list untick and its Tablet line was vacuous (both fixed by Fury); F1 had no written may-touch list; two tiles can show two Undo bars (carried) |
+| 1 | Strange | BLOCKED | 1: the Extra large list tile is one full-width column at 820 and 1180 (773 and 1133px wide, 614px tall), against DESIGN.md's Hard rule that a list row keeps about its phone width; the Habits Extra large beside it goes 3 columns. Same in code for an Extra large To-do | measured: every check 48x48, New item 56 tall, Shows rows 56; contrast light body 7.88 / muted 5.38 / warn 5.37, dark 13.68 / 6.12 / 10.53; rem text, Lucide only, titles in normal text colour; semantic pass clean (counts, struck rows always ticked, Overdue in warn, list colour only means "this list"). Notes: Medium peek draws live-looking circles that open the list (Bryce approved circles in board F; his call); Medium To-do drops the overdue signal Small and Large carry; Small list name wraps and stretches its row (taken in F3); Customize miniatures fine; disabled ring 1.7:1 is exempt. DESIGN.md `RoundCheck` entry drafted (Fury added it) |
+
+### F3: untick, two columns, Captain's code notes
+- **Status:** DONE. Stark: 2927 tests (+6, one duplicate removed). Fury
+  re-ran the Gauntlet: tsc 0, lint 0 errors, 2927 pass Denver and UTC,
+  build 0. Fury's drive: tick Wall anchors, wait 4s, untick: it stays in
+  place, 12 left, +4 more; at 820 the Extra large list is two columns.
+  Skipped: the Small title clamp (`DashboardTile`'s title is a plain
+  string; needs a `DashboardTile.tsx` change, left as a NOTE).
+- Keep a row unticked on the tile in place until the server lists it again
+  (Vision 2 blocker); two columns from a 40rem container on the Extra large
+  list and To-do panels (Strange 1 blocker); Small list title two lines at
+  most; Captain 2 notes: `listItemChanges.ts` header, a pure tracking step
+  for `added` / unticked ids, one shared "pending add" predicate, one
+  duplicate test removed.
+- **May touch:** `src/lib/lists/listItemChanges.ts` and its test,
+  `src/components/ListsWidgetPanels.tsx`, `src/components/ListsWidgetTile.tsx`
+  (Small title), one duplicate assertion in `dashboardWidgetOptions.test.ts`
+  or `listsTile.test.ts`.
+- **Done criteria:** Fury ticks, waits for the reply, unticks: the row stays
+  in place and "N left" goes back up; at 820 the Extra large list is two
+  columns; phones stay one column.
 
 ## Delivery
 

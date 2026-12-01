@@ -64,7 +64,8 @@ The setup checklist card (mission-94) renders above `DashboardWidgetList`, outsi
   `src/lib/dashboardGrid.ts` (`packWidgets`, `gridAreaVars`) is the only
   placement rule for the grid at 2 and 4 columns; the DOM stays in layout
   order and CSS variables place each cell, never `grid-auto-flow: dense`.
-  `src/lib/dashboardLoaders.ts` holds the dashboard's kitchen reads and
+  `src/lib/dashboardLoaders.ts` holds the dashboard's kitchen reads, the Lists widget's read
+  (`loadListsWidget`) and
   the Calendar widget's read (`loadCalendarWidget`: events, tasks and
   planned habit days from Denver yesterday through today + 9, one read
   shared by every Calendar widget on the layout), one loader per kind.

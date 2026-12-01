@@ -17,7 +17,6 @@ import {
 } from "./listsTile";
 import { canSeeList, visibleListsWhere, type ListAccessRow, type ListViewer } from "./access";
 import { MANAGER_ROLES } from "../constants";
-import { LISTS_TODO_CHOICE } from "../dashboardWidgetOptions";
 import { EMPTY_TODO_TITLE, LISTS_WIDGET_WORDS, TODO_TITLE, type TodoGroupKey } from "../listVocabulary";
 
 const lists: ListChoice[] = [
@@ -160,10 +159,6 @@ test("holdTodoRows: several held tasks go back in index order, groups come in TO
   assert.deepEqual(flat(out), ["overdue:o", "today:h1,h2", "later:z"]);
   assert.equal(out.more, 0);
   assert.deepEqual(holdTodoRows([], [], [], 5), { groups: [], more: 0 });
-});
-
-test("LISTS_WIDGET_DEFAULTS and the tile read one To-do choice", () => {
-  assert.equal(TODO_CHOICE, LISTS_TODO_CHOICE);
 });
 
 // The privacy proof (the done criterion): the Tablet's tile never gets a private list.

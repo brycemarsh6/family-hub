@@ -73,10 +73,12 @@ it is done. The pre-cleanup text is in
   the To-do tile, under "Shows" pick your Hardware store list and make it
   Extra large: the row reads "Extra large, Hardware store". On the tile,
   type an item in "New item", press return, type a second: both stay on
-  the tile, and "N left" goes up. Tick one off: it stays struck through.
-  Try Small (just the count) and Medium (three rows, read only). Make a
-  list Private and show it on a tile: on Emily's phone her own tiles never
-  offer it, and the wall tablet's To-do tile never shows a private list.
+  the tile, and "N left" goes up. Tick one off: it stays struck through
+  and "N left" goes down; tap it again: it unticks in the same spot and the
+  number goes back up. Try Small (just the count) and Medium (three rows,
+  read only). Make a list Private and show it on one of your tiles: on
+  Emily's phone her Customize never offers it under "Shows", and the wall
+  tablet never shows it (its tile shows To-do).
 - **Security fixes 1, 2, 4 (mission 105)**, about 5 minutes, on your
   iPhone, then the iPad. Ask Winnie something that reads Marshee (for
   example "what's on the grocery list?"): she still answers. Tap through
