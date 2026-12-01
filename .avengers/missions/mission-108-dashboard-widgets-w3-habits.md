@@ -1,7 +1,7 @@
 # Mission 108: Dashboard widgets v2, step W3 (Habits and chores styles)
 
 **Project:** family-hub (Marshee)
-**Status:** PAUSED (Bryce near his usage limit, 2026-11-30). C1, C2, C3 built and committed; no gate has run yet; nothing pushed.
+**Status:** GATES (resumed 2026-11-30; Bryce away in bypass mode and asked for Hill to decide design calls for him)
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 **Branch:** `claude/relaxed-edison-eb7777` (from `origin/main` at `42420bc`)
 **Plan:** `.avengers/plans/dashboard-widgets-v2.md`, step W3
@@ -318,6 +318,20 @@ From AGENTS.md, absolute for every agent:
 4. Deliver: sync with `main` (Quick Lists L4 will touch the widget
    registry), PR, Gauntlet green, merge, check production, phone test in
    `.avengers/status.md`, then offer W4 as a New task card.
+
+## Fury's checks after resume (2026-11-30)
+
+- Merged `origin/main` (`da157f3`), no conflicts. Gauntlet re-run by Fury:
+  tsc clean, lint clean, `npm test` 2828 pass, UTC run 2818 pass + 10
+  skipped, build exit 0.
+- Drove 375 on the dev branch (test account, zz habits): added one Habits
+  widget per new style through Customize; rows read "Small, Ring" ...
+  "Extra large, Week report"; all survived a reload. A Medium Rings tap
+  filled the ring (1 of 7), survived reload, Bars tile agreed; tapped again
+  to undo (back to 0 of 7). Week header "Nov 30 to Dec 6", Monday first.
+- Seen: Extra large Bars grid at 375 squeezes each title to one letter
+  and clips "0 of 10 hours this w" (2 columns of about 150px). For the
+  gates.
 
 ## Gates
 
