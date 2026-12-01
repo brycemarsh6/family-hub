@@ -1,13 +1,16 @@
 "use client";
 
-import { Check, Flame } from "lucide-react";
+import { Check } from "lucide-react";
 import { HabitIcon } from "./HabitIcon";
+import { StreakFlame } from "./HabitRow";
 import type { HabitRowView } from "@/lib/habitsRead";
-import { habitBarLabel, habitFill } from "@/lib/habitsDashboard";
+import { habitBarName, habitFill } from "@/lib/habitsDashboard";
 
-/** The ring's width in px: the Small widget's ring and the Rings styles' ring (decision 285's tap target stays 56px or more). */
+/** The ring's drawing size in px, the viewBox's units: the Small widget's ring and the Rings styles' ring (decision 285's tap target stays 56px or more). It is drawn in rem so Text size grows it. */
 export const RING_SIZES = { s: 76, m: 56 } as const;
 const STROKE = 6;
+/** The icon box inside a ring, in rem (28px and 22px); the icon fills it, so Text size grows it too. */
+const ICON_BOX = { s: "h-7 w-7", m: "h-[1.375rem] w-[1.375rem]" } as const;
 
 /** The habit's name, one line with an ellipsis. */
 export function RingName({ row }: { row: HabitRowView }) {
@@ -17,12 +20,7 @@ export function RingName({ row }: { row: HabitRowView }) {
 /** The streak under a ring: the flame and the count, only for a habit when the person shows streaks (a chore never has one). */
 export function RingStreak({ row, showStreaks }: { row: HabitRowView; showStreaks: boolean }) {
   if (!showStreaks || row.kind !== "habit" || !row.streakLabel) return null;
-  return (
-    <span className="inline-flex items-center gap-0.5 text-sm font-semibold text-streak">
-      <Flame aria-hidden="true" size={14} />
-      {row.streakLabel}
-    </span>
-  );
+  return <StreakFlame label={row.streakLabel} />;
 }
 
 /**
@@ -54,12 +52,12 @@ export function HabitRing({
       <button
         type="button"
         aria-pressed={row.hours ? undefined : row.doneToday}
-        aria-label={`${row.title}, ${habitBarLabel(row)}`}
+        aria-label={habitBarName(row)}
         onClick={(event) => onToggle(event.currentTarget)}
         className="relative flex shrink-0 items-center justify-center rounded-full text-muted transition-transform active:scale-95"
-        style={{ width: px, height: px }}
+        style={{ width: `${px / 16}rem`, height: `${px / 16}rem` }}
       >
-        <svg aria-hidden="true" width={px} height={px} viewBox={`0 0 ${px} ${px}`} className="absolute inset-0 -rotate-90">
+        <svg aria-hidden="true" width="100%" height="100%" viewBox={`0 0 ${px} ${px}`} className="absolute inset-0 -rotate-90">
           <circle cx={px / 2} cy={px / 2} r={radius} fill="none" strokeWidth={STROKE} className="stroke-surface-2" />
           <circle
             cx={px / 2}
@@ -73,11 +71,9 @@ export function HabitRing({
             className="stroke-accent"
           />
         </svg>
-        {fill === 1 ? (
-          <Check aria-hidden="true" size={size === "s" ? 28 : 22} className="text-accent" />
-        ) : (
-          <HabitIcon name={row.icon} kind={row.kind} size={size === "s" ? 28 : 22} />
-        )}
+        <span className={`flex items-center justify-center [&>svg]:h-full [&>svg]:w-full ${ICON_BOX[size]}`}>
+          {fill === 1 ? <Check aria-hidden="true" className="text-accent" /> : <HabitIcon name={row.icon} kind={row.kind} />}
+        </span>
       </button>
       {caption && (
         <>

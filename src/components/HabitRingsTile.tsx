@@ -7,13 +7,14 @@ import { HabitRing, RingName, RingStreak } from "./HabitRing";
 import { HabitTileSheet, habitRowTaps } from "./HabitsTile";
 import { useHabitTileState } from "./useHabitTileState";
 import type { HabitRowView } from "@/lib/habitsRead";
-import { doneCount } from "@/lib/habitsDashboard";
+import { HABIT_STYLE_ROWS } from "@/lib/habitsDashboard";
+import { doneCounts } from "@/lib/habitsFamily";
 import { DASHBOARD_WIDGETS, DASHBOARD_WIDGET_WORDS } from "@/lib/dashboardWidgets";
 import { HABIT_WIDGET_WORDS, HABITS_TILE_NOTHING_DUE } from "@/lib/habitVocabulary";
 import type { LateStars } from "@/lib/rewardVocabulary";
 
-/** How many rings each size draws (decision 287): the Small ring is one, Medium is a row of four, Large is 4 across and 2 down. */
-const RING_COUNTS = { s: 1, m: 4, l: 8 } as const;
+/** How many rings each size draws (decision 287): the Small ring is one; Medium and Large come from `HABIT_STYLE_ROWS` (a row of four, 4 across and 2 down). */
+const RING_COUNTS = { s: 1, ...HABIT_STYLE_ROWS.rings } as const;
 
 /**
  * The Habits widget's ring styles (decisions 284 to 287): the Small "Ring", and
@@ -39,12 +40,13 @@ export default function HabitRingsTile({
   const hidden = rows.length - shownRows.length;
   const state = useHabitTileState({ rows: shownRows, todayRows, empty: shownRows.length === 0 ? HABITS_TILE_NOTHING_DUE : null });
   const { live, keep, fly, openLog, emptyLine } = state;
+  const counts = doneCounts(live);
   const tapsOf = (row: HabitRowView) => habitRowTaps(row, keep, openLog, { fly, lateStars });
 
   if (size === "s") {
     const row = live[0];
     return (
-      <div className="flex h-full flex-col items-center justify-center gap-1 rounded-2xl border border-line bg-surface p-3">
+      <DashboardTile shape="plain">
         {row ? (
           <>
             <HabitRing row={row} size="s" showStreaks={showStreaks} caption={false} onToggle={tapsOf(row).onToggle} />
@@ -59,7 +61,7 @@ export default function HabitRingsTile({
           </Link>
         )}
         <HabitTileSheet state={state} />
-      </div>
+      </DashboardTile>
     );
   }
 
@@ -69,7 +71,7 @@ export default function HabitRingsTile({
       href="/habits"
       icon={<ListChecks aria-hidden="true" size={20} className="text-muted" />}
       title={DASHBOARD_WIDGETS.habits.label}
-      aside={<span className="text-sm text-muted">{HABIT_WIDGET_WORDS.doneOfToday(doneCount(live), live.length)}</span>}
+      aside={<span className="text-sm text-muted">{HABIT_WIDGET_WORDS.doneOfToday(counts.done, counts.total)}</span>}
     >
       {live.length === 0 && emptyLine && <p className="text-sm text-muted">{emptyLine}</p>}
       {live.length > 0 && (

@@ -3,15 +3,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Check } from "lucide-react";
 import DashboardWidgetPreview from "./DashboardWidgetPreview";
-import { DASHBOARD_WIDGETS, WIDGET_SIZE_LABELS, WIDGET_STYLE_LABELS, stylesFor } from "@/lib/dashboardWidgets";
+import { DASHBOARD_WIDGETS, stylesFor } from "@/lib/dashboardWidgets";
+import { widgetLookLabel } from "@/lib/dashboardWidgetOptions";
 import type { DashboardWidgetKind, WidgetSize, WidgetStyle } from "@/lib/dashboardWidgets";
 
 /** One card of the gallery: a size, and a style when the kind has styles at that size. */
 type Look = { size: WidgetSize; style?: WidgetStyle };
 
-/** "Large, Week": the size, then the style when there is one. The card's name and its caption. */
-function lookLabel({ size, style }: Look): string {
-  return style ? `${WIDGET_SIZE_LABELS[size]}, ${WIDGET_STYLE_LABELS[style]}` : WIDGET_SIZE_LABELS[size];
+/** Whether the kind has a style at any size (Habits, Chores): the strip's heading then reads "Size and style". */
+export function kindHasStyles(kind: DashboardWidgetKind): boolean {
+  return DASHBOARD_WIDGETS[kind].sizes.some((size) => stylesFor(kind, size).length > 0);
 }
 
 /**
@@ -101,7 +102,7 @@ export default function DashboardWidgetGallery({
         {looks.map((look) => {
           const { size, style } = look;
           const isSelected = isLook(look);
-          const name = lookLabel(look);
+          const name = widgetLookLabel(kind, size, style);
           return (
             <button
               key={`${size}-${style ?? ""}`}

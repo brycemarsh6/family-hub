@@ -367,7 +367,7 @@ From AGENTS.md, absolute for every agent:
   `git status --short`.
 
 ### F2 - gate fixes, pass 1: tiles, gallery and page
-- **Status:** DISPATCHED
+- **Status:** DONE per Stark (tsc 0, lint, 2840 tests, UTC run green; build by Fury). Notes: HabitIcon wrapped in a rem box (HabitIcon takes px only); `kindHasStyles` lives in the Gallery file (a lib home beside `stylesFor` would be cleaner); Small Ring plain shell is p-4 (was p-3); Week report renders both layouts and a container query shows one
 - **Boundaries:** may touch: `src/app/(app)/(home)/page.tsx`,
   `src/components/HabitRing.tsx`, `HabitRingsTile.tsx`, `HabitBarsTile.tsx`,
   `HabitWeekTile.tsx`, `HabitsTile.tsx`, `HabitRow.tsx` (export a shared

@@ -1,6 +1,7 @@
 import { BookOpen, CalendarDays, House, ListChecks, Package, ShoppingCart, Target, UtensilsCrossed } from "lucide-react";
 import type { ComponentType } from "react";
 import { DASHBOARD_WIDGETS } from "@/lib/dashboardWidgets";
+import { HABIT_STYLE_ROWS } from "@/lib/habitsDashboard";
 import type { DashboardWidgetKind, WidgetSize, WidgetStyle } from "@/lib/dashboardWidgets";
 
 /** The same Lucide icon each real tile draws in its header. */
@@ -42,19 +43,19 @@ function MiniBar({ fill }: { fill: string }) {
 
 /** A small circle outline, the Ring and Rings miniature. */
 function MiniRing({ big = false }: { big?: boolean }) {
-  return <div className={`rounded-full border-2 border-accent ${big ? "h-9 w-9" : "h-5 w-5"}`} />;
+  return <div className={`shrink-0 rounded-full border-2 border-accent ${big ? "h-9 w-9" : "h-5 w-5"}`} />;
 }
 
-/** One row of seven dots, a week. */
+/** One row of seven dots, a week; a Week report row has its count column to the left of the dots, as the real tile does. */
 function MiniWeekRow({ withCount = false }: { withCount?: boolean }) {
   return (
     <div className="flex items-center gap-1">
+      {withCount && <div className="h-1.5 w-3 shrink-0 rounded-full bg-line" />}
       <div className="grid flex-1 grid-cols-7 gap-1">
         {Array.from({ length: 7 }, (_, i) => (
           <div key={i} className={`aspect-square rounded-full ${i < 4 ? "bg-accent" : "bg-line"}`} />
         ))}
       </div>
-      {withCount && <div className="h-1.5 w-3 shrink-0 rounded-full bg-line" />}
     </div>
   );
 }
@@ -63,9 +64,8 @@ const FILLS = ["w-3/4", "w-1/2", "w-full", "w-1/4", "w-2/3", "w-1/3"];
 
 /** The drawing under the header for a style; the neutral lines when the kind has none (or List). */
 function StyleBody({ size, style }: { size: WidgetSize; style: WidgetStyle | undefined }) {
-  if (style === "ring") return <MiniRing big />;
   if (style === "rings") {
-    const count = size === "l" ? 8 : 4;
+    const count = size === "l" ? HABIT_STYLE_ROWS.rings.l : HABIT_STYLE_ROWS.rings.m;
     return (
       <div className="grid grid-cols-4 gap-1.5">
         {Array.from({ length: count }, (_, i) => (
@@ -75,7 +75,7 @@ function StyleBody({ size, style }: { size: WidgetSize; style: WidgetStyle | und
     );
   }
   if (style === "bars") {
-    const count = size === "l" ? 6 : 3;
+    const count = size === "l" ? HABIT_STYLE_ROWS.bars.l : HABIT_STYLE_ROWS.bars.m;
     return (
       <div className="flex flex-col gap-1.5">
         {FILLS.slice(0, count).map((fill, i) => (
@@ -138,6 +138,17 @@ export default function DashboardWidgetPreview({
   style?: WidgetStyle;
 }) {
   const Icon = KIND_ICONS[kind];
+  // The real Small Ring tile has no header: the ring alone, centered.
+  if (style === "ring") {
+    return (
+      <div
+        aria-hidden="true"
+        className={`flex flex-col items-center justify-center overflow-hidden rounded-xl border border-line bg-surface-2 p-2.5 ${SHAPES[size]}`}
+      >
+        <MiniRing big />
+      </div>
+    );
+  }
   return (
     <div
       aria-hidden="true"

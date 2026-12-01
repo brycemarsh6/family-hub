@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import DashboardWidgetGallery from "./DashboardWidgetGallery";
+import DashboardWidgetGallery, { kindHasStyles } from "./DashboardWidgetGallery";
 import {
   DASHBOARD_WIDGETS,
   defaultStyle,
@@ -68,7 +68,7 @@ export default function DashboardAddWidget({
       {kind ? (
         <>
           <h3 className="mt-2 mb-1 px-3 text-sm font-semibold uppercase tracking-wide text-muted">
-            {DASHBOARD_WIDGET_WORDS.size}
+            {kindHasStyles(kind) ? DASHBOARD_WIDGET_WORDS.sizeAndStyle : DASHBOARD_WIDGET_WORDS.size}
           </h3>
           <DashboardWidgetGallery
             kind={kind}

@@ -19,7 +19,7 @@ import { db } from "@/lib/db";
 import { requireVerifiedUser } from "@/lib/dal";
 import { DEFAULT_DASHBOARD_LAYOUT, parseDashboardLayout, widgetStyleOf, type DashboardWidget } from "@/lib/dashboardLayout";
 import { calendarOptionsOf } from "@/lib/dashboardWidgetOptions";
-import { keepOwnPicks, layoutForViewer, picksOf } from "@/lib/dashboardPicks";
+import { layoutForViewer, picksOf } from "@/lib/dashboardPicks";
 import {
   loadCalendarWidget,
   loadGrocerySummary,
@@ -31,7 +31,9 @@ import { DASHBOARD_WIDGETS, DASHBOARD_WIDGET_WORDS } from "@/lib/dashboardWidget
 import { householdToday } from "@/lib/assistant/today";
 import { goalsTileFor, loadGoalsTile } from "@/lib/goalsRead";
 import { habitsTileFor, loadDashboardHabits } from "@/lib/habitsRead";
-import { habitStyleRows } from "@/lib/habitsDashboard";
+import { HABITS_TILE_DEFAULT_LIMIT } from "@/lib/habitVocabulary";
+import { inPickedOrder } from "@/lib/habitsDashboard";
+import type { ReportWeekRow } from "@/lib/habitsReport";
 import { parseReportParams } from "@/lib/habitsReportScope";
 import { loadHabitReport } from "@/lib/habitsStatsRead";
 import { loadLateStars } from "@/lib/rewardSettingsRead";
@@ -112,22 +114,23 @@ export default async function DashboardPage() {
   function tileFor(widget: DashboardWidget): ReactNode {
     const picks = picksOf(widget);
     // A Medium Habits or Chores tile lists three rows and counts the rest; Large lists them all.
-    const limit = widget.size === "m" ? 3 : undefined;
+    const limit = widget.size === "m" ? HABITS_TILE_DEFAULT_LIMIT : undefined;
     switch (widget.kind) {
       case "habits": {
         if (!habitsData) return null;
-        const { tile, todayRows } = habitsTileFor(habitsData, picks);
+        const { tile, todayRows, own, styleRows } = habitsTileFor(habitsData, picks);
         const style = widgetStyleOf(widget);
         if (style === "week" || style === "weekReport") {
-          return habitReport ? <HabitWeekTile style={style} report={habitReport} picks={picks} /> : null;
+          // The Report's habit rows, in the picked order (picks that no longer exist are dropped by `own`).
+          const weekRows = (habitReport?.sections.find((section) => section.kind === "habit")?.rows ?? []) as ReportWeekRow[];
+          return habitReport ? <HabitWeekTile style={style} report={habitReport} rows={inPickedOrder(weekRows, own)} /> : null;
         }
-        const styled = habitStyleRows(habitsData.rows, keepOwnPicks(picks, habitsData.pickable.map((item) => item.id)));
         if (style === "ring" || style === "rings") {
           return (
             <HabitRingsTile
               key={picks.join(",")}
               size={widget.size === "s" ? "s" : widget.size === "l" ? "l" : "m"}
-              rows={styled}
+              rows={styleRows}
               todayRows={todayRows}
               showStreaks={user.showStreaks}
               lateStars={lateStars}
@@ -135,7 +138,7 @@ export default async function DashboardPage() {
           );
         }
         if (style === "bars" || style === "barsGrid") {
-          return <HabitBarsTile style={style} size={widget.size === "xl" ? "xl" : widget.size === "l" ? "l" : "m"} rows={styled} />;
+          return <HabitBarsTile style={style} size={widget.size === "xl" ? "xl" : widget.size === "l" ? "l" : "m"} rows={styleRows} />;
         }
         return (
           <HabitsTile
