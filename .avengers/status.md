@@ -6,6 +6,23 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Habits widget styles (Dashboard W3, mission 108)**, about 8 minutes, on
+  your iPhone, then the iPad sideways, in light and then dark. Dashboard,
+  Customize, Add widget, Habits: the strip reads "Size and style" and offers
+  Small Ring; Medium List, Rings, Bars; Large List, Rings, Bars, Week; Extra
+  large Bars grid, Week report. Add a Small Ring and a Large Rings. Tap a
+  ring: it fills at once (a daily habit fills all the way, a "3 a week" one
+  by a third); tap again to undo. An hours habit's ring opens its log
+  instead. A habit with a streak shows it under its ring. Add a second
+  Habits widget the same size and style as another: its Customize row says
+  "Habits 2". Add the Week report on the iPad sideways: two columns, the
+  week's dates at the top right. With Settings, Text size bigger, the rings
+  grow too. **Check for Hill's call 295:** in dark mode the empty part of a
+  ring or bar is faint; say if you want it stronger. Hill also decided while
+  you were away (mission 108 file, "Hill's decisions"): the Week report's
+  two columns on wide screens (290), a Bars grid cell's order (291), the
+  heading "Size and style" (292), the week range on the Week report (293),
+  thin bars (294) and the design notes (296). Remove the test widgets after.
 - **Grocery Undo (mission grocery-undo-delete)**, about 3 minutes, on your
   iPhone, then the iPad sideways. Kitchen, Shopping. Add "zz test eggs", tap
   + once so it says 2, tap the row and pick a store, save. Swipe it left,

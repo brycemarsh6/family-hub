@@ -1,7 +1,7 @@
 # Mission 108: Dashboard widgets v2, step W3 (Habits and chores styles)
 
 **Project:** family-hub (Marshee)
-**Status:** GATES (resumed 2026-11-30; Bryce away in bypass mode and asked for Hill to decide design calls for him)
+**Status:** DELIVERING (all gates PASS 2026-11-30: Vision 3, Captain 3, Strange 2; Bryce away in bypass mode, Hill decided design calls for him)
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 **Branch:** `claude/relaxed-edison-eb7777` (from `origin/main` at `42420bc`)
 **Plan:** `.avengers/plans/dashboard-widgets-v2.md`, step W3
@@ -414,7 +414,7 @@ From AGENTS.md, absolute for every agent:
 - **Evidence required:** tails, line counts, `git status --short`.
 
 ### F3 - gate fixes, pass 2
-- **Status:** DISPATCHED
+- **Status:** DONE (2843 tests; Vision re-ran tsc, lint, both test runs)
 - **Boundaries:** may touch: `src/lib/habitsDashboard.ts`, `src/lib/habitsDashboard.test.ts`,
   `src/lib/habitChanges.ts`, `src/lib/habitChanges.test.ts`,
   `src/lib/habitChangesProgress.test.ts` (delete), `src/lib/dashboardWidgets.ts`,
