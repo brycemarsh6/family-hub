@@ -9,7 +9,7 @@ import { requireHouseholdToday } from "@/lib/assistant/today";
 import { db } from "@/lib/db";
 import { canEditHabit } from "@/lib/habits/access";
 import { INCLUDE_YOURSELF, checkHabitInput } from "@/lib/habitInput";
-import { archiveHabit, restoreHabit, updateHabit } from "@/lib/habits/habitWrites";
+import { HabitPrivateRefused, archiveHabit, restoreHabit, updateHabit } from "@/lib/habits/habitWrites";
 import { householdParticipantIds } from "@/lib/habits/participantWrites";
 import { loadHabitForAction } from "@/lib/habitsRead";
 import { invalid } from "@/lib/writeError";
@@ -61,7 +61,13 @@ export const PATCH = assistantRoute<{ id: string }, z.output<typeof habitPatchBo
             if (!canEditHabit(actor, { isPrivate: checked.fields.isPrivate ?? false, participantIds: checked.participantIds })) {
               throw toWriteFailure(invalid(INCLUDE_YOURSELF));
             }
-            await updateHabit(params.id, checked.fields, today, tx, { participantIds: checked.participantIds, everyone: checked.everyone });
+            try {
+              await updateHabit(params.id, checked.fields, today, tx, { participantIds: checked.participantIds, everyone: checked.everyone });
+            } catch (error) {
+              // Not private under a goal others can see (mission 106): rolls back, nothing recorded.
+              if (error instanceof HabitPrivateRefused) throw toWriteFailure(invalid(error.message));
+              throw error;
+            }
           }
           if (archived !== undefined && (before.habit.archivedAt !== null) !== archived) {
             if (archived) await archiveHabit(params.id, now, today, tx);

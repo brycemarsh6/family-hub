@@ -5,10 +5,12 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import DashboardWidgetGallery from "./DashboardWidgetGallery";
 import {
   DASHBOARD_WIDGETS,
+  defaultStyle,
+  kindHasStyles,
   DASHBOARD_WIDGET_KINDS,
   DASHBOARD_WIDGET_WORDS,
 } from "@/lib/dashboardWidgets";
-import type { DashboardWidgetKind, WidgetSize } from "@/lib/dashboardWidgets";
+import type { DashboardWidgetKind, WidgetSize, WidgetStyle } from "@/lib/dashboardWidgets";
 
 /**
  * The two Add views inside the Customize sheet (decisions 205, 206). With no
@@ -16,7 +18,7 @@ import type { DashboardWidgetKind, WidgetSize } from "@/lib/dashboardWidgets";
  * dashboard" line under a kind that is already there (it can still be added
  * again). With a `kind`: its name, the Size gallery with the default size
  * selected, and a 48px "Add widget" button that adds it at the end. A body
- * for the sheet; the chosen size is the only state, and the sheet saves the add.
+ * for the sheet; the chosen size and style are the only state, and the sheet saves the add.
  */
 export default function DashboardAddWidget({
   kind,
@@ -31,13 +33,15 @@ export default function DashboardAddWidget({
   /** Kinds that already have a widget. */
   onDashboard: ReadonlySet<DashboardWidgetKind>;
   onKind: (kind: DashboardWidgetKind) => void;
-  onAdd: (kind: DashboardWidgetKind, size: WidgetSize) => void;
+  onAdd: (kind: DashboardWidgetKind, size: WidgetSize, style?: WidgetStyle) => void;
   /** From the kind view this goes back to the list of kinds; from the list, back to Customize. */
   onBack: () => void;
   onClose: () => void;
 }) {
   // Re-chosen for each kind: the sheet remounts this view per kind (key), so it starts at the default.
-  const [size, setSize] = useState<WidgetSize | null>(null);
+  const [look, setLook] = useState<{ size: WidgetSize; style?: WidgetStyle } | null>(null);
+  const defaultSize = kind ? DASHBOARD_WIDGETS[kind].defaultSize : "m";
+  const chosen = look ?? { size: defaultSize, style: kind ? defaultStyle(kind, defaultSize) : undefined };
   const title = kind ? DASHBOARD_WIDGETS[kind].label : DASHBOARD_WIDGET_WORDS.addTitle;
 
   return (
@@ -65,16 +69,17 @@ export default function DashboardAddWidget({
       {kind ? (
         <>
           <h3 className="mt-2 mb-1 px-3 text-sm font-semibold uppercase tracking-wide text-muted">
-            {DASHBOARD_WIDGET_WORDS.size}
+            {kindHasStyles(kind) ? DASHBOARD_WIDGET_WORDS.sizeAndStyle : DASHBOARD_WIDGET_WORDS.size}
           </h3>
           <DashboardWidgetGallery
             kind={kind}
-            selected={size ?? DASHBOARD_WIDGETS[kind].defaultSize}
-            onSelect={setSize}
+            selected={chosen.size}
+            selectedStyle={chosen.style}
+            onSelect={(size, style) => setLook({ size, style })}
           />
           <button
             type="button"
-            onClick={() => onAdd(kind, size ?? DASHBOARD_WIDGETS[kind].defaultSize)}
+            onClick={() => onAdd(kind, chosen.size, chosen.style)}
             className="mt-3 flex h-12 w-full items-center justify-center rounded-xl bg-accent text-base font-semibold text-accent-fg transition-opacity active:opacity-80"
           >
             {DASHBOARD_WIDGET_WORDS.addWidget}

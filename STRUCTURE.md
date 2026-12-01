@@ -21,7 +21,7 @@ a one-line pointer.
 | `src/app/setup/` | A relative's first-run setup page (own root layout like `/privacy`, no chrome, `noindex`; `notFound()` unless `isSetupOpen()`; no `loading.tsx`, so the 404 is a real HTTP 404 and not a 200 with a not-found screen) | A `loading.tsx`; any session read |
 | `src/app/api/` | Route Handlers for non-browser clients (e.g. `/api/voice`, `/api/assistant/v1/`), plus **session-gated GET routes for bytes a page cannot inline** (an `<img src>`), where a Server Action cannot serve the response: `/api/feedback/[id]/screenshot` (mission-38) and `/api/slideshow/[id]/image` (mission-57) are the two instances. Such a route calls `getVerifiedUser()` itself, answers 404 to anyone not allowed (the same answer as an unknown id), reads through the domain's one reader, never writes, and is never added to proxy.ts's public lists. It sends `Cache-Control: private, no-store` by default. It may send `private, max-age=31536000, immutable` only when the bytes behind a URL can never change: the id in the path is made by the server, and the stored file is written once with overwrite refused (the slideshow image). That choice accepts that a copy stays in one device's own cache after sign-out or delete, so it is for household photos, never for anything a person reports or edits. Also **browser return routes**, where a third party sends a person's browser back and a Server Action cannot receive the GET: `/api/google/callback` is the one instance (mission-55; rules under "Browser return routes" below). A handler may run its own reads the way a page does — one `Promise.all`, a narrow `select`, shaped by a lib serializer; every write, and any rule the app also applies (a threshold, a bucket, a filter), is a lib call | Logic that belongs in an action or lib — writes and shared rules above all |
 | `src/app/actions/` | Server Actions — **every exported action opens with a DAL guard, except `auth.ts`'s `login`/`logout`/`resetPasswordWithRecoveryCode` and `setup.ts`'s `checkSetupLink`/`createFamily`** (`logout` reads the session only to send a device login back to `/settings`; the tablet signs out through `logoutWithAdminPassword`, which is guard form (a) and not part of the exception) — a login action can't require the session it exists to create. The recovery and setup actions are reachable with no session by design: the recovery code and the setup code are their gates, each rechecked, rate limited and refused before any write (`src/lib/recoveryFlow.ts`, `src/lib/setupFlow.ts`); `prisma/setup-attack-smoke.ts` proves it in CI. Two forms, chosen by who can reach the trigger, never by taste (see the guard-form rule below) | Unguarded exports outside those named exceptions; pure logic (goes in lib); hiding a control instead of guarding its action; **type re-exports** (mission-53, A-L3-10: a component takes a type from its lib home, never through a `"use server"` file, because Turbopack dev threw `HabitInput is not defined` on `export type { HabitInput };`. A new one is a BLOCKER; existing debt to fix on the next touch: `groceriesRecipes.ts:35`, `groceriesPutAway.ts:28-33`) |
-| `src/proxy.ts` | The Next 16 proxy — redirect-to-login UX, plus the narrow public routes (`/login`, `/privacy`, `/api/voice`, `/api/alexa`, `/api/cron/briefing`, `/api/cron/calendar-pull`, `/api/cron/api-announce`, `/api/google/callback`, `/api/feedback-inbox`, `/setup` — exact matches) and prefixes (`/share/recipe/`, `/share/cookbook/`, `/api/assistant/v1/`) | A second `middleware.ts` file (won't run under Next 16); treating this as the real auth gate — that's the in-action `getVerifiedSession()` guard, this is only UX |
+| `src/proxy.ts` | The Next 16 proxy — redirect-to-login UX, plus the narrow public routes (`/login`, `/privacy`, `/api/voice`, `/api/alexa`, `/api/cron/briefing`, `/api/cron/calendar-pull`, `/api/cron/api-announce`, `/api/google/callback`, `/api/feedback-inbox`, `/api/owner/v1/status`, `/api/owner/v1/accounts`, `/setup` — exact matches) and prefixes (`/share/recipe/`, `/share/cookbook/`, `/api/assistant/v1/`) | A second `middleware.ts` file (won't run under Next 16); treating this as the real auth gate — that's the in-action `getVerifiedSession()` guard, this is only UX |
 | `src/lib/` | Pure helpers, `server-only` AI/external-call wrappers (no auth checks of their own — the wrapping Server Action guards), and the auth/db infrastructure itself (`dal.ts`, `session.ts`, `db.ts`) | Anything importing from `app/` or `components/` |
 | `src/components/` | Shared client components, flat directory, PascalCase. A client helper (a store or hook, camelCase) lives here only when it must import a component or an action; one that imports only `lib` lives in `src/lib/` (Quick Lists L1 moved `listUndo.ts` there, beside `useUndoBar.ts`) | Server-only logic |
 | `src/generated/` | Generated Prisma client — never hand-edited, exempt from all caps | Everything else |
@@ -54,7 +54,10 @@ a one-line pointer.
   `inboxKeyMatches` (constant time, in `src/lib/feedbackInbox.ts`) answers
   401 before the body is read. The body is read with a byte cap
   (`FORWARD_BODY_MAX_BYTES`) and parsed only by `parseForwardedFeedback`.
-  It is POST only and an exact `PUBLIC_ROUTES` entry. A new cron
+  It is POST only and an exact `PUBLIC_ROUTES` entry. `/api/owner/v1/status`
+  and `/api/owner/v1/accounts` (owner console PR A) are GET-only instances
+  whose one gate is `supportDoorGate` (`src/lib/ownerSupport/door.ts`; rules:
+  docs/structure/owner-support.md). A new cron
   job is its own route under `src/app/api/cron/<job>/`, carries the same
   first-line `CRON_SECRET` check, and gets its own exact entry in
   `PUBLIC_ROUTES`; `/api/cron/` is never a public prefix (A-48-1).
@@ -94,7 +97,9 @@ a one-line pointer.
   (`canUseWeeklyPlanning`), and `/api/assistant/v1/` through
   `assistantApiOpen` in `src/lib/assistant/authPolicy.ts`, pinned first in
   the wrapper by `ownerGateViolations` (`src/lib/assistant/routeGate.test.ts`).
-  A new owner-only feature without it is a BLOCKER (mission-105).
+  A new owner-only feature without it is a BLOCKER (mission-105). A
+  relatives-only feature (the owner support door, `/api/owner/v1/`) is the
+  reverse: it refuses on `isOwnerCopy()` first, with the same 404.
 - **Browser return routes (mission-55).** A provider that sends a person's
   browser back to Marshee (an OAuth redirect) arrives as a plain GET, so it
   needs a Route Handler at `src/app/api/<provider>/callback/route.ts`.
@@ -297,11 +302,18 @@ amendment id.
   sections itself. A second copy of that markup anywhere is a BLOCKER.
   (Mission-51, A-L5-6.)
 - **`src/lib/calendarTaskQuery.ts`** (`server-only`, no auth; mission-49):
-  `CALENDAR_TASK_SELECT` and `toCalendarTaskView` in `src/lib/calendarTaskQuery.ts` are the only Task select and `CalendarTaskView` mapper; `getTasksInDueRange` and `getTasksByIds` (mission-75) are their readers. The range reader's callers are the Calendar page,
+  `CALENDAR_TASK_SELECT` and `toCalendarTaskView` in `src/lib/calendarTaskQuery.ts` are the only Task select and `CalendarTaskView` mapper; `getTasksInDueRange`, `getTasksByIds` (mission-75) and `getTodoTasks` (Quick Lists L3; caller `todoRead.ts`) are their readers. The range reader's callers are the Calendar page,
   `fetchTasks` in `actions/tasks.ts` and `loadCalendarWidget`; each keeps
   its own bounds rule and the module takes bounds as given. A second
   `db.task.findMany` that builds a `CalendarTaskView` is a BLOCKER
-  (`briefingRead.ts`'s narrow task query builds no view, so it is not one).
+  (`briefingRead.ts`'s narrow task query and `todoRead.ts`'s `loadTodoCounts`
+  build no view, so they are not one). **Pending (Quick Lists L3, adopt when
+  any site is next touched):** the Calendar roster ("active people plus
+  anyone on a task", as `CalendarPersonView`) moves to one `server-only`
+  reader, `loadTaskRoster()` here (the range variant takes the window). The
+  three sites today are `calendar/page.tsx`, `calendar/search/page.tsx` and
+  `todoRead.ts`. Not a BLOCKER until it exists; a fourth inline copy after
+  that is.
 - **The Calendar filter** (mission-78): the predicates are `src/lib/calendarFilter.ts` and nowhere else (rules in `docs/structure/calendar-filter.md`); a second copy is a BLOCKER.
 - **The Calendar search** (mission-75): the rules (words, prefix match,
   series collapse, upcoming and past, caps) are pure in
@@ -331,13 +343,26 @@ amendment id.
   `ThisWeekList`, `VisionBoard`, `HabitManager`, `GoalDetail`, `ChoreChart`,
   `VacationCard`, `HabitTileRows` (in `HabitsTile.tsx`, used by both dashboard habit
   tiles) `DashboardWidgetList` (moved over in mission-34), `PlanDayCard` and
-  `PlannedTodayCard` (mission-35), `HoursEntryList` (mission-37), `FeedbackList` (mission-38), `TextSizeSetting` (mission-58), `useEventMoves` (mission-70, through `onError`), `RewardActivityList` and `StarAdjustForm` (mission-83), `ListsHome` and `QuickListView` (Quick Lists L1, the warn bar and Undo through `onError` / `onSuccess`);
+  `PlannedTodayCard` (mission-35), `HoursEntryList` (mission-37), `FeedbackList` (mission-38), `TextSizeSetting` (mission-58), `useEventMoves` (mission-70, through `onError`), `RewardActivityList` and `StarAdjustForm` (mission-83), `ListsHome` and `QuickListView` (Quick Lists L1, the warn bar and Undo through `onError` / `onSuccess`), `GroceryList`'s delete (mission-grocery-undo-delete, the same way), `TodoView` (Quick Lists L3: the row's tick stays `useTaskDone`'s and is drawn before `run`; the save goes through `run(null, ...)` with the warn bar through `onError`);
   `HoursLogSheet` takes its caller's `run` (typed `RunChange`) and never
   wraps a save itself)
   calls it with the action as a closure, so lib never imports `app/`. A second
   copy of that shape, or the message typed again, is a BLOCKER. Left out on
-  purpose, to move over later: the differently worded saves in `HabitsChoresSettings`,
-  `NavModeSetting` and `NudgeButton`.
+  purpose, to move over later: `TaskDetailSheet`'s complete and uncomplete, the differently worded saves in `HabitsChoresSettings`,
+  `NavModeSetting` and `NudgeButton`, and `GroceryList`'s toggle, quantity
+  and edit taps (its own `run`, which shows no failure).
+
+- **`readGrocerySnapshot` in `src/lib/grocerySnapshot.ts`** (pure, tested)
+  is the only narrower of a grocery Undo snapshot; `groceryWrites.ts`'s
+  `restoreGroceryItem` takes only its output and puts the row back with its
+  same id (`createMany` with `skipDuplicates`, so a second Undo does
+  nothing). Shopping's Undo bar reuses `showListUndoBar`
+  (`src/lib/listUndo.ts`) and `ITEM_DELETED_MESSAGE` / `UNDO`
+  (`src/lib/listVocabulary.ts`) rather than a second copy; moving those to a
+  shared home is a follow-up once Quick Lists Build 3 has merged. The
+  Assistant API's DELETE keeps the plain `deleteGroceryItem` (its undo is the
+  audit log). A server file takes `UNDO_FAILED` from `src/lib/undoWords.ts`,
+  never from the `"use client"` `useUndoBar.ts`. (mission-grocery-undo-delete.)
 
 - `src/lib/constants.ts` — categories, locations, meal slots, the built-in
   default stores (`STORES`; the household's saved list and its rules are
@@ -637,6 +662,10 @@ amendment id.
   only insert, and forwarding between copies is `feedbackForward.ts` (pure)
   plus `feedbackInbox.ts` (server-only). (Rules: docs/structure/feedback.md,
   "Send feedback".)
+- **Owner support door (owner console PR A).** `src/lib/ownerSupport/` holds
+  the read-only answers Bryce's copy asks of a relative's copy: pure rules
+  and builders plus `door.ts` (`server-only`: the key check, the rate counter
+  and the one gate). Rules: docs/structure/owner-support.md.
 - **Meal quick picks: `src/lib/mealPresets.ts`** is the one list of
   `MEAL_PRESETS` ("Leftovers", "Takeout", "Eating out"): the Meal Plan's
   slot sheet shows them and Weekly Planning's prep list skips them. (Added
@@ -1048,7 +1077,7 @@ amendment id.
   `calendar.md` 87, `plans-goals.md` 68; 2026-11-24 (mission-79)
   `rewards.md` 113 (new), `habits.md` 309; 2026-11-25 (mission-81)
   `rewards.md` 193 (was 113; R2 and R3 together), `layout.md` 332, `habits.md` 309; 2026-11-25 (mission-83) `rewards.md` 240 (was 193), `habits.md` 312, `layout.md` 334;
-  2026-11-25 (mission-82, after syncing with R5) `rewards.md` 296 (was 240); 2026-11-26 (mission-85) `rewards.md` 300 (was 312 after mission-84; Winnie's rules moved to the new `rewards-winnie.md`), `rewards-winnie.md` 78 (new); 2026-11-26 (mission-90) `feedback.md` 57 (new); 2026-11-26 (mission-94) `family-copies.md` 50 (new), `dashboard.md` 91 (was 89); 2026-11-29 (mission-95) `weekly-planning.md` 64 (new); 2026-11-29 (mission-96) `weekly-planning.md` 125 (was 64); 2026-11-29 (mission-97, after syncing with mission-98) `weekly-planning.md` 213 (was 125); 2026-11-29 (mission-100, after syncing with mission-101) `weekly-planning.md` 350 (was 213); 2026-11-29 (mission-102, after syncing with missions 100 and 101) `weekly-planning.md` 310 (was 350 on main, 401 after the merge; "Making and changing" moved out), `weekly-planning-make.md` 105 (new); 2026-11-30 (mission-quick-lists-l1-lists) `lists.md` 87 (new), `layout.md` 339. (Added
+  2026-11-25 (mission-82, after syncing with R5) `rewards.md` 296 (was 240); 2026-11-26 (mission-85) `rewards.md` 300 (was 312 after mission-84; Winnie's rules moved to the new `rewards-winnie.md`), `rewards-winnie.md` 78 (new); 2026-11-26 (mission-90) `feedback.md` 57 (new); 2026-11-26 (mission-94) `family-copies.md` 50 (new), `dashboard.md` 91 (was 89); 2026-11-29 (mission-95) `weekly-planning.md` 64 (new); 2026-11-29 (mission-96) `weekly-planning.md` 125 (was 64); 2026-11-29 (mission-97, after syncing with mission-98) `weekly-planning.md` 213 (was 125); 2026-11-29 (mission-100, after syncing with mission-101) `weekly-planning.md` 350 (was 213); 2026-11-29 (mission-102, after syncing with missions 100 and 101) `weekly-planning.md` 310 (was 350 on main, 401 after the merge; "Making and changing" moved out), `weekly-planning-make.md` 105 (new); 2026-11-30 (mission-quick-lists-l1-lists) `lists.md` 87 (new), `layout.md` 339; 2026-11-30 (mission-quick-lists-l3-todo) `lists.md` 133 (was 87); 2026-11-30 (mission-108, after syncing with L3) `dashboard.md` 90 (was 91), `habits.md` 329 (was 332). (Added
   2026-11-04, mission-27, on Captain's ruling; Bryce approved. Reworded
   2026-11-08, mission-54, Bryce approved. Widened 2026-11-09, mission-59,
   Bryce approved. Widened again 2026-11-09, Captain's mission-59 NOTEs,
@@ -1083,8 +1112,11 @@ amendment id.
   (was 281; the next Meal Plan feature moves the wide branch of
   `renderList` into its own component), `RecipeList.tsx` 346 / about 250
   code (was 322 before the rail moved to `RecipeLetterRail.tsx`).
-  `groceryWrites.ts` 381 / about 262 code (family copies PR 4, was 367; not
-  a split candidate while its code stays under the cap).
+  `groceryWrites.ts` 458 / about 323 code (mission-grocery-undo-delete: the
+  Undo delete and restore; was 381 / about 262 after family copies PR 4; not
+  a split candidate while its code stays under the cap; its next growth
+  moves the Undo pair, `snapshotOf`, `deleteGroceryItemWithSnapshot` and
+  `restoreGroceryItem`, into `src/lib/groceryUndoWrites.ts`).
   Quick Lists trend (mission-quick-lists-l1-lists): `QuickListView.tsx`
   reached 381 / 345 code in C3; C5 moved the item reducer to
   `src/lib/lists/listItemChanges.ts` and the saves onto `useOptimisticRun`.

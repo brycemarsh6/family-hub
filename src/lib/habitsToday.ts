@@ -9,7 +9,7 @@ import { CARRY_LOOKBACK_DAYS, carriedFrom as carriedDay, carrySince, habitStartD
 import { logsForUser, specFromRow, type StoredHoursFields, type StoredScheduleFields } from "./habits/habitRows";
 import { windowProgress, type WindowProgress } from "./habits/progress";
 import { isPlannedToday, plannedLaterLabel } from "./habits/planPrompts";
-import { compareDays, dayInVacation, dueState as dueStateOf, isSameDay } from "./habits/schedule";
+import { compareDays, dayInVacation, dueState as dueStateOf, isOpenKind, isSameDay } from "./habits/schedule";
 import { displayStreak, streakUnitOf, type StreakCache } from "./habits/streaks";
 import type { DueState, HabitActor, HabitLogDay, TimeEntry, Vacation } from "./habits/types";
 import { isExcusedAllDay, weekChange, type ExcusableRow, type StoredWeekOverride } from "./habits/weekOverrides";
@@ -71,6 +71,8 @@ export type HabitRowView = Omit<HabitRowState, "participants"> & {
   stars?: number | null;
   /** The viewer's count in this period (decision 85's start day included); null if the schedule cannot be read. */
   progress: WindowProgress | null;
+  /** The schedule is open (weekly, monthly, biweekly with no days): it stays open until its count is met, so a tile fills it by count of target. */
+  openKind: boolean;
   /** What the streak counts: days, weeks or months. */
   streakUnit: StreakUnit;
   /** The viewer planned this habit for today (decision 145): the row is required and its meta says so. */
@@ -323,6 +325,7 @@ export function buildTodayRows(
       carriedFrom,
       stars: habit.stars ?? null,
       progress,
+      openKind: spec ? isOpenKind(spec) : false,
       plannedToday,
       plannedLater: spec && dueState !== "none" ? plannedLaterLabel(spec, today, plannedByHabit.get(habit.id) ?? [], SHORT_DAY_NAMES) : null,
       onVacation,

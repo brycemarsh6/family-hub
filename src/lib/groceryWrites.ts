@@ -19,6 +19,8 @@ import type { GroceryItem, Prisma } from "@/generated/prisma/client";
 import { isLow, toCategory, toLocation, toStore } from "@/lib/constants";
 import { householdStores } from "@/lib/householdSettingsRead";
 import { tokens } from "@/lib/match";
+import { isMissingRowError } from "@/lib/prismaErrors";
+import type { GrocerySnapshot } from "@/lib/grocerySnapshot";
 
 const round2 = (n: number) => Math.round(n * 100) / 100;
 
@@ -293,6 +295,81 @@ async function editIn(
 /** Throws P2025 on a missing row, as the action always did. */
 export async function deleteGroceryItem(id: string): Promise<GroceryItem> {
   return db.groceryItem.delete({ where: { id } });
+}
+
+/** Everything of a row that Undo needs to put it back (the retired `addedBy` column is not carried). */
+function snapshotOf(row: GroceryItem): GrocerySnapshot {
+  return {
+    id: row.id,
+    name: row.name,
+    quantity: row.quantity,
+    unit: row.unit,
+    category: row.category,
+    checked: row.checked,
+    note: row.note,
+    store: row.store,
+    addedById: row.addedById,
+    location: row.location,
+    categoryEdited: row.categoryEdited,
+    pantryItemId: row.pantryItemId,
+    createdAt: row.createdAt,
+    checkedAt: row.checkedAt,
+  };
+}
+
+/**
+ * Delete one row and hand back what it was, for the Undo bar. Null when the
+ * row was already gone (P2025), so two phones deleting the same item is fine.
+ */
+export async function deleteGroceryItemWithSnapshot(
+  id: string,
+): Promise<GrocerySnapshot | null> {
+  try {
+    return snapshotOf(await deleteGroceryItem(id));
+  } catch (error) {
+    if (isMissingRowError(error)) return null;
+    throw error;
+  }
+}
+
+/**
+ * Put a deleted row back with its SAME id and every field, so it lands in its
+ * old place (the page orders by createdAt). `skipDuplicates` makes a second
+ * Undo harmless. A person or pantry item that has gone since is dropped to
+ * null (the foreign key would throw); a store no longer on the list is too.
+ * The quantity goes back unchanged (it may be fractional, like 0.5 lbs).
+ */
+export async function restoreGroceryItem(snapshot: GrocerySnapshot): Promise<void> {
+  const [user, pantryItem, stores] = await Promise.all([
+    snapshot.addedById
+      ? db.user.findUnique({ where: { id: snapshot.addedById }, select: { id: true } })
+      : null,
+    snapshot.pantryItemId
+      ? db.pantryItem.findUnique({ where: { id: snapshot.pantryItemId }, select: { id: true } })
+      : null,
+    householdStores(),
+  ]);
+  await db.groceryItem.createMany({
+    data: [
+      {
+        id: snapshot.id,
+        name: snapshot.name,
+        quantity: snapshot.quantity,
+        unit: snapshot.unit,
+        category: snapshot.category,
+        checked: snapshot.checked,
+        note: snapshot.note,
+        store: toStore(snapshot.store, stores),
+        addedById: user ? snapshot.addedById : null,
+        location: snapshot.location,
+        categoryEdited: snapshot.categoryEdited,
+        pantryItemId: pantryItem ? snapshot.pantryItemId : null,
+        createdAt: snapshot.createdAt,
+        checkedAt: snapshot.checkedAt,
+      },
+    ],
+    skipDuplicates: true,
+  });
 }
 
 /** Remove everything already ticked off, without touching the pantry. */

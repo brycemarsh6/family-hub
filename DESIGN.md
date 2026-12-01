@@ -169,6 +169,13 @@ tell when a rule's reason has expired.
   the store list). It removes only the link: the goal or habit and all its
   history are untouched, Add goal or Add plan puts it back, and a failed
   save returns the card with the error, which reads as a correction.
+  **Named exception (Bryce, 2026-11-30, Quick Lists L1): a delete that
+  raises an Undo bar may be optimistic.** The row leaves at once and the
+  `UndoBar` offers it back; if the save fails, the row returns with a warn
+  bar saying why. Undo is the stronger safety net, and with it on screen a
+  returning row reads as a correction, not a loss. Lists (a list, its
+  items, Clear) and Grocery's delete (mission grocery-undo-delete) work
+  this way. A delete with no Undo bar still waits for the server.
 - **Delete is a single tap, no confirmation** — everywhere, for consistency.
   Exactly two sanctioned exceptions, both because they silently touch many
   rows' relationships: deleting a **cookbook** and deleting a **tag**, each
@@ -397,6 +404,14 @@ Inter / Cormorant Garamond). Two rules govern how it enters the codebase:
   `--star`, and sage = `--accent` in light mode only). They stay separate tokens, so retuning one never moves the
   other, and in a list they mean only the list: a Brick list is not an
   error, and `--list-brick` is never used for a delete or a warning.
+  The two Lists home cards (Quick Lists L3, Bryce's approved mock
+  2026-11-30) wear list colors as their identity, the way a list does:
+  To-do is sage (its icon circle, its big title, its checks and its card's
+  14% tint when open on iPad), and "Today and overdue" is a brick `Clock`
+  circle. Brick there names that card, not an error or a warning: the
+  card's count stays `--fg`, and the Overdue group heading and late dates
+  on the To-do page are `--warn`, never brick. No other summary card takes
+  a list color without its own line here.
 - **The redeem star rain is allowed motion** (mission-81): about two seconds
   of gold stars falling behind the redeem sheet's celebration, drawn by
   `StarRain` beside the daily confetti, never taking taps. Reduce Motion
@@ -680,7 +695,12 @@ A new one-off that duplicates one of these jobs is a design violation:
   color"), `role="alert"`, with no action. One at a time (a new message
   replaces the old and restarts the clock), 5 seconds, then gone. It sits
   at the bottom, on the + row and left of it with at least 16px clear,
-  above the safe area. It covers content only for those 5 seconds, which
+  above the safe area. On a page with a pinned add bar along the bottom
+  and no round + (Shopping), it sits just above the add bar instead, at
+  least 16px clear even when the add bar grows, and lines up with the add
+  bar's left and right edges (`abovePinnedBar`), so it never hides behind
+  the add bar or covers the box someone is typing in (decided by Hill,
+  2026-11-30). It covers content only for those 5 seconds, which
   is why it is not held to "A target must also be unoccluded" the way a
   permanent overlay is; anything longer-lived than a few seconds is.
   A new undo or notice reuses it rather than adding a toast. (Bryce
@@ -722,8 +742,11 @@ A new one-off that duplicates one of these jobs is a design violation:
 - `DashboardTile`'s second shape, for a tile with controls inside (the
   Habits and Chores today tiles, decision 132): the card is not a link;
   only its header row (icon and title) links to the page, and each row
-  keeps its own tap (the live `HabitRow`). One shell, one prop that says
-  which shape, never a nested link or a button inside a link
+  keeps its own tap (the live `HabitRow`). Its third shape, `plain`
+  (mission-108, the Small Habits ring), is the same card with no header and
+  no link, children only, centered; its controls and any link sit side by
+  side inside it. One shell, one prop that says which shape, never a nested
+  link or a button inside a link
 - `PlanDayCard` (mission-35, decision 161): the one "Pick a day" card on
   Today and the dashboard. The header shows once, then one block per habit
   (its icon box, title on up to two lines, its own day chips and "Other
@@ -751,7 +774,8 @@ A new one-off that duplicates one of these jobs is a design violation:
   server** instead of being optimistic, like the other destructive verbs.
   The Delete label names the value ("Delete 183 lb check-in from Nov 4"),
   because two rows can share a date
-- `ProgressBar` — the only way to show a fraction; `size="thick"` (h-3) is only for the Weekly Planning session's area sections (a sectioned progress row), everything else uses the default thin bar
+- `ProgressBar`: the way to show a fraction (the one exception is `HabitRing`); `size="thick"` (h-3) is only for the Weekly Planning session's area sections (a sectioned progress row), everything else uses the default thin bar
+- `HabitRing`: the Habits widget's ring (decisions 284 to 286), the one other fraction drawing. Sage fill by this period's progress on the same `surface-2` track as `ProgressBar`; the habit's icon in the middle, or a check once full; the name and streak under it. The whole ring is one button of at least 56px that checks the habit off (an hours ring opens its log). Every other fraction is a `ProgressBar`.
 - `ToggleSwitch`: the only on/off switch (`DashboardItemPicker`, `HabitForm`, `GoalForm` and `HabitsChoresSettings` use it)
 - `LogButton` — the round log/undo control for habits (a 30px circle in a 44px tap target, Bryce 2026-11-24); `CheckMarker` is its read-only twin
 - The sheet family: `RadioSheet` (pick one), `ActionSheet` (⋯ menus),

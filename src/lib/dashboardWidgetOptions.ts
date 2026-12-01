@@ -1,4 +1,14 @@
-import { CALENDAR_WIDGET_WORDS, WIDGET_SIZE_LABELS, type DashboardWidgetKind, type WidgetSize } from "@/lib/dashboardWidgets";
+import {
+  CALENDAR_WIDGET_WORDS,
+  DASHBOARD_WIDGETS,
+  WIDGET_SIZE_LABELS,
+  WIDGET_STYLE_LABELS,
+  defaultStyle,
+  stylesFor,
+  type DashboardWidgetKind,
+  type WidgetSize,
+  type WidgetStyle,
+} from "@/lib/dashboardWidgets";
 
 // Per-widget options (W2, decision 236): the small settings a widget keeps
 // in the saved layout beside its size. Only the Calendar widget has any so
@@ -40,8 +50,35 @@ export function calendarOptionsOf(widget: { options?: DashboardWidgetOptions }):
   return { ...CALENDAR_WIDGET_DEFAULTS, ...widget.options };
 }
 
-/** The second line of a widget's Customize row: its size, plus "Tasks only" on a Calendar that has it on. */
-export function widgetRowDetail(widget: { kind: DashboardWidgetKind; size: WidgetSize; options?: DashboardWidgetOptions }): string {
-  const size = WIDGET_SIZE_LABELS[widget.size];
-  return widget.kind === "calendar" && calendarOptionsOf(widget).tasksOnly ? `${size}, ${CALENDAR_WIDGET_WORDS.tasksOnly}` : size;
+type RowWidget = { kind: DashboardWidgetKind; size: WidgetSize; style?: WidgetStyle; options?: DashboardWidgetOptions };
+
+/** "Large, Week": the size, then the style for a kind with styles; the size alone for a kind without. A style the size does not allow reads as the size's default. */
+export function widgetLookLabel(kind: DashboardWidgetKind, size: WidgetSize, style?: WidgetStyle): string {
+  const allowed = style !== undefined && stylesFor(kind, size).includes(style);
+  const shown = allowed ? style : defaultStyle(kind, size);
+  return shown === undefined ? WIDGET_SIZE_LABELS[size] : `${WIDGET_SIZE_LABELS[size]}, ${WIDGET_STYLE_LABELS[shown]}`;
+}
+
+/** The second line of a widget's Customize row: its look ("Large, Week"), plus "Tasks only" on a Calendar that has it on. */
+export function widgetRowDetail(widget: RowWidget): string {
+  const look = widgetLookLabel(widget.kind, widget.size, widget.style);
+  return widget.kind === "calendar" && calendarOptionsOf(widget).tasksOnly ? `${look}, ${CALENDAR_WIDGET_WORDS.tasksOnly}` : look;
+}
+
+/**
+ * Each widget's name in Customize, by uid: the kind's label, and for a widget
+ * whose label and detail match an earlier one in list order, the label plus
+ * " 2", " 3" by how many matched before it (decision 212, "Habits 2").
+ */
+export function widgetRowNames(widgets: readonly (RowWidget & { uid: string })[]): Record<string, string> {
+  const seen = new Map<string, number>();
+  const names: Record<string, string> = {};
+  for (const w of widgets) {
+    const label = DASHBOARD_WIDGETS[w.kind].label;
+    const key = `${label}|${widgetRowDetail(w)}`;
+    const before = seen.get(key) ?? 0;
+    seen.set(key, before + 1);
+    names[w.uid] = before === 0 ? label : `${label} ${before + 1}`;
+  }
+  return names;
 }

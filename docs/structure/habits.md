@@ -72,7 +72,7 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   `isTapDayAllowed` / `TAP_DAYS_BACK` followed in mission-35, so
   `habitsStats.ts` and `actions/habitChecks.ts` take it from the engine); it is pure, and `habitsRead.ts` fetches and calls it.
   `src/lib/habitChanges.ts`'s `applyHabitChange` is the only optimistic
-  reducer for Today rows (the `planItemChanges.ts` precedent).
+  reducer for Today rows (the `planItemChanges.ts` precedent). Since mission-108 it also moves the viewer's period `progress.count` on a check or uncheck (skip leaves it, and so does a late check of a carried row, which belongs to the missed day's period), so no row or tile recounts it in the browser.
   `src/components/HabitIcon.tsx`'s record is the only habit icon-name to
   Lucide map, total over `HABIT_ICONS`. `src/components/SortableList.tsx` is
   the only file that imports `@dnd-kit`. Tap actions live in
@@ -105,7 +105,7 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   legend (stats page and Report). `src/lib/habitsFamily.ts` builds the family view and
   the stats page data (`buildFamilyPage`, `buildStatsData`,
   `statsSubject`), and holds `doneCounts` / `doneCountLabel`, the one
-  "x of y done" rule for Today and the family view. Both files are pure:
+  "x of y done" rule for Today, the family view and the dashboard's Rings and Bars grid headings (mission-108). Both files are pure:
   no `db`, and callers pass `today`. The row streak (`displayStreak`,
   `streakUnitOf`) lives in `habits/streaks.ts`; `habitsToday.ts` keeps the
   confetti rule `allRequiredDoneToday`. **Dependency direction:** `habitsFamily.ts` may
@@ -304,10 +304,7 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   one habit day, for the stats calendar and every Report grid;
   `HabitMonthCalendar`'s `compact` read-only mode is the Report's month grid,
   and a copy of either inside a Report component is a BLOCKER.
-  **Dependency direction:** `habitsReport.ts` imports only
-  `habitsReportScope.ts`, `habitsStats.ts`, `habits/schedule.ts`,
-  `habits/types.ts`, `householdDate.ts`, `mealPlanDates.ts` (month names),
-  `habitVocabulary.ts` and `choreChart.ts`. `habitsReportScope.ts` imports
+  **Dependency direction:** `habitsReport.ts` imports only `habitsReportScope.ts`, `habitsStats.ts`, `habits/schedule.ts`, `habits/perfectDays.ts`, `habits/types.ts`, `householdDate.ts`, `mealPlanDates.ts` (month names), `habitVocabulary.ts`, `choreChart.ts` and `habitsFamily.ts` (`perfectDayEntries` only, mission-108). The week view's `perfectDays` is `perfectDaysInRange` over `perfectDayEntries`, the stats page's rule, counted Monday through today; a second perfect-day rule is a BLOCKER. `habitsReportScope.ts` imports
   only `householdDate.ts`, `habits/` (`access.ts`, `carryOver.ts`,
   `habitRows.ts`, `schedule.ts`, `types.ts`), `goalVocabulary.ts`,
   `habitsToday.ts`, `habitVocabulary.ts` and `choreChart.ts`, and never
@@ -317,7 +314,7 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   `isDayExcused(spec, overrides, vacations, day)` in `weekOverrides.ts`
   should become the one per-day "excused" rule; `monthCalendar` and
   `nothingDueText` each decide it today (not yet built). **Size watch:**
-  `habitVocabulary.ts` is 457 lines (269 code; mission-53, A-L3-8:
+  `habitVocabulary.ts` is 479 lines (282 code after mission-108's `HABIT_WIDGET_WORDS`; mission-53, A-L3-8:
   new habit words stay there while its code is well under the cap, past
   about 300 code lines a concern gets its own file, and an exported word
   is referenced, never typed again), `habitsStats.ts` 387, `habitsToday.ts`

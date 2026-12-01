@@ -5,20 +5,21 @@ import DashboardWidgetGallery from "./DashboardWidgetGallery";
 import { Segmented } from "./HabitFormFields";
 import { ToggleSwitch } from "./ToggleSwitch";
 import type { DashboardWidget } from "@/lib/dashboardLayout";
+import { widgetStyleOf } from "@/lib/dashboardLayout";
 import { calendarOptionsOf } from "@/lib/dashboardWidgetOptions";
 import type { DashboardWidgetOptions } from "@/lib/dashboardWidgetOptions";
 import {
   CALENDAR_WIDGET_WORDS,
   DASHBOARD_PICKER_LABELS,
-  DASHBOARD_WIDGETS,
   DASHBOARD_WIDGET_WORDS,
   isPickableWidget,
+  kindHasStyles,
 } from "@/lib/dashboardWidgets";
-import type { WidgetSize } from "@/lib/dashboardWidgets";
+import type { WidgetSize, WidgetStyle } from "@/lib/dashboardWidgets";
 
 /**
  * The edit view inside the Customize sheet for one widget (decisions 204,
- * 206): a back control, the widget's name, the Size gallery (a tap saves at
+ * 206): a back control, the widget's name (the row name, so "Habits 2" is called the same everywhere), the Size and style gallery (a tap saves both at
  * once), the Calendar's Options (switches and a Days strip, each saved at
  * once), "Pick" for the kinds that have picks, and "Remove widget" (one tap,
  * no confirmation). A body for the sheet, not a sheet of its own, and it holds
@@ -26,7 +27,8 @@ import type { WidgetSize } from "@/lib/dashboardWidgets";
  */
 export default function DashboardWidgetEditor({
   widget,
-  onResize,
+  name,
+  onLook,
   onOptions,
   onPick,
   onRemove,
@@ -34,14 +36,15 @@ export default function DashboardWidgetEditor({
   onClose,
 }: {
   widget: DashboardWidget;
-  onResize: (size: WidgetSize) => void;
+  /** The row name from widgetRowNames. */
+  name: string;
+  onLook: (size: WidgetSize, style?: WidgetStyle) => void;
   onOptions: (patch: DashboardWidgetOptions) => void;
   onPick: () => void;
   onRemove: () => void;
   onBack: () => void;
   onClose: () => void;
 }) {
-  const { label } = DASHBOARD_WIDGETS[widget.kind];
   return (
     <>
       <div className="mb-2 flex items-center gap-1">
@@ -53,7 +56,7 @@ export default function DashboardWidgetEditor({
         >
           <ChevronLeft aria-hidden="true" size={22} />
         </button>
-        <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">{label}</h2>
+        <h2 className="min-w-0 flex-1 truncate text-lg font-semibold">{name}</h2>
         <button
           type="button"
           onClick={onClose}
@@ -65,9 +68,14 @@ export default function DashboardWidgetEditor({
       </div>
 
       <h3 className="mt-2 mb-1 px-3 text-sm font-semibold uppercase tracking-wide text-muted">
-        {DASHBOARD_WIDGET_WORDS.size}
+        {kindHasStyles(widget.kind) ? DASHBOARD_WIDGET_WORDS.sizeAndStyle : DASHBOARD_WIDGET_WORDS.size}
       </h3>
-      <DashboardWidgetGallery kind={widget.kind} selected={widget.size} onSelect={onResize} />
+      <DashboardWidgetGallery
+        kind={widget.kind}
+        selected={widget.size}
+        selectedStyle={widgetStyleOf(widget)}
+        onSelect={onLook}
+      />
 
       {widget.kind === "calendar" && <CalendarOptions widget={widget} onOptions={onOptions} />}
 

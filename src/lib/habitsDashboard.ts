@@ -1,5 +1,6 @@
 import {
   CHORES_TILE_EMPTY,
+  HABIT_WIDGET_WORDS,
   HABITS_TILE_ALL_DONE,
   HABITS_TILE_DEFAULT_LIMIT,
   HABITS_TILE_NOTHING_DUE,
@@ -61,7 +62,7 @@ export function habitsTileRows<T extends TileRow>(rows: T[], picks: string[]): T
   const habits = rows.filter((row) => row.kind === "habit" && !row.plannedToday);
   const picked = picks.length > 0;
   const shown = picked
-    ? [...new Set(picks)].flatMap((id) => habits.filter((row) => row.id === id && isOnToday(row)))
+    ? inPickedOrder(habits.filter(isOnToday), picks)
     : habits.filter((row) => (isDue(row) && !row.doneToday && !row.skippedToday) || (row.hours && !row.hours.met)).slice(0, HABITS_TILE_DEFAULT_LIMIT);
   const empty =
     shown.length > 0
@@ -104,4 +105,53 @@ export function keepShownRows<T extends { id: string }>(shownIds: string[], fres
     const row = fresh.find((r) => r.id === id) ?? today.find((r) => r.id === id) ?? held.find((r) => r.id === id);
     return row ? [row] : [];
   });
+}
+
+/** The rows in the person's picked order, each id once; with no picks, the rows as they are. A picked id with no row is skipped. */
+export function inPickedOrder<T extends { id: string }>(rows: T[], picks: string[]): T[] {
+  if (picks.length === 0) return rows;
+  return [...new Set(picks)].flatMap((id) => rows.filter((row) => row.id === id));
+}
+
+/**
+ * The rows the style tiles draw (W3): the viewer's habits (never chores), not
+ * the ones on Planned today, no due filter and no row limit. With picks: only
+ * the picked ones, in picked order; without: Today's order.
+ */
+export function habitStyleRows<T extends TileRow>(rows: T[], picks: string[]): T[] {
+  return inPickedOrder(rows.filter((row) => row.kind === "habit" && !row.plannedToday), picks);
+}
+
+/** How many rows each style draws at most (decisions 287, 288), then "+N more". Rings and bars are per size; the rest are one count. */
+export const HABIT_STYLE_ROWS = {
+  rings: { m: 4, l: 8 },
+  bars: { m: 3, l: 6 },
+  barsGrid: 12,
+  week: 6,
+  weekReport: 8,
+} as const;
+
+type FillRow = Pick<HabitRowView, "doneToday" | "skippedToday" | "openKind" | "title"> & {
+  progress: Pick<NonNullable<HabitRowView["progress"]>, "count" | "target" | "label"> | null;
+  hours?: { fraction: number; doneText: string } | null;
+};
+
+/** How full a row's ring or bar is, 0 to 1 (decision 286): hours by the week's fraction, a weekly or monthly habit by count of target, any other habit empty or full for today. */
+export function habitFill(row: FillRow): number {
+  if (row.hours) return Math.max(0, Math.min(1, row.hours.fraction));
+  if (row.openKind && row.progress && row.progress.target > 0) return Math.min(1, row.progress.count / row.progress.target);
+  return row.doneToday ? 1 : 0;
+}
+
+/** The small text by a bar: "6½ of 10 hours this week", "2 of 3 this week", or Done, Skipped or Not yet today. */
+export function habitBarLabel(row: FillRow): string {
+  if (row.hours) return row.hours.doneText;
+  if (row.openKind && row.progress && row.progress.target > 0) return `${row.progress.count} of ${row.progress.target} ${row.progress.label}`;
+  if (row.doneToday) return HABIT_WIDGET_WORDS.doneToday;
+  return row.skippedToday ? HABIT_WIDGET_WORDS.skippedToday : HABIT_WIDGET_WORDS.notYetToday;
+}
+
+/** A ring's or bar's accessible name: the title, then how far along it is. */
+export function habitBarName(row: FillRow): string {
+  return `${row.title}, ${habitBarLabel(row)}`;
 }

@@ -30,6 +30,20 @@ export const WIDGET_SIZE_LABELS: Record<WidgetSize, string> = {
   xl: "Extra large",
 };
 
+/** How a widget draws at a size (W3, decision 289). Only kinds with `styles` have any. */
+export const WIDGET_STYLES = ["list", "ring", "rings", "bars", "week", "barsGrid", "weekReport"] as const;
+export type WidgetStyle = (typeof WIDGET_STYLES)[number];
+
+export const WIDGET_STYLE_LABELS: Record<WidgetStyle, string> = {
+  list: "List",
+  ring: "Ring",
+  rings: "Rings",
+  bars: "Bars",
+  week: "Week",
+  barsGrid: "Bars grid",
+  weekReport: "Week report",
+};
+
 type DashboardWidgetDef = {
   label: string;
   /** The sizes this kind can take, never empty, in WIDGET_SIZES order (decision 200). */
@@ -38,18 +52,41 @@ type DashboardWidgetDef = {
   defaultSize: WidgetSize;
   /** False for the kinds the wall tablet does not show (decision 138). */
   onTablet: boolean;
+  /** The styles each size can draw, each list non-empty and its first the size's default. A size or kind left out has none. */
+  styles?: Partial<Record<WidgetSize, readonly WidgetStyle[]>>;
 };
 
 export const DASHBOARD_WIDGETS: Record<DashboardWidgetKind, DashboardWidgetDef> = {
   calendar: { label: "Calendar", sizes: ["s", "m", "l", "xl"], defaultSize: "l", onTablet: true },
   todayMeals: { label: "Today's meals", sizes: ["m"], defaultSize: "m", onTablet: true },
-  habits: { label: "Habits", sizes: ["m", "l"], defaultSize: "l", onTablet: false },
-  chores: { label: "Chores today", sizes: ["m", "l"], defaultSize: "m", onTablet: false },
+  habits: {
+    label: "Habits",
+    sizes: ["s", "m", "l", "xl"],
+    defaultSize: "l",
+    onTablet: false,
+    styles: { s: ["ring"], m: ["list", "rings", "bars"], l: ["list", "rings", "bars", "week"], xl: ["barsGrid", "weekReport"] },
+  },
+  chores: { label: "Chores today", sizes: ["m", "l"], defaultSize: "m", onTablet: false, styles: { m: ["list"], l: ["list"] } },
   goals: { label: "Goals this week", sizes: ["m"], defaultSize: "m", onTablet: true },
   inventory: { label: "Inventory", sizes: ["s", "m"], defaultSize: "s", onTablet: true },
   grocery: { label: "Grocery", sizes: ["s", "m"], defaultSize: "s", onTablet: true },
   recipes: { label: "Recipes", sizes: ["s", "m"], defaultSize: "m", onTablet: true },
 };
+
+/** The styles `kind` can draw at `size`, first = the default; empty when the kind or size has none. */
+export function stylesFor(kind: DashboardWidgetKind, size: WidgetSize): readonly WidgetStyle[] {
+  return DASHBOARD_WIDGETS[kind].styles?.[size] ?? [];
+}
+
+/** The style a widget of `kind` draws at `size` when none is stored; undefined when the kind has none. */
+export function defaultStyle(kind: DashboardWidgetKind, size: WidgetSize): WidgetStyle | undefined {
+  return stylesFor(kind, size)[0];
+}
+
+/** Whether the kind has a style at any size (Habits, Chores): the edit and Add strip's heading then reads "Size and style" (decision 292). */
+export function kindHasStyles(kind: DashboardWidgetKind): boolean {
+  return DASHBOARD_WIDGETS[kind].sizes.some((size) => stylesFor(kind, size).length > 0);
+}
 
 /** The widgets whose rows can be picked in Customize (decisions 44, 49): the layout keeps an `items` list for these only. */
 export const PICKABLE_WIDGET_IDS = ["habits", "goals"] as const satisfies readonly DashboardWidgetKind[];
@@ -79,6 +116,8 @@ export const DASHBOARD_WIDGET_WORDS = {
   addTitle: "Add a widget",
   removeWidget: "Remove widget",
   size: "Size",
+  /** The edit and Add strip heading for a kind with styles (decision 292). */
+  sizeAndStyle: "Size and style",
   onDashboard: "On your dashboard",
   emptyTitle: "Your dashboard is empty.",
   emptyHint: "Tap Customize to add widgets.",

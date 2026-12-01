@@ -6,6 +6,41 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Habits widget styles (Dashboard W3, mission 108)**, about 8 minutes, on
+  your iPhone, then the iPad sideways, in light and then dark. Dashboard,
+  Customize, Add widget, Habits: the strip reads "Size and style" and offers
+  Small Ring; Medium List, Rings, Bars; Large List, Rings, Bars, Week; Extra
+  large Bars grid, Week report. Add a Small Ring and a Large Rings. Tap a
+  ring: it fills at once (a daily habit fills all the way, a "3 a week" one
+  by a third); tap again to undo. An hours habit's ring opens its log
+  instead. A habit with a streak shows it under its ring. Add a second
+  Habits widget the same size and style as another: its Customize row says
+  "Habits 2". Add the Week report on the iPad sideways: two columns, the
+  week's dates at the top right. With Settings, Text size bigger, the rings
+  grow too. **Check for Hill's call 295:** in dark mode the empty part of a
+  ring or bar is faint; say if you want it stronger. Hill also decided while
+  you were away (mission 108 file, "Hill's decisions"): the Week report's
+  two columns on wide screens (290), a Bars grid cell's order (291), the
+  heading "Size and style" (292), the week range on the Week report (293),
+  thin bars (294) and the design notes (296). Remove the test widgets after.
+- **Grocery Undo (mission grocery-undo-delete)**, about 3 minutes, on your
+  iPhone, then the iPad sideways. Kitchen, Shopping. Add "zz test eggs", tap
+  + once so it says 2, tap the row and pick a store, save. Swipe it left,
+  tap Delete: it goes at once, and "Item deleted" with Undo shows just above
+  the add bar. Tap Undo: it comes back in the same spot, still 2, same
+  store. Open it again and use the sheet's Delete, then Undo again. Last,
+  tap into "Add to the list…" and, with the box still open, swipe-delete the
+  eggs: the Undo bar still shows, above the open add bar. Let it go this
+  time. (Where the bar sits on Shopping was decided by Hill while you were
+  away: just above the add bar, the same width as it. Say if you want it
+  moved.)
+- **A habit under a shared goal can't turn Private (mission 106)**, about
+  2 minutes, on your iPhone. Plans & Goals: open a Together goal that has a
+  habit of yours under it (or add one). Habits & Chores, Manage, tap that
+  habit: there is no Private switch, and switching to Hours with Just me
+  doesn't bring it back. In Weekly Planning, "Edit everything" on the same
+  habit: no Private switch either. A habit of yours under no goal still has
+  its Private switch.
 - **Lists (Quick Lists L1)**, about 10 minutes, on your iPhone, then the
   iPad in landscape, then Emily's phone. Open the menu, tap Lists. Tap "Add
   list": name it "Hardware store", pick Blue and the wrench, leave Private
@@ -612,12 +647,6 @@ it is done. The pre-cleanup text is in
   "zz m39 Tablet" device on dev whenever.
 
 **Waiting on Bryce:**
-- **Deletes that show Undo (Quick Lists L1, a design rule):** Lists and
-  Grocery remove a deleted row at once and offer Undo, but DESIGN.md says a
-  delete waits for the server. Fury recommends writing in a named
-  exception ("a delete that raises an Undo bar may be optimistic; a failed
-  save brings the row back with a warn bar"), because Undo is the stronger
-  safety and Grocery already works that way. Say yes or no.
 - **Google copy test (mission 56, about 5 minutes):** follow "Bryce's test"
   in `.avengers/missions/mission-56-calendar-sync-pr2.md`: add "Marshee
   test" tomorrow with your main calendar ticked, check Google; edit the

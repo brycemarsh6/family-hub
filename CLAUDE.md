@@ -86,10 +86,10 @@ Each feature is one or two lines here. Detail lives in the plan and mission
 files named beside it.
 
 - **Dashboard** (`/`): tiles (Calendar, Today's meals, Inventory, Grocery,
-  Recipes, Habits, Chores and more) are widgets in four sizes. Each person
-  shows, hides, resizes and reorders them from Customize. Device logins (the
-  wall tablet) see the default layout and get no Customize button. Plan:
-  `.avengers/plans/dashboard-widgets-v2.md`.
+  Recipes, Habits, Chores and more) are widgets in four sizes; Habits also
+  has styles (rings, bars, a week). Each person adds, removes, resizes,
+  restyles and reorders them in Customize; the tablet gets the default
+  layout and no Customize. Plan: `.avengers/plans/dashboard-widgets-v2.md`.
 - **One side drawer** for the whole app, opened by a hamburger button at the
   top left (the wordmark header shows only on the dashboard and login). It
   lists Dashboard, Calendar, Habits & Chores, Rewards, Plans & Goals, Lists, a Kitchen
@@ -129,9 +129,9 @@ files named beside it.
   under a goal are habits, steps or reminders. The Vision tab holds one
   statement per life area at 5, 10 or 15 years. Plan: `.avengers/plans/plans-goals-v1.md`.
 - **Lists** (`/lists`, Quick Lists L1): shared family lists with colors,
-  icons, notes and Clear; a parent's or admin's list can be Private (its
-  maker only, not even admins or the Tablet). Rules `docs/structure/lists.md`,
-  plan `.avengers/plans/quick-lists-v1.md` (L3, L4 still to come).
+  icons, notes and Clear; a list can be Private (its maker only).
+  `/lists/todo` (L3) groups every open Task by due day. Rules
+  `docs/structure/lists.md`, plan `.avengers/plans/quick-lists-v1.md` (L4 to come).
 - **Habits & Chores** (`/habits`): Today, Manage, Whole family, chore chart,
   streaks, nudges, vacation mode, plan the day, Report, stats, hours habits.
   Rules are pure code in `src/lib/habits/`, words in `habitVocabulary.ts`.
@@ -239,7 +239,7 @@ browser-only reads use `useSyncExternalStore`.
 Replace this section, don't append. It lists only work that is **not merged
 yet** or is next. Everything merged is in its mission file.
 
-- **Dashboard widgets W3** is next: `.avengers/plans/dashboard-widgets-v2.md`.
+- **Dashboard widgets W4** (Kitchen widgets) is next: `.avengers/plans/dashboard-widgets-v2.md`; W3's notes for it are in the mission-108 file.
 - **Tablet login** PR B (tablet dashboard, calendar editing, parent rule) and
   PR C (per-person habits tiles) are next: `.avengers/missions/mission-39-tablet-login.md`.
 - **Family copies** (a private copy of Marshee per relative): built (`.avengers/plans/family-copies-v1.md`); the dress rehearsal and the **Owner console** (PRs A to D, `.avengers/plans/owner-console-v1.md`) come before any invite. Owner-only features (Winnie, voice, Alexa, briefing) check `isOwnerCopy()` in `src/lib/copyConfig.ts` (on only with `MARSHEE_OWNER_COPY=1`, Bryce's Vercel Production); a new one must too. Every Anthropic call goes through `meteredCreate` in `src/lib/aiMeter.ts` (a relative's copy is capped by `AI_ALLOWANCE_CENTS`; rules in STRUCTURE.md "The AI meter").
@@ -247,4 +247,4 @@ yet** or is next. Everything merged is in its mission file.
 - **Bryce's phone checklist, things waiting on him, and open follow-ups:**
   [.avengers/status.md](.avengers/status.md).
 
-**Not built yet:** family profiles, to-dos, photo gallery, barcode scanning.
+**Not built yet:** family profiles, photo gallery, barcode scanning.

@@ -21,8 +21,11 @@ import type { Habit, HabitTimeEntry, Prisma } from "@/generated/prisma/client";
 import { calendarDateFromUtcMidnight, utcMidnightInstant, type CalendarDate } from "../householdDate";
 import { HOURS_LIMITS, toHabitTrack } from "../habitHoursVocabulary";
 import { toHabitLogStatus, toHabitSchedule, type HabitLogStatus } from "../habitVocabulary";
+import { HABIT_SHARED_GOAL_PRIVATE } from "../habitGoalFiling";
+import { loadHabitGoalPrivacy } from "../habitsRead";
 import { loadLateStars } from "../rewardSettingsRead";
 import { starsForLog } from "../rewards/stars";
+import { savesPrivateUnderSharedGoal } from "./access";
 import { checkTargetUserIds, habitColumns, scheduleChanged, type HabitFields } from "./habitRows";
 import { choreOwnersOf, clearChoreChanges, recomputeChoreStreaks } from "./choreWrites";
 import { atomically, householdParticipantIds, joinHouseholdToHabit, nextSortOrders, replaceParticipants } from "./participantWrites";
@@ -70,6 +73,13 @@ export async function createHabit(
 /** Who takes part in a habit and whether it follows the whole family; either may be left out to keep it as is. */
 export type HabitPeople = { participantIds?: readonly string[]; everyone?: boolean };
 
+/** Thrown by `updateHabit` when the save would make a habit private under a goal others can see; the message is the words to show. */
+export class HabitPrivateRefused extends Error {
+  constructor() {
+    super(HABIT_SHARED_GOAL_PRIVATE);
+  }
+}
+
 /**
  * Updates the given fields. When a schedule column actually changed, every
  * participant's streak is rebuilt for `today`. `people` may replace the
@@ -77,7 +87,9 @@ export type HabitPeople = { participantIds?: readonly string[]; everyone?: boole
  * logs stay, so adding them back restores their history) and the `everyone`
  * flag; without it participants are not touched. A habit whose schedule leaves
  * "weekdays" loses its this-week-only changes, which only a weekdays chore can
- * hold. Null when the habit is missing.
+ * hold. Null when the habit is missing. Throws `HabitPrivateRefused` (nothing
+ * is written) when a habit that was not private is saved private while it sits
+ * under a goal that is not private (mission 106).
  */
 export async function updateHabit(
   habitId: string,
@@ -87,8 +99,11 @@ export async function updateHabit(
   people: HabitPeople = {},
 ): Promise<Habit | null> {
   return atomically(client, async (tx) => {
-    const before = await tx.habit.findUnique({ where: { id: habitId }, select: SCHEDULE_SELECT });
+    const before = await tx.habit.findUnique({ where: { id: habitId }, select: { ...SCHEDULE_SELECT, isPrivate: true } });
     if (!before) return null;
+    if (fields.isPrivate === true && !before.isPrivate && savesPrivateUnderSharedGoal(before.isPrivate, true, await loadHabitGoalPrivacy(habitId, tx))) {
+      throw new HabitPrivateRefused();
+    }
     const owners = new Set(await choreOwnersOf(tx, habitId));
     const updated = await tx.habit.update({
       where: { id: habitId },

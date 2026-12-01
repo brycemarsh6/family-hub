@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import { UNDO_FAILED } from "@/lib/undoWords";
 
 // Mission 74: the one bar on the Calendar (UndoBar's props), moved out of
 // useEventMoves so a completed task can raise it too. CalendarViews calls
@@ -17,8 +18,8 @@ export type UndoBarState = {
   onAction?: () => void;
 };
 
-/** The warn bar's words when an Undo's call never reached the server (Calendar tasks and Quick Lists). */
-export const UNDO_FAILED = "Couldn't undo. Try again.";
+// Moved to undoWords.ts so a "use server" file can import it; re-exported for the client callers.
+export { UNDO_FAILED };
 
 export type ShowBar = (next: Omit<UndoBarState, "id">) => void;
 

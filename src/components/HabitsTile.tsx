@@ -1,18 +1,16 @@
 "use client";
 
-import { useOptimistic, useState } from "react";
 import { ListChecks } from "lucide-react";
 import DashboardTile from "./DashboardTile";
-import { useStarFlight, type StarFlight } from "./StarFlightLayer";
+import type { StarFlight } from "./StarFlightLayer";
+import { useHabitTileState, type HabitTileState } from "./useHabitTileState";
 import { HabitRow } from "./HabitRow";
 import { HoursLogSheet } from "./HoursLogSheet";
 import { checkHabit, skipHabit, uncheckHabit, unskipHabit } from "@/app/actions/habitChecks";
-import { applyHabitChange, type HabitChange } from "@/lib/habitChanges";
+import type { HabitChange } from "@/lib/habitChanges";
 import type { HabitRowView } from "@/lib/habitsRead";
-import { keepShownRows } from "@/lib/habitsDashboard";
 import { DASHBOARD_WIDGET_WORDS } from "@/lib/dashboardWidgets";
 import { formatCalendarDate } from "@/lib/householdDate";
-import { useOptimisticRun } from "@/lib/useOptimisticRun";
 import { starPayments, takeBackPayments } from "@/lib/starFlights";
 import type { LateStars } from "@/lib/rewardVocabulary";
 
@@ -48,6 +46,36 @@ export function habitRowTaps(
 }
 
 /**
+ * A failed save's line and the hours log sheet, for every tile built on
+ * `useHabitTileState`: one component, so List and Rings show the same sheet.
+ */
+export function HabitTileSheet({ state }: { state: HabitTileState }) {
+  const { error, setError, pending, keep, logging, closeLog } = state;
+  return (
+    <>
+      {error && !logging && (
+        <p role="alert" className="mt-2 text-sm text-warn">
+          {error}
+        </p>
+      )}
+      {logging?.hours && (
+        <HoursLogSheet
+          habitId={logging.id}
+          title={logging.title}
+          hours={logging.hours}
+          forUserId={logging.viewerId}
+          run={keep}
+          pending={pending}
+          error={error}
+          onEdit={() => setError(null)}
+          onClose={closeLog}
+        />
+      )}
+    </>
+  );
+}
+
+/**
  * The live Today rows inside a dashboard tile (decisions 132, 133, 134): the
  * same `HabitRow`, the same taps and the same optimistic wrapper as
  * `HabitTodayList`. The rows shown at load stay until the next real page load
@@ -75,30 +103,8 @@ export function HabitTileRows({
   /** The household's Late checks setting: a carried row's chip shows what the late tap pays. */
   lateStars: LateStars;
 }) {
-  // Fixed at load: which rows this tile shows, the rows as the last saved tap
-  // left them (for a row the server stops sending), and the empty line to fall back on.
-  const [shownIds] = useState(() => rows.map((row) => row.id));
-  const [held, setHeld] = useState(rows);
-  const [firstEmpty] = useState(empty);
-  const kept = keepShownRows(shownIds, rows, todayRows, held);
-  const [live, applyOptimistic] = useOptimistic<HabitRowView[], HabitChange>(kept, applyHabitChange);
-  const { run, error, setError, pending } = useOptimisticRun<HabitChange>(applyOptimistic);
-  const fly = useStarFlight();
-  // The hours row whose log sheet is open, by id, so the sheet reads the row's live week.
-  const [loggingId, setLoggingId] = useState<string | null>(null);
-  const logging = live.find((row) => row.id === loggingId && row.hours);
-  // Takes `onError` as a fourth argument (the star flight's cancel); the log sheet's `RunChange` never passes it.
-  const keep = (change: HabitChange, action: () => Promise<{ error?: string }>, onSuccess?: () => void, onError?: (message: string) => void) =>
-    run(
-      change,
-      action,
-      () => {
-        setHeld((prev) => applyHabitChange(prev, change));
-        onSuccess?.();
-      },
-      onError,
-    );
-  const emptyLine = empty ?? firstEmpty;
+  const state = useHabitTileState({ rows, todayRows, empty });
+  const { live, keep, error, fly, openLog, emptyLine } = state;
   const shown = limit === undefined ? live : live.slice(0, limit);
   const hidden = live.length - shown.length;
 
@@ -110,33 +116,13 @@ export function HabitTileRows({
         <ul className={`-mx-4 divide-y divide-line border-t border-line ${error || hidden > 0 ? "border-b" : "-mb-4"}`}>
           {shown.map((row) => (
             <li key={row.id}>
-              <HabitRow row={row} showStreaks={showStreaks} lateStars={lateStars} {...habitRowTaps(row, keep, (hoursRow) => {
-                setError(null);
-                setLoggingId(hoursRow.id);
-              }, { fly, lateStars })} />
+              <HabitRow row={row} showStreaks={showStreaks} lateStars={lateStars} {...habitRowTaps(row, keep, openLog, { fly, lateStars })} />
             </li>
           ))}
         </ul>
       )}
       {hidden > 0 && <p className="mt-2 text-sm text-muted">{DASHBOARD_WIDGET_WORDS.moreRows(hidden)}</p>}
-      {error && !logging && (
-        <p role="alert" className="mt-2 text-sm text-warn">
-          {error}
-        </p>
-      )}
-      {logging?.hours && (
-        <HoursLogSheet
-          habitId={logging.id}
-          title={logging.title}
-          hours={logging.hours}
-          forUserId={logging.viewerId}
-          run={keep}
-          pending={pending}
-          error={error}
-          onEdit={() => setError(null)}
-          onClose={() => setLoggingId(null)}
-        />
-      )}
+      <HabitTileSheet state={state} />
     </>
   );
 }

@@ -327,3 +327,8 @@ export async function loadSyncTargets(viewerId: string): Promise<SyncTarget[]> {
       startsTicked: startsTicked({ direction, isMine }),
     }));
 }
+
+/** How many linked calendars are on in any direction (the owner support door's count). */
+export async function countActiveLinkedCalendars(): Promise<number> {
+  return db.linkedCalendar.count({ where: { direction: { not: "off" } } });
+}

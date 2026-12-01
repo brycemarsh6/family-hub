@@ -320,6 +320,23 @@ export const CHORES_TILE_EMPTY = "No chores today";
 /** Most habits the Habits tile shows when nothing is picked. */
 export const HABITS_TILE_DEFAULT_LIMIT = 3;
 
+/** The Habits widget's style words (W3, decisions 285 to 289). Here, not in dashboardWidgets.ts, because habitsDashboard.ts may import only this file. */
+export const HABIT_WIDGET_WORDS = {
+  /** The rings tile's aside: "2 of 4 today". */
+  doneOfToday: (done: number, total: number) => `${done} of ${total} today`,
+  /** The Bars grid's aside: "5 of 12 done today". */
+  doneOfTodayGrid: (done: number, total: number) => `${done} of ${total} done today`,
+  /** The Week report's title. */
+  reportTitle: "Habits this week",
+  /** The Week report's line under it. */
+  perfectDays: (n: number) =>
+    n === 0 ? "No perfect days yet this week" : n === 1 ? "1 perfect day so far this week" : `${n} perfect days so far this week`,
+  /** A daily habit's bar label. */
+  doneToday: "Done today",
+  notYetToday: "Not yet today",
+  skippedToday: "Skipped today",
+} as const;
+
 // ---- Dashboard picker (decision 137) ----
 
 export const HABITS_PICKER_TITLE = "Habits on your dashboard";

@@ -11,11 +11,13 @@ import {
 } from "./householdDate";
 import { buildChoreChart, choreCacheFromRow, orderVacations, overrideWindowStart, type ChoreChartData, type VacationItem } from "./choreChart";
 import { canEditChart, canEditHabit } from "./habits/access";
+import { isPrivateGoal } from "./goals";
+import { toGoalVisibility } from "./goalVocabulary";
 import { CARRY_LOOKBACK_DAYS, carriedFrom as carriedDay, carrySince, habitStartDay } from "./habits/carryOver";
 import { logDayFromRow, specFromRow, timeEntryFromRow, vacationFromRow } from "./habits/habitRows";
 import type { HabitAccess, HabitActor, HabitLogDay, ScheduleSpec, TimeEntry, Vacation } from "./habits/types";
 import { keepOwnPicks } from "./dashboardPicks";
-import { choresTileRows, habitsTileRows, pickableHabits, plannedTodayRows, type TileRows } from "./habitsDashboard";
+import { choresTileRows, habitStyleRows, habitsTileRows, pickableHabits, plannedTodayRows, type TileRows } from "./habitsDashboard";
 import { hoursSpecOf, type PlanHours } from "./habitsHours";
 import type { TodayPrompt } from "./habitsPrompts";
 import { buildManageLists, buildTodayPage, managerItem, todayLogsFrom, type HabitManagerItem, type HabitRowView, type TodayNudge, type TodayPage } from "./habitsToday";
@@ -275,11 +277,13 @@ export async function loadDashboardHabits(viewer: HabitActor, today: CalendarDat
 export function habitsTileFor(
   data: Pick<DashboardHabits, "rows" | "pickable">,
   picks: string[],
-): { tile: TileRows<HabitRowView>; todayRows: HabitRowView[] } {
+): { tile: TileRows<HabitRowView>; todayRows: HabitRowView[]; own: string[]; styleRows: HabitRowView[] } {
   const own = keepOwnPicks(picks, data.pickable.map((item) => item.id));
   return {
     tile: habitsTileRows(data.rows, own),
     todayRows: data.rows.filter((row) => row.kind === "habit" && (own.length === 0 || own.includes(row.id))),
+    own,
+    styleRows: habitStyleRows(data.rows, own),
   };
 }
 
@@ -352,6 +356,12 @@ export async function loadHabitForEdit(viewer: HabitActor, habitId: string): Pro
   if (!habit) return null;
   if (!canEditHabit(viewer, { isPrivate: habit.isPrivate, participantIds: habit.participants.map((p) => p.userId) })) return null;
   return managerItem(habit);
+}
+
+/** For each goal the habit sits under (through its plan items), whether that goal is private. Pass a transaction client to read inside one. */
+export async function loadHabitGoalPrivacy(habitId: string, client: Pick<typeof db, "planItem"> = db): Promise<boolean[]> {
+  const items = await client.planItem.findMany({ where: { habitId }, select: { goal: { select: { visibility: true } } } });
+  return items.map((item) => isPrivateGoal({ visibility: toGoalVisibility(item.goal.visibility) }));
 }
 
 /** The habit's access facts (one query), or null when it does not exist. */

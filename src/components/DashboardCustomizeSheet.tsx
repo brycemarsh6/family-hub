@@ -13,9 +13,9 @@ import {
   MAX_DASHBOARD_WIDGETS,
   isPickableWidget,
 } from "@/lib/dashboardWidgets";
-import type { DashboardWidgetKind, PickableWidgetId, WidgetSize } from "@/lib/dashboardWidgets";
+import type { DashboardWidgetKind, PickableWidgetId, WidgetSize, WidgetStyle } from "@/lib/dashboardWidgets";
 import type { DashboardLayout } from "@/lib/dashboardLayout";
-import { widgetRowDetail } from "@/lib/dashboardWidgetOptions";
+import { widgetRowDetail, widgetRowNames } from "@/lib/dashboardWidgetOptions";
 import type { DashboardWidgetOptions } from "@/lib/dashboardWidgetOptions";
 import { picksOf } from "@/lib/dashboardPicks";
 import { GOALS_PICKER_NONE, GOALS_PICKER_NOTHING_PICKED, GOALS_PICKER_TITLE } from "@/lib/goalVocabulary";
@@ -55,7 +55,7 @@ export default function DashboardCustomizeSheet({
   error,
   onAdd,
   onRemove,
-  onResize,
+  onLook,
   onReorder,
   onPicks,
   onOptions,
@@ -66,9 +66,9 @@ export default function DashboardCustomizeSheet({
   /** What each picker can list: the person's habits and open goals. */
   pickable: Record<PickableWidgetId, PickItem[]>;
   error: string | null;
-  onAdd: (kind: DashboardWidgetKind, size: WidgetSize) => void;
+  onAdd: (kind: DashboardWidgetKind, size: WidgetSize, style?: WidgetStyle) => void;
   onRemove: (uid: string) => void;
-  onResize: (uid: string, size: WidgetSize) => void;
+  onLook: (uid: string, size: WidgetSize, style?: WidgetStyle) => void;
   onReorder: (uids: string[]) => void;
   onPicks: (uid: string, ids: string[]) => void;
   onOptions: (uid: string, patch: DashboardWidgetOptions) => void;
@@ -91,11 +91,12 @@ export default function DashboardCustomizeSheet({
   // Reset the stored view too, so the widget coming back (undo, a failed save) does not reopen a stale edit view.
   if (gone) setView({ name: "list" });
   const toList = () => setView({ name: "list" });
+  const names = widgetRowNames(layout.widgets);
   const full = layout.widgets.length >= MAX_DASHBOARD_WIDGETS;
 
   const title =
     target && showing.name === "edit"
-      ? DASHBOARD_WIDGETS[target.kind].label
+      ? names[target.uid]
       : target && showing.name === "pick" && isPickableWidget(target.kind)
         ? PICKERS[target.kind].title
         : showing.name === "add"
@@ -133,7 +134,8 @@ export default function DashboardCustomizeSheet({
         ) : showing.name === "edit" && target ? (
           <DashboardWidgetEditor
             widget={target}
-            onResize={(size) => onResize(target.uid, size)}
+            name={names[target.uid]}
+            onLook={(size, style) => onLook(target.uid, size, style)}
             onOptions={(patch) => onOptions(target.uid, patch)}
             onPick={() => setView({ name: "pick", uid: target.uid })}
             onRemove={() => {
@@ -149,8 +151,8 @@ export default function DashboardCustomizeSheet({
             kind={showing.name === "addKind" ? showing.kind : null}
             onDashboard={new Set(layout.widgets.map((w) => w.kind))}
             onKind={(kind) => setView({ name: "addKind", kind })}
-            onAdd={(kind, size) => {
-              onAdd(kind, size);
+            onAdd={(kind, size, style) => {
+              onAdd(kind, size, style);
               toList();
             }}
             onBack={() => (showing.name === "addKind" ? setView({ name: "add" }) : toList())}
@@ -172,7 +174,7 @@ export default function DashboardCustomizeSheet({
 
             <SortableList
               items={layout.widgets.map((widget) => ({ ...widget, id: widget.uid }))}
-              label={(widget) => DASHBOARD_WIDGETS[widget.kind].label}
+              label={(widget) => names[widget.uid]}
               onReorder={onReorder}
               className="flex flex-col gap-1"
               itemClassName="flex min-h-14 items-center gap-1 rounded-xl px-3"
@@ -185,7 +187,7 @@ export default function DashboardCustomizeSheet({
                   >
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-base font-medium text-fg">
-                        {DASHBOARD_WIDGETS[widget.kind].label}
+                        {names[widget.uid]}
                       </span>
                       <span className="block text-sm text-muted">{widgetRowDetail(widget)}</span>
                     </span>
