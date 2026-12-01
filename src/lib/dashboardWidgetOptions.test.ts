@@ -8,6 +8,7 @@ import {
   CALENDAR_WIDGET_DEFAULTS,
   calendarOptionsOf,
   cleanWidgetOptions,
+  widgetLookLabel,
   widgetRowDetail,
   widgetRowNames,
 } from "./dashboardWidgetOptions";
@@ -16,9 +17,9 @@ import {
   addWidget,
   parseDashboardLayout,
   reorderWidgets,
-  resizeWidget,
   serializeDashboardLayout,
   setWidgetItems,
+  setWidgetLook,
   setWidgetOptions,
   type DashboardLayout,
 } from "./dashboardLayout";
@@ -82,10 +83,10 @@ test("setWidgetOptions: merges, cleans, ignores an unknown uid and a kind with n
   assert.deepEqual(setWidgetOptions(DEFAULT_DASHBOARD_LAYOUT, "habits", { tasksOnly: true }), DEFAULT_DASHBOARD_LAYOUT);
 });
 
-test("options survive resize, add, reorder and setWidgetItems", () => {
+test("options survive setWidgetLook, add, reorder and setWidgetItems", () => {
   const set = setWidgetOptions(DEFAULT_DASHBOARD_LAYOUT, "calendar", { wholeDay: true, days: 7 });
   const want = { wholeDay: true, days: 7 };
-  assert.deepEqual(calendarOf(resizeWidget(set, "calendar", "xl"))?.options, want);
+  assert.deepEqual(calendarOf(setWidgetLook(set, "calendar", "xl"))?.options, want);
   assert.deepEqual(calendarOf(addWidget(set, "calendar", "m"))?.options, want);
   assert.deepEqual(calendarOf(reorderWidgets(set, ["recipes", "calendar"]))?.options, want);
   assert.deepEqual(calendarOf(setWidgetItems(set, "habits", ["h1"]))?.options, want);
@@ -103,6 +104,15 @@ test("widgetRowDetail: size, then style for a kind with styles, then Tasks only"
   assert.equal(widgetRowDetail({ kind: "chores", size: "m" }), "Medium, List");
   assert.equal(widgetRowDetail({ kind: "calendar", size: "l", options: { tasksOnly: true } }), "Large, Tasks only");
   assert.equal(widgetRowDetail({ kind: "inventory", size: "s" }), "Small");
+});
+
+test("widgetLookLabel: size then style for a kind with styles, size alone without, a disallowed style reads as the default", () => {
+  assert.equal(widgetLookLabel("habits", "l", "week"), "Large, Week");
+  assert.equal(widgetLookLabel("habits", "l"), "Large, List");
+  assert.equal(widgetLookLabel("habits", "m", "week"), "Medium, List");
+  assert.equal(widgetLookLabel("habits", "s", "ring"), "Small, Ring");
+  assert.equal(widgetLookLabel("inventory", "m"), "Medium");
+  assert.equal(widgetLookLabel("inventory", "m", "list"), "Medium");
 });
 
 test("widgetRowNames: numbers only widgets that read the same (decision 212)", () => {

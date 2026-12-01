@@ -22,6 +22,8 @@ export type HabitRowState = {
   participants: HabitMemberState[];
   /** An hours habit's week; a log of time redraws it (`addTime`). Left off or null for a checks habit. */
   hours?: HoursRowView | null;
+  /** This period's count of the viewer's checks (`WindowProgress`); a check or uncheck of the viewer's own day moves `count`. Left off or null for a row that has none. */
+  progress?: { count: number; target: number; label: string; doneToday: boolean } | null;
 };
 
 export type HabitChange = {
@@ -78,7 +80,10 @@ function changeRow<T extends HabitRowState>(row: T, change: HabitChange): T | nu
   // The row's own flags are the viewer's: a Together tap is everyone's, an Each tap only counts for the viewer's own row.
   if (!together && target !== row.viewerId) return { ...row, participants };
   const next = applyToFlags({ done: row.doneToday, skipped: row.skippedToday }, change.type);
-  return { ...row, participants, doneToday: next.done, skippedToday: next.skipped };
+  // A check or uncheck of the viewer's own day moves the period's count, so a count-filled ring is instant too; skip and unskip leave it.
+  const moved = next.done === row.doneToday ? 0 : next.done ? 1 : -1;
+  const progress = row.progress && moved !== 0 ? { ...row.progress, count: Math.max(0, row.progress.count + moved), doneToday: next.done } : row.progress;
+  return { ...row, participants, doneToday: next.done, skippedToday: next.skipped, ...(progress === undefined ? {} : { progress }) };
 }
 
 /** The rows with `change` applied to the one it names; everything else is returned as is. */

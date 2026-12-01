@@ -86,10 +86,10 @@ Each feature is one or two lines here. Detail lives in the plan and mission
 files named beside it.
 
 - **Dashboard** (`/`): tiles (Calendar, Today's meals, Inventory, Grocery,
-  Recipes, Habits, Chores and more) are widgets in four sizes. Each person
-  shows, hides, resizes and reorders them from Customize. Device logins (the
-  wall tablet) see the default layout and get no Customize button. Plan:
-  `.avengers/plans/dashboard-widgets-v2.md`.
+  Recipes, Habits, Chores and more) are widgets in four sizes; Habits also
+  has styles (rings, bars, a week). Each person adds, removes, resizes,
+  restyles and reorders them in Customize; the tablet gets the default
+  layout and no Customize. Plan: `.avengers/plans/dashboard-widgets-v2.md`.
 - **One side drawer** for the whole app, opened by a hamburger button at the
   top left (the wordmark header shows only on the dashboard and login). It
   lists Dashboard, Calendar, Habits & Chores, Rewards, Plans & Goals, Lists, a Kitchen

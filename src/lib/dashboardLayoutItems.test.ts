@@ -1,5 +1,5 @@
 // Pins the `items` (picked ids) cases of dashboardLayout.ts: parsing, cleaning,
-// setWidgetItems and how add, resize and reorder keep them (decisions 44, 49).
+// setWidgetItems and how add, setWidgetLook and reorder keep them (decisions 44, 49).
 // Picks belong to one widget instance, so two Habits widgets pick separately.
 // Sibling of dashboardLayoutParse.test.ts and dashboardLayoutEdits.test.ts, split off to keep each under 350 lines;
 // the v1 picks case is in dashboardLayoutUpgrade.test.ts.
@@ -11,7 +11,7 @@ import {
   addWidget,
   parseDashboardLayout,
   reorderWidgets,
-  resizeWidget,
+  setWidgetLook,
   serializeDashboardLayout,
   setWidgetItems,
   type DashboardLayout,
@@ -70,9 +70,9 @@ test("items: duplicates and empties go, valid strings stay, capped at 50", () =>
   assert.deepEqual(itemsOf(capped, "habits"), many.slice(0, 50));
 });
 
-test("resize, add and reorder keep a widget's items", () => {
+test("setWidgetLook, add and reorder keep a widget's items", () => {
   const picked = setWidgetItems(DEFAULT_DASHBOARD_LAYOUT, "habits", ["h1"]);
-  assert.deepEqual(itemsOf(resizeWidget(picked, "habits", "m"), "habits"), ["h1"]);
+  assert.deepEqual(itemsOf(setWidgetLook(picked, "habits", "m"), "habits"), ["h1"]);
   assert.deepEqual(itemsOf(addWidget(picked, "chores", "m"), "habits"), ["h1"]);
   assert.deepEqual(itemsOf(reorderWidgets(picked, ["goals", "habits"]), "habits"), ["h1"]);
 });

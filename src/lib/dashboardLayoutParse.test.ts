@@ -1,7 +1,7 @@
 // Real unit tests (node:test, zero new dependencies) for parseDashboardLayout
 // and the default layout in dashboardLayout.ts: garbage input, v2 parsing,
 // size snapping, uid repair and the widget cap. Run with `npm test`. Siblings:
-// dashboardLayoutEdits.test.ts (add, remove, resize, reorder, nextWidgetUid),
+// dashboardLayoutEdits.test.ts (add, remove, setWidgetLook, reorder, nextWidgetUid),
 // dashboardLayoutUpgrade.test.ts (v1 upgrading to v2) and
 // dashboardLayoutItems.test.ts (the `items` picked-ids cases).
 

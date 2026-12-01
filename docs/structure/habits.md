@@ -304,10 +304,7 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   one habit day, for the stats calendar and every Report grid;
   `HabitMonthCalendar`'s `compact` read-only mode is the Report's month grid,
   and a copy of either inside a Report component is a BLOCKER.
-  **Dependency direction:** `habitsReport.ts` imports only
-  `habitsReportScope.ts`, `habitsStats.ts`, `habits/schedule.ts`,
-  `habits/types.ts`, `householdDate.ts`, `mealPlanDates.ts` (month names),
-  `habitVocabulary.ts` and `choreChart.ts`. `habitsReportScope.ts` imports
+  **Dependency direction:** `habitsReport.ts` imports only `habitsReportScope.ts`, `habitsStats.ts`, `habits/schedule.ts`, `habits/perfectDays.ts`, `habits/types.ts`, `householdDate.ts`, `mealPlanDates.ts` (month names), `habitVocabulary.ts`, `choreChart.ts` and `habitsFamily.ts` (`perfectDayEntries` only, mission-108). The week view's `perfectDays` is `perfectDaysInRange` over `perfectDayEntries`, the stats page's rule, counted Monday through today; a second perfect-day rule is a BLOCKER. `habitsReportScope.ts` imports
   only `householdDate.ts`, `habits/` (`access.ts`, `carryOver.ts`,
   `habitRows.ts`, `schedule.ts`, `types.ts`), `goalVocabulary.ts`,
   `habitsToday.ts`, `habitVocabulary.ts` and `choreChart.ts`, and never
@@ -317,7 +314,7 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   `isDayExcused(spec, overrides, vacations, day)` in `weekOverrides.ts`
   should become the one per-day "excused" rule; `monthCalendar` and
   `nothingDueText` each decide it today (not yet built). **Size watch:**
-  `habitVocabulary.ts` is 457 lines (269 code; mission-53, A-L3-8:
+  `habitVocabulary.ts` is 479 lines (282 code after mission-108's `HABIT_WIDGET_WORDS`; mission-53, A-L3-8:
   new habit words stay there while its code is well under the cap, past
   about 300 code lines a concern gets its own file, and an exported word
   is referenced, never typed again), `habitsStats.ts` 387, `habitsToday.ts`

@@ -2,6 +2,7 @@
 // dashboard's Week report tile: the stats page's rule (every required habit
 // done or skipped; chores, vacation days and nothing-required days never
 // count), from the week's Monday through today. "Today" is Thursday 2026-11-05.
+// Covers habitsReport.ts (the week view's `perfectDays`); the rest of habitsReport.ts is pinned in habitsReport.test.ts.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";

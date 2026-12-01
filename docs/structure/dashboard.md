@@ -19,7 +19,7 @@ The setup checklist card (mission-94) renders above `DashboardWidgetList`, outsi
   (decision 238). A widget's words typed in a component are a BLOCKER.
   `parseDashboardLayout` in `dashboardLayout.ts` is the only reader of the
   stored layout JSON (version 2: a list of widget instances, each
-  `{ uid, kind, size, items?, options? }`, so a kind may appear more than once).
+  `{ uid, kind, size, style?, items?, options? }`, so a kind may appear more than once).
   **Options (mission-49):** `src/lib/dashboardWidgetOptions.ts` is the only
   home of each kind's option shape, defaults (`CALENDAR_WIDGET_DEFAULTS`)
   and cleaner (`cleanWidgetOptions`); the parser and `setWidgetOptions`
@@ -28,6 +28,7 @@ The setup checklist card (mission-94) renders above `DashboardWidgetList`, outsi
   Calendar widget's options with defaults filled in, and `widgetRowDetail`
   the only Customize second line. Only `calendar` has options; a new
   kind's options are added there, never parsed elsewhere.
+  **Styles (mission-108):** `WIDGET_STYLES` / `WIDGET_STYLE_LABELS` in `dashboardWidgets.ts` are the only style list and style names (decision 289), and each kind's `styles` per size in `DASHBOARD_WIDGETS` (first = that size's default, read through `stylesFor` / `defaultStyle`) is the only "which styles may this widget take" rule. The parser keeps a stored `style` only when allowed at the snapped size; a v1 upgrade sets none. `widgetStyleOf(widget)` is the only way to read the style a widget draws, and `setWidgetLook` the only edit that sets one (`addWidget` takes one under the same rule). `widgetLookLabel` (in `dashboardWidgetOptions.ts`) is the only "Large, Week" text, used by the gallery and by `widgetRowDetail`; `widgetRowNames` is the only Customize row name: the kind's label, numbered "Habits 2" for a later row whose label and detail match (decision 212), used by the list row, the edit view's title and `SortableList`'s label. `HABIT_WIDGET_WORDS` in `habitVocabulary.ts` holds the Habits styles' words (there because `habitsDashboard.ts` may import only that file).
   **Upgrade rule (mission-43):** a version 1 layout is upgraded on read,
   sized by v1's own pairing rule, so a saved dashboard opens unchanged; the
   v1 insertion rule (mission-29) lives on only inside that upgrade, and runs
@@ -62,22 +63,20 @@ The setup checklist card (mission-94) renders above `DashboardWidgetList`, outsi
   tablet's layout leaves out kinds whose `onTablet` is false: `habits` and
   `chores`, decision 138),
   and the picker's pure rules (`splitPicks`, `togglePick`); the layout
-  edits (`addWidget`, `removeWidget`, `resizeWidget`, `setWidgetItems`,
+  edits (`addWidget`, `removeWidget`, `setWidgetLook`, `setWidgetItems`,
   `reorderWidgets`) all sit in `dashboardLayout.ts`; `habitsTileFor` (in
   `habitsRead.ts`) and `goalsTileFor` (in `goalsRead.ts`) apply one
   instance's picks to its kind's single load; `isPickableWidget` / `PickableWidgetId` in
   `dashboardWidgets.ts` are the only "which widgets take picks" test; `src/lib/habitsDashboard.ts` the tile row rules (`habitsTileRows`, `choresTileRows`, `pickableHabits`,
   `keepShownRows` (decision 147) and `plannedTodayRows`, the only "which
-  rows go on Planned today" rule, which `habitsTileRows` leaves out); the
+  rows go on Planned today" rule, which `habitsTileRows` leaves out), `habitStyleRows` (the style tiles' rows), `inPickedOrder` (the one picked-order rule), `habitFill` (the only ring and bar fill, decision 286), `habitBarLabel`, `habitBarName` and `HABIT_STYLE_ROWS` (each style's row count); the
   Goals tile's picked list is `weekTodoForGoals` beside `weekTodo` in
-  `goalsProgress.ts`. The tiles' data comes from `loadDashboardHabits` in
-  `habitsRead.ts` and `loadGoalsTile` in `goalsRead.ts`; no third habit
-  reader. A tile with controls inside uses `DashboardTile shape="panel"`
+  `goalsProgress.ts`. The tiles' data comes from `loadDashboardHabits` in `habitsRead.ts` and `loadGoalsTile` in `goalsRead.ts`; the Habits Week and Week report styles read the Report's own week, `loadHabitReport(viewer, parseReportParams({}, today), today)` in `habitsStatsRead.ts`, loaded once and only when such a widget is on the layout and the viewer is not a device. No third habit reader. A tile with controls inside uses `DashboardTile shape="panel"`
   (DESIGN.md). `habitRowTaps` (in `HabitsTile.tsx`) is the only mapping
   from a Today row's tap to a check action, used by `HabitTodayList`,
-  `HabitTileRows` and `PlannedTodayCard` for Today rows (`HabitRowView`); `HabitFamilyView`'s
+  `HabitTileRows`, `HabitRingsTile` and `PlannedTodayCard` for Today rows (`HabitRowView`); `HabitFamilyView`'s
   `dayOf` is the family-row twin (it logs for another person through
-  `logForId`); a third copy of the carried-day routing is a BLOCKER.
+  `logForId`); a third copy of the carried-day routing is a BLOCKER. `useHabitTileState` (in `src/components/`, because it imports `StarFlightLayer`) is the one optimistic, held-rows and star-flight state for the tappable Habits tiles (List and Rings), and `HabitTileSheet` in `HabitsTile.tsx` their one failed-save line and hours log sheet; a second copy is a BLOCKER.
   **Dependency direction:** `habitsDashboard.ts` imports only
   `habitVocabulary.ts` and types from `habitsToday.ts`; `dashboardPicks.ts`
   imports only `dashboardLayout.ts` / `dashboardWidgets.ts`; `habitsRead.ts`

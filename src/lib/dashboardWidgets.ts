@@ -111,6 +111,8 @@ export const DASHBOARD_WIDGET_WORDS = {
   addTitle: "Add a widget",
   removeWidget: "Remove widget",
   size: "Size",
+  /** The edit and Add strip heading for a kind with styles (decision 292). */
+  sizeAndStyle: "Size and style",
   onDashboard: "On your dashboard",
   emptyTitle: "Your dashboard is empty.",
   emptyHint: "Tap Customize to add widgets.",

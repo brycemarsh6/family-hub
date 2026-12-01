@@ -306,7 +306,7 @@ From AGENTS.md, absolute for every agent:
   reloads, and it is still Large Week.
 
 ### F1 - gate fixes, pass 1: rules, words and docs
-- **Status:** DISPATCHED
+- **Status:** DONE (2840 tests, Fury re-ran; tsc errors only in the two tiles still calling `doneCount`, F2's; `HABIT_STYLE_ROWS` lives in `habitsDashboard.ts`, Fury confirms; CLAUDE.md 250 lines)
 - **Boundaries:** may touch: `src/lib/habitChanges.ts`, `src/lib/habitsToday.ts`
   (the `openKind` flag only), `src/lib/habitsDashboard.ts`, `src/lib/habitsRead.ts`
   (`habitsTileFor` only), `src/lib/dashboardLayout.ts`, `src/lib/dashboardWidgetOptions.ts`,
@@ -367,7 +367,51 @@ From AGENTS.md, absolute for every agent:
   `git status --short`.
 
 ### F2 - gate fixes, pass 1: tiles, gallery and page
-- **Status:** PENDING (after F1)
+- **Status:** DISPATCHED
+- **Boundaries:** may touch: `src/app/(app)/(home)/page.tsx`,
+  `src/components/HabitRing.tsx`, `HabitRingsTile.tsx`, `HabitBarsTile.tsx`,
+  `HabitWeekTile.tsx`, `HabitsTile.tsx`, `HabitRow.tsx` (export a shared
+  streak flame only), `DashboardTile.tsx` (a `plain` shape only),
+  `DashboardWidgetGallery.tsx`, `DashboardWidgetPreview.tsx`,
+  `DashboardWidgetEditor.tsx`, `DashboardAddWidget.tsx` · must not touch:
+  `src/lib/` (F1 owns it; if a lib helper is missing, report it),
+  `ReportWeek.tsx`, `HabitDayCell.tsx`, `prisma/`, `package.json`, docs.
+- **Spec:**
+  1. `page.tsx`: use `habitsTileFor`'s `own` and `styleRows` (no repeated
+     `keepOwnPicks` line); Week tiles get `inPickedOrder(habit section
+     rows, own)` (Vision B2, Captain B5); the literal `3` becomes
+     `HABITS_TILE_DEFAULT_LIMIT`. Stays under 300 lines.
+  2. `HabitWeekTile.tsx`: drawing only (no `picks` prop). Week report: the
+     week range aside (293); from a 64rem-wide tile, two columns of rows,
+     each with its own Monday-first letter row and count column, picked
+     order down the left then the right, odd extra on the left, cap 8 then
+     "+N more" under both; the perfect-days line full width above (290).
+     Under 64rem one column as built. The 18px letter-row spacer becomes
+     rem. Row caps from `HABIT_STYLE_ROWS`.
+  3. `HabitRing.tsx`: sizes in rem (`${px / 16}rem`), the SVG
+     `width="100%" height="100%"` with viewBox maths unchanged (Strange
+     B4); track stays `surface-2` (295); accessible name `habitBarName`;
+     the streak through the shared flame from `HabitRow.tsx`.
+  4. `HabitRingsTile.tsx` and `HabitBarsTile.tsx`: asides from
+     `doneCounts(rows)` (`@/lib/habitsFamily`) into `doneOfToday` /
+     `doneOfTodayGrid` (Captain B2); row caps from `HABIT_STYLE_ROWS`; the
+     Small Ring card uses `DashboardTile shape="plain"`. Bars: default thin
+     `ProgressBar` (294); in a Bars grid cell, title (one line), the label
+     on its own muted line, then the bar (291); Medium and Large keep the
+     label at the right. Accessible names `habitBarName`.
+  5. `DashboardTile.tsx`: a third shape `plain`: the same card shell, no
+     header, children only (DESIGN.md one shell, one prop).
+  6. Gallery: card labels from `widgetLookLabel`. Editor and Add: the strip
+     heading is `DASHBOARD_WIDGET_WORDS.sizeAndStyle` when
+     `stylesFor(kind, any size)` is non-empty, else `size` (292). Preview:
+     Small Ring circle `shrink-0` and no header (matches the real tile);
+     Week report preview puts the count column left of the dots; Rings and
+     Bars preview counts from `HABIT_STYLE_ROWS`.
+  7. No inline words, rem not px for anything sized, no em or en dashes,
+     every file under 350 lines.
+- **Verification:** the whole Gauntlet except the build (Fury runs it):
+  tsc 0 errors, lint, `npm test`, the UTC run.
+- **Evidence required:** tails, line counts, `git status --short`.
 
 ## Resume here (next session)
 

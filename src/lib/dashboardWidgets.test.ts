@@ -8,6 +8,7 @@ import assert from "node:assert/strict";
 import {
   CALENDAR_WIDGET_WORDS,
   DASHBOARD_WIDGETS,
+  DASHBOARD_WIDGET_WORDS,
   DASHBOARD_WIDGET_KINDS,
   WIDGET_SIZES,
   WIDGET_SIZE_LABELS,
@@ -78,4 +79,9 @@ test("styles (W3, decision 289): every list non-empty and named, habits default 
     assert.deepEqual(stylesFor(kind, "m"), []);
     assert.equal(defaultStyle(kind, "m"), undefined);
   }
+});
+
+test("the strip heading for a kind with styles reads Size and style (decision 292)", () => {
+  assert.equal(DASHBOARD_WIDGET_WORDS.sizeAndStyle, "Size and style");
+  assert.equal(DASHBOARD_WIDGET_WORDS.size, "Size");
 });

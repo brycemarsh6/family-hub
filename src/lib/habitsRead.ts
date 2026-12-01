@@ -17,7 +17,7 @@ import { CARRY_LOOKBACK_DAYS, carriedFrom as carriedDay, carrySince, habitStartD
 import { logDayFromRow, specFromRow, timeEntryFromRow, vacationFromRow } from "./habits/habitRows";
 import type { HabitAccess, HabitActor, HabitLogDay, ScheduleSpec, TimeEntry, Vacation } from "./habits/types";
 import { keepOwnPicks } from "./dashboardPicks";
-import { choresTileRows, habitsTileRows, pickableHabits, plannedTodayRows, type TileRows } from "./habitsDashboard";
+import { choresTileRows, habitStyleRows, habitsTileRows, pickableHabits, plannedTodayRows, type TileRows } from "./habitsDashboard";
 import { hoursSpecOf, type PlanHours } from "./habitsHours";
 import type { TodayPrompt } from "./habitsPrompts";
 import { buildManageLists, buildTodayPage, managerItem, todayLogsFrom, type HabitManagerItem, type HabitRowView, type TodayNudge, type TodayPage } from "./habitsToday";
@@ -277,11 +277,13 @@ export async function loadDashboardHabits(viewer: HabitActor, today: CalendarDat
 export function habitsTileFor(
   data: Pick<DashboardHabits, "rows" | "pickable">,
   picks: string[],
-): { tile: TileRows<HabitRowView>; todayRows: HabitRowView[] } {
+): { tile: TileRows<HabitRowView>; todayRows: HabitRowView[]; own: string[]; styleRows: HabitRowView[] } {
   const own = keepOwnPicks(picks, data.pickable.map((item) => item.id));
   return {
     tile: habitsTileRows(data.rows, own),
     todayRows: data.rows.filter((row) => row.kind === "habit" && (own.length === 0 || own.includes(row.id))),
+    own,
+    styleRows: habitStyleRows(data.rows, own),
   };
 }
 

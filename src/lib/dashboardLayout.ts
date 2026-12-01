@@ -247,12 +247,7 @@ export function removeWidget(layout: DashboardLayout, uid: string): DashboardLay
   return { version: 2, widgets: layout.widgets.filter((w) => w.uid !== uid).map((w) => ({ ...w })) };
 }
 
-/** One widget at a new size (snapped to a size its kind allows); its style stays when still allowed there, else goes. Returns a new layout. */
-export function resizeWidget(layout: DashboardLayout, uid: string, size: WidgetSize): DashboardLayout {
-  return setWidgetLook(layout, uid, size, layout.widgets.find((w) => w.uid === uid)?.style);
-}
-
-/** One widget at a new size and style: the size snaps as `resizeWidget` does, and the style is kept only if allowed at the snapped size. Returns a new layout. */
+/** One widget at a new size and style: the size snaps to one its kind allows, and the style is kept only if allowed at the snapped size (none given means the size's default). Returns a new layout. */
 export function setWidgetLook(layout: DashboardLayout, uid: string, size: WidgetSize, style?: WidgetStyle): DashboardLayout {
   return {
     version: 2,

@@ -52,14 +52,17 @@ export function calendarOptionsOf(widget: { options?: DashboardWidgetOptions }):
 
 type RowWidget = { kind: DashboardWidgetKind; size: WidgetSize; style?: WidgetStyle; options?: DashboardWidgetOptions };
 
-/** The second line of a widget's Customize row: its size, then its style for a kind with styles, plus "Tasks only" on a Calendar that has it on. */
+/** "Large, Week": the size, then the style for a kind with styles; the size alone for a kind without. A style the size does not allow reads as the size's default. */
+export function widgetLookLabel(kind: DashboardWidgetKind, size: WidgetSize, style?: WidgetStyle): string {
+  const allowed = style !== undefined && stylesFor(kind, size).includes(style);
+  const shown = allowed ? style : defaultStyle(kind, size);
+  return shown === undefined ? WIDGET_SIZE_LABELS[size] : `${WIDGET_SIZE_LABELS[size]}, ${WIDGET_STYLE_LABELS[shown]}`;
+}
+
+/** The second line of a widget's Customize row: its look ("Large, Week"), plus "Tasks only" on a Calendar that has it on. */
 export function widgetRowDetail(widget: RowWidget): string {
-  const parts: string[] = [WIDGET_SIZE_LABELS[widget.size]];
-  const allowed = widget.style !== undefined && stylesFor(widget.kind, widget.size).includes(widget.style);
-  const style = allowed ? widget.style : defaultStyle(widget.kind, widget.size);
-  if (style !== undefined) parts.push(WIDGET_STYLE_LABELS[style]);
-  if (widget.kind === "calendar" && calendarOptionsOf(widget).tasksOnly) parts.push(CALENDAR_WIDGET_WORDS.tasksOnly);
-  return parts.join(", ");
+  const look = widgetLookLabel(widget.kind, widget.size, widget.style);
+  return widget.kind === "calendar" && calendarOptionsOf(widget).tasksOnly ? `${look}, ${CALENDAR_WIDGET_WORDS.tasksOnly}` : look;
 }
 
 /**
