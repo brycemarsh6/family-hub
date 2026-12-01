@@ -305,6 +305,70 @@ From AGENTS.md, absolute for every agent:
 - **Done criteria:** Fury picks Habits Large Week in the sheet at 375,
   reloads, and it is still Large Week.
 
+### F1 - gate fixes, pass 1: rules, words and docs
+- **Status:** DISPATCHED
+- **Boundaries:** may touch: `src/lib/habitChanges.ts`, `src/lib/habitsToday.ts`
+  (the `openKind` flag only), `src/lib/habitsDashboard.ts`, `src/lib/habitsRead.ts`
+  (`habitsTileFor` only), `src/lib/dashboardLayout.ts`, `src/lib/dashboardWidgetOptions.ts`,
+  `src/lib/dashboardWidgets.ts` (words only), `src/lib/habitVocabulary.ts` (words only),
+  their existing tests, `src/lib/habitChanges*.test.ts`, `src/lib/dashboardLayoutItems.test.ts`,
+  `src/lib/habitsReport.test.ts` and `src/lib/habitsReportPerfectDays.test.ts` (headers only),
+  `docs/structure/dashboard.md`, `docs/structure/habits.md`, `STRUCTURE.md` (size
+  trend line only), `DESIGN.md` (the two entries of 296 only), `CLAUDE.md` (the
+  Dashboard bullet swap only) · must not touch: `src/components/`, `src/app/`,
+  `prisma/`, `package.json`, any other file.
+- **Spec:**
+  1. `habitsToday.ts`: `HabitRowView` gains `openKind: boolean` (true for
+     weekly and monthly schedules, from `isOpenKind`), set where `progress`
+     is built. Every place that builds a `HabitRowView` (and test fixtures)
+     sets it.
+  2. `habitChanges.ts`: `HabitRowState` gains optional `progress?: { count:
+     number; target: number; label: string; ... } | null` (structural; keep
+     the real `WindowProgress` fields). In `changeRow`, when the viewer's
+     `doneToday` goes false to true, `progress.count + 1`; true to false,
+     `- 1` floored at 0; skip and unskip leave it. Tests: check, uncheck,
+     floor, skip unchanged, a row with no progress.
+  3. `habitsDashboard.ts`: `habitFill`: hours as today; `openKind` with
+     progress: `min(1, count / target)` at any target; otherwise 1 when
+     `doneToday`, else 0. `habitBarLabel`: hours as today; `openKind` with
+     progress: `${count} of ${target} ${label}` at any target ("0 of 1
+     this week", "1 of 1 this month"); otherwise Done today / Skipped today /
+     Not yet today. Add `habitBarName(row)` = `${title}, ${habitBarLabel(row)}`
+     (the ring's and bar's accessible name). Add `inPickedOrder(rows, picks)`
+     (empty picks returns rows; else picked order, deduped) and use it in
+     `habitsTileRows` and `habitStyleRows`. Delete `doneCount` and its
+     tests. Add `HABIT_STYLE_ROWS` (one record: rings m 4, l 8; bars m 3,
+     l 6; barsGrid 12; week 6; weekReport 8) beside
+     `HABITS_TILE_DEFAULT_LIMIT`. Fix the fixtures: real daily progress is
+     target 7; add tests "daily done today gives 1 and Done today", "weekly
+     1 of 1", "monthly 0 of 1", "weekdays done today gives 1".
+  4. `habitsRead.ts`: `habitsTileFor` also returns `own` (picks after
+     `keepOwnPicks`) and `styleRows: habitStyleRows(data.rows, own)`.
+  5. `dashboardLayout.ts`: delete `resizeWidget`; its tests call
+     `setWidgetLook(layout, uid, size, widget.style)`; fix test headers.
+  6. `dashboardWidgetOptions.ts`: export `widgetLookLabel(kind, size,
+     style?)` ("Large, Week"; size only for a kind without styles) and build
+     `widgetRowDetail` on it.
+  7. Words: `DASHBOARD_WIDGET_WORDS.sizeAndStyle` "Size and style" (292).
+  8. Test headers per Captain blocker 4 (exact lines in the Captain row).
+  9. Docs, exact text from Captain pass 1 (his report is summarized in the
+     gate table; the exact text is in F1's dispatch prompt): `docs/structure/habits.md`
+     dependency sentence and size line; `docs/structure/dashboard.md`
+     style shape, Styles paragraph, edits list, habitsDashboard list (add
+     `inPickedOrder`, `habitFill`, `habitBarLabel`, `habitBarName`,
+     `HABIT_STYLE_ROWS`), third reader sentence, `habitRowTaps` users, the
+     `useHabitTileState` sentence; STRUCTURE.md size trend with real
+     counts; CLAUDE.md Dashboard bullet swapped line for line (stays at 250
+     lines); DESIGN.md decision 296 text exactly.
+- **Verification:** `npm test` and the UTC run pass; `npx tsc --noEmit`
+  errors only in `src/components/` or `src/app/` (F2 fixes them: list
+  them); `wc -l CLAUDE.md` is 250 or less.
+- **Evidence required:** test tails, tsc list by file, line counts,
+  `git status --short`.
+
+### F2 - gate fixes, pass 1: tiles, gallery and page
+- **Status:** PENDING (after F1)
+
 ## Resume here (next session)
 
 1. Re-run the whole Gauntlet yourself (tsc, lint, `npm test`, the UTC
@@ -333,10 +397,50 @@ From AGENTS.md, absolute for every agent:
   and clips "0 of 10 hours this w" (2 columns of about 150px). For the
   gates.
 
+## Hill's decisions (2026-11-30, decided for Bryce)
+
+Bryce, away in bypass mode: "I want Agent hill to step in for me while im
+away". Hill ran from `.claude/agents/hill.md` through a general-purpose
+agent on Opus (high effort).
+
+- **290 (low):** Extra large Week report from a 64rem-wide tile: rows in
+  two columns, each with its own Monday-first letter row and count column;
+  picked order down the left then the right, odd extra on the left; cap
+  stays 8 (4 and 4) then "+N more" under both; the perfect-days line stays
+  full width above. Narrower: one column as built.
+- **291 (low):** Bars grid keeps 2 columns on a phone (288). In a grid cell,
+  at every width: title (one line), the bar label on its own muted line,
+  then the bar. Medium and Large Bars keep the label at the right.
+- **292 (low):** the edit and Add strip heading reads "Size and style" for a
+  kind with styles (Habits, Chores); others keep "Size" (207).
+- **293 (low):** the Week report shows the week range (`report.pager.title`)
+  at the right of "Habits this week", as the Large Week tile does.
+- **294 (low):** every Bars style uses the default thin `ProgressBar`; no
+  DESIGN.md change.
+- **295 (medium):** the empty ring track stays `surface-2`, same family as
+  `ProgressBar`; Bryce judges it on his phone test, light and dark.
+- **296 (low):** DESIGN.md gets a `HabitRing` entry and the `ProgressBar`
+  line names it as the one exception (exact text in the F1 contract).
+
+For Bryce first: 295.
+
 ## Fury's structural calls after pass 1
 
 - Captain BLOCKER 2: the tiles' "x of y today" uses Today's one rule,
   `doneCounts`, so the dashboard and Today never disagree.
+- `habitChanges.ts` (shared with Today) gains `progress` on
+  `HabitRowState`, and `changeRow` moves its count on a check or uncheck,
+  so count-filled rings and Today's "2 of 3 this week" are instant. Purely
+  additive.
+- A habit row says whether its schedule is open (weekly, monthly) through
+  a new `openKind` flag set beside `progress` in `habitsToday.ts`, from
+  `isOpenKind`; fill and label branch on it, not on the target.
+- The Small Ring card becomes a third `DashboardTile` shape (`plain`, no
+  header), per DESIGN.md "one shell, one prop".
+- Captain's cheap notes are taken now: one `widgetLookLabel`, one
+  `habitBarName`, one `HABIT_STYLE_ROWS` (page.tsx's literal 3 becomes
+  `HABITS_TILE_DEFAULT_LIMIT`), one shared streak flame. The weekday letter
+  row (ReportWeek) and the page.tsx habits helper wait for W4.
 
 ## Gates
 
