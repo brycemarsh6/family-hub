@@ -1,16 +1,15 @@
 import DashboardTile from "./DashboardTile";
-import { ListsTileIcon, ListTilePanel, TodoTilePanel, type TileItem } from "./ListsWidgetRows";
+import { ListsTileIcon, ListTilePanel, TodoTilePanel, type TileItem } from "./ListsWidgetPanels";
 import { RoundCheck } from "./RoundCheck";
 import { DASHBOARD_WIDGET_WORDS, type WidgetSize } from "@/lib/dashboardWidgets";
 import type { CalendarDate } from "@/lib/householdDate";
-import type { ListColor, ListIcon } from "@/lib/lists/listLook";
-import { LISTS_TILE_ROWS, showsNewItemLine, takeRows, todoTileCounts, todoTileRows } from "@/lib/lists/listsTile";
+import { LISTS_TILE_ROWS, type ListChoice, showsNewItemLine, takeRows, todoTileCounts, todoTileRows } from "@/lib/lists/listsTile";
 import type { TodoGroupKey } from "@/lib/lists/todoGroups";
 import { LISTS_WIDGET_WORDS, TODO_TITLE, openCountLabel } from "@/lib/listVocabulary";
 import type { CalendarTaskView } from "@/lib/types";
 
 /** The list a tile shows, or null for To-do. Only these fields cross to the browser (never privacy). */
-export type ListsTileList = { id: string; name: string; color: ListColor; icon: ListIcon; itemsLeft: number };
+export type ListsTileList = ListChoice & { itemsLeft: number };
 
 type Props = {
   size: WidgetSize;
@@ -19,6 +18,8 @@ type Props = {
   /** To-do only: today and the open tasks in group order. */
   today: CalendarDate | null;
   groups: { key: TodoGroupKey; tasks: CalendarTaskView[] }[];
+  /** To-do only: the recently finished tasks (a task ticked on the tile is held from here). */
+  done: CalendarTaskView[];
   /** A list only: its open items. */
   items: TileItem[];
   canManage: boolean;
@@ -28,9 +29,9 @@ type Props = {
 /**
  * The Lists dashboard widget (Quick Lists L4): To-do or one list. Small is a
  * count and Medium a read-only peek (the whole tile opens the list); Large and
- * Extra large have rows you check off right here (ListsWidgetRows.tsx).
+ * Extra large have rows you check off right here (ListsWidgetPanels.tsx).
  */
-export default function ListsWidgetTile({ size, list, today, groups, items, canManage, isTablet }: Props) {
+export default function ListsWidgetTile({ size, list, today, groups, done, items, canManage, isTablet }: Props) {
   const title = list?.name ?? TODO_TITLE;
   const href = list ? `/lists/${list.id}` : "/lists/todo";
   const icon = <ListsTileIcon list={list} />;
@@ -38,13 +39,11 @@ export default function ListsWidgetTile({ size, list, today, groups, items, canM
   if (size === "l" || size === "xl") {
     const rows = size === "xl" ? LISTS_TILE_ROWS.xl : LISTS_TILE_ROWS.l;
     if (list) {
-      // Keyed by what the server sent, so a fresh read replaces any ticks kept on screen.
-      return (
-        <ListTilePanel key={items.map((item) => item.id).join(",")} rows={rows} list={list} items={items} withNewItem={showsNewItemLine(list.id, size)} />
-      );
+      // Keyed by the list alone: fresh items never remount it, so ticks, the draft and focus stay.
+      return <ListTilePanel key={list.id} rows={rows} list={list} items={items} withNewItem={showsNewItemLine(list.id, size)} />;
     }
     if (!today) return null;
-    return <TodoTilePanel rows={rows} groups={groups} today={today} canManage={canManage} isTablet={isTablet} />;
+    return <TodoTilePanel rows={rows} groups={groups} done={done} today={today} canManage={canManage} isTablet={isTablet} />;
   }
 
   const counts = todoTileCounts(groups);
@@ -59,11 +58,6 @@ export default function ListsWidgetTile({ size, list, today, groups, items, canM
           {count}
         </p>
         {count === 0 && <p className="text-sm text-muted">{list ? LISTS_WIDGET_WORDS.listEmpty : LISTS_WIDGET_WORDS.todoEmpty}</p>}
-        {list && count > 0 && (
-          <p aria-hidden="true" className="text-sm text-muted">
-            {LISTS_WIDGET_WORDS.left(count)}
-          </p>
-        )}
         {!list && counts.overdue > 0 && <p className="text-sm text-warn">{LISTS_WIDGET_WORDS.overdue(counts.overdue)}</p>}
       </DashboardTile>
     );

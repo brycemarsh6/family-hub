@@ -97,7 +97,7 @@ export function NewItemLine({
     <li>
       <div className="flex min-h-14 items-center pr-4">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center" aria-hidden="true">
-          <RoundCheck dashed color="sage" />
+          <RoundCheck dashed />
         </span>
         <label className="flex-1">
           <span className="sr-only">{NEW_ITEM_PLACEHOLDER}</span>

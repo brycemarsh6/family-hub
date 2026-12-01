@@ -6,6 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   CALENDAR_WIDGET_DEFAULTS,
+  LISTS_TODO_CHOICE,
   LISTS_WIDGET_DEFAULTS,
   calendarOptionsOf,
   cleanWidgetOptions,
@@ -25,6 +26,7 @@ import {
   setWidgetOptions,
   type DashboardLayout,
 } from "./dashboardLayout";
+import { TODO_CHOICE } from "./lists/listsTile";
 
 const calendarOf = (layout: DashboardLayout) => layout.widgets.find((w) => w.uid === "calendar");
 const stored = (options: unknown, kind = "calendar"): unknown => ({
@@ -167,4 +169,9 @@ test("widgetRowNames lists: numbered only when size and list both match", () => 
   assert.deepEqual(widgetRowNames([w("a"), w("b")], { a: "To-do", b: "Hardware store" }), { a: "Lists", b: "Lists" });
   assert.deepEqual(widgetRowNames([w("a", "m"), w("b", "l")], { a: "To-do", b: "To-do" }), { a: "Lists", b: "Lists" });
   assert.deepEqual(widgetRowNames([w("a"), w("b")]), { a: "Lists", b: "Lists 2" });
+});
+
+test("the Lists default is the one To-do choice the tile resolves", () => {
+  assert.equal(LISTS_WIDGET_DEFAULTS.list, TODO_CHOICE);
+  assert.equal(LISTS_WIDGET_DEFAULTS.list, LISTS_TODO_CHOICE);
 });

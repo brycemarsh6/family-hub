@@ -4,7 +4,6 @@ import DashboardTile from "@/components/DashboardTile";
 import ChoresTile from "@/components/ChoresTile";
 import { ChoreShoutOutCard } from "@/components/ChoreShoutOutCard";
 import GoalsTile from "@/components/GoalsTile";
-import HabitsWidgetTile from "@/components/HabitsWidgetTile";
 import ListsWidgetTile from "@/components/ListsWidgetTile";
 import { NudgeCards } from "@/components/NudgeCard";
 import { PlanDayCard } from "@/components/PlanDayCard";
@@ -12,6 +11,7 @@ import { PlannedTodayCard } from "@/components/PlannedTodayCard";
 import TodayMealsTile from "@/components/TodayMealsTile";
 import CalendarWidgetTile from "@/components/CalendarWidgetTile";
 import DashboardWidgetList from "@/components/DashboardWidgetList";
+import HabitsWidgetTile from "./HabitsWidgetTile";
 import { SetupChecklistCard } from "@/components/SetupChecklistCard";
 import { db } from "@/lib/db";
 import { requireVerifiedUser } from "@/lib/dal";
@@ -123,7 +123,7 @@ export default async function DashboardPage() {
     switch (widget.kind) {
       case "habits":
         if (!habitsData) return null;
-        return <HabitsWidgetTile widget={widget} habitsData={habitsData} habitReport={habitReport} showStreaks={user.showStreaks} lateStars={lateStars} />;
+        return <HabitsWidgetTile widget={widget} habitsData={habitsData} habitReport={habitReport} showStreaks={user.showStreaks} lateStars={lateStars} limit={limit} />;
       case "chores":
         if (!habitsData) return null;
         return (
@@ -144,10 +144,10 @@ export default async function DashboardPage() {
         const props = { size: widget.size, canManage: MANAGER_ROLES.includes(user.role), isTablet: tabletMayCompleteAnyTask(user.role) };
         if (list) {
           const { id, name, color, icon, itemsLeft } = list;
-          return <ListsWidgetTile {...props} list={{ id, name, color, icon, itemsLeft }} today={null} groups={[]} items={listsData.items[id] ?? []} />;
+          return <ListsWidgetTile {...props} list={{ id, name, color, icon, itemsLeft }} today={null} groups={[]} done={[]} items={listsData.items[id] ?? []} />;
         }
         if (!listsData.todo) return null;
-        return <ListsWidgetTile {...props} list={null} today={listsData.todo.today} groups={listsData.todo.groups} items={[]} />;
+        return <ListsWidgetTile {...props} list={null} today={listsData.todo.today} groups={listsData.todo.groups} done={listsData.todo.done} items={[]} />;
       }
       case "todayMeals":
         if (!mealPlans) return null;

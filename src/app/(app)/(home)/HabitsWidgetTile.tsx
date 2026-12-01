@@ -5,7 +5,6 @@ import HabitWeekTile from "@/components/HabitWeekTile";
 import { widgetStyleOf, type DashboardWidget } from "@/lib/dashboardLayout";
 import { picksOf } from "@/lib/dashboardPicks";
 import { habitsTileFor, type DashboardHabits } from "@/lib/habitsRead";
-import { HABITS_TILE_DEFAULT_LIMIT } from "@/lib/habitVocabulary";
 import { inPickedOrder } from "@/lib/habitsDashboard";
 import type { HabitReport, ReportWeekRow } from "@/lib/habitsReport";
 import type { LateStars } from "@/lib/rewardVocabulary";
@@ -21,16 +20,17 @@ export default function HabitsWidgetTile({
   habitReport,
   showStreaks,
   lateStars,
+  limit,
 }: {
   widget: DashboardWidget;
   habitsData: DashboardHabits;
   habitReport: HabitReport | null;
   showStreaks: boolean;
   lateStars: LateStars;
+  /** A Medium tile lists three rows and counts the rest (the page decides); undefined lists them all. */
+  limit: number | undefined;
 }) {
   const picks = picksOf(widget);
-  // A Medium Habits tile lists three rows and counts the rest; Large lists them all.
-  const limit = widget.size === "m" ? HABITS_TILE_DEFAULT_LIMIT : undefined;
   const { tile, todayRows, own, styleRows } = habitsTileFor(habitsData, picks);
   const style = widgetStyleOf(widget);
   if (style === "week" || style === "weekReport") {

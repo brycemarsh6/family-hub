@@ -31,7 +31,10 @@ export type ListsWidgetOptions = {
   list: string;
 };
 
-export const LISTS_WIDGET_DEFAULTS: ListsWidgetOptions = { list: "todo" };
+/** The Lists tile's choice for To-do; any other choice is a list id. */
+export const LISTS_TODO_CHOICE = "todo";
+
+export const LISTS_WIDGET_DEFAULTS: ListsWidgetOptions = { list: LISTS_TODO_CHOICE };
 
 /** A list id is a short run of letters, digits, "_" and "-"; the cleaner checks the shape only, never that the list exists. */
 const LIST_CHOICE_SHAPE = /^[A-Za-z0-9_-]{1,40}$/;

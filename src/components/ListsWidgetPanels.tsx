@@ -3,9 +3,8 @@
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check } from "lucide-react";
 import DashboardTile from "./DashboardTile";
-import { ListIconCircle } from "./ListIcon";
+import { ListIconCircle, TodoIconCircle } from "./ListIcon";
 import { ListsPortal } from "./ListsSplit";
 import { NewItemLine } from "./QuickListItemRow";
 import { RoundCheck } from "./RoundCheck";
@@ -15,9 +14,9 @@ import { addItem, setItemChecked } from "@/app/actions/lists";
 import { completeTask, uncompleteTask } from "@/app/actions/tasks";
 import { DASHBOARD_WIDGET_WORDS } from "@/lib/dashboardWidgets";
 import type { CalendarDate } from "@/lib/householdDate";
-import { TEMP_PREFIX, isTempId } from "@/lib/lists/listItemChanges";
-import { listColorVar, type ListColor, type ListIcon } from "@/lib/lists/listLook";
-import { takeRows, todoTileRows } from "@/lib/lists/listsTile";
+import { TEMP_PREFIX, applyItemChange, holdTileItems, isTempId, tileItemsLeft, type ItemChange } from "@/lib/lists/listItemChanges";
+import type { ListIcon, ListColor } from "@/lib/lists/listLook";
+import { holdTodoRows, type HeldTask, type ListChoice } from "@/lib/lists/listsTile";
 import type { TodoGroupKey } from "@/lib/lists/todoGroups";
 import { LISTS_WIDGET_WORDS, TODO_GROUP_LABELS, TODO_TITLE } from "@/lib/listVocabulary";
 import { mayCompleteTask } from "@/lib/taskUndoRules";
@@ -30,50 +29,50 @@ import { useUndoBar } from "@/lib/useUndoBar";
 
 export type TileItem = { id: string; text: string; note: string | null };
 
-/** The tile's icon: a list's icon circle, or the To-do circle (a tick on sage, the look of the Lists home card; its own markup because ListIcon.tsx draws only list icons). */
+/** The tile's icon: a list's icon circle, or the To-do circle. */
 export function ListsTileIcon({ list }: { list: { color: ListColor; icon: ListIcon } | null }) {
-  if (list) return <ListIconCircle icon={list.icon} color={list.color} />;
-  return (
-    <span
-      aria-hidden="true"
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-list-ink"
-      style={{ background: listColorVar("sage") }}
-    >
-      <Check aria-hidden="true" size={18} />
-    </span>
-  );
+  return list ? <ListIconCircle icon={list.icon} color={list.color} /> : <TodoIconCircle />;
 }
 
-/** Large and Extra large To-do: tasks under their day headings, checked with the same hooks `TodoView` uses. */
+/**
+ * Large and Extra large To-do: tasks under their day headings, checked with the
+ * same hooks `TodoView` uses. A task ticked here stays, struck through, when the
+ * server's answer no longer lists it (held, drawn from `done`) until the page next loads.
+ */
 export function TodoTilePanel({
   rows,
   groups,
+  done,
   today,
   canManage,
   isTablet,
 }: {
   rows: number;
   groups: { key: TodoGroupKey; tasks: CalendarTaskView[] }[];
+  /** The To-do screen's recently finished tasks: where a held row's fresh data comes from. */
+  done: CalendarTaskView[];
   today: CalendarDate;
   canManage: boolean;
   isTablet: boolean;
 }) {
   const router = useRouter();
   const { bar, showBar, closeBar } = useUndoBar();
-  const serverTasks = useMemo(() => groups.flatMap((group) => group.tasks), [groups]);
+  const serverTasks = useMemo(() => [...groups.flatMap((group) => group.tasks), ...done], [groups, done]);
   const { applyDone, clearTaskDone, onTaskCompleted, markNotDone } = useTaskDone(serverTasks, {
     showBar,
     closeBar,
     uncomplete: uncompleteTask,
   });
+  const [held, setHeld] = useState<HeldTask[]>([]);
   const refresh = () => router.refresh();
-  const { groups: shown, more } = todoTileRows(groups, rows);
+  const { groups: shown, more } = holdTodoRows(groups, done, held, rows);
 
   // The tick is drawn first (useTaskDone); run only saves, and on any failure drops the tick and warns.
   const { run } = useOptimisticRun<never>(() => {});
   const fail = (message: string) => showBar({ message, tone: "warn" });
 
-  function check(task: CalendarTaskView) {
+  function check(task: CalendarTaskView, key: TodoGroupKey, index: number) {
+    setHeld((current) => [...current.filter((hold) => hold.id !== task.id), { id: task.id, key, index }]);
     onTaskCompleted(task.id, refresh);
     run(null, () => completeTask(task.id), refresh, (message) => {
       clearTaskDone(task.id);
@@ -90,7 +89,7 @@ export function TodoTilePanel({
     });
   }
 
-  function renderRow(source: CalendarTaskView) {
+  function renderRow(source: CalendarTaskView, key: TodoGroupKey, index: number) {
     const [task] = applyDone([source]);
     const checked = task.completedAt !== null;
     const canCheck = checked ? canManage : mayCompleteTask({ canManage, isMine: task.isMine, isTablet });
@@ -101,7 +100,7 @@ export function TodoTilePanel({
         today={today}
         checked={checked}
         canCheck={canCheck}
-        onToggle={() => (checked ? uncheck(task) : check(task))}
+        onToggle={() => (checked ? uncheck(task) : check(task, key, index))}
         onOpen={() => router.push("/lists/todo")}
       />
     );
@@ -119,7 +118,7 @@ export function TodoTilePanel({
           >
             {TODO_GROUP_LABELS[group.key]}
           </h3>
-          <ul className="divide-y divide-line">{group.tasks.map(renderRow)}</ul>
+          <ul className="divide-y divide-line">{group.tasks.map((task, index) => renderRow(task, group.key, index))}</ul>
         </section>
       ))}
       {more > 0 && <p className="mt-1 px-1 text-sm text-muted">{DASHBOARD_WIDGET_WORDS.moreRows(more)}</p>}
@@ -132,12 +131,15 @@ export function TodoTilePanel({
   );
 }
 
-type Row = TileItem & { checked: boolean };
+/** A row on the list tile: `checkedAt` is a stand-in `new Date()` while a tick is held here. */
+type Row = TileItem & { checkedAt: Date | null };
 
 /**
  * Large and Extra large list: items you tick off at once. A ticked row stays,
- * struck through, until the page next loads (no refresh here: the server list
- * drops it). Extra large ends in the New item line.
+ * struck through, until the page next loads: every action here revalidates, so
+ * fresh `items` arrive without it, and `holdTileItems` puts it back. The panel
+ * is keyed by the list alone, so it never remounts: the New item draft and the
+ * input's focus survive an add's answer. Extra large ends in the New item line.
  */
 export function ListTilePanel({
   rows,
@@ -146,29 +148,36 @@ export function ListTilePanel({
   withNewItem,
 }: {
   rows: number;
-  list: { id: string; name: string; color: ListColor; icon: ListIcon };
+  list: ListChoice;
   items: TileItem[];
   withNewItem: boolean;
 }) {
-  const { shown, more } = takeRows(items, rows);
-  const [entries, setEntries] = useState<Row[]>(() => shown.map((item) => ({ ...item, checked: false })));
+  const serverOpen = useMemo<Row[]>(() => items.map((item) => ({ ...item, checkedAt: null })), [items]);
+  const [shown, setShown] = useState(() => holdTileItems<Row>([], serverOpen, rows));
+  const [seenItems, setSeenItems] = useState(items);
+  if (seenItems !== items) {
+    setSeenItems(items);
+    setShown(holdTileItems(shown.rows, serverOpen, rows));
+  }
+  const entries = shown.rows;
+  const more = shown.more;
   const [draft, setDraft] = useState("");
   const tempCount = useRef(0);
   const { bar, showBar, closeBar } = useUndoBar();
   const { run } = useOptimisticRun<never>(() => {});
   const fail = (message: string) => showBar({ message, tone: "warn" });
-  const left = entries.filter((entry) => !entry.checked).length;
+  const left = tileItemsLeft(entries, serverOpen);
   const href = `/lists/${list.id}`;
 
-  function setChecked(id: string, checked: boolean) {
-    setEntries((current) => current.map((entry) => (entry.id === id ? { ...entry, checked } : entry)));
+  function change(next: ItemChange<Row>) {
+    setShown((current) => ({ ...current, rows: applyItemChange(current.rows, next) }));
   }
 
   function toggle(entry: Row) {
-    const next = !entry.checked;
-    setChecked(entry.id, next);
-    run(null, () => setItemChecked(entry.id, next), undefined, (message) => {
-      setChecked(entry.id, !next);
+    const ticked = entry.checkedAt === null;
+    change({ type: "toggle", id: entry.id, checkedAt: ticked ? new Date() : null });
+    run(null, () => setItemChecked(entry.id, ticked), undefined, (message) => {
+      change({ type: "toggle", id: entry.id, checkedAt: ticked ? null : entry.checkedAt });
       fail(message);
     });
   }
@@ -179,7 +188,7 @@ export function ListTilePanel({
     setDraft("");
     tempCount.current += 1;
     const tempId = `${TEMP_PREFIX}${tempCount.current}`;
-    setEntries((current) => [...current, { id: tempId, text, note: null, checked: false }]);
+    change({ type: "add", item: { id: tempId, text, note: null, checkedAt: null } });
     let realId: string | undefined;
     run(
       null,
@@ -189,11 +198,10 @@ export function ListTilePanel({
         return result;
       },
       () => {
-        const id = realId;
-        if (id) setEntries((current) => current.map((entry) => (entry.id === tempId ? { ...entry, id } : entry)));
+        if (realId) change({ type: "confirm", tempId, id: realId });
       },
       (message) => {
-        setEntries((current) => current.filter((entry) => entry.id !== tempId));
+        change({ type: "delete", id: tempId });
         fail(message);
       },
     );
@@ -209,24 +217,27 @@ export function ListTilePanel({
     >
       {entries.length === 0 && <p className="text-sm text-muted">{LISTS_WIDGET_WORDS.listEmpty}</p>}
       <ul className="divide-y divide-line">
-        {entries.map((entry) => (
-          <li key={entry.id} className={`flex min-h-14 items-center ${isTempId(entry.id) ? "opacity-60" : ""}`}>
-            <button
-              type="button"
-              onClick={() => toggle(entry)}
-              disabled={isTempId(entry.id)}
-              aria-pressed={entry.checked}
-              aria-label={entry.text}
-              className="flex h-12 w-12 shrink-0 items-center justify-center"
-            >
-              <RoundCheck checked={entry.checked} color={list.color} />
-            </button>
-            <Link href={href} className="flex min-h-14 min-w-0 flex-1 flex-col justify-center py-2 pr-1 text-left">
-              <span className={`block break-words text-base ${entry.checked ? "text-muted line-through" : ""}`}>{entry.text}</span>
-              {entry.note && <span className="block break-words text-sm text-muted">{entry.note}</span>}
-            </Link>
-          </li>
-        ))}
+        {entries.map((entry) => {
+          const checked = entry.checkedAt !== null;
+          return (
+            <li key={entry.id} className={`flex min-h-14 items-center ${isTempId(entry.id) ? "opacity-60" : ""}`}>
+              <button
+                type="button"
+                onClick={() => toggle(entry)}
+                disabled={isTempId(entry.id)}
+                aria-pressed={checked}
+                aria-label={entry.text}
+                className="flex h-12 w-12 shrink-0 items-center justify-center"
+              >
+                <RoundCheck checked={checked} color={list.color} />
+              </button>
+              <Link href={href} className="flex min-h-14 min-w-0 flex-1 flex-col justify-center py-2 pr-1 text-left">
+                <span className={`block break-words text-base ${checked ? "text-muted line-through" : ""}`}>{entry.text}</span>
+                {entry.note && <span className="block break-words text-sm text-muted">{entry.note}</span>}
+              </Link>
+            </li>
+          );
+        })}
         {withNewItem && <NewItemLine draft={draft} onDraft={setDraft} onSubmit={submitDraft} />}
       </ul>
       {more > 0 && <p className="mt-1 px-1 text-sm text-muted">{DASHBOARD_WIDGET_WORDS.moreRows(more)}</p>}

@@ -8,8 +8,11 @@ import { listColorVar, type ListColor } from "@/lib/lists/listLook";
  * filled in the list's color with a tick, so done never rides on color alone.
  * `dashed` is the "New item" circle.
  */
-export function RoundCheck({ checked = false, color, dashed = false }: { checked?: boolean; color: ListColor; dashed?: boolean }) {
-  if (dashed) return <span aria-hidden="true" className="h-6 w-6 rounded-full border-2 border-dashed border-line-strong" />;
+export function RoundCheck(
+  props: { checked?: boolean; color: ListColor; dashed?: false } | { dashed: true; checked?: undefined; color?: undefined },
+) {
+  if (props.dashed) return <span aria-hidden="true" className="h-6 w-6 rounded-full border-2 border-dashed border-line-strong" />;
+  const { checked = false, color } = props;
   return (
     <span
       aria-hidden="true"

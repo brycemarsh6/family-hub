@@ -6,6 +6,7 @@ import { BackLink } from "./BackLink";
 import { CalendarTaskSheet } from "./CalendarTaskSheet";
 import { EmptyState } from "./EmptyState";
 import { ListsPortal } from "./ListsSplit";
+import { RoundCheck } from "./RoundCheck";
 import { TodoNewTaskSheet } from "./TodoNewTaskSheet";
 import { TodoRow } from "./TodoRow";
 import { UndoBar } from "./UndoBar";
@@ -166,7 +167,7 @@ export function TodoView({
               className="flex min-h-14 w-full items-center pr-4 text-left active:bg-surface-2"
             >
               <span className="flex h-12 w-12 shrink-0 items-center justify-center" aria-hidden="true">
-                <span className="h-6 w-6 rounded-full border-2 border-dashed border-line-strong" />
+                <RoundCheck dashed />
               </span>
               <span className="text-base text-muted">{NEW_TASK}</span>
             </button>

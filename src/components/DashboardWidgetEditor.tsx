@@ -3,7 +3,7 @@
 import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import DashboardWidgetGallery from "./DashboardWidgetGallery";
 import { Segmented } from "./HabitFormFields";
-import { ListIconCircle } from "./ListIcon";
+import { ListIconCircle, TodoIconCircle } from "./ListIcon";
 import { ToggleSwitch } from "./ToggleSwitch";
 import type { DashboardWidget } from "@/lib/dashboardLayout";
 import { widgetStyleOf } from "@/lib/dashboardLayout";
@@ -18,7 +18,6 @@ import {
 } from "@/lib/dashboardWidgets";
 import type { WidgetSize, WidgetStyle } from "@/lib/dashboardWidgets";
 import { LISTS_WIDGET_WORDS, TODO_TITLE } from "@/lib/listVocabulary";
-import { listColorVar } from "@/lib/lists/listLook";
 import { TODO_CHOICE, resolveTileList } from "@/lib/lists/listsTile";
 import type { ListChoice } from "@/lib/lists/listsTile";
 
@@ -129,15 +128,7 @@ function ListsShows({
     {
       id: TODO_CHOICE,
       name: TODO_TITLE,
-      circle: (
-        <span
-          aria-hidden="true"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-list-ink"
-          style={{ background: listColorVar("sage") }}
-        >
-          <Check aria-hidden="true" size={18} />
-        </span>
-      ),
+      circle: <TodoIconCircle />,
     },
     ...listChoices.map((l) => ({
       id: l.id,

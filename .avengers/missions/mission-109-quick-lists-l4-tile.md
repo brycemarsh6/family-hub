@@ -161,10 +161,62 @@ From AGENTS.md, absolute for every agent:
   `loadListTileItems`), `STRUCTURE.md` / `CLAUDE.md` one line each, DESIGN.md
   `RoundCheck` entry if Strange asks.
 
+## Fury's drive (2026-11-30, 390 wide, dev branch)
+
+Test data: `npm run db:seed-tasks` (5 ZZZ tasks; `db:clean-tasks` removes
+them) and a list "zz L4 Hardware store" (10 items) made through the app;
+delete it after the gates. Commit C1 to C3: `07d3ecda`.
+
+- Works: Add makes "Lists / Large, To-do"; Shows lists To-do and the test
+  list; rows read "Extra large, zz L4 Hardware store"; Large To-do groups
+  (Overdue in warn, Today, This week, Later), Medium To-do 3 rows "+1 more",
+  Extra large list 8 rows + New item + "+2 more", Small To-do "3, 1 overdue".
+- **F-a (decision 3 broken):** a checked row vanishes about a second after
+  the tap, on both tiles. The action's `revalidatePath` re-renders the
+  page, the server sends the list without the checked item, and the list
+  panel (keyed by item ids) resets; the To-do panel drops the completed
+  task the same way. Bryce decided a checked row stays struck through
+  until the page reloads.
+- **F-b:** the Extra large list header said "8 left" with 10 open items:
+  the count is of shown rows, not all open items.
+- **F-c:** Small list tile draws "9" and "9 left" (the number twice), and
+  its two-line name makes it 186px tall beside a 162px Small.
+
+**Boundary amendment (Vision pass 1, item 4):** the C1 dispatch prompt's
+may-touch list included `src/lib/dashboardLayoutUpgrade.test.ts` and
+`src/lib/dashboard.test.ts`; the C2 prompt allowed splitting the tile into
+`src/components/ListsWidgetRows.tsx`. The stubs above were shorter than the
+prompts; both files were in bounds as dispatched.
+
+### F1: the fix batch (Vision 1 + Captain 1 + Fury's drive)
+- **Status:** DONE. Stark reported 2917 tests (+24). Fury re-ran the
+  Gauntlet: tsc 0, lint 0 errors (the old WeeklyPlanSession warning), 2917
+  pass in Denver and UTC, build exit 0.
+- **Fury's drive (dev, 390 and 820):** tick Sandpaper stays struck 4s after
+  the reply, header 9 left to 8 left; untick back to 9; To-do tick stays
+  struck in This week, untick clears; a tick and untick at 820; the New item
+  draft and focus survive an add's reply; Small list shows its count once.
+  **Found (F-d):** an item added on a full tile (more than the row limit)
+  shows while saving, then drops into "+N more" when the server confirms it,
+  because new items sort last. Goes to F2.
+- Hold checked rows on both panels across server re-renders (decision 3),
+  keep the New item draft and focus; To-do panel gets `done` like TodoView;
+  true "left" count; Small list count once; `HabitsWidgetTile` beside the
+  page with `limit` passed in; `LISTS_TODO_CHOICE` in
+  `dashboardWidgetOptions.ts`; tile item changes through
+  `listItemChanges.ts`; one `ListColorCircle` in `ListIcon.tsx`; `RoundCheck`
+  for every round circle (TodoView's New task too); `ListsWidgetRows.tsx`
+  renamed `ListsWidgetPanels.tsx`; a privacy test through `canSeeList` with
+  the Tablet and a positive control.
+- Not taken: `useTodoChecks` (the tile's check sequence now differs from
+  TodoView's by the held rows; recorded as a NOTE).
+
 ## Gates
 
 | Pass | Gate | Verdict | Blockers | Notes |
 |---|---|---|---|---|
+| 1 | Vision | BLOCKED | 4: (1) decision 3 broken, checked rows vanish (revalidatePath re-renders `/`, panel keyed by item ids remounts; also erases the New item draft and focus) = F-a; (2) To-do panel `serverTasks` lacks `done`, so a done override is never pruned (Tablet shows a task done after a parent unchecks it, until reload); (3) "N left" counts shown rows = F-b; (4) paperwork: `ListsWidgetRows.tsx`, `dashboardLayoutUpgrade.test.ts` not in the mission file's may-touch lists | privacy traced clean (no leak, crafted private id resolves to To-do, Tablet always To-do); done-criterion test only feeds hand-made ids: add one through `canSeeList` with a device viewer and a positive control; fallback correct everywhere; habits extraction identical; RoundCheck DOM identical; saved layouts fine; two tiles can stack two Undo bars; whole open item arrays sent; stale docs listed |
+| 1 | Captain | BLOCKED | 3: (1) `HabitsWidgetTile.tsx` in `src/components/` value-imports server-only `habitsRead` (move beside the page, `src/app/(app)/(home)/`); (2) `TODO_CHOICE` in listsTile.ts is a second definition of the Lists option default (define `LISTS_TODO_CHOICE` in dashboardWidgetOptions.ts); (3) `ListTilePanel` writes its own optimistic item changes (route through `listItemChanges.ts`, generic rows, a `confirm` case) | four copies of the filled list-color circle (`ListColorCircle` / `TodoIconCircle` in ListIcon.tsx); `TodoTilePanel` copies TodoView's check sequence (`useTodoChecks`); habits `limit` computed twice; `ListsWidgetRows` name and three list shapes; `RoundCheck` dashed needs no color; preview miniature counts comment; options type per kind later; docs list for C4 (12 items) |
 
 ## Delivery
 

@@ -19,7 +19,7 @@ import {
   updateItem,
   updateList,
 } from "@/app/actions/lists";
-import { applyItemChange, isTempId, TEMP_PREFIX } from "@/lib/lists/listItemChanges";
+import { applyItemChange, isTempId, TEMP_PREFIX, type ItemChange } from "@/lib/lists/listItemChanges";
 import { listColorVar } from "@/lib/lists/listLook";
 import { nextSortOrder, splitItems } from "@/lib/lists/listRules";
 import type { ListDetail, ListItemRow } from "@/lib/listsRead";
@@ -56,7 +56,7 @@ export function QuickListView({ list }: { list: ListDetail }) {
     },
     (current, fields) => ({ ...current, ...fields }),
   );
-  const [items, applyItems] = useOptimistic(list.items, applyItemChange);
+  const [items, applyItems] = useOptimistic<ListItemRow[], ItemChange>(list.items, applyItemChange);
   // Every save below goes through these two: show now, ask the server, warn on a refusal.
   const itemRun = useOptimisticRun(applyItems).run;
   const metaRun = useOptimisticRun(applyMeta).run;
