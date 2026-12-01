@@ -533,3 +533,27 @@ For Bryce first: 295.
 | 3 | Captain | PASS | 0 | B1 test merge, B2 `kindHasStyles` in lib, B3 `plain` doc text all resolved; DESIGN.md one hunk only; habits.md:75 carried-row wording (Fury applied it); W4 carry-overs unchanged (page.tsx 298, habitsRead 419, habitsToday 390, letter row) |
 | 3 | Vision | PASS | 0 | pass-2 "1 of 0" fixed on every surface (probed 8 schedules x 2 days x 3 log states via `buildTodayRows`); carried rows keep progress on check/uncheck/skip; boundaries exact; NOTE `carriedFrom: unknown \| null` could tighten to `CalendarDate \| null` in W4 |
 | 2 | Strange | PASS | 0 | 4 pass-1 blockers fixed (optimistic rings, period labels, Week report 2 columns at 1180, rem rings 76/95px at 16/20px root); Hill 290 to 294 at 375/390/820/1180 light and dark; Small Ring 171x162 fits, ring 76px; gallery and "Habits 2" correct. NOTES for W4: other tiles showing the same habit catch up on server reply (per-tile state); gallery first dot never lights (pick 0 at scrollLeft<=1); hours label truncates in Bars grid at 375/390; Week report monthly row says "0 this week" vs Bars "0 of 1 this month"; two heading phrasings; dark empty track faint (Hill 295, Bryce's phone test). Not verified: streak under ring, hours ring log, empty state, real Text size setting, Customize dark |
+
+## Delivery
+
+- Opened as PR #185 on 2026-11-30, after all gates passed and the Gauntlet
+  was green on the branch with main merged in (tsc, lint, 2850 tests, the
+  UTC run 2840 pass and 10 skipped, `next build`). Merges once the PR's
+  Gauntlet check is green; Fury checks the production deploy after. No
+  migration.
+- Main merged in once (the grocery Undo PR), with no conflicts.
+- Bryce's phone test is in `.avengers/status.md` ("Habits widget styles").
+  It includes Hill's 295 (the dark empty track) and the items Strange could
+  not verify: streak under a ring, an hours ring opening its log, the tile
+  empty state, the real Text size setting.
+- **Carried to W4** (from the gate notes):
+  - share habit tile state so a second tile showing the same habit updates
+    on the tap, not on the server reply;
+  - the gallery's first dot never lights (pick index 0 at `scrollLeft <= 1`);
+  - hours labels truncate in the Bars grid at 375 and 390;
+  - the Week report says "0 this week" for a monthly habit where Bars says
+    "0 of 1 this month";
+  - a `page.tsx` habits helper (it is at 298 lines), the shared weekday
+    letter row, `habitsRead.ts` (419) and `habitsToday.ts` (390) over the
+    soft cap, `carriedFrom` typed `CalendarDate | null`.
+
