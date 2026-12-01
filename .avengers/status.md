@@ -92,6 +92,13 @@ it is done. The pre-cleanup text is in
   read only). Make a list Private and show it on one of your tiles: on
   Emily's phone her Customize never offers it under "Shows", and the wall
   tablet never shows it (its tile shows To-do).
+- **Lists tile tweaks (mission 110)**, about 3 minutes, on your iPhone,
+  then the iPad sideways. Make a Lists tile Extra large (To-do, then a list
+  with more than 12 items): it shows 12 rows, then "+N more"; on the iPad
+  they sit in two columns and nothing scrolls inside the tile. Make a To-do
+  tile Medium while a task is overdue: a small amber "1 overdue" badge sits
+  next to the title. Tick that task off on the To-do page: the badge is
+  gone when you come back to the dashboard.
 - **Security fixes 1, 2, 4 (mission 105)**, about 5 minutes, on your
   iPhone, then the iPad. Ask Winnie something that reads Marshee (for
   example "what's on the grocery list?"): she still answers. Tap through
