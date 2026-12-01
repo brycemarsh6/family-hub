@@ -50,8 +50,8 @@ test("tileListName: To-do for todo and for a choice that falls back, else the li
   assert.equal(tileListName("l1", []), "To-do");
 });
 
-test("LISTS_TILE_ROWS: Medium 3, Large 5, Extra large 8, no Small", () => {
-  assert.deepEqual(LISTS_TILE_ROWS, { m: 3, l: 5, xl: 8 });
+test("LISTS_TILE_ROWS: Medium 3, Large 5, Extra large 12, no Small", () => {
+  assert.deepEqual(LISTS_TILE_ROWS, { m: 3, l: 5, xl: 12 });
   assert.ok(!("s" in LISTS_TILE_ROWS));
 });
 
