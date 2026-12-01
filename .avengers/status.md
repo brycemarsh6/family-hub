@@ -66,6 +66,17 @@ it is done. The pre-cleanup text is in
   "Anytime". Edit task 2 and move its Do it on day: it moves. Check an old
   task still sits on the same day as before. Next morning, a deadline-only
   task due that day comes in the briefing as "Due: name". Delete the three.
+- **Lists dashboard tile (Quick Lists L4, mission 109)**, about 5 minutes,
+  on your iPhone, then the iPad, then the wall tablet. The dashboard has a
+  new Large "To-do" tile right after Calendar. Tick a task on it: it stays,
+  struck through, until you reload; tap it again to untick. Customize, tap
+  the To-do tile, under "Shows" pick your Hardware store list and make it
+  Extra large: the row reads "Extra large, Hardware store". On the tile,
+  type an item in "New item", press return, type a second: both stay on
+  the tile, and "N left" goes up. Tick one off: it stays struck through.
+  Try Small (just the count) and Medium (three rows, read only). Make a
+  list Private and show it on a tile: on Emily's phone her own tiles never
+  offer it, and the wall tablet's To-do tile never shows a private list.
 - **Security fixes 1, 2, 4 (mission 105)**, about 5 minutes, on your
   iPhone, then the iPad. Ask Winnie something that reads Marshee (for
   example "what's on the grocery list?"): she still answers. Tap through

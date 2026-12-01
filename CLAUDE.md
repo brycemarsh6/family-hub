@@ -85,8 +85,8 @@ login (family accounts P1 + P2). Merging to `main` deploys to them.
 Each feature is one or two lines here. Detail lives in the plan and mission
 files named beside it.
 
-- **Dashboard** (`/`): tiles (Calendar, Today's meals, Inventory, Grocery,
-  Recipes, Habits, Chores and more) are widgets in four sizes; Habits also
+- **Dashboard** (`/`): tiles (Calendar, Lists, Today's meals, Inventory,
+  Grocery, Recipes, Habits, Chores and more) are widgets in four sizes; Habits also
   has styles (rings, bars, a week). Each person adds, removes, resizes,
   restyles and reorders them in Customize; the tablet gets the default
   layout and no Customize. Plan: `.avengers/plans/dashboard-widgets-v2.md`.
@@ -131,7 +131,7 @@ files named beside it.
 - **Lists** (`/lists`, Quick Lists L1): shared family lists with colors,
   icons, notes and Clear; a list can be Private (its maker only).
   `/lists/todo` (L3) groups every open Task by due day. Rules
-  `docs/structure/lists.md`, plan `.avengers/plans/quick-lists-v1.md` (L4 to come).
+  `docs/structure/lists.md`, plan `.avengers/plans/quick-lists-v1.md` (finished; L4 is the dashboard tile).
 - **Habits & Chores** (`/habits`): Today, Manage, Whole family, chore chart,
   streaks, nudges, vacation mode, plan the day, Report, stats, hours habits.
   Rules are pure code in `src/lib/habits/`, words in `habitVocabulary.ts`.

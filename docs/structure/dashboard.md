@@ -26,8 +26,28 @@ The setup checklist card (mission-94) renders above `DashboardWidgetList`, outsi
   both clean through it, so a bad value or a key the kind does not have
   never survives. `calendarOptionsOf(widget)` is the only way to read a
   Calendar widget's options with defaults filled in, and `widgetRowDetail`
-  the only Customize second line. Only `calendar` has options; a new
+  the only Customize second line. `calendar` and `lists` have options; a new
   kind's options are added there, never parsed elsewhere.
+  **Lists (mission-109, Quick Lists L4):** the `lists` kind is second in
+  `DASHBOARD_WIDGET_KINDS` (sizes s to xl, Large by default, on the tablet).
+  Its one option, `{ list }`, is `LISTS_TODO_CHOICE` ("todo") or a list id
+  (shape only in the cleaner); `listsOptionsOf(widget)` is the only reader
+  and `LISTS_WIDGET_DEFAULTS` the only default. Which list a tile draws is
+  decided only by `resolveTileList` in `src/lib/lists/listsTile.ts`: a list
+  the viewer cannot see (deleted, or private to someone else, and always for
+  the Tablet's private lists) falls back to To-do, so the stored id never
+  shows anything by itself. `widgetRowDetail(widget, listName)` gives
+  "Large, Hardware store" (the name from `tileListName`). The data comes from
+  `loadListsWidget` in `dashboardLoaders.ts`: the viewer's visible lists
+  (`loadListsForViewer`), To-do only when a tile shows it
+  (`loadTodoForViewer`), and the open items of the chosen lists in one read
+  (`loadListTileItems` in `listsRead.ts`, filtered by `visibleListsWhere`).
+  The tile's rules and components are in `lists.md`, "The dashboard tile
+  (L4)".
+  **Page-private tiles:** a dashboard tile that is a server component and
+  reads server-only modules lives beside the page in `src/app/(app)/(home)/`
+  (`HabitsWidgetTile.tsx`, which takes `limit` from the page), never in
+  `src/components/`.
   **Styles (mission-108):** `WIDGET_STYLES` / `WIDGET_STYLE_LABELS` in `dashboardWidgets.ts` are the only style list and style names (decision 289), and each kind's `styles` per size in `DASHBOARD_WIDGETS` (first = that size's default, read through `stylesFor` / `defaultStyle`) is the only "which styles may this widget take" rule. `kindHasStyles(kind)` beside them is the only "does this kind have styles" test (the edit and Add strip heading, decision 292). The parser keeps a stored `style` only when allowed at the snapped size; a v1 upgrade sets none. `widgetStyleOf(widget)` is the only way to read the style a widget draws, and `setWidgetLook` the only edit that sets one (`addWidget` takes one under the same rule). `widgetLookLabel` (in `dashboardWidgetOptions.ts`) is the only "Large, Week" text, used by the gallery and by `widgetRowDetail`; `widgetRowNames` is the only Customize row name: the kind's label, numbered "Habits 2" for a later row whose label and detail match (decision 212), used by the list row, the edit view's title and `SortableList`'s label. `HABIT_WIDGET_WORDS` in `habitVocabulary.ts` holds the Habits styles' words (there because `habitsDashboard.ts` may import only that file).
   **Upgrade rule (mission-43):** a version 1 layout is upgraded on read,
   sized by v1's own pairing rule, so a saved dashboard opens unchanged; the
@@ -85,6 +105,9 @@ The setup checklist card (mission-94) renders above `DashboardWidgetList`, outsi
   `server-only` and imported only by the dashboard page.
   `dashboardWidgetOptions.ts` imports only `dashboardWidgets.ts`;
   `dashboardLayout.ts` may import it, never the reverse.
+  `src/lib/lists/listsTile.ts` imports only `dashboardWidgetOptions.ts`,
+  `listVocabulary.ts` and types from `listLook.ts`; never `db` or a
+  `*Read.ts`.
   `calendarWidget.ts` imports only pure calendar and dashboard-vocabulary
   modules (`mealPlanDates`, `calendarDates`, `scheduleWindow`,
   `dashboardWidgets`, types), never `db` or a `*Read.ts`.

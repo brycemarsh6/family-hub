@@ -211,6 +211,21 @@ prompts; both files were in bounds as dispatched.
 - Not taken: `useTodoChecks` (the tile's check sequence now differs from
   TodoView's by the held rows; recorded as a NOTE).
 
+### F2: added items stay on the tile (F-d)
+- **Status:** DONE. Stark: 2922 tests (+5). Fury's drive (390, dev): on the
+  full Extra large tile, "zz Glue" then "zz Tape measure" typed straight
+  after; 5s later both still on the tile, 8 rows, "13 left", "+5 more",
+  input empty and focused; ticking "zz Glue" stays struck after the reply.
+- **Objective:** an item added on a Large or Extra large list tile stays on
+  that tile until reload, and the tile never shows more than its row limit.
+- **Boundaries:** may touch `src/lib/lists/listItemChanges.ts` and its test,
+  `src/components/ListsWidgetPanels.tsx` (`ListTilePanel` only).
+- **Shape:** `holdTileItems` and `tileItemsLeft` take an optional
+  `addedHere` set; ids added on the tile are pinned like ticked rows; every
+  local change rebuilds through `holdTileItems`, so an add respects the limit.
+- **Done criteria:** Fury adds two items in a row on the full Extra large dev
+  tile; both stay after the reply, 8 rows, "+N more" and "N left" right.
+
 ## Gates
 
 | Pass | Gate | Verdict | Blockers | Notes |

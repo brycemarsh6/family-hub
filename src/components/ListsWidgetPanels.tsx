@@ -133,6 +133,7 @@ export function TodoTilePanel({
 
 /** A row on the list tile: `checkedAt` is a stand-in `new Date()` while a tick is held here. */
 type Row = TileItem & { checkedAt: Date | null };
+type TileState = { rows: Row[]; more: number; added: ReadonlySet<string>; server: Row[] };
 
 /**
  * Large and Extra large list: items you tick off at once. A ticked row stays,
@@ -153,11 +154,12 @@ export function ListTilePanel({
   withNewItem: boolean;
 }) {
   const serverOpen = useMemo<Row[]>(() => items.map((item) => ({ ...item, checkedAt: null })), [items]);
-  const [shown, setShown] = useState(() => holdTileItems<Row>([], serverOpen, rows));
+  // `added` is the ids of rows added here (temp, then real): they stay until the page reloads. `server` is the latest open items, so a late answer holds against fresh data.
+  const [shown, setShown] = useState<TileState>(() => ({ ...holdTileItems<Row>([], serverOpen, rows), added: new Set(), server: serverOpen }));
   const [seenItems, setSeenItems] = useState(items);
   if (seenItems !== items) {
     setSeenItems(items);
-    setShown(holdTileItems(shown.rows, serverOpen, rows));
+    setShown({ ...holdTileItems(shown.rows, serverOpen, rows, shown.added), added: shown.added, server: serverOpen });
   }
   const entries = shown.rows;
   const more = shown.more;
@@ -166,11 +168,19 @@ export function ListTilePanel({
   const { bar, showBar, closeBar } = useUndoBar();
   const { run } = useOptimisticRun<never>(() => {});
   const fail = (message: string) => showBar({ message, tone: "warn" });
-  const left = tileItemsLeft(entries, serverOpen);
+  const left = tileItemsLeft(entries, serverOpen, shown.added);
   const href = `/lists/${list.id}`;
 
   function change(next: ItemChange<Row>) {
-    setShown((current) => ({ ...current, rows: applyItemChange(current.rows, next) }));
+    setShown((current) => {
+      const added = new Set(current.added);
+      if (next.type === "add") added.add(next.item.id);
+      else if (next.type === "confirm") {
+        added.delete(next.tempId);
+        added.add(next.id);
+      } else if (next.type === "delete") added.delete(next.id);
+      return { ...holdTileItems(applyItemChange(current.rows, next), current.server, rows, added), added, server: current.server };
+    });
   }
 
   function toggle(entry: Row) {

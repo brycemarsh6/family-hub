@@ -172,3 +172,39 @@ test("tileItemsLeft: a pending add counts, a confirmed one is counted once, a he
   assert.equal(tileItemsLeft(open("a", "b", "n"), open("a", "b", "n")), 3);
   assert.equal(tileItemsLeft([ticked("a"), ticked("gone"), ...open("b")], server), 1);
 });
+
+test("holdTileItems: a confirmed add the server now lists last on a full tile is shown, and a server row is cut instead", () => {
+  const prev = open("a", "b", "c", "n");
+  const out = holdTileItems(prev, open("a", "b", "c", "d", "n"), 4, new Set(["n"]));
+  assert.deepEqual(idsOf(out.rows), ["a", "b", "c", "n"]);
+  assert.equal(out.more, 1);
+});
+
+test("holdTileItems: a confirmed add the server does not list yet stays at the end", () => {
+  const out = holdTileItems(open("a", "b", "n"), open("a", "b", "c"), 3, new Set(["n"]));
+  assert.deepEqual(idsOf(out.rows), ["a", "b", "n"]);
+  assert.equal(out.more, 1);
+  // Without the set it is an unticked row the server dropped, so it goes.
+  assert.deepEqual(idsOf(holdTileItems(open("a", "b", "n"), open("a", "b", "c"), 3).rows), ["a", "b", "c"]);
+});
+
+test("holdTileItems: a pending temp on a full tile keeps the total at the limit", () => {
+  const temp = { id: `${TEMP_PREFIX}1`, checkedAt: null };
+  const out = holdTileItems([...open("a", "b", "c"), temp], open("a", "b", "c", "d", "e"), 3, new Set([temp.id]));
+  assert.deepEqual(idsOf(out.rows), ["a", "b", temp.id]);
+  assert.equal(out.more, 3);
+});
+
+test("tileItemsLeft: a confirmed add the server does not list yet counts, and once listed counts once", () => {
+  const server = open("a", "b");
+  assert.equal(tileItemsLeft(open("a", "b", "n"), server, new Set(["n"])), 3);
+  assert.equal(tileItemsLeft(open("a", "b", "n"), open("a", "b", "n"), new Set(["n"])), 3);
+  assert.equal(tileItemsLeft(open("a", "b", "n"), server), 2);
+});
+
+test("holdTileItems and tileItemsLeft: an empty addedHere is the old behavior", () => {
+  const prev = [ticked("a"), open("b")[0], { id: `${TEMP_PREFIX}1`, checkedAt: null }];
+  const server = open("a", "b", "c");
+  assert.deepEqual(holdTileItems(prev, server, 3, new Set()), holdTileItems(prev, server, 3));
+  assert.equal(tileItemsLeft(prev, server, new Set()), tileItemsLeft(prev, server));
+});

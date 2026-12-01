@@ -40,7 +40,9 @@ To-do list (L3) and the dashboard tile (L4) add their sections here.
 - `src/lib/listsRead.ts` (`server-only`) is the only reader of list rows for screens:
   `loadListsForViewer` (the home's rows with items left) and
   `loadListForViewer` (one list and its items, or null for unknown and
-  hidden alike, which the page turns into the same 404).
+  hidden alike, which the page turns into the same 404) and
+  `loadListTileItems` (the dashboard tile's open items for several lists in
+  one read, through `visibleListsWhere`, so a hidden id returns nothing).
 - `src/lib/listWrites.ts` (`server-only`, no session, no
   `revalidatePath`) is the only writer. Every function takes the viewer
   first and checks the list through `access.ts` before it writes; an
@@ -65,7 +67,12 @@ To-do list (L3) and the dashboard tile (L4) add their sections here.
   changes and the `temp-` id prefix: `src/lib/lists/listItemChanges.ts`. Colors and icons:
   `src/lib/lists/listLook.ts` (the six color keys and the seven icon keys,
   their narrowers, `listColorVar`); the key-to-Lucide map lives only in
-  `src/components/ListIcon.tsx`. Words: `src/lib/listVocabulary.ts`.
+  `src/components/ListIcon.tsx`, which also holds `ListColorCircle` (the
+  only filled list-color circle; `ListIconCircle` and `TodoIconCircle` are
+  built on it, used by the list rows, the To-do cards, Customize and the
+  tile). `RoundCheck` (`src/components/RoundCheck.tsx`) is the only round
+  check circle (list items, To-do rows, the tile, and `dashed` for the New
+  item and New task lines); a second hand-drawn circle is a BLOCKER. Words: `src/lib/listVocabulary.ts`.
 - Tests: `src/lib/lists/*.test.ts`, in the test glob in `package.json` and
   in both TZ legs of `.github/workflows/ci.yml`.
 
@@ -131,3 +138,31 @@ there is no second table and no second write path.
   overdue, both linking to `/lists/todo`). `ListsHome` takes the counts as
   plain numbers from each of the three pages and marks the To-do card open
   on `/lists/todo` (soft tint on a wide screen only, as `QuickListRow`).
+
+## The dashboard tile (L4)
+
+The `lists` dashboard widget shows To-do or one list. Its registry entry,
+option and loader are in `dashboard.md` ("Lists (mission-109)").
+
+- **Rules:** `src/lib/lists/listsTile.ts` (pure, tested): `resolveTileList`
+  (the only fallback to To-do), `tileListName`, `LISTS_TILE_ROWS` (Medium 3,
+  Large 5, Extra large 8), `todoTileRows` / `todoTileCounts` (on
+  `todoGroups.ts`, never a second group rule), `showsNewItemLine` (Extra
+  large list only) and `holdTodoRows`.
+- **Held rows (Bryce's decision 3):** a row checked on the tile stays,
+  struck through, until the page reloads; tapping it again unchecks. Every
+  action revalidates, so the tile gets fresh props without the row; the
+  panels never remount (the list panel is keyed by the list id) and rebuild
+  from the fresh props: `holdTileItems` in `listItemChanges.ts` for a list
+  (ticked rows and rows added on the tile stay, inside the row limit),
+  `holdTodoRows` for To-do (a held task is drawn from the To-do `done`).
+  `tileItemsLeft` is the only "N left" count. Item changes go through
+  `applyItemChange`, never inline.
+- **Screens:** `ListsWidgetTile` (server: Small counts, Medium read-only
+  rows) and `ListsWidgetPanels` (client: the Large and Extra large panels,
+  `useTaskDone` for To-do, `useOptimisticRun`, one `UndoBar` in
+  `ListsPortal`). Customize's "Shows" section is in `DashboardWidgetEditor`
+  and lists only the viewer's visible lists.
+- **Privacy:** the picker, the loader and the tile all go through
+  `access.ts`; a test in `listsTile.test.ts` runs the Tablet and a parent
+  through `canSeeList` and `visibleListsWhere`.

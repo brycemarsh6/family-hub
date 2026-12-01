@@ -51,21 +51,31 @@ type TileRow = { id: string; checkedAt: Date | null };
  * here that the server no longer lists returns at its old place (clamped), one
  * the server still lists stays ticked, a pending `temp-` row stays at the end,
  * an unticked row the server dropped goes. Held rows count toward `limit`, so
- * the tile never grows; `more` is the server rows left out.
+ * the tile never grows; `more` is the server rows left out. A row added here
+ * (`addedHere`: its temp id, then its real id once confirmed) is pinned like a
+ * ticked one: it keeps the server's place once listed, and stays at the end
+ * until then, so an add never vanishes into "+N more".
  */
-export function holdTileItems<T extends TileRow>(prev: readonly T[], serverOpen: readonly T[], limit: number): { rows: T[]; more: number } {
+export function holdTileItems<T extends TileRow>(
+  prev: readonly T[],
+  serverOpen: readonly T[],
+  limit: number,
+  addedHere: ReadonlySet<string> = new Set(),
+): { rows: T[]; more: number } {
   const serverIds = new Set(serverOpen.map((item) => item.id));
   const tickedHere = new Map<string, T>();
   for (const entry of prev) if (entry.checkedAt !== null) tickedHere.set(entry.id, entry);
   // Each entry is [row, pinned]: pinned rows are held here and always shown; the rest are the server's, shown up to the room left.
   const merged: [T, boolean][] = serverOpen.map((item): [T, boolean] => {
     const held = tickedHere.get(item.id);
-    return held ? [held, true] : [item, false];
+    return held ? [held, true] : [item, addedHere.has(item.id)];
   });
   prev.forEach((entry, index) => {
     if (entry.checkedAt !== null && !serverIds.has(entry.id)) merged.splice(Math.min(index, merged.length), 0, [entry, true]);
   });
-  for (const entry of prev) if (isTempId(entry.id) && entry.checkedAt === null) merged.push([entry, true]);
+  for (const entry of prev) {
+    if (entry.checkedAt === null && (isTempId(entry.id) || (addedHere.has(entry.id) && !serverIds.has(entry.id)))) merged.push([entry, true]);
+  }
   const pinned = merged.filter(([, held]) => held).length;
   let room = Math.max(0, limit - pinned);
   const rows: T[] = [];
@@ -80,9 +90,16 @@ export function holdTileItems<T extends TileRow>(prev: readonly T[], serverOpen:
   return { rows, more };
 }
 
-/** The "N left" number: the server's open rows not ticked here, plus adds still waiting on their id. Never only the shown rows. */
-export function tileItemsLeft<T extends TileRow>(entries: readonly T[], serverOpen: readonly { id: string }[]): number {
+/** The "N left" number: the server's open rows not ticked here, plus adds the server does not list yet (waiting on their id, or on the fresh page). Never only the shown rows. */
+export function tileItemsLeft<T extends TileRow>(
+  entries: readonly T[],
+  serverOpen: readonly { id: string }[],
+  addedHere: ReadonlySet<string> = new Set(),
+): number {
   const ticked = new Set(entries.filter((entry) => entry.checkedAt !== null).map((entry) => entry.id));
-  const pending = entries.filter((entry) => isTempId(entry.id) && entry.checkedAt === null).length;
+  const listed = new Set(serverOpen.map((item) => item.id));
+  const pending = entries.filter(
+    (entry) => entry.checkedAt === null && (isTempId(entry.id) || (addedHere.has(entry.id) && !listed.has(entry.id))),
+  ).length;
   return serverOpen.filter((item) => !ticked.has(item.id)).length + pending;
 }
