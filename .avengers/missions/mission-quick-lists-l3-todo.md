@@ -1,7 +1,7 @@
 # Mission: Quick Lists L3, To-do list
 
 **Project:** family-hub (Marshee)
-**Status:** AT-THE-GATES
+**Status:** DELIVERING
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 **Branch:** `claude/quick-lists-l3-todo`, cut from `main` after L1 (PR 173) and L2 (PR 172) merged.
 
@@ -327,7 +327,7 @@ From AGENTS.md (absolute for every agent):
 - **Done criteria:** Vision, Captain and Strange pass 2 pass.
 
 ### C5 - pass 2 notes: un-check closes its own Undo bar; one-way imports
-- **Status:** PENDING
+- **Status:** DONE (4a2d128). Stark: tsc, eslint, build green; Denver 2809, UTC 2799 with 10 old skips, LA 2809.
 - **Objective:** a To-do un-check closes that task's "Task completed, Undo" bar (Vision and Captain pass 2 NOTE), and `listVocabulary.ts` and `todoGroups.ts` stop importing each other (Captain pass 2 NOTE).
 - **Boundaries:** may touch: `src/components/TodoView.tsx` (the `uncheck` function only), `src/lib/listVocabulary.ts`, `src/lib/lists/todoGroups.ts`. Must not touch: everything else.
 - **Spec:** (1) in `uncheck`, call `clearTaskDone(task.id)` immediately before `markNotDone(task.id)` (closes that task's bar through `taskBarFor`; the null override set next still wins), with a one-line comment. (2) Move the `TodoGroupKey` union and `TODO_GROUP_ORDER` into `listVocabulary.ts` beside `TODO_GROUP_LABELS` (the way `habitVocabulary.ts` owns its kinds); `todoGroups.ts` imports them from there and re-exports both names so no importer changes; `listVocabulary.ts` no longer imports `todoGroups.ts` at all.
@@ -336,7 +336,7 @@ From AGENTS.md (absolute for every agent):
 - **Done criteria:** Vision pass 3 PASS.
 
 ### C6 - Bryce's call 8: hide a passed "Do it on" day on a task that is not overdue
-- **Status:** PENDING (after C5)
+- **Status:** DONE (711bad5). Stark: tsc, eslint, build green; Denver 2810, UTC 2800 with 10 old skips, LA 2810 (one test added).
 - **Objective:** `todoRowParts` leaves out `doItOn` when the "Do it on" day has passed and the task is not overdue.
 - **Boundaries:** may touch: `src/lib/lists/todoGroups.ts` (`todoRowParts` only), `src/lib/lists/todoGroups.test.ts`. Must not touch: everything else.
 - **Spec:** `doItOn` is null when `dueDate` is null, is today, or has passed while the task is not overdue. An overdue task with a passed "Do it on" day still shows it (and `doItOnLate` stays as now). Update the existing test for "a passed Do it on with a deadline still ahead" to expect no `doItOn`, and keep a test proving an overdue task still shows its passed day.
@@ -354,6 +354,7 @@ From AGENTS.md (absolute for every agent):
 | 2 | Captain (dad9998) | PASS | none | Every amendment claim checked. NOTES: `listVocabulary` and `todoGroups` import each other (one edge type-only; recorded debt, see Deliberate leftovers); `markNotDone` doc lines (written by Fury); `doItOnLate` reads `dueDate` for a word color only |
 | 2 | Strange (dad9998) | PASS | none | Done rows have no warn (light and dark), un-check flips in 20ms (was 524), only the passed part is amber, 375 cards even (118px). Test tasks made and deleted through the app; search shows none |
 | 1 | Strange (2347e63) | BLOCKED | 2: a finished late task keeps amber dates; un-check waits on the server | Every target 48px+, contrast measured light and dark, two panes at 1180, New task starts with no day. NOTES: per-part lateness and `h-full` cards taken into C4; DESIGN.md amendment for the cards' list colors written by Fury; "a passed Do it on next to Due Fri" wording question sent to the planning chat; disabled check only DOM-simulated (kid sign-in goes on Bryce's phone test); Tablet appears in the People picker (existing roster) |
+| 3 | Vision (711bad5, C5 and C6) | PASS | none | Gauntlet re-run green Denver/UTC/LA (2810), todoGroups also in Kiritimati; boundaries exact; clear-then-null override probed in four orderings, row always matches the server; C6 table at 10:30 PM Denver matches call 8, a row is never empty. NOTES: CLAUDE.md "to-dos" in Not built yet (fixed at delivery); 4a2d128 mixes C5 code with Fury's records (inert); stale today across midnight and the redundant count query carried forward |
 
 ## Handoff log
 
@@ -365,18 +366,16 @@ From AGENTS.md (absolute for every agent):
 - 2026-11-30: pass 1 all BLOCKED (ledger). Fury wrote Captain's A1 to A6, the lists.md wording fixes and Strange's DESIGN.md amendment. Next: C4 (one fix batch), then pass 2.
 - 2026-11-30: C4 DONE and committed. Next: pass 2, all three gates.
 - 2026-11-30: pass 2 all PASS. Fury wrote the `markNotDone` doc lines. Next: C5 (one line), Vision pass 3.
+- 2026-11-30: Bryce chose call 8 ("A, hide it") via the planning chat; Fury wrote C6. C5 DONE and committed; paused for Bryce's usage limit.
+- 2026-11-30: resumed. Bryce asked for Hill to stand in while away (bypass permissions mode); no call needed Hill. C6 DONE and committed. Vision pass 3 PASS. Next: delivery.
 
 ## Delivery
 
 - **Shipped:** (pending)
 - **Shipped check:** (pending)
-- **Deliberate leftovers:** (pending)
+- **Deliberate leftovers:**
+  - `today` is fixed when the page renders; a page left open past midnight shows yesterday's groups until any refresh (same as Calendar).
+  - `/lists/todo` runs `loadTodoCounts` although its own data could give the numbers (one small query, accepted).
+  - Pending STRUCTURE.md rule A4: one roster reader.
+  - Kid-login disabled circle checked only by DOM simulation; real check is on Bryce's phone test.
 
-### Paused 2026-11-30 (Bryce near his usage limit)
-- C5 is built and committed (Stark's evidence: tsc clean, eslint 0 errors, Denver 2809 pass, UTC 2799 pass with 10 old skips, LA 2809 pass, build passes).
-- Resume here: dispatch C6 to Stark, then Vision pass 3 on C5 and C6, then `recordcheck.mjs`, sync with main, push, open the PR, Gauntlet, merge, check production.
-- Nothing is pushed yet: `git log origin/main..HEAD` lists every L3 commit.
-
-### Resumed 2026-11-30
-- Bryce resumed and asked for Hill to stand in while he is away; the session is in bypass permissions mode, so content and design calls go to Hill and are recorded here as "decided by Hill". Logins, real-device tests, money and the danger register stay Bryce's.
-- C6 dispatched to Stark.

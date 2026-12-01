@@ -247,4 +247,4 @@ yet** or is next. Everything merged is in its mission file.
 - **Bryce's phone checklist, things waiting on him, and open follow-ups:**
   [.avengers/status.md](.avengers/status.md).
 
-**Not built yet:** family profiles, to-dos, photo gallery, barcode scanning.
+**Not built yet:** family profiles, photo gallery, barcode scanning.
