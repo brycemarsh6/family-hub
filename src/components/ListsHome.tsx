@@ -5,6 +5,7 @@ import { useEffect, useOptimistic, useState, useSyncExternalStore } from "react"
 import { Plus } from "lucide-react";
 import { EmptyState } from "./EmptyState";
 import { ListsPortal } from "./ListsSplit";
+import { TodoCards } from "./TodoCards";
 import { QuickListRow } from "./QuickListRow";
 import { QuickListSheet, type ListSheetFields } from "./QuickListSheet";
 import { UndoBar } from "./UndoBar";
@@ -52,6 +53,8 @@ export function ListsHome({
   canUsePrivate,
   activeId,
   currentId,
+  todoCounts,
+  todoActive = false,
 }: {
   lists: ListSummary[];
   /** Whether this login may switch Private on for a new list (the page works it out; no role comes here). */
@@ -60,6 +63,10 @@ export function ListsHome({
   activeId?: string;
   /** The list whose own page this is (/lists/[id] only): aria-current, and deleting it leaves the page. */
   currentId?: string;
+  /** The two numbers on the To-do cards (plain numbers; the page reads them with loadTodoCounts). */
+  todoCounts: { open: number; todayAndOverdue: number };
+  /** True on /lists/todo: the To-do card is marked open. */
+  todoActive?: boolean;
 }) {
   const [optimisticLists, applyOptimistic] = useOptimistic(lists, applyChange);
   const { run } = useOptimisticRun(applyOptimistic);
@@ -131,7 +138,7 @@ export function ListsHome({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* L3: the To-do card and the "Today and overdue" card go here, above "My lists". */}
+      <TodoCards open={todoCounts.open} todayAndOverdue={todoCounts.todayAndOverdue} active={todoActive} />
 
       {optimisticLists.length === 0 ? (
         <EmptyState emoji="📝" title={EMPTY_LISTS_TITLE} hint={EMPTY_LISTS_BODY} />

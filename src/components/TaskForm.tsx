@@ -78,6 +78,7 @@ export function TaskForm({
   // once editing — a string, built into a Date only here (see new/task/page.tsx).
   initialTitle,
   initialUserIds,
+  startWithNoDay = false,
   onSaved,
 }: {
   people: CalendarPersonView[];
@@ -92,6 +93,8 @@ export function TaskForm({
   initialTitle?: string;
   /** Who a new task starts ticked for, instead of just the current user (Weekly Planning's schedule sheet). */
   initialUserIds?: string[];
+  /** A new task starts with "Do it on" OFF (Quick Lists L3's To-do list). Ignored when editing. */
+  startWithNoDay?: boolean;
   /** Supplied only by TaskDetailSheet's inline edit view. When present,
    * a successful save calls this instead of `router.push("/calendar")` —
    * see this component's own header comment for why. */
@@ -111,8 +114,8 @@ export function TaskForm({
   const [title, setTitle] = useState(defaultValues?.title ?? initialTitle ?? "");
   const [details, setDetails] = useState(defaultValues?.details ?? "");
   // Two optional days, each behind its own switch. A new task starts with
-  // "Do it on" ON (seeded below) and "Hard deadline" OFF; an edit shows what is stored.
-  const [doItOn, setDoItOn] = useState(isEdit ? defaultValues.dueDate !== null : true);
+  // "Do it on" ON (seeded below, unless `startWithNoDay`) and "Hard deadline" OFF; an edit shows what is stored.
+  const [doItOn, setDoItOn] = useState(isEdit ? defaultValues.dueDate !== null : !startWithNoDay);
   const [dueDay, setDueDay] = useState<Date | null>(
     defaultValues?.dueDate ? allDayInstantToLocalDay(defaultValues.dueDate) : null,
   );
