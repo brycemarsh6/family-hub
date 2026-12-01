@@ -41,6 +41,19 @@ it is done. The pre-cleanup text is in
   doesn't bring it back. In Weekly Planning, "Edit everything" on the same
   habit: no Private switch either. A habit of yours under no goal still has
   its Private switch.
+- **To-do list (Quick Lists L3, mission quick-lists-l3-todo)**, about
+  5 minutes, on your iPhone, then the iPad sideways. Open Lists: two cards
+  sit on top, "To-do" and "Today and overdue", each with a count. Tap
+  To-do: tasks are grouped Overdue, Today, This week (the next six days),
+  Later and Anytime, with the person's name under each. Tap "New task": it
+  starts with no day; name it "zz test" and save, and it lands under
+  Anytime. Make one more with a Hard deadline this Friday: it shows under
+  This week with "Due Fri". Tick it: it hides behind "1 done · Show", and
+  on the Calendar it is ticked too. Tap Show, then untick it: it comes back
+  at once. Tap a task's name: the Calendar's task sheet opens. On the iPad
+  sideways, To-do opens in the right pane like a list. If a kid can sign
+  in on a device, a parent's task shows a circle they can't tick. Delete
+  both test tasks after.
 - **Lists (Quick Lists L1)**, about 10 minutes, on your iPhone, then the
   iPad in landscape, then Emily's phone. Open the menu, tap Lists. Tap "Add
   list": name it "Hardware store", pick Blue and the wrench, leave Private

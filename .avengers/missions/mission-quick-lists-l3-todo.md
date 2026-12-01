@@ -1,7 +1,7 @@
 # Mission: Quick Lists L3, To-do list
 
 **Project:** family-hub (Marshee)
-**Status:** DELIVERING
+**Status:** DONE (merged and live 2026-11-30)
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 **Branch:** `claude/quick-lists-l3-todo`, cut from `main` after L1 (PR 173) and L2 (PR 172) merged.
 
@@ -371,8 +371,13 @@ From AGENTS.md (absolute for every agent):
 
 ## Delivery
 
-- **Shipped:** (pending)
-- **Shipped check:** (pending)
+- **Shipped:** PR 183, merged by the planning chat as merge commit
+  `00aff59` (Vision pass 3's `711bad5` is in it). No migration. Production
+  deploy `dpl_CcC46hpP7QuqJRdwM64B5pU996sb` for `00aff59` READY.
+  Delivery records written by the planning chat (the build chat stopped
+  before them); Bryce's phone test is in `.avengers/status.md`.
+- **Shipped check:** `git log origin/main..origin/claude/quick-lists-l3-todo`
+  is empty: every commit on the branch is on `main`.
 - **Deliberate leftovers:**
   - `today` is fixed when the page renders; a page left open past midnight shows yesterday's groups until any refresh (same as Calendar).
   - `/lists/todo` runs `loadTodoCounts` although its own data could give the numbers (one small query, accepted).
