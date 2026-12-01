@@ -169,6 +169,13 @@ tell when a rule's reason has expired.
   the store list). It removes only the link: the goal or habit and all its
   history are untouched, Add goal or Add plan puts it back, and a failed
   save returns the card with the error, which reads as a correction.
+  **Named exception (Bryce, 2026-11-30, Quick Lists L1): a delete that
+  raises an Undo bar may be optimistic.** The row leaves at once and the
+  `UndoBar` offers it back; if the save fails, the row returns with a warn
+  bar saying why. Undo is the stronger safety net, and with it on screen a
+  returning row reads as a correction, not a loss. Lists (a list, its
+  items, Clear) and Grocery's delete (mission grocery-undo-delete) work
+  this way. A delete with no Undo bar still waits for the server.
 - **Delete is a single tap, no confirmation** — everywhere, for consistency.
   Exactly two sanctioned exceptions, both because they silently touch many
   rows' relationships: deleting a **cookbook** and deleting a **tag**, each
@@ -680,7 +687,12 @@ A new one-off that duplicates one of these jobs is a design violation:
   color"), `role="alert"`, with no action. One at a time (a new message
   replaces the old and restarts the clock), 5 seconds, then gone. It sits
   at the bottom, on the + row and left of it with at least 16px clear,
-  above the safe area. It covers content only for those 5 seconds, which
+  above the safe area. On a page with a pinned add bar along the bottom
+  and no round + (Shopping), it sits just above the add bar instead, at
+  least 16px clear even when the add bar grows, and lines up with the add
+  bar's left and right edges (`abovePinnedBar`), so it never hides behind
+  the add bar or covers the box someone is typing in (decided by Hill,
+  2026-11-30). It covers content only for those 5 seconds, which
   is why it is not held to "A target must also be unoccluded" the way a
   permanent overlay is; anything longer-lived than a few seconds is.
   A new undo or notice reuses it rather than adding a toast. (Bryce

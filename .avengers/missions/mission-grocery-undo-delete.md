@@ -1,7 +1,7 @@
 # Mission: Grocery delete gets an Undo bar
 
 **Project:** family-hub (Marshee)
-**Status:** PAUSED (Bryce near his usage limit, 2026-11-30) at gates pass 2: Vision PASS, Strange pass 2 not yet run
+**Status:** DELIVERING (all gates PASS; PR next)
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 
 ## Brief
@@ -244,20 +244,27 @@ the six files; line counts.
 - **Gates pass 2:** Vision PASS (NOTEs: inner-class wording vs contract
   letter; the add-bar height variable has one owner, fine while no page
   mounts two add bars; no quantity or name caps on the reader, no more power
-  than normal adding). Strange pass 2 was stopped before it started (no
-  dev server, no test items created) when Bryce paused.
+  than normal adding). Strange pass 2 was stopped when Bryce paused
+  (usage limit) and re-run when he came back.
+- **Strange pass 2 (2026-11-30):** PASS. 18px clear of the add bar both
+  collapsed (66px) and expanded (123px) at 390, 1180 and 1366 wide, light
+  and dark; the bar moves with the add bar in one frame; its edges match the
+  add bar's at every width, pinned menu included; Undo 64x48; row and
+  quantity back exactly; warn bar on a failed delete; `--add-bar-height`
+  gone after leaving Shopping; Inventory unchanged. All "zz strange" test
+  rows removed from the dev branch (one left by the stopped run included).
+- **Hill (2026-11-30, Bryce away in bypass mode, asked for Hill in chat):**
+  Fury's call 1 kept, high confidence: the bar sits just above Shopping's
+  add bar. Hill's sentence added to DESIGN.md's `UndoBar` entry, and the
+  PR 180 note "Grocery's delete ... not covered" replaced, since it now is.
+  Decided by Hill, for Bryce to review (noted in his phone test). Hill ran
+  as a general-purpose Opus stand-in reading `.claude/agents/hill.md`,
+  because this session had not loaded the hill agent type.
 
 ## Resume here
 
-1. Run Strange pass 2 (the C2 re-check: collapsed and expanded add bar
-   with the Undo bar showing, iPad edges lining up, `--add-bar-height`
-   gone after leaving Shopping, Inventory still right). Its pass-1 notes
-   are in the gate log above.
-2. If PASS: sync with `main` (PR 180, DESIGN.md's Undo exception, was still
-   open on 2026-11-30; once it merges, its status.md item "Grocery delete
-   has no Undo" must be deleted in this branch), run the Gauntlet, push,
-   open the PR, wait for the Gauntlet check, merge, check production.
-3. status.md already has Bryce's phone test and the placement question.
+Done: all gates passed (see the gate log). Left: push, PR, Gauntlet check,
+merge, production check; then fill in the Delivery section below.
 
 ## Notes
 

@@ -14,7 +14,16 @@ it is done. The pre-cleanup text is in
   store. Open it again and use the sheet's Delete, then Undo again. Last,
   tap into "Add to the list…" and, with the box still open, swipe-delete the
   eggs: the Undo bar still shows, above the open add bar. Let it go this
-  time.
+  time. (Where the bar sits on Shopping was decided by Hill while you were
+  away: just above the add bar, the same width as it. Say if you want it
+  moved.)
+- **A habit under a shared goal can't turn Private (mission 106)**, about
+  2 minutes, on your iPhone. Plans & Goals: open a Together goal that has a
+  habit of yours under it (or add one). Habits & Chores, Manage, tap that
+  habit: there is no Private switch, and switching to Hours with Just me
+  doesn't bring it back. In Weekly Planning, "Edit everything" on the same
+  habit: no Private switch either. A habit of yours under no goal still has
+  its Private switch.
 - **Lists (Quick Lists L1)**, about 10 minutes, on your iPhone, then the
   iPad in landscape, then Emily's phone. Open the menu, tap Lists. Tap "Add
   list": name it "Hardware store", pick Blue and the wrench, leave Private
@@ -621,18 +630,6 @@ it is done. The pre-cleanup text is in
   "zz m39 Tablet" device on dev whenever.
 
 **Waiting on Bryce:**
-- **Where Shopping's Undo bar sits (mission grocery-undo-delete, Fury's
-  call):** everywhere else the Undo bar sits at the bottom beside the round
-  +. Shopping has no +, it has the add bar along the bottom, so Fury put the
-  Undo bar just above the add bar, the same width as it. Recommendation:
-  keep it, because the usual spot would hide behind the add bar. Say keep
-  or move.
-- **Deletes that show Undo (Quick Lists L1, a design rule):** Lists and
-  Grocery remove a deleted row at once and offer Undo, but DESIGN.md says a
-  delete waits for the server. Fury recommends writing in a named
-  exception ("a delete that raises an Undo bar may be optimistic; a failed
-  save brings the row back with a warn bar"), because Undo is the stronger
-  safety and Grocery already works that way. Say yes or no.
 - **Google copy test (mission 56, about 5 minutes):** follow "Bryce's test"
   in `.avengers/missions/mission-56-calendar-sync-pr2.md`: add "Marshee
   test" tomorrow with your main calendar ticked, check Google; edit the
