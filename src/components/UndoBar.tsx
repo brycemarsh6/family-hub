@@ -20,6 +20,10 @@ export const UNDO_BAR_MS = 5000;
  * above the safe area. Give it a fresh `key` per message: a new one replaces
  * the old and its 5 seconds start again. The slide in is a `starting:`
  * transition, which globals.css makes instant under reduce motion.
+ *
+ * `abovePinnedBar` is for a page with a pinned add bar along the bottom and no
+ * round + (Shopping): the bar sits just above it instead, the add bar's width and
+ * edges (centred, px-4, max-w-3xl), with no room kept for a +.
  */
 export function UndoBar({
   message,
@@ -27,12 +31,14 @@ export function UndoBar({
   actionLabel,
   onAction,
   onClose,
+  abovePinnedBar = false,
 }: {
   message: string;
   tone?: "neutral" | "warn";
   actionLabel?: string;
   onAction?: () => void;
   onClose: () => void;
+  abovePinnedBar?: boolean;
 }) {
   // The latest onClose, so a parent re-render does not restart the 5 seconds.
   const close = useRef(onClose);
@@ -47,12 +53,23 @@ export function UndoBar({
   const warn = tone === "warn";
   return (
     <div
-      className="pointer-events-none fixed right-0 left-[var(--app-nav-width,0px)] z-40 flex justify-end pr-[5.5rem] pl-4"
-      style={{ bottom: "calc(1.25rem + env(safe-area-inset-bottom))" }}
+      className={
+        abovePinnedBar
+          ? "pointer-events-none fixed right-0 left-[var(--app-nav-width,0px)] z-40 flex justify-center px-4"
+          : "pointer-events-none fixed right-0 left-[var(--app-nav-width,0px)] z-40 flex justify-end pr-[5.5rem] pl-4"
+      }
+      // Above the pinned add bar: its 0.75rem offset, its live height (AddItemBar publishes --add-bar-height; 4.125rem collapsed) and an 18px gap, so the expanded bar never covers this one.
+      style={{
+        bottom: abovePinnedBar
+          ? "calc(1.875rem + var(--add-bar-height, 4.125rem) + env(safe-area-inset-bottom))"
+          : "calc(1.25rem + env(safe-area-inset-bottom))",
+      }}
     >
       <div
         role={warn ? "alert" : "status"}
-        className={`pointer-events-auto flex min-h-12 w-full max-w-md items-center gap-2 rounded-xl pl-4 text-sm shadow-lg transition duration-200 starting:translate-y-2 starting:opacity-0 ${
+        className={`pointer-events-auto flex min-h-12 w-full ${
+          abovePinnedBar ? "max-w-3xl" : "max-w-md"
+        } items-center gap-2 rounded-xl pl-4 text-sm shadow-lg transition duration-200 starting:translate-y-2 starting:opacity-0 ${
           warn ? "border border-warn bg-warn-soft pr-4 text-warn" : "bg-fg pr-1 text-bg"
         }`}
       >

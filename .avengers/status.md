@@ -6,6 +6,17 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Grocery Undo (mission grocery-undo-delete)**, about 3 minutes, on your
+  iPhone, then the iPad sideways. Kitchen, Shopping. Add "zz test eggs", tap
+  + once so it says 2, tap the row and pick a store, save. Swipe it left,
+  tap Delete: it goes at once, and "Item deleted" with Undo shows just above
+  the add bar. Tap Undo: it comes back in the same spot, still 2, same
+  store. Open it again and use the sheet's Delete, then Undo again. Last,
+  tap into "Add to the list…" and, with the box still open, swipe-delete the
+  eggs: the Undo bar still shows, above the open add bar. Let it go this
+  time. (Where the bar sits on Shopping was decided by Hill while you were
+  away: just above the add bar, the same width as it. Say if you want it
+  moved.)
 - **A habit under a shared goal can't turn Private (mission 106)**, about
   2 minutes, on your iPhone. Plans & Goals: open a Together goal that has a
   habit of yours under it (or add one). Habits & Chores, Manage, tap that
@@ -619,12 +630,6 @@ it is done. The pre-cleanup text is in
   "zz m39 Tablet" device on dev whenever.
 
 **Waiting on Bryce:**
-- **Grocery delete has no Undo (found 2026-11-30, Quick Lists planning
-  chat):** Grocery's delete removes the row at once (`GroceryList.tsx`,
-  `useOptimistic`) but offers no Undo bar, so it fits neither DESIGN.md's
-  "delete waits for the server" rule nor the new "optimistic with Undo"
-  exception. Recommendation: give it the same Undo bar as Lists in a small
-  PR. Say yes or no.
 - **Google copy test (mission 56, about 5 minutes):** follow "Bryce's test"
   in `.avengers/missions/mission-56-calendar-sync-pr2.md`: add "Marshee
   test" tomorrow with your main calendar ticked, check Google; edit the

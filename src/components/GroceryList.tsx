@@ -7,6 +7,7 @@ import {
   type GroceryItemEdits,
 } from "./GroceryItemEditSheet";
 import { EmptyState } from "./EmptyState";
+import { UndoBar } from "./UndoBar";
 import {
   categoryIcon,
   categoryOrder,
@@ -16,11 +17,17 @@ import { ALL_FILTER, UNASSIGNED_FILTER, storeFilterOptions } from "@/lib/storeLi
 import { columnCountFor, splitByWeight } from "@/lib/splitColumns";
 import { useContainerWidth } from "@/lib/useContainerWidth";
 import type { GroceryItemView } from "@/lib/types";
+import { showListUndoBar } from "@/lib/listUndo";
+import { ITEM_DELETED_MESSAGE } from "@/lib/listVocabulary";
+import type { GrocerySnapshot } from "@/lib/grocerySnapshot";
+import { useOptimisticRun } from "@/lib/useOptimisticRun";
+import { useUndoBar } from "@/lib/useUndoBar";
 import {
   toggleGroceryItem,
   setGroceryQuantity,
   editGroceryItem,
   deleteGroceryItem,
+  restoreGroceryItem,
 } from "@/app/actions/groceries";
 
 // Every way the list can change on screen before the server has caught up.
@@ -90,6 +97,34 @@ export function GroceryList({
     gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))`,
   };
 
+  // Deletes go through the house wrapper so a failed one brings the row back
+  // with a warn bar; a good one raises "Item deleted" with Undo.
+  const deleteRun = useOptimisticRun(applyOptimistic).run;
+  const { bar, showBar, closeBar } = useUndoBar();
+
+  function remove(id: string) {
+    let snapshot: GrocerySnapshot | undefined;
+    deleteRun(
+      { type: "delete", id },
+      async () => {
+        const result = await deleteGroceryItem(id);
+        snapshot = result.snapshot;
+        return result;
+      },
+      () => {
+        if (!snapshot) return;
+        const saved = snapshot;
+        showListUndoBar({
+          showBar,
+          closeBar,
+          message: ITEM_DELETED_MESSAGE,
+          restore: () => restoreGroceryItem(saved),
+        });
+      },
+      (message) => showBar({ message, tone: "warn" }),
+    );
+  }
+
   function run(change: Change, serverAction: () => Promise<void>) {
     startTransition(async () => {
       applyOptimistic(change);
@@ -152,9 +187,7 @@ export function GroceryList({
           )
         }
         onEdit={() => setEditingId(item.id)}
-        onDelete={() =>
-          run({ type: "delete", id: item.id }, () => deleteGroceryItem(item.id))
-        }
+        onDelete={() => remove(item.id)}
       />
     );
   }
@@ -262,6 +295,8 @@ export function GroceryList({
         )}
       </div>
 
+      {bar && <UndoBar key={bar.id} {...bar} onClose={closeBar} abovePinnedBar />}
+
       {editingItem && (
         <GroceryItemEditSheet
           item={editingItem}
@@ -274,9 +309,7 @@ export function GroceryList({
             setEditingId(null);
           }}
           onDelete={() => {
-            run({ type: "delete", id: editingItem.id }, () =>
-              deleteGroceryItem(editingItem.id),
-            );
+            remove(editingItem.id);
             setEditingId(null);
           }}
         />
