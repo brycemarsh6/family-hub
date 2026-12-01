@@ -72,7 +72,7 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   `isTapDayAllowed` / `TAP_DAYS_BACK` followed in mission-35, so
   `habitsStats.ts` and `actions/habitChecks.ts` take it from the engine); it is pure, and `habitsRead.ts` fetches and calls it.
   `src/lib/habitChanges.ts`'s `applyHabitChange` is the only optimistic
-  reducer for Today rows (the `planItemChanges.ts` precedent). Since mission-108 it also moves the viewer's period `progress.count` on a check or uncheck (skip leaves it), so no row or tile recounts it in the browser.
+  reducer for Today rows (the `planItemChanges.ts` precedent). Since mission-108 it also moves the viewer's period `progress.count` on a check or uncheck (skip leaves it, and so does a late check of a carried row, which belongs to the missed day's period), so no row or tile recounts it in the browser.
   `src/components/HabitIcon.tsx`'s record is the only habit icon-name to
   Lucide map, total over `HABIT_ICONS`. `src/components/SortableList.tsx` is
   the only file that imports `@dnd-kit`. Tap actions live in
