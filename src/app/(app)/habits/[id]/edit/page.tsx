@@ -42,6 +42,7 @@ export default async function EditHabitPage({ params, searchParams }: { params: 
         thisWeekStart={form.thisWeekStart}
         nextWeekStart={form.nextWeekStart}
         returnHref={returnHref}
+        privateHidden={form.privateHidden}
         initial={form.initial}
       />
     </div>
