@@ -1,7 +1,7 @@
 # Mission: Quick Lists L1, Lists
 
 **Project:** family-hub (Marshee)
-**Status:** DELIVERING (all gates PASS, pass 2)
+**Status:** DELIVERED (merged 2026-11-30, production checked)
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 
 Plan: `.avengers/plans/quick-lists-v1.md` (the source of truth; its
@@ -679,11 +679,33 @@ types only.
   eslint clean, Denver 2757 pass, UTC 2747 + 10 old DST skips, LA 2757,
   build ok. Pushed; PR opened.
 
+- 2026-11-30: merged (2b06248), production deploy READY, the quick_lists
+  migration applied on production (build log). Delivery written on
+  `claude/quick-lists-l1-records`.
+
 ## Delivery
 
-- **Shipped:** PR https://github.com/brycemarsh6/family-hub/pull/173 (merge
-  hash and the production deploy check go in the Delivery follow-up).
-- **Shipped check:** (pending)
+- **Shipped:** PR https://github.com/brycemarsh6/family-hub/pull/173, merged
+  2026-11-30 20:59 UTC as merge commit 2b06248 (GitHub merge-on-green,
+  armed after Bryce said "Yes, turn it on", relayed by the planning chat).
+  After the mission's first sync the branch was synced with main six more
+  times (`git log --merges --first-parent 69681e2..` lists 552c75d,
+  b7b84aa, 3acce89, 35328a3, c436dfa, eb0396c), bringing in missions 93,
+  95, 104 and 105, the owner console plan and L2 #172; conflicts only in
+  `prisma/schema.prisma` (two new models side by side), `.avengers/status.md`
+  (phone-test lines, both kept), `src/app/(app)/lists/page.tsx` (main's
+  login check on the old placeholder; ours already checks) and CLAUDE.md
+  (L2's Calendar line taken, one line trimmed, 250). The last full local
+  gauntlet (after L2 and Next 16.4): tsc, eslint clean, Denver 2784 pass,
+  UTC 2774 + the 10 old DST skips, LA 2784, build ok.
+- **Shipped check:** Vercel project family-hub, Production deployment
+  `dpl_2qAt2ekR79KPbxoQgbyPMHFa1at2` for 2b06248: READY. Its build log
+  shows `migrate-on-production` running `prisma migrate deploy` against the
+  production host, "Applying migration `20261130100000_quick_lists`" and
+  "The following migration(s) have been applied", and `/lists` and
+  `/lists/[id]` in the route list. `git log origin/main..HEAD` on the
+  mission branch after the merge: empty. Bryce's phone test is in
+  `.avengers/status.md` ("Lists (Quick Lists L1)").
 - **Deliberate leftovers:** (for L2 or later, none blocking) the
   optimistic-delete design question (status.md, waiting on Bryce);
   `router.replace` instead of `push` after deleting the open list; the
