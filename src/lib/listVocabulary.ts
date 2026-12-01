@@ -139,3 +139,14 @@ export function openCountLabel(n: number): string {
 export function todoCardLabel(label: string, n: number): string {
   return `${label}, ${openCountLabel(n)}`;
 }
+
+// Added in L4 (the dashboard tile).
+export const LISTS_WIDGET_WORDS = {
+  /** The Customize section that picks what a Lists tile shows. */
+  shows: "Shows",
+  overdue: (n: number) => `${n} overdue`,
+  /** "3 left", the Small list tile's count. */
+  left: (n: number) => `${n} ${LEFT_SUFFIX}`,
+  listEmpty: "Nothing left",
+  todoEmpty: EMPTY_TODO_TITLE,
+} as const;

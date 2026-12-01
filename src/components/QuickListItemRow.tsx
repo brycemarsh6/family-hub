@@ -1,8 +1,9 @@
 "use client";
 
-import { Check, Trash2 } from "lucide-react";
+import { Trash2 } from "lucide-react";
+import { RoundCheck } from "./RoundCheck";
 import { SwipeActions } from "./SwipeActions";
-import { listColorVar, type ListColor } from "@/lib/lists/listLook";
+import type { ListColor } from "@/lib/lists/listLook";
 import { ITEM_TEXT_MAX } from "@/lib/lists/listRules";
 import { DELETE, NEW_ITEM_PLACEHOLDER, deleteItemLabel, editItemLabel } from "@/lib/listVocabulary";
 
@@ -40,15 +41,7 @@ export function QuickListItemRow({
         aria-label={item.text}
         className="flex h-12 w-12 shrink-0 items-center justify-center"
       >
-        <span
-          aria-hidden="true"
-          className={`flex h-6 w-6 items-center justify-center rounded-full border-2 transition-colors ${
-            item.checked ? "border-transparent text-list-ink" : "border-muted"
-          }`}
-          style={item.checked ? { background: listColorVar(color) } : undefined}
-        >
-          {item.checked && <Check size={16} strokeWidth={3} />}
-        </span>
+        <RoundCheck checked={item.checked} color={color} />
       </button>
       <button
         type="button"
@@ -104,7 +97,7 @@ export function NewItemLine({
     <li>
       <div className="flex min-h-14 items-center pr-4">
         <span className="flex h-12 w-12 shrink-0 items-center justify-center" aria-hidden="true">
-          <span className="h-6 w-6 rounded-full border-2 border-dashed border-line-strong" />
+          <RoundCheck dashed color="sage" />
         </span>
         <label className="flex-1">
           <span className="sr-only">{NEW_ITEM_PLACEHOLDER}</span>

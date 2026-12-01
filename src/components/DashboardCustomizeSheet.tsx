@@ -15,8 +15,10 @@ import {
 } from "@/lib/dashboardWidgets";
 import type { DashboardWidgetKind, PickableWidgetId, WidgetSize, WidgetStyle } from "@/lib/dashboardWidgets";
 import type { DashboardLayout } from "@/lib/dashboardLayout";
-import { widgetRowDetail, widgetRowNames } from "@/lib/dashboardWidgetOptions";
+import { listsOptionsOf, widgetRowDetail, widgetRowNames } from "@/lib/dashboardWidgetOptions";
 import type { DashboardWidgetOptions } from "@/lib/dashboardWidgetOptions";
+import { tileListName } from "@/lib/lists/listsTile";
+import type { ListChoice } from "@/lib/lists/listsTile";
 import { picksOf } from "@/lib/dashboardPicks";
 import { GOALS_PICKER_NONE, GOALS_PICKER_NOTHING_PICKED, GOALS_PICKER_TITLE } from "@/lib/goalVocabulary";
 import {
@@ -61,6 +63,7 @@ export default function DashboardCustomizeSheet({
   onOptions,
   onReset,
   onClose,
+  listChoices = [],
 }: {
   layout: DashboardLayout;
   /** What each picker can list: the person's habits and open goals. */
@@ -74,6 +77,8 @@ export default function DashboardCustomizeSheet({
   onOptions: (uid: string, patch: DashboardWidgetOptions) => void;
   onReset: () => void;
   onClose: () => void;
+  /** The lists the viewer can see, for a Lists widget's "Shows" and its row name. */
+  listChoices?: ListChoice[];
 }) {
   const [view, setView] = useState<View>({ name: "list" });
   useEffect(() => {
@@ -91,7 +96,11 @@ export default function DashboardCustomizeSheet({
   // Reset the stored view too, so the widget coming back (undo, a failed save) does not reopen a stale edit view.
   if (gone) setView({ name: "list" });
   const toList = () => setView({ name: "list" });
-  const names = widgetRowNames(layout.widgets);
+  const listNames: Record<string, string> = {};
+  for (const w of layout.widgets) {
+    if (w.kind === "lists") listNames[w.uid] = tileListName(listsOptionsOf(w).list, listChoices);
+  }
+  const names = widgetRowNames(layout.widgets, listNames);
   const full = layout.widgets.length >= MAX_DASHBOARD_WIDGETS;
 
   const title =
@@ -144,6 +153,7 @@ export default function DashboardCustomizeSheet({
             }}
             onBack={toList}
             onClose={onClose}
+            listChoices={listChoices}
           />
         ) : showing.name === "add" || showing.name === "addKind" ? (
           <DashboardAddWidget
@@ -189,7 +199,7 @@ export default function DashboardCustomizeSheet({
                       <span className="block truncate text-base font-medium text-fg">
                         {names[widget.uid]}
                       </span>
-                      <span className="block text-sm text-muted">{widgetRowDetail(widget)}</span>
+                      <span className="block text-sm text-muted">{widgetRowDetail(widget, listNames[widget.uid])}</span>
                     </span>
                     <ChevronRight aria-hidden="true" size={18} className="shrink-0 text-muted" />
                   </button>

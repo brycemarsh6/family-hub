@@ -6,8 +6,10 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   CALENDAR_WIDGET_DEFAULTS,
+  LISTS_WIDGET_DEFAULTS,
   calendarOptionsOf,
   cleanWidgetOptions,
+  listsOptionsOf,
   widgetLookLabel,
   widgetRowDetail,
   widgetRowNames,
@@ -121,4 +123,48 @@ test("widgetRowNames: numbers only widgets that read the same (decision 212)", (
   assert.deepEqual(widgetRowNames([w("a", "s", "ring"), w("b", "l", "week")]), { a: "Habits", b: "Habits" });
   assert.deepEqual(widgetRowNames([w("a", "s", "ring"), w("b", "s", "ring"), w("c", "s", "ring")]), { a: "Habits", b: "Habits 2", c: "Habits 3" });
   assert.deepEqual(widgetRowNames([{ uid: "x", kind: "recipes", size: "m" }]), { x: "Recipes" });
+});
+
+// --- the Lists tile's option (L4) ------------------------------------------
+
+test("cleanWidgetOptions lists: keeps todo and an id-shaped list, drops everything else", () => {
+  assert.deepEqual(cleanWidgetOptions("lists", { list: "todo" }), { list: "todo" });
+  assert.deepEqual(cleanWidgetOptions("lists", { list: "cmabc123XYZ_-9" }), { list: "cmabc123XYZ_-9" });
+  assert.deepEqual(cleanWidgetOptions("lists", { list: "x".repeat(40) }), { list: "x".repeat(40) });
+  assert.equal(cleanWidgetOptions("lists", { list: 5 }), undefined);
+  assert.equal(cleanWidgetOptions("lists", { list: "x".repeat(41) }), undefined);
+  assert.equal(cleanWidgetOptions("lists", { list: "a b" }), undefined);
+  assert.equal(cleanWidgetOptions("lists", { list: "" }), undefined);
+  assert.equal(cleanWidgetOptions("lists", { tasksOnly: true, days: 7 }), undefined);
+  assert.deepEqual(cleanWidgetOptions("lists", { list: "todo", tasksOnly: true, days: 7 }), { list: "todo" });
+  for (const raw of [null, undefined, 5, "x", true, {}]) assert.equal(cleanWidgetOptions("lists", raw), undefined);
+});
+
+test("cleanWidgetOptions: calendar ignores list, and its own cleaning is unchanged", () => {
+  assert.deepEqual(cleanWidgetOptions("calendar", { list: "todo", days: 7 }), { days: 7 });
+  assert.equal(cleanWidgetOptions("calendar", { list: "todo" }), undefined);
+  assert.deepEqual(cleanWidgetOptions("calendar", { tasksOnly: true, wholeDay: false, days: 3 }), { tasksOnly: true, wholeDay: false, days: 3 });
+  assert.equal(cleanWidgetOptions("habits", { list: "todo" }), undefined);
+});
+
+test("listsOptionsOf fills the default, and the calendar defaults are not touched by a list choice", () => {
+  assert.deepEqual(LISTS_WIDGET_DEFAULTS, { list: "todo" });
+  assert.deepEqual(listsOptionsOf({}), { list: "todo" });
+  assert.deepEqual(listsOptionsOf({ options: { list: "abc" } }), { list: "abc" });
+  assert.deepEqual(calendarOptionsOf({ options: { list: "abc" } }), CALENDAR_WIDGET_DEFAULTS);
+});
+
+test("widgetRowDetail lists: the look, then the list's name when given", () => {
+  assert.equal(widgetRowDetail({ kind: "lists", size: "l" }), "Large");
+  assert.equal(widgetRowDetail({ kind: "lists", size: "l" }, "Hardware store"), "Large, Hardware store");
+  assert.equal(widgetRowDetail({ kind: "lists", size: "xl" }, "To-do"), "Extra large, To-do");
+  assert.equal(widgetRowDetail({ kind: "habits", size: "m" }, "ignored"), "Medium, List");
+});
+
+test("widgetRowNames lists: numbered only when size and list both match", () => {
+  const w = (uid: string, size: "s" | "m" | "l" = "l") => ({ uid, kind: "lists" as const, size });
+  assert.deepEqual(widgetRowNames([w("a"), w("b")], { a: "To-do", b: "To-do" }), { a: "Lists", b: "Lists 2" });
+  assert.deepEqual(widgetRowNames([w("a"), w("b")], { a: "To-do", b: "Hardware store" }), { a: "Lists", b: "Lists" });
+  assert.deepEqual(widgetRowNames([w("a", "m"), w("b", "l")], { a: "To-do", b: "To-do" }), { a: "Lists", b: "Lists" });
+  assert.deepEqual(widgetRowNames([w("a"), w("b")]), { a: "Lists", b: "Lists 2" });
 });

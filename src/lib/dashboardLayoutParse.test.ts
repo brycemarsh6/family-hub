@@ -25,6 +25,7 @@ test("default layout: registry order, each kind at its default size, uid is the 
   assert.equal(DEFAULT_DASHBOARD_LAYOUT.version, 2);
   assert.deepEqual(DEFAULT_DASHBOARD_LAYOUT.widgets, [
     { uid: "calendar", kind: "calendar", size: "l" },
+    { uid: "lists", kind: "lists", size: "l" },
     { uid: "todayMeals", kind: "todayMeals", size: "m" },
     { uid: "habits", kind: "habits", size: "l" },
     { uid: "chores", kind: "chores", size: "m" },
@@ -65,7 +66,7 @@ test("parse: the default is returned as a fresh copy", () => {
   a.widgets[0].size = "s";
   a.widgets.pop();
   assert.equal(DEFAULT_DASHBOARD_LAYOUT.widgets[0].size, "l");
-  assert.equal(parseDashboardLayout(null).widgets.length, 8);
+  assert.equal(parseDashboardLayout(null).widgets.length, 9);
 });
 
 // --- parseDashboardLayout: v2 ------------------------------------------

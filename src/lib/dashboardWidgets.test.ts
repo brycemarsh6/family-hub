@@ -15,6 +15,7 @@ import {
   WIDGET_STYLES,
   WIDGET_STYLE_LABELS,
   defaultStyle,
+  isPickableWidget,
   kindHasStyles,
   stylesFor,
 } from "./dashboardWidgets";
@@ -46,6 +47,16 @@ test("calendar is first in the default order, Large, and shows on the tablet", (
   assert.equal(DASHBOARD_WIDGET_KINDS[0], "calendar");
   assert.equal(DASHBOARD_WIDGETS.calendar.defaultSize, "l");
   assert.equal(DASHBOARD_WIDGETS.calendar.onTablet, true);
+});
+
+test("lists is second in the default order, all four sizes, Large, and shows on the tablet", () => {
+  assert.equal(DASHBOARD_WIDGET_KINDS[1], "lists");
+  assert.deepEqual([...DASHBOARD_WIDGETS.lists.sizes], ["s", "m", "l", "xl"]);
+  assert.equal(DASHBOARD_WIDGETS.lists.label, "Lists");
+  assert.equal(DASHBOARD_WIDGETS.lists.defaultSize, "l");
+  assert.equal(DASHBOARD_WIDGETS.lists.onTablet, true);
+  assert.equal(kindHasStyles("lists"), false);
+  assert.equal(isPickableWidget("lists"), false);
 });
 
 test("calendar words (decision 238): exact text, no em or en dashes", () => {

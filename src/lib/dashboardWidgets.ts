@@ -8,6 +8,7 @@
 
 export const DASHBOARD_WIDGET_KINDS = [
   "calendar",
+  "lists",
   "todayMeals",
   "habits",
   "chores",
@@ -58,6 +59,7 @@ type DashboardWidgetDef = {
 
 export const DASHBOARD_WIDGETS: Record<DashboardWidgetKind, DashboardWidgetDef> = {
   calendar: { label: "Calendar", sizes: ["s", "m", "l", "xl"], defaultSize: "l", onTablet: true },
+  lists: { label: "Lists", sizes: ["s", "m", "l", "xl"], defaultSize: "l", onTablet: true },
   todayMeals: { label: "Today's meals", sizes: ["m"], defaultSize: "m", onTablet: true },
   habits: {
     label: "Habits",
