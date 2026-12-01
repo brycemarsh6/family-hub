@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, House, ListChecks, Package, ShoppingCart, Target, UtensilsCrossed } from "lucide-react";
+import { BookOpen, CalendarDays, House, List, ListChecks, Package, ShoppingCart, Target, UtensilsCrossed } from "lucide-react";
 import type { ComponentType } from "react";
 import { DASHBOARD_WIDGETS } from "@/lib/dashboardWidgets";
 import { HABIT_STYLE_ROWS } from "@/lib/habitsDashboard";
@@ -14,6 +14,7 @@ const KIND_ICONS: Record<DashboardWidgetKind, ComponentType<{ size?: number; cla
   inventory: Package,
   grocery: ShoppingCart,
   recipes: BookOpen,
+  lists: List,
 };
 
 /** Shape follows the size: Small a narrow square, Medium 2:1, Large a taller square as wide as Medium, Extra large 2:1 and wider. */
@@ -120,6 +121,22 @@ function StyleBody({ size, style }: { size: WidgetSize; style: WidgetStyle | und
   );
 }
 
+/** The Lists miniature: Small a count, bigger sizes a few round dots each beside a line. */
+function ListsBody({ size }: { size: WidgetSize }) {
+  if (size === "s") return <div className="text-2xl font-bold leading-none text-muted">3</div>;
+  const rows = size === "m" ? 2 : 3;
+  return (
+    <div className="flex flex-col gap-1.5">
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="flex items-center gap-1.5">
+          <div className="h-3 w-3 shrink-0 rounded-full border-2 border-accent" />
+          <div className={`h-1.5 rounded-full bg-line ${FILLS[i]}`} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 /**
  * A drawn miniature of a widget at one size and style, for the Customize
  * gallery. It is not live data: the kind's icon and name plus a drawing of the
@@ -158,7 +175,7 @@ export default function DashboardWidgetPreview({
         <Icon aria-hidden="true" size={14} className="shrink-0" />
         <span className="truncate text-xs font-semibold">{DASHBOARD_WIDGETS[kind].label}</span>
       </div>
-      <StyleBody size={size} style={style} />
+      {kind === "lists" ? <ListsBody size={size} /> : <StyleBody size={size} style={style} />}
     </div>
   );
 }

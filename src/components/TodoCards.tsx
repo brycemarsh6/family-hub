@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Check, Clock, type LucideIcon } from "lucide-react";
+import { ListColorCircle } from "./ListIcon";
 import { listColorVar, type ListColor } from "@/lib/lists/listLook";
 import { TODAY_AND_OVERDUE, TODO_TITLE, todoCardLabel } from "@/lib/listVocabulary";
 
@@ -31,13 +32,7 @@ function TodoCard({
         className={`flex h-full min-h-24 flex-col justify-between gap-2 rounded-2xl border border-line bg-surface p-3 transition-colors active:bg-surface-2 ${active ? "@min-[52rem]:bg-[var(--row-tint)]" : ""}`}
       >
         <span className="flex items-start justify-between gap-2">
-          <span
-            aria-hidden="true"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-list-ink"
-            style={{ background: listColorVar(color) }}
-          >
-            <Icon aria-hidden="true" size={18} />
-          </span>
+          <ListColorCircle color={color} Glyph={Icon} />
           <span aria-hidden="true" className="text-3xl font-bold leading-none">
             {count}
           </span>

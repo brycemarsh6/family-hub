@@ -1,12 +1,13 @@
 "use client";
 
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight } from "lucide-react";
 import DashboardWidgetGallery from "./DashboardWidgetGallery";
 import { Segmented } from "./HabitFormFields";
+import { ListIconCircle, TodoIconCircle } from "./ListIcon";
 import { ToggleSwitch } from "./ToggleSwitch";
 import type { DashboardWidget } from "@/lib/dashboardLayout";
 import { widgetStyleOf } from "@/lib/dashboardLayout";
-import { calendarOptionsOf } from "@/lib/dashboardWidgetOptions";
+import { calendarOptionsOf, listsOptionsOf } from "@/lib/dashboardWidgetOptions";
 import type { DashboardWidgetOptions } from "@/lib/dashboardWidgetOptions";
 import {
   CALENDAR_WIDGET_WORDS,
@@ -16,6 +17,9 @@ import {
   kindHasStyles,
 } from "@/lib/dashboardWidgets";
 import type { WidgetSize, WidgetStyle } from "@/lib/dashboardWidgets";
+import { LISTS_WIDGET_WORDS, TODO_TITLE } from "@/lib/listVocabulary";
+import { TODO_CHOICE, resolveTileList } from "@/lib/lists/listsTile";
+import type { ListChoice } from "@/lib/lists/listsTile";
 
 /**
  * The edit view inside the Customize sheet for one widget (decisions 204,
@@ -34,6 +38,7 @@ export default function DashboardWidgetEditor({
   onRemove,
   onBack,
   onClose,
+  listChoices = [],
 }: {
   widget: DashboardWidget;
   /** The row name from widgetRowNames. */
@@ -44,6 +49,8 @@ export default function DashboardWidgetEditor({
   onRemove: () => void;
   onBack: () => void;
   onClose: () => void;
+  /** The lists the viewer can see, for a Lists widget's "Shows". */
+  listChoices?: ListChoice[];
 }) {
   return (
     <>
@@ -79,6 +86,8 @@ export default function DashboardWidgetEditor({
 
       {widget.kind === "calendar" && <CalendarOptions widget={widget} onOptions={onOptions} />}
 
+      {widget.kind === "lists" && <ListsShows widget={widget} listChoices={listChoices} onOptions={onOptions} />}
+
       {isPickableWidget(widget.kind) && (
         <button
           type="button"
@@ -97,6 +106,56 @@ export default function DashboardWidgetEditor({
       >
         {DASHBOARD_WIDGET_WORDS.removeWidget}
       </button>
+    </>
+  );
+}
+
+/** The Lists widget's "Shows": To-do or one list the viewer can see; a tap saves at once. A deleted or hidden list shows To-do selected. */
+function ListsShows({
+  widget,
+  listChoices,
+  onOptions,
+}: {
+  widget: DashboardWidget;
+  listChoices: ListChoice[];
+  onOptions: (patch: DashboardWidgetOptions) => void;
+}) {
+  const selected = resolveTileList(
+    listsOptionsOf(widget).list,
+    listChoices.map((l) => l.id),
+  );
+  const rows = [
+    {
+      id: TODO_CHOICE,
+      name: TODO_TITLE,
+      circle: <TodoIconCircle />,
+    },
+    ...listChoices.map((l) => ({
+      id: l.id,
+      name: l.name,
+      circle: <ListIconCircle icon={l.icon} color={l.color} />,
+    })),
+  ];
+  return (
+    <>
+      <h3 className="mt-4 mb-1 px-3 text-sm font-semibold uppercase tracking-wide text-muted">
+        {LISTS_WIDGET_WORDS.shows}
+      </h3>
+      <div className="flex flex-col gap-1">
+        {rows.map((row) => (
+          <button
+            key={row.id}
+            type="button"
+            aria-pressed={row.id === selected}
+            onClick={() => onOptions({ list: row.id })}
+            className="flex min-h-14 w-full items-center gap-3 rounded-xl px-3 text-left transition-colors active:bg-surface-2"
+          >
+            {row.circle}
+            <span className="min-w-0 flex-1 truncate text-base font-medium text-fg">{row.name}</span>
+            {row.id === selected && <Check aria-hidden="true" size={20} className="shrink-0 text-accent" />}
+          </button>
+        ))}
+      </div>
     </>
   );
 }

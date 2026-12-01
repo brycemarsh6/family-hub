@@ -15,7 +15,7 @@ a one-line pointer.
 
 | Path | What lives here | What never lives here |
 |---|---|---|
-| `src/app/(app)/` | Authenticated routes, wrapped in `AppChrome` (drawer, hamburger, and the wordmark header on `/` and `/login`). `/login` deliberately lives here too and gets no drawer (`AppChrome` is handed no user), rather than moving to a separate layout. `/welcome` keeps the chrome but shows no menu (`hidesMenu` in `src/lib/appChrome.ts`) | Pages needing a genuinely chrome-free root layout; those get their own top-level folder beside `(app)`, as `src/app/share/`, `src/app/privacy/` and `src/app/setup/` do |
+| `src/app/(app)/` | Authenticated routes, wrapped in `AppChrome` (drawer, hamburger, and the wordmark header on `/` and `/login`). `/login` deliberately lives here too and gets no drawer (`AppChrome` is handed no user), rather than moving to a separate layout. `/welcome` keeps the chrome but shows no menu (`hidesMenu` in `src/lib/appChrome.ts`). A server component used by one page only, that reads server-only modules, sits beside that page (the dashboard's `(home)/HabitsWidgetTile.tsx`); a page-private client component may sit there too (`login/LoginForm.tsx`) | Pages needing a genuinely chrome-free root layout; those get their own top-level folder beside `(app)`, as `src/app/share/`, `src/app/privacy/` and `src/app/setup/` do |
 | `src/app/privacy/` | The one public static policy page (own root layout, no chrome, indexable) | Anything session-dependent |
 | `src/app/share/` | Public token-gated pages (own root layout, no chrome, `noindex`) | Anything session-dependent |
 | `src/app/setup/` | A relative's first-run setup page (own root layout like `/privacy`, no chrome, `noindex`; `notFound()` unless `isSetupOpen()`; no `loading.tsx`, so the 404 is a real HTTP 404 and not a 200 with a not-found screen) | A `loading.tsx`; any session read |
@@ -343,7 +343,7 @@ amendment id.
   `ThisWeekList`, `VisionBoard`, `HabitManager`, `GoalDetail`, `ChoreChart`,
   `VacationCard`, `HabitTileRows` (in `HabitsTile.tsx`, used by both dashboard habit
   tiles) `DashboardWidgetList` (moved over in mission-34), `PlanDayCard` and
-  `PlannedTodayCard` (mission-35), `HoursEntryList` (mission-37), `FeedbackList` (mission-38), `TextSizeSetting` (mission-58), `useEventMoves` (mission-70, through `onError`), `RewardActivityList` and `StarAdjustForm` (mission-83), `ListsHome` and `QuickListView` (Quick Lists L1, the warn bar and Undo through `onError` / `onSuccess`), `GroceryList`'s delete (mission-grocery-undo-delete, the same way), `TodoView` (Quick Lists L3: the row's tick stays `useTaskDone`'s and is drawn before `run`; the save goes through `run(null, ...)` with the warn bar through `onError`);
+  `PlannedTodayCard` (mission-35), `HoursEntryList` (mission-37), `FeedbackList` (mission-38), `TextSizeSetting` (mission-58), `useEventMoves` (mission-70, through `onError`), `RewardActivityList` and `StarAdjustForm` (mission-83), `ListsHome` and `QuickListView` (Quick Lists L1, the warn bar and Undo through `onError` / `onSuccess`), `GroceryList`'s delete (mission-grocery-undo-delete, the same way), `TodoView` (Quick Lists L3: the row's tick stays `useTaskDone`'s and is drawn before `run`; the save goes through `run(null, ...)` with the warn bar through `onError`), `ListTilePanel` and `TodoTilePanel` in `ListsWidgetPanels.tsx` (Quick Lists L4, the same way);
   `HoursLogSheet` takes its caller's `run` (typed `RunChange`) and never
   wraps a save itself)
   calls it with the action as a closure, so lib never imports `app/`. A second
@@ -797,7 +797,8 @@ amendment id.
 - **Quick Lists** (mission-quick-lists-l1-lists): who sees a list and who
   may make it private only in `src/lib/lists/access.ts`, one reader
   `listsRead.ts`, one writer `listWrites.ts` (every write checks the list
-  first; hidden and unknown answer the same words). (Rules:
+  first; hidden and unknown answer the same words). The dashboard tile
+  (L4) decides its list only through `resolveTileList`. (Rules:
   docs/structure/lists.md.)
 - **The `validatedPeople` decision** — which `User` ids may be **written**
   onto an item. `personInfo.ts` below is the read-side twin of this rule;
@@ -1077,7 +1078,7 @@ amendment id.
   `calendar.md` 87, `plans-goals.md` 68; 2026-11-24 (mission-79)
   `rewards.md` 113 (new), `habits.md` 309; 2026-11-25 (mission-81)
   `rewards.md` 193 (was 113; R2 and R3 together), `layout.md` 332, `habits.md` 309; 2026-11-25 (mission-83) `rewards.md` 240 (was 193), `habits.md` 312, `layout.md` 334;
-  2026-11-25 (mission-82, after syncing with R5) `rewards.md` 296 (was 240); 2026-11-26 (mission-85) `rewards.md` 300 (was 312 after mission-84; Winnie's rules moved to the new `rewards-winnie.md`), `rewards-winnie.md` 78 (new); 2026-11-26 (mission-90) `feedback.md` 57 (new); 2026-11-26 (mission-94) `family-copies.md` 50 (new), `dashboard.md` 91 (was 89); 2026-11-29 (mission-95) `weekly-planning.md` 64 (new); 2026-11-29 (mission-96) `weekly-planning.md` 125 (was 64); 2026-11-29 (mission-97, after syncing with mission-98) `weekly-planning.md` 213 (was 125); 2026-11-29 (mission-100, after syncing with mission-101) `weekly-planning.md` 350 (was 213); 2026-11-29 (mission-102, after syncing with missions 100 and 101) `weekly-planning.md` 310 (was 350 on main, 401 after the merge; "Making and changing" moved out), `weekly-planning-make.md` 105 (new); 2026-11-30 (mission-quick-lists-l1-lists) `lists.md` 87 (new), `layout.md` 339; 2026-11-30 (mission-quick-lists-l3-todo) `lists.md` 133 (was 87); 2026-11-30 (mission-108, after syncing with L3) `dashboard.md` 90 (was 91), `habits.md` 329 (was 332). (Added
+  2026-11-25 (mission-82, after syncing with R5) `rewards.md` 296 (was 240); 2026-11-26 (mission-85) `rewards.md` 300 (was 312 after mission-84; Winnie's rules moved to the new `rewards-winnie.md`), `rewards-winnie.md` 78 (new); 2026-11-26 (mission-90) `feedback.md` 57 (new); 2026-11-26 (mission-94) `family-copies.md` 50 (new), `dashboard.md` 91 (was 89); 2026-11-29 (mission-95) `weekly-planning.md` 64 (new); 2026-11-29 (mission-96) `weekly-planning.md` 125 (was 64); 2026-11-29 (mission-97, after syncing with mission-98) `weekly-planning.md` 213 (was 125); 2026-11-29 (mission-100, after syncing with mission-101) `weekly-planning.md` 350 (was 213); 2026-11-29 (mission-102, after syncing with missions 100 and 101) `weekly-planning.md` 310 (was 350 on main, 401 after the merge; "Making and changing" moved out), `weekly-planning-make.md` 105 (new); 2026-11-30 (mission-quick-lists-l1-lists) `lists.md` 87 (new), `layout.md` 339; 2026-11-30 (mission-quick-lists-l3-todo) `lists.md` 133 (was 87); 2026-11-30 (mission-108, after syncing with L3) `dashboard.md` 90 (was 91), `habits.md` 329 (was 332); 2026-11-30 (mission-109) `lists.md` 176 (was 133), `dashboard.md` 114 (was 90). (Added
   2026-11-04, mission-27, on Captain's ruling; Bryce approved. Reworded
   2026-11-08, mission-54, Bryce approved. Widened 2026-11-09, mission-59,
   Bryce approved. Widened again 2026-11-09, Captain's mission-59 NOTEs,
@@ -1123,7 +1124,9 @@ amendment id.
   `listWrites.ts` reached 362 / 304 code; C4 moved the snapshot parser to
   `src/lib/lists/listSnapshot.ts`. Now `QuickListView.tsx` 341 / 309 code
   (next split: the done bar and done pile) and `listWrites.ts` 326 / 269
-  code (preflight `lineCounts`).
+  code (preflight `lineCounts`). L4 (mission-109): `ListsWidgetPanels.tsx`
+  261 / 227 code (both tile panels; next split: the To-do panel into its own
+  file).
   `actions/weeklyPlan.ts` 274 total (mission-100 after syncing with mission-101: the link actions moved to `actions/weeklyPlanLinks.ts`, 119, which shares mission-101's `weeklyPlanGuard`; was 355). `WeeklyPlanSession.tsx` 302 (mission-102 after syncing with missions 100 and 101: the Review and Plan boxes' state and saves moved to `src/lib/useWeeklyPlanNotes.ts`, 95; was 354 after the merge, 342 on main), `weekly-planning.md` 310 (mission-102: "Making and changing" moved to the new `weekly-planning-make.md`, 105; was 401 after the merge).
   Forms trend (mission-54, A-L6-13): `GoalForm.tsx` 290 total (mission-100: the Track a number block moved to `GoalFormNumber.tsx`, 93; was 349 / about 308 code), `HabitForm.tsx` 186 (mission-100: its state and `toInput` moved to `useHabitFormState.ts`, 157, and When and who to `HabitFormWhenWho.tsx`, 97; was 350 / 296 code), `PlanItemSheet.tsx` 275 (mission-100, was 262), `FeedbackList.tsx`
   119 (holds both layouts; no action).

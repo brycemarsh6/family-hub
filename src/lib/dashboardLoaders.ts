@@ -14,6 +14,9 @@ import { householdStores } from "@/lib/householdSettingsRead";
 import { storeBreakdown, urgentLowItems, type StoreCount, type UrgentLowItems } from "@/lib/dashboard";
 import type { Category, Location } from "@/lib/constants";
 import type { MealPlanView } from "@/lib/types";
+import { loadListsForViewer, loadListTileItems, type ListSummary } from "@/lib/listsRead";
+import { loadTodoForViewer, type TodoScreen } from "@/lib/todoRead";
+import { resolveTileList, TODO_CHOICE } from "@/lib/lists/listsTile";
 
 // The dashboard's kitchen reads, one function per widget kind, so the page can
 // load only the kinds a person's layout actually has. A kind with two widgets
@@ -159,4 +162,24 @@ export async function loadCalendarWidget(viewer: HabitActor, today: CalendarDate
     loadPlannedHabitDays(viewer, utcMidnightInstant(first), utcMidnightInstant(after)),
   ]);
   return { events, tasks, habitDays };
+}
+
+/**
+ * What the Lists widgets draw. `lists` is every list the viewer may see (the
+ * tiles' summaries and the Customize picker's choices); the To-do screen is read
+ * only when some widget shows To-do; `items` holds the open items of the lists
+ * the widgets show. `choices` is each Lists widget's saved choice. Visibility
+ * comes only from listsRead.ts, so a hidden list never reaches the page.
+ */
+export async function loadListsWidget(
+  viewer: { userId: string; role: string },
+  choices: string[],
+): Promise<{ lists: ListSummary[]; todo: TodoScreen | null; items: Awaited<ReturnType<typeof loadListTileItems>> }> {
+  const lists = await loadListsForViewer(viewer);
+  const resolved = choices.map((choice) => resolveTileList(choice, lists.map((list) => list.id)));
+  const [todo, items] = await Promise.all([
+    resolved.includes(TODO_CHOICE) ? loadTodoForViewer(viewer) : null,
+    loadListTileItems(viewer, [...new Set(resolved.filter((id) => id !== TODO_CHOICE))]),
+  ]);
+  return { lists, todo, items };
 }

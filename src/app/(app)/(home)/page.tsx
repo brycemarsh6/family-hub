@@ -4,25 +4,24 @@ import DashboardTile from "@/components/DashboardTile";
 import ChoresTile from "@/components/ChoresTile";
 import { ChoreShoutOutCard } from "@/components/ChoreShoutOutCard";
 import GoalsTile from "@/components/GoalsTile";
-import HabitsTile from "@/components/HabitsTile";
-import HabitRingsTile from "@/components/HabitRingsTile";
-import HabitBarsTile from "@/components/HabitBarsTile";
-import HabitWeekTile from "@/components/HabitWeekTile";
+import ListsWidgetTile from "@/components/ListsWidgetTile";
 import { NudgeCards } from "@/components/NudgeCard";
 import { PlanDayCard } from "@/components/PlanDayCard";
 import { PlannedTodayCard } from "@/components/PlannedTodayCard";
 import TodayMealsTile from "@/components/TodayMealsTile";
 import CalendarWidgetTile from "@/components/CalendarWidgetTile";
 import DashboardWidgetList from "@/components/DashboardWidgetList";
+import HabitsWidgetTile from "./HabitsWidgetTile";
 import { SetupChecklistCard } from "@/components/SetupChecklistCard";
 import { db } from "@/lib/db";
 import { requireVerifiedUser } from "@/lib/dal";
 import { DEFAULT_DASHBOARD_LAYOUT, parseDashboardLayout, widgetStyleOf, type DashboardWidget } from "@/lib/dashboardLayout";
-import { calendarOptionsOf } from "@/lib/dashboardWidgetOptions";
+import { calendarOptionsOf, listsOptionsOf } from "@/lib/dashboardWidgetOptions";
 import { layoutForViewer, picksOf } from "@/lib/dashboardPicks";
 import {
   loadCalendarWidget,
   loadGrocerySummary,
+  loadListsWidget,
   loadInventorySummary,
   loadMealPlans,
   loadRecipesSummary,
@@ -30,14 +29,15 @@ import {
 import { DASHBOARD_WIDGETS, DASHBOARD_WIDGET_WORDS } from "@/lib/dashboardWidgets";
 import { householdToday } from "@/lib/assistant/today";
 import { goalsTileFor, loadGoalsTile } from "@/lib/goalsRead";
-import { habitsTileFor, loadDashboardHabits } from "@/lib/habitsRead";
+import { loadDashboardHabits } from "@/lib/habitsRead";
 import { HABITS_TILE_DEFAULT_LIMIT } from "@/lib/habitVocabulary";
-import { inPickedOrder } from "@/lib/habitsDashboard";
-import type { ReportWeekRow } from "@/lib/habitsReport";
 import { parseReportParams } from "@/lib/habitsReportScope";
 import { loadHabitReport } from "@/lib/habitsStatsRead";
 import { loadLateStars } from "@/lib/rewardSettingsRead";
 import { loadSetupChecklist } from "@/lib/setupChecklistRead";
+import { resolveTileList } from "@/lib/lists/listsTile";
+import { tabletMayCompleteAnyTask } from "@/lib/tabletRules";
+import { MANAGER_ROLES } from "@/lib/constants";
 
 // "force-dynamic" tells Next.js: never serve a cached copy of this page,
 // always rebuild it from the database. Without it, Next would happily show
@@ -89,12 +89,15 @@ export default async function DashboardPage() {
   // The Week and Week report styles read the Report's own week; load it only when one is on the layout.
   const needsWeek = layout.widgets.some((widget) => widget.kind === "habits" && ["week", "weekReport"].includes(widgetStyleOf(widget) ?? ""));
 
+  // Each Lists widget's saved choice (To-do or a list id); the loader reads only what they show.
+  const listsChoices = layout.widgets.filter((widget) => widget.kind === "lists").map((widget) => listsOptionsOf(widget).list);
+
   // A kind with two widgets is read once; each widget applies its own picks
   // below. Goals load for every signed-in viewer, so the Goals
   // picker has its list even before a Goals widget is on the layout. Habits & Chores read the same rows Today does and have no widget on
   // the tablet; the cards above the tiles (nudges and the rest) need them
   // whenever the viewer is not a device, with or without a Habits widget.
-  const [mealPlans, inventory, grocery, recipes, goalsData, habitsData, calendarData, lateStars, checklist, habitReport] = await Promise.all([
+  const [mealPlans, inventory, grocery, recipes, goalsData, habitsData, calendarData, lateStars, checklist, habitReport, listsData] = await Promise.all([
     kinds.has("todayMeals") ? loadMealPlans(serverNow) : null,
     kinds.has("inventory") ? loadInventorySummary(serverNow) : null,
     kinds.has("grocery") ? loadGrocerySummary() : null,
@@ -107,6 +110,8 @@ export default async function DashboardPage() {
     // Null unless an admin on a set-up copy still has the card (the loader checks everything else).
     !user.isDevice ? loadSetupChecklist(user.role) : null,
     needsWeek && !user.isDevice ? loadHabitReport({ userId: user.userId, role: user.role }, parseReportParams({}, goalsToday), goalsToday) : null,
+    // Every Lists widget shares this read; the Tablet reads it only when its layout has a Lists widget (its tile never shows a private list).
+    !user.isDevice || kinds.has("lists") ? loadListsWidget({ userId: user.userId, role: user.role }, listsChoices) : null,
   ]);
 
   // One tile per widget, keyed by its uid. A widget whose data is missing
@@ -116,43 +121,9 @@ export default async function DashboardPage() {
     // A Medium Habits or Chores tile lists three rows and counts the rest; Large lists them all.
     const limit = widget.size === "m" ? HABITS_TILE_DEFAULT_LIMIT : undefined;
     switch (widget.kind) {
-      case "habits": {
+      case "habits":
         if (!habitsData) return null;
-        const { tile, todayRows, own, styleRows } = habitsTileFor(habitsData, picks);
-        const style = widgetStyleOf(widget);
-        if (style === "week" || style === "weekReport") {
-          // The Report's habit rows, in the picked order (picks that no longer exist are dropped by `own`).
-          const weekRows = (habitReport?.sections.find((section) => section.kind === "habit")?.rows ?? []) as ReportWeekRow[];
-          return habitReport ? <HabitWeekTile style={style} report={habitReport} rows={inPickedOrder(weekRows, own)} /> : null;
-        }
-        if (style === "ring" || style === "rings") {
-          return (
-            <HabitRingsTile
-              key={picks.join(",")}
-              size={widget.size === "s" ? "s" : widget.size === "l" ? "l" : "m"}
-              rows={styleRows}
-              todayRows={todayRows}
-              showStreaks={user.showStreaks}
-              lateStars={lateStars}
-            />
-          );
-        }
-        if (style === "bars" || style === "barsGrid") {
-          return <HabitBarsTile style={style} size={widget.size === "xl" ? "xl" : widget.size === "l" ? "l" : "m"} rows={styleRows} />;
-        }
-        return (
-          <HabitsTile
-            key={picks.join(",")}
-            rows={tile.rows}
-            todayRows={todayRows}
-            label={tile.label}
-            empty={tile.empty}
-            showStreaks={user.showStreaks}
-            limit={limit}
-            lateStars={lateStars}
-          />
-        );
-      }
+        return <HabitsWidgetTile widget={widget} habitsData={habitsData} habitReport={habitReport} showStreaks={user.showStreaks} lateStars={lateStars} limit={limit} />;
       case "chores":
         if (!habitsData) return null;
         return (
@@ -166,6 +137,18 @@ export default async function DashboardPage() {
             lateStars={lateStars}
           />
         );
+      case "lists": {
+        if (!listsData) return null;
+        const choice = resolveTileList(listsOptionsOf(widget).list, listsData.lists.map((l) => l.id));
+        const list = listsData.lists.find((l) => l.id === choice) ?? null;
+        const props = { size: widget.size, canManage: MANAGER_ROLES.includes(user.role), isTablet: tabletMayCompleteAnyTask(user.role) };
+        if (list) {
+          const { id, name, color, icon, itemsLeft } = list;
+          return <ListsWidgetTile {...props} list={{ id, name, color, icon, itemsLeft }} today={null} groups={[]} done={[]} items={listsData.items[id] ?? []} />;
+        }
+        if (!listsData.todo) return null;
+        return <ListsWidgetTile {...props} list={null} today={listsData.todo.today} groups={listsData.todo.groups} done={listsData.todo.done} items={[]} />;
+      }
       case "todayMeals":
         if (!mealPlans) return null;
         return (
@@ -291,6 +274,7 @@ export default async function DashboardPage() {
         tiles={tiles}
         notes={notes}
         pickable={{ habits: habitsData?.pickable ?? [], goals: goalsData?.pickable ?? [] }}
+        listChoices={(listsData?.lists ?? []).map(({ id, name, color, icon }) => ({ id, name, color, icon }))}
         canCustomize={!isDevice}
       />
     </>

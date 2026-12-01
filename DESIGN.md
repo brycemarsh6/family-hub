@@ -778,6 +778,17 @@ A new one-off that duplicates one of these jobs is a design violation:
 - `HabitRing`: the Habits widget's ring (decisions 284 to 286), the one other fraction drawing. Sage fill by this period's progress on the same `surface-2` track as `ProgressBar`; the habit's icon in the middle, or a check once full; the name and streak under it. The whole ring is one button of at least 56px that checks the habit off (an hours ring opens its log). Every other fraction is a `ProgressBar`.
 - `ToggleSwitch`: the only on/off switch (`DashboardItemPicker`, `HabitForm`, `GoalForm` and `HabitsChoresSettings` use it)
 - `LogButton` — the round log/undo control for habits (a 30px circle in a 44px tap target, Bryce 2026-11-24); `CheckMarker` is its read-only twin
+- `RoundCheck`: the one round check for list items and tasks (Quick Lists
+  L4, mission-109). A 1.5rem circle drawn inside a 48px tap target that the
+  caller owns (the button, its label and `aria-pressed`). Open is a
+  `--muted` ring; checked is filled in the list's colour with a
+  `--list-ink` tick (To-do is sage), so done never rides on colour alone;
+  the dashed `--line-strong` ring is the New item line, never a control.
+  `TodoRow`, `QuickListItemRow`, `NewItemLine`, TodoView's New task and the
+  Lists dashboard tile use it; a new list-style check reuses it rather than
+  drawing a circle. A task the viewer may not check draws it dimmed and
+  disabled (`TodoRow`'s `canCheck`). Habits keep `LogButton`, a different
+  job.
 - The sheet family: `RadioSheet` (pick one), `ActionSheet` (⋯ menus),
   `ConfirmSheet` (the two count-confirm deletes), `TitleSheet` (name a thing)
 

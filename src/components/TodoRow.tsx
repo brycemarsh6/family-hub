@@ -1,7 +1,6 @@
 "use client";
 
-import { Check } from "lucide-react";
-import { listColorVar } from "@/lib/lists/listLook";
+import { RoundCheck } from "./RoundCheck";
 import { todoRowParts } from "@/lib/lists/todoGroups";
 import type { CalendarDate } from "@/lib/householdDate";
 import type { CalendarTaskView } from "@/lib/types";
@@ -44,15 +43,7 @@ export function TodoRow({
         aria-label={task.title}
         className={`flex h-12 w-12 shrink-0 items-center justify-center ${canCheck ? "" : "opacity-40"}`}
       >
-        <span
-          aria-hidden="true"
-          className={`flex h-6 w-6 items-center justify-center rounded-full border-2 transition-colors ${
-            checked ? "border-transparent text-list-ink" : "border-muted"
-          }`}
-          style={checked ? { background: listColorVar("sage") } : undefined}
-        >
-          {checked && <Check size={16} strokeWidth={3} />}
-        </span>
+        <RoundCheck checked={checked} color="sage" />
       </button>
       <button
         type="button"

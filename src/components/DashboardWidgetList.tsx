@@ -22,6 +22,7 @@ import { useWordmarkHeaderActionsTarget } from "@/lib/appChrome";
 import { DASHBOARD_WIDGET_WORDS } from "@/lib/dashboardWidgets";
 import { useOptimisticRun } from "@/lib/useOptimisticRun";
 import type { DashboardLayout } from "@/lib/dashboardLayout";
+import type { ListChoice } from "@/lib/lists/listsTile";
 
 /**
  * The dashboard's widget grid and Customize sheet. The page
@@ -56,6 +57,7 @@ export default function DashboardWidgetList({
   tiles,
   notes = null,
   pickable = { habits: [], goals: [] },
+  listChoices = [],
   canCustomize,
 }: {
   layout: DashboardLayout;
@@ -65,6 +67,8 @@ export default function DashboardWidgetList({
   notes?: React.ReactNode;
   /** What the Habits and Goals pickers list (decision 137); empty for the tablet, which cannot customize. */
   pickable?: { habits: PickItem[]; goals: PickItem[] };
+  /** The lists this person can see, for a Lists widget's "Shows" in Customize. */
+  listChoices?: ListChoice[];
   canCustomize: boolean;
 }) {
   const [optimisticLayout, setOptimisticLayout] = useOptimistic(layout);
@@ -130,6 +134,7 @@ export default function DashboardWidgetList({
         <DashboardCustomizeSheet
           layout={optimisticLayout}
           pickable={pickable}
+          listChoices={listChoices}
           error={error}
           onAdd={(kind, size, style) => change(addWidget(optimisticLayout, kind, size, style))}
           onRemove={(uid) => change(removeWidget(optimisticLayout, uid))}

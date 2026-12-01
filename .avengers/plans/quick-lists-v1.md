@@ -1,6 +1,7 @@
 # Quick Lists v1: lists, a to-do list, and a dashboard tile
 
-**Status (2026-11-30): planned, nothing built.** Four PRs (L1 to L4), one chat
+**Status (2026-11-30): finished.** All four PRs (L1 to L4) are built; L4,
+the dashboard tile, is mission 109. One chat
 per PR. This file is the plan; each PR's chat writes its own mission file in
 `.avengers/missions/` and records its delivery there.
 

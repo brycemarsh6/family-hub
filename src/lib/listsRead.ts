@@ -83,3 +83,23 @@ export async function loadListForViewer(viewer: ListViewer, id: string): Promise
     canMakePrivate: showsPrivateSwitch(viewer, { isPrivate: row.isPrivate, createdById }),
   };
 }
+
+/**
+ * The open items of the chosen lists, for a dashboard tile: one read, filtered
+ * by the viewer like every other, so a list the viewer cannot see never
+ * appears in the result. A list with nothing open maps to [].
+ */
+export async function loadListTileItems(
+  viewer: ListViewer,
+  ids: string[],
+): Promise<Record<string, { id: string; text: string; note: string | null }[]>> {
+  if (ids.length === 0) return {};
+  const rows = await db.quickList.findMany({
+    where: { AND: [{ id: { in: ids } }, visibleListsWhere(viewer)] },
+    select: {
+      id: true,
+      items: { where: { checkedAt: null }, orderBy: [...LIST_ROW_ORDER], select: { id: true, text: true, note: true } },
+    },
+  });
+  return Object.fromEntries(rows.map((row) => [row.id, row.items]));
+}
