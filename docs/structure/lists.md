@@ -164,8 +164,8 @@ option and loader are in `dashboard.md` ("Lists (mission-109)").
   or the Habits tiles' `keepShownRows`, or consolidates them; it never adds
   a fourth. Item changes go through
   `applyItemChange`, never inline.
-- **Wide tiles:** from a 40rem container the Extra large list and To-do
-  panels use two columns (DESIGN.md: a row keeps about its phone width).
+- **Wide tiles:** a list or To-do panel whose container is 40rem or wider
+  (in practice an Extra large tile on an iPad) uses two columns (DESIGN.md: a row keeps about its phone width).
 - **Screens:** `ListsWidgetTile` (server: Small counts, Medium read-only
   rows) and `ListsWidgetPanels` (client: the Large and Extra large panels,
   `useTaskDone` for To-do, `useOptimisticRun`, one `UndoBar` in

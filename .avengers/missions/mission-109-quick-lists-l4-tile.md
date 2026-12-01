@@ -235,6 +235,8 @@ prompts; both files were in bounds as dispatched.
 | 2 | Captain | PASS | none (all three pass 1 blockers confirmed fixed) | docs wording fixed by Fury at once: STRUCTURE.md layout-map example (`LoginForm.tsx` is a client component), RoundCheck and ListColorCircle rules narrowed in lists.md, companion size trend (lists.md 172, dashboard.md 114), panels size as total / code, dashboard.md loaders line, a "no fourth held-rows rule" line. Left for a later touch: `listItemChanges.ts` header still describes only L1; a pure `trackAddedHere` and one shared "pending add" predicate; `TODO_COLOR` for the literal "sage" (mostly L3); one duplicate defaults test |
 | 2 | Vision | BLOCKED | 1: F2's `change` rebuilds every edit through `holdTileItems`, which drops an unticked row the server does not list yet: tick "a", the reply drops it, untick "a": it vanishes, a cut row slides up, "N left" stays; a failed untick cannot find the row to revert (gone until reload). Worked in F1 | all pass 1 blockers and Captain's three confirmed fixed; privacy intact, the new test truly runs `canSeeList` and `visibleListsWhere`; docs match the code; possible brief double row on a not-full tile when the fresh page lands before `addItem`'s answer (confirm cleans it); pinned adds may pass the row limit (9 adds on a full Extra large show 9 rows; kept on purpose: an add you made stays); a failed add loses the typed text (warn bar only); phone test lacked a list untick and its Tablet line was vacuous (both fixed by Fury); F1 had no written may-touch list; two tiles can show two Undo bars (carried) |
 | 1 | Strange | BLOCKED | 1: the Extra large list tile is one full-width column at 820 and 1180 (773 and 1133px wide, 614px tall), against DESIGN.md's Hard rule that a list row keeps about its phone width; the Habits Extra large beside it goes 3 columns. Same in code for an Extra large To-do | measured: every check 48x48, New item 56 tall, Shows rows 56; contrast light body 7.88 / muted 5.38 / warn 5.37, dark 13.68 / 6.12 / 10.53; rem text, Lucide only, titles in normal text colour; semantic pass clean (counts, struck rows always ticked, Overdue in warn, list colour only means "this list"). Notes: Medium peek draws live-looking circles that open the list (Bryce approved circles in board F; his call); Medium To-do drops the overdue signal Small and Large carry; Small list name wraps and stretches its row (taken in F3); Customize miniatures fine; disabled ring 1.7:1 is exempt. DESIGN.md `RoundCheck` entry drafted (Fury added it) |
+| 2 | Strange | PASS | none (pass 1 blocker fixed: Extra large list two columns of 358px at 820, 537px at 1180, tile 317px tall, was 614; phones and Large one column on every real device) | untick at 390 keeps the row in place, 11 to 12 left; columns are 537 to 635px at 1180 and 1376, wider than Habits' three 356px columns (optional `@min-[60rem]:grid-cols-3`, Bryce's call); Extra large still shows 8 rows, now only 4 grid rows tall, so it may want 12 to 16 rows (Bryce's content call); To-do in two columns keeps headings with rows, but one group alone fills only the left half; every two-column row has a bottom line (phones drop the last); a second tile of the same list catches up in under a second; the DESIGN.md `RoundCheck` entry matches the code |
+| 3 | Vision | PASS | none (pass 2 blocker fixed: simulated untick, failed untick, relist, added row, several rows, last row; nothing lost or doubled) | one F3 leftover, display only: a failed tick's revert is tracked as a user untick, so a row deleted elsewhere (or a tick whose reply is lost) stays pinned unticked and counted in "N left" until reload (fix later: track only user unticks); brief double row on a short list when the fresh page beats `addItem`'s answer (carried); lists.md "Wide tiles" wording (fixed by Fury); To-do grid holds whole groups (a single group fills half); two Undo bars with two tiles (carried); Small title clamp skipped (needs `DashboardTile.tsx`) |
 
 ### F3: untick, two columns, Captain's code notes
 - **Status:** DONE. Stark: 2927 tests (+6, one duplicate removed). Fury
@@ -259,4 +261,19 @@ prompts; both files were in bounds as dispatched.
 
 ## Delivery
 
-(not yet)
+- **Commits:** `07d3ecda` (C1 to C3), `e15b9c16` (F1), `b152c225` (F2 and
+  C4 docs), `4549605e` (F3), then the records commit and a sync with
+  `origin/main`. Branch `claude/sharp-banach-bf3178`.
+- **Gates:** Vision PASS on pass 3, Captain PASS on pass 2, Strange PASS on
+  pass 2. Gauntlet at F3: tsc 0, lint 0 errors, 2927 tests pass in Denver
+  and UTC, build 0.
+- **Dev test data cleaned:** the six test tiles removed from the dev
+  login's layout through Customize, "zz L4 Hardware store" deleted through
+  the app, `npm run db:clean-tasks` (5 ZZZ tasks, no User rows).
+- **Follow-ups (not this PR):** a failed tick's revert should not count as
+  a user untick (Vision 3); the Small list title clamp needs a
+  `DashboardTile.tsx` title class; Bryce's design calls from Strange:
+  Extra large row count (8 now, 4 grid rows on an iPad), three columns at
+  1180 like Habits, Medium peek markers, a Medium To-do overdue line.
+- **PR, Gauntlet check, merge and production:** see below once done.
+
