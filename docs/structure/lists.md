@@ -166,9 +166,9 @@ option and loader are in `dashboard.md` ("Lists (mission-109)").
   `applyItemChange`, never inline.
 - **Wide tiles:** a list or To-do panel whose container is 40rem or wider
   (in practice an Extra large tile on an iPad) uses two columns (DESIGN.md: a row keeps about its phone width).
-  Medium To-do shows "N overdue" as the header badge when a task is overdue.
 - **Screens:** `ListsWidgetTile` (server: Small counts, Medium read-only
-  rows) and `ListsWidgetPanels` (client: the Large and Extra large panels,
+  rows; Medium To-do shows "N overdue" as the header badge when a task is
+  overdue) and `ListsWidgetPanels` (client: the Large and Extra large panels,
   `useTaskDone` for To-do, `useOptimisticRun`, one `UndoBar` in
   `ListsPortal`). Customize's "Shows" section is in `DashboardWidgetEditor`
   and lists only the viewer's visible lists.
