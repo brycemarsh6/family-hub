@@ -18,12 +18,15 @@
 import { revalidatePath } from "next/cache";
 import { getVerifiedSession, getVerifiedUser } from "@/lib/dal";
 import { MANAGER_ROLES } from "@/lib/constants";
+import { readGrocerySnapshot, type GrocerySnapshot } from "@/lib/grocerySnapshot";
+import { UNDO_FAILED } from "@/lib/undoWords";
 import {
   addGroceryItem as writeGroceryItem,
   toggleGroceryChecked,
   setGroceryQuantity as writeGroceryQuantity,
   editGroceryItem as writeGroceryEdit,
-  deleteGroceryItem as writeGroceryDelete,
+  deleteGroceryItemWithSnapshot,
+  restoreGroceryItem as writeGroceryRestore,
   clearCheckedGroceryItems as writeClearChecked,
 } from "@/lib/groceryWrites";
 
@@ -113,11 +116,30 @@ export async function editGroceryItem(
   refreshGroceryViews();
 }
 
-export async function deleteGroceryItem(id: string) {
-  if (!(await getVerifiedSession())) return;
+/**
+ * Delete one row and hand back what it was, so the page can raise Undo. Already
+ * gone (someone else removed it first) is success with nothing to undo.
+ */
+export async function deleteGroceryItem(
+  id: string,
+): Promise<{ error?: string; snapshot?: GrocerySnapshot }> {
+  if (!(await getVerifiedSession())) return { error: "Not signed in." };
 
-  await writeGroceryDelete(id);
+  const snapshot = await deleteGroceryItemWithSnapshot(id);
   refreshGroceryViews();
+  return snapshot ? { snapshot } : {};
+}
+
+/** Undo for a deleted row: puts it back with its same id. `raw` is whatever the client sent, so it is narrowed first. */
+export async function restoreGroceryItem(raw: unknown): Promise<{ error?: string }> {
+  if (!(await getVerifiedSession())) return { error: "Not signed in." };
+
+  const snapshot = readGrocerySnapshot(raw);
+  if (!snapshot) return { error: UNDO_FAILED };
+
+  await writeGroceryRestore(snapshot);
+  refreshGroceryViews();
+  return {};
 }
 
 /**

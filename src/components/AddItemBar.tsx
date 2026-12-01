@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { QuantityStepper } from "./QuantityStepper";
 import { setLastStore } from "@/lib/lastStore";
 
@@ -22,11 +22,31 @@ export function AddItemBar({
   /** Extra <select> fields shown once the bar is expanded. */
   children?: React.ReactNode;
 }) {
+  const barRef = useRef<HTMLDivElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [quantity, setQuantity] = useState(1);
   const [isPending, startTransition] = useTransition();
+
+  // Publishes the bar's live height as --add-bar-height on the root element,
+  // so a bar that must sit above this one (Shopping's UndoBar) clears it even
+  // when it grows (expanded) and never inherits a stale height once it is gone.
+  // This writes a CSS variable; it does not read browser state into React.
+  useEffect(() => {
+    const el = barRef.current;
+    if (!el) return;
+    const root = document.documentElement;
+    const publish = () =>
+      root.style.setProperty("--add-bar-height", `${el.getBoundingClientRect().height}px`);
+    publish();
+    const observer = new ResizeObserver(publish);
+    observer.observe(el);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--add-bar-height");
+    };
+  }, []);
 
   function handleSubmit(formData: FormData) {
     const name = String(formData.get("name") ?? "").trim();
@@ -52,6 +72,7 @@ export function AddItemBar({
 
   return (
     <div
+      ref={barRef}
       // Sits just above the bottom edge (and the home indicator). Its left
       // edge is the pinned menu's right edge (`--app-nav-width`, set by
       // AppChrome; unset it is 0) so it lines up with the content column.
