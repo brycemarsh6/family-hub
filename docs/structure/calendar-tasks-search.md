@@ -13,11 +13,12 @@ text here binds exactly like STRUCTURE.md.
 - **Mark complete** closes `TaskDetailSheet` (its `onCompleted`, not
   `onChanged`) and `showTaskCompleted` shows "Task completed, Undo". Undo
   calls `uncompleteTask`, the same action as the sheet's "Mark not complete".
-  Only `TaskDetailSheet.tsx`, `CalendarViews.tsx` and `CalendarSearch.tsx` import `uncompleteTask`;
-  those two hand it to `useTaskDone`, which calls `showTaskCompleted`, so `useUndoBar.ts` never
-  imports from `app/`.
+  Only `TaskDetailSheet.tsx`, `CalendarViews.tsx`, `CalendarSearch.tsx` and `TodoView.tsx`
+  (Quick Lists L3) import `uncompleteTask`; the last three hand it to `useTaskDone`, which calls
+  `showTaskCompleted`, so `useUndoBar.ts` never imports from `app/`. `TodoView` also calls it for
+  a done row's circle (parents and admins only, the sheet's rule).
 - **Ticks are optimistic.** `useTaskDone` (`src/lib/useTaskDone.ts`, mission 75)
-  holds one `Map<taskId, Date | null>` (`taskDoneOverrides.ts`): Mark complete and Undo set it at once, every view
+  holds one `Map<taskId, Date | null>` (`taskDoneOverrides.ts`): Mark complete, Undo and a To-do row's un-check set it at once, every view
   draws `applyTaskDone(tasks, map)` (Schedule through its `applyDone` prop).
   An override never outlives the server's answer: it is pruned when a fresh
   `tasks` prop agrees, and when Schedule's own loaded rows agree
@@ -40,7 +41,9 @@ text here binds exactly like STRUCTURE.md.
   BLOCKER: the close, clear-tick, redraw and "Task completed" order is written
   once. `isTablet` comes from `page.tsx` (`tabletMayCompleteAnyTask`).
 - **One task-tick hook.** `useTaskDone` owns the override map, its prune, the
-  `taskBarFor` ref and `onTaskCompleted`. Any page with a task sheet and a bar
+  `taskBarFor` ref, `onTaskCompleted` and `markNotDone` (Quick Lists L3: a
+  To-do row's own un-check draws not-done at once; its caller closes that
+  task's bar first with `clearTaskDone`). Any page with a task sheet and a bar
   calls it with its own `useUndoBar`; the action comes in as an argument.
 
 ## The top bar has no Refresh (mission 75)
@@ -90,6 +93,12 @@ text here binds exactly like STRUCTURE.md.
   pills, the widget, search, the briefing, Weekly Planning's task line) asks
   it. Reading `task.dueDate` to place a task on a day anywhere else is a
   BLOCKER: a task's `dueDate` may be null.
+- **The To-do list's group is a separate question.** Which To-do group
+  (Today, This week, Later) a task files under is `todoGroupOf` in
+  `src/lib/lists/todoGroups.ts` (Quick Lists L3, Bryce's decision: the soonest
+  day that has not passed). It starts from `taskOverdueDay` and is the only
+  other code that reads both stored days to file a task. It never decides a
+  calendar day.
 - **Words** ("Do it on", "Hard deadline", the "Due" mark, "Anytime") live
   only in `src/lib/taskVocabulary.ts`.
 - **A task with no day** is on no calendar day. Search shows it under

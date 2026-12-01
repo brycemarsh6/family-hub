@@ -61,5 +61,8 @@ export function useTaskDone(serverTasks: CalendarTaskView[], { showBar, closeBar
     taskBarFor.current = taskId;
   };
 
-  return { tasks, applyDone, clearTaskDone, pruneTaskDoneWith, onTaskCompleted, showMoveBar };
+  // A row's own un-check: shows the task as not done at once (a null override), until the server agrees.
+  const markNotDone = (taskId: string) => setDone(taskId, null);
+
+  return { tasks, applyDone, clearTaskDone, pruneTaskDoneWith, onTaskCompleted, showMoveBar, markNotDone };
 }

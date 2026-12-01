@@ -404,6 +404,14 @@ Inter / Cormorant Garamond). Two rules govern how it enters the codebase:
   `--star`, and sage = `--accent` in light mode only). They stay separate tokens, so retuning one never moves the
   other, and in a list they mean only the list: a Brick list is not an
   error, and `--list-brick` is never used for a delete or a warning.
+  The two Lists home cards (Quick Lists L3, Bryce's approved mock
+  2026-11-30) wear list colors as their identity, the way a list does:
+  To-do is sage (its icon circle, its big title, its checks and its card's
+  14% tint when open on iPad), and "Today and overdue" is a brick `Clock`
+  circle. Brick there names that card, not an error or a warning: the
+  card's count stays `--fg`, and the Overdue group heading and late dates
+  on the To-do page are `--warn`, never brick. No other summary card takes
+  a list color without its own line here.
 - **The redeem star rain is allowed motion** (mission-81): about two seconds
   of gold stars falling behind the redeem sheet's celebration, drawn by
   `StarRain` beside the daily confetti, never taking taps. Reduce Motion
