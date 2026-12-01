@@ -71,7 +71,12 @@ export default function ListsWidgetTile({ size, list, today, groups, done, items
         return { shown: kept.groups.flatMap((group) => group.tasks.map((task) => ({ id: task.id, text: task.title }))), more: kept.more };
       })();
   return (
-    <DashboardTile href={href} icon={icon} title={title}>
+    <DashboardTile
+      href={href}
+      icon={icon}
+      title={title}
+      badge={!list && counts.overdue > 0 ? LISTS_WIDGET_WORDS.overdue(counts.overdue) : undefined}
+    >
       {peek.length === 0 ? (
         <p className="text-sm text-muted">{list ? LISTS_WIDGET_WORDS.listEmpty : LISTS_WIDGET_WORDS.todoEmpty}</p>
       ) : (

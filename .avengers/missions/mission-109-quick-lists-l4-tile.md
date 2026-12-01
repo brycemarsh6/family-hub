@@ -1,8 +1,8 @@
 # Mission 109: Quick Lists L4, the Lists dashboard tile
 
 **Project:** family-hub (Marshee)
-**Status:** BUILDING
-**Started:** 2026-11-30 · **Updated:** 2026-11-30
+**Status:** DONE (merged and live 2026-12-01)
+**Started:** 2026-11-30 · **Updated:** 2026-12-01
 **Branch:** `claude/sharp-banach-bf3178`, cut from `main` at `fd4e7847` (PR 185, Dashboard widgets W3, already merged).
 **Plan:** `.avengers/plans/quick-lists-v1.md`, "The dashboard tile (L4)". Mock: https://claude.ai/artifact/Fehu4saGxxM74DrSYqgrwH, board `Tile` ("Dashboard tile sizes").
 
@@ -273,7 +273,12 @@ prompts; both files were in bounds as dispatched.
 - **Follow-ups (not this PR):** a failed tick's revert should not count as
   a user untick (Vision 3); the Small list title clamp needs a
   `DashboardTile.tsx` title class; Bryce's design calls from Strange:
-  Extra large row count (8 now, 4 grid rows on an iPad), three columns at
-  1180 like Habits, Medium peek markers, a Medium To-do overdue line.
-- **PR, Gauntlet check, merge and production:** see below once done.
+  ~~Extra large row count (8 now, 4 grid rows on an iPad)~~, three columns at
+  1180 like Habits, Medium peek markers, ~~a Medium To-do overdue line~~.
+  Struck: Bryce approved both ("Yes, those two."); built in
+  `.avengers/missions/mission-110-lists-tile-tweaks.md` (12 rows on Extra
+  large, an overdue line on Medium To-do).
+- **PR, Gauntlet check, merge and production:** PR 187, merge commit
+  `949d3b38`, Gauntlet green, production deploy
+  `dpl_3EMMuxMEaX9K47f1AERVDCybBJuU` READY.
 

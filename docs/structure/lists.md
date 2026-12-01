@@ -147,7 +147,7 @@ option and loader are in `dashboard.md` ("Lists (mission-109)").
 
 - **Rules:** `src/lib/lists/listsTile.ts` (pure, tested): `resolveTileList`
   (the only fallback to To-do), `tileListName`, `LISTS_TILE_ROWS` (Medium 3,
-  Large 5, Extra large 8), `todoTileRows` / `todoTileCounts` (on
+  Large 5, Extra large 12), `todoTileRows` / `todoTileCounts` (on
   `todoGroups.ts`, never a second group rule), `showsNewItemLine` (Extra
   large list only) and `holdTodoRows`.
 - **Held rows (Bryce's decision 3):** a row checked on the tile stays,
@@ -166,6 +166,7 @@ option and loader are in `dashboard.md` ("Lists (mission-109)").
   `applyItemChange`, never inline.
 - **Wide tiles:** a list or To-do panel whose container is 40rem or wider
   (in practice an Extra large tile on an iPad) uses two columns (DESIGN.md: a row keeps about its phone width).
+  Medium To-do shows "N overdue" as the header badge when a task is overdue.
 - **Screens:** `ListsWidgetTile` (server: Small counts, Medium read-only
   rows) and `ListsWidgetPanels` (client: the Large and Extra large panels,
   `useTaskDone` for To-do, `useOptimisticRun`, one `UndoBar` in

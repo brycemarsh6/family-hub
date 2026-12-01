@@ -13,7 +13,7 @@ export type ListChoice = { id: string; name: string; color: ListColor; icon: Lis
 export const TODO_CHOICE = LISTS_TODO_CHOICE;
 
 /** The rows each size shows; Small shows none, only a count. */
-export const LISTS_TILE_ROWS = { m: 3, l: 5, xl: 8 } as const;
+export const LISTS_TILE_ROWS = { m: 3, l: 5, xl: 12 } as const;
 
 /**
  * The list a tile really shows: the choice when the viewer can see that list,
