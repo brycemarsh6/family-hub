@@ -225,10 +225,18 @@ test("todoRowParts: a deadline gives the Due tag; each part is late on its own",
   assert.equal(deadlineToday.dueLate, false);
 });
 
-test("todoRowParts: a passed Do it on with a deadline still ahead is not late", () => {
+test("todoRowParts: a passed Do it on with a deadline still ahead is not late and is left out", () => {
   const parts = todoRowParts({ ...both(-1, 3), people }, today);
+  assert.equal(parts.doItOn, null);
+  assert.equal(parts.due, "Due Sat");
   assert.equal(parts.doItOnLate, false);
   assert.equal(parts.dueLate, false);
+});
+
+test("todoRowParts: an overdue task still shows its passed Do it on day", () => {
+  const parts = todoRowParts({ ...both(-3, -1), people }, today);
+  assert.equal(parts.doItOn, "Sun, Nov 22");
+  assert.equal(parts.doItOnLate, true);
 });
 
 test("todoRowParts: a deadline that passed, Do it on still ahead, only the deadline is late", () => {

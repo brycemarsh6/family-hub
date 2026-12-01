@@ -376,3 +376,7 @@ From AGENTS.md (absolute for every agent):
 - C5 is built and committed (Stark's evidence: tsc clean, eslint 0 errors, Denver 2809 pass, UTC 2799 pass with 10 old skips, LA 2809 pass, build passes).
 - Resume here: dispatch C6 to Stark, then Vision pass 3 on C5 and C6, then `recordcheck.mjs`, sync with main, push, open the PR, Gauntlet, merge, check production.
 - Nothing is pushed yet: `git log origin/main..HEAD` lists every L3 commit.
+
+### Resumed 2026-11-30
+- Bryce resumed and asked for Hill to stand in while he is away; the session is in bypass permissions mode, so content and design calls go to Hill and are recorded here as "decided by Hill". Logins, real-device tests, money and the danger register stay Bryce's.
+- C6 dispatched to Stark.

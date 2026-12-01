@@ -145,16 +145,19 @@ export function todoDueTag(day: Date, today: CalendarDate): string {
 
 /**
  * The pieces of a row's second line. `doItOnLate`: the Do it on day has passed
- * and the task is overdue. `dueLate`: the deadline has passed.
+ * and the task is overdue. `dueLate`: the deadline has passed. A passed Do it
+ * on day on a task that is not overdue is left out (the Due tag says enough).
  */
 export function todoRowParts(
   task: TodoDays & { people: { displayName: string }[] },
   today: CalendarDate,
 ): { names: string; doItOn: string | null; due: string | null; doItOnLate: boolean; dueLate: boolean } {
-  const doItOnToday = task.dueDate !== null && daysFromToday(task.dueDate, today) === 0;
+  const doItOnAhead = task.dueDate !== null && daysFromToday(task.dueDate, today) > 0;
+  const doItOnPassed = task.dueDate !== null && daysFromToday(task.dueDate, today) < 0;
+  const showDoItOn = doItOnAhead || (doItOnPassed && isOverdue(task, today));
   return {
     names: task.people.map((person) => person.displayName).join(", "),
-    doItOn: task.dueDate && !doItOnToday ? todoDayLabel(task.dueDate, today) : null,
+    doItOn: task.dueDate && showDoItOn ? todoDayLabel(task.dueDate, today) : null,
     due: task.deadline ? todoDueTag(task.deadline, today) : null,
     doItOnLate: task.dueDate !== null && daysFromToday(task.dueDate, today) < 0 && isOverdue(task, today),
     dueLate: task.deadline !== null && daysFromToday(task.deadline, today) < 0,
