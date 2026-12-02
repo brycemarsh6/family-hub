@@ -1,7 +1,7 @@
 # Mission 112: Customize on the tablet (Who's viewing, Build 2)
 
 **Project:** family-hub (Marshee)
-**Status:** BUILDING (C1 done, C2 dispatched)
+**Status:** AT-THE-GATES
 **Started:** 2026-12-01 · **Updated:** 2026-12-01
 **Plan:** `.avengers/plans/tablet-whos-viewing-v1.md`, "Build 2: Customize on the tablet"
 **Branch:** `claude/tablet-customize-ce1268`, at `origin/main` c8783f23 (PR 191)
@@ -185,7 +185,10 @@ From AGENTS.md, absolute for every agent:
 - **Done criteria:** Fury reads the SQL (additive only); Fury re-runs the new tests; the action's guard order is as written.
 
 ### C2 - The dashboard page and the Customize components
-- **Status:** DISPATCHED (2026-12-01)
+- **Status:** DONE (Stark, 2026-12-01). tsc 0, eslint 0 errors, Denver 2948
+  pass, UTC 2948 (2938 pass, 10 skipped), build 0. `canCustomize` gone;
+  `saveDashboardLayout` named only in preferences.ts, page.tsx, the guard
+  test and a `tabletRules.ts` comment.
 - **Objective:** The Tablet reads its Everyone row and gets Customize, with an
   Add list and Reset that never include Habits or Chores; the save action is
   a prop.
@@ -200,6 +203,17 @@ From AGENTS.md, absolute for every agent:
 - **Verification:** the full Gauntlet; `grep -rn "canCustomize\|saveDashboardLayout" src` (only preferences.ts, page.tsx and the guard test); `wc -l` of every touched file.
 - **Evidence required:** the diff; tsc, lint, both test runs and build tails.
 - **Done criteria:** Fury's browser check as a parent (Customize unchanged, a change saves and survives reload); the device path covered by C1's tests plus a read of the page's branch.
+
+## Fury's browser check (2026-12-01, dev branch, 1180x820)
+
+Preview from `.claude/launch.json`, the pane already signed in as a person
+login (Fury typed no password). Dashboard shows Customize at the header's
+right end. Add a widget lists all nine kinds, Habits and Chores included.
+Added a Small Grocery (row "Grocery 2"), full reload (window marker gone):
+still there. Removed it, reload: gone, layout back as it was. Console: only
+the old pg SSL-mode warning. **Not driven: the Tablet login** (real
+password, no test device user). Its path is the page's `isDevice` branch
+plus C1's tests; Bryce's tablet test is in `.avengers/status.md`.
 
 ## Gate log
 
