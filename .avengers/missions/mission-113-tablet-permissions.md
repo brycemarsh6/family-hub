@@ -1,7 +1,7 @@
 # Mission 113: Tablet permissions and the PIN switch (Who's viewing, Build 3)
 
 **Project:** family-hub (Marshee)
-**Status:** MOCK SENT, waiting on Bryce; C1 (server groundwork) building
+**Status:** C1 done; mock approved; C2 (screens) building
 **Started:** 2026-12-01 · **Updated:** 2026-12-01
 **Plan:** `.avengers/plans/tablet-whos-viewing-v1.md`, "Build 3: Tablet permissions and the PIN switch"
 **Branch:** `claude/tablet-permissions-f164d2`, at `origin/main` a0fbc791 (PR 193, after Build 2's PR 192)
@@ -33,7 +33,19 @@
 - Off by default; reuses the one parent PIN Rewards already has; on the
   tablet, changing the setting needs the PIN first. Each family copy chooses
   for itself.
-- Mock decisions (placement, words, "No PIN yet", tablet unlock): pending.
+- Mock (relayed by the planning chat, quoted): "Yes, as shown" and "Yes, add
+  Change PIN and send it". So: the Permissions section sits at the bottom of
+  the Wall tablet page; the words are exactly the mock's (already in
+  `src/lib/tabletPermissions.ts`); with no PIN, a parent's phone gets a Set
+  PIN button in the section (the tablet only the hint); the tablet shows a
+  Locked row with Unlock.
+- **Change PIN (added by Bryce):** on a parent's phone, once a PIN exists, the
+  section always shows a Change PIN button that opens the same `SetPinSheet`
+  Rewards uses (`setRewardPin`: no old PIN needed, clears the wrong-try lock).
+  Before any PIN it stays Set PIN. Never on the tablet. Words:
+  `PIN_CHANGE_LABEL` / `PIN_SET_LABEL` from `rewardVocabulary.ts`. His reason:
+  the parent's password is the real security, so the PIN should be easy to
+  change from the parent's own login.
 
 ## Calls Fury made (structure)
 
@@ -141,9 +153,38 @@ From AGENTS.md, absolute for every agent:
 
 ### C2: screens (after Bryce's yes on the mock)
 
-Written once the mock is approved.
+- **Objective:** the Permissions section on `/settings/wall-tablet`, the PIN
+  step in front of Customize on the tablet, and the "screensaver came on"
+  signal that forgets an unlock.
+- **May touch:** `src/lib/screensaverSignal.ts` (new), its test
+  `src/lib/screensaverSignal.test.ts` (new, optional),
+  `src/components/ScreensaverHost.tsx` (emit only),
+  `src/components/TabletPermissionsSetting.tsx` (new),
+  `src/components/TabletPinSheet.tsx` (new: a PinPad in a sheet, shared by
+  Unlock and Customize), `src/components/DashboardWidgetList.tsx`,
+  `src/app/(app)/settings/wall-tablet/page.tsx`, `src/app/(app)/(home)/page.tsx`
+  (only the props passed to DashboardWidgetList and the two loads it needs),
+  `src/lib/tabletPermissions.ts` + its test (only if a word is missing),
+  `src/lib/tabletUnlock.ts` + test (new, optional: a pure helper for "is the
+  held PIN still good"), `docs/structure/rewards.md` (a short note that the
+  tablet shares the parent PIN through `src/lib/parentPinGate.ts`).
+- **Must not touch:** any action file, any migration or the schema,
+  `package.json`, `PinPad.tsx`, `SetPinSheet.tsx`, `RewardsSettings.tsx`,
+  `DashboardCustomizeSheet.tsx`, `rewardVocabulary.ts`, `pinPolicy.ts`,
+  `tabletGates.ts`, `tabletRules.ts`.
+- **Design:** see the dispatch prompt (kept there in full); the mock is the
+  look.
+- **Verification:** the gauntlet, plus `npm run build`.
 
 ## Log
 
 - 2026-12-01: branch fast-forwarded to origin/main a0fbc791. Mock published
   and sent to the planning chat with four questions. C1 dispatched.
+- 2026-12-01: C1 DONE (Stark): tsc clean, eslint 0 errors (1 old warning in
+  WeeklyPlanSession.tsx), npm test 2966/2966, UTC run 2956 pass + 10 skips,
+  0 fail. Fury read the migration SQL (one CREATE TABLE, additive), checked
+  the host (dev branch) and applied it with `npx prisma migrate deploy`.
+  Committed. Waiting on Bryce's answer before C2 (screens).
+- 2026-12-01: Bryce approved the mock as shown, plus Change PIN (quoted
+  above). `origin/main` had not moved past a0fbc791, so no rebase needed
+  yet. C2 written and dispatched.
