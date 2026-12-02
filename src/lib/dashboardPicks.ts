@@ -28,28 +28,48 @@ export function keepOwnPicks(picks: string[], allowed: Iterable<string>): string
   return picks.filter((id) => ok.has(id));
 }
 
-/** The wall tablet drops every kind the registry marks `onTablet: false`, today Habits and Chores (decision 138: the tablet has no habits of its own, so they stay off it even now it can customize); everyone else's layout is unchanged. */
-export function layoutForViewer(layout: DashboardLayout, isDevice: boolean): DashboardLayout {
-  if (!isDevice) return layout;
-  return { version: 2, widgets: layout.widgets.filter((w) => DASHBOARD_WIDGETS[w.kind].onTablet) };
+/**
+ * Whose dashboard this is: "everyone" is the wall tablet's shared Everyone view;
+ * "person" is a phone login's own and a person's tablet view (a face, mission 114).
+ */
+export type DashboardView = "everyone" | "person";
+
+/** The one "may this view show this kind" rule: only the tablet's Everyone view leaves out kinds the registry marks `onTablet: false`. */
+function showsFor(kind: DashboardWidgetKind, view: DashboardView): boolean {
+  return view === "person" || DASHBOARD_WIDGETS[kind].onTablet;
 }
 
-/** The key of the one shared "Everyone" row in TabletDashboardLayout (mission 112); Build 4 uses a person's id for theirs. */
+/** The tablet's Everyone view drops every kind the registry marks `onTablet: false`, today Habits and Chores (decision 138: Everyone has no habits of its own); a person's view, on a phone or under a face, keeps them. */
+export function layoutForViewer(layout: DashboardLayout, view: DashboardView): DashboardLayout {
+  if (view === "person") return layout;
+  return { version: 2, widgets: layout.widgets.filter((w) => showsFor(w.kind, view)) };
+}
+
+/** The key of the one shared "Everyone" row in TabletDashboardLayout (mission 112); a person's row (mission 114) uses their id. */
 export const TABLET_EVERYONE_LAYOUT_KEY = "everyone";
 
 /**
- * The layout to show from a stored one (a person's UserPreferences text, or
- * the tablet's own row): the stored text run through the parser, or the
- * default when nothing is stored, then cut down for the viewer. The wall
- * tablet never gets Habits or Chores, whatever is stored.
+ * Both columns of a TabletDashboardLayout row for a view: null is the shared
+ * Everyone row (no person), an id is that person's row (viewKey and personId
+ * both the id). The only builder of the two, so they never disagree.
  */
-export function layoutFromStore(stored: string | null | undefined, isDevice: boolean): DashboardLayout {
-  return layoutForViewer(stored ? parseDashboardLayout(stored) : DEFAULT_DASHBOARD_LAYOUT, isDevice);
+export function tabletViewKey(personId: string | null): { viewKey: string; personId: string | null } {
+  return personId === null ? { viewKey: TABLET_EVERYONE_LAYOUT_KEY, personId: null } : { viewKey: personId, personId };
 }
 
-/** The widget kinds this viewer may add (and reset to): every kind, minus the ones the wall tablet cannot show, in registry order. */
-export function kindsForViewer(isDevice: boolean): DashboardWidgetKind[] {
-  return DASHBOARD_WIDGET_KINDS.filter((kind) => !isDevice || DASHBOARD_WIDGETS[kind].onTablet);
+/**
+ * The layout to show from a stored one (a person's UserPreferences text, or
+ * a tablet row): the stored text run through the parser, or the default when
+ * nothing is stored, then cut down for the view. The tablet's Everyone view
+ * never gets Habits or Chores, whatever is stored.
+ */
+export function layoutFromStore(stored: string | null | undefined, view: DashboardView): DashboardLayout {
+  return layoutForViewer(stored ? parseDashboardLayout(stored) : DEFAULT_DASHBOARD_LAYOUT, view);
+}
+
+/** The widget kinds this view may add (and reset to): every kind, minus the ones the tablet's Everyone view cannot show, in registry order. */
+export function kindsForViewer(view: DashboardView): DashboardWidgetKind[] {
+  return DASHBOARD_WIDGET_KINDS.filter((kind) => showsFor(kind, view));
 }
 
 /**

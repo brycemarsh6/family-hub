@@ -1,4 +1,5 @@
-// Guards for the two dashboard-layout actions in preferences.ts (mission 112).
+// Guards for the two dashboard-layout actions: saveDashboardLayout in
+// preferences.ts and saveTabletLayout in tabletLayout.ts (mission 112, moved 114).
 // They read the source as text, because the actions need a session and a
 // database. The rule: a phone layout is never written from the wall tablet,
 // and the tablet's layout is never written by anyone but the tablet. Each
@@ -10,6 +11,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 
 const SOURCE = readFileSync(path.join(process.cwd(), "src/app/actions/preferences.ts"), "utf8");
+const TABLET_SOURCE = readFileSync(path.join(process.cwd(), "src/app/actions/tabletLayout.ts"), "utf8");
 
 /** Remove `/* ... *\/` and `// ...` comments. Good enough for this file: no `//` inside strings that matter. */
 function stripComments(text: string): string {
@@ -53,21 +55,38 @@ test("saveDashboardLayout never mentions the tablet's table", () => {
 });
 
 test("saveTabletLayout checks the tablet rule before it touches the database", () => {
-  assert.equal(guardBeforeWrite(bodyOf(SOURCE, "saveTabletLayout"), TABLET_GUARD), true);
+  assert.equal(guardBeforeWrite(bodyOf(TABLET_SOURCE, "saveTabletLayout"), TABLET_GUARD), true);
 });
 
 test("saveTabletLayout checks the PIN after the tablet rule and before it touches the database", () => {
-  const body = bodyOf(SOURCE, "saveTabletLayout");
+  const body = bodyOf(TABLET_SOURCE, "saveTabletLayout");
   assert.equal(guardBeforeWrite(body, PIN_STEP), true);
   assert.equal(pinStepAfterGuard(body), true);
 });
 
 test("saveTabletLayout writes only the tablet's table, never a person's preferences", () => {
-  const body = bodyOf(SOURCE, "saveTabletLayout");
+  const body = bodyOf(TABLET_SOURCE, "saveTabletLayout");
   assert.equal(body.includes("db.tabletDashboardLayout"), true);
   assert.equal(body.includes("db.userPreferences"), false);
   const writes = body.match(/db\.\w+/g) ?? [];
   assert.deepEqual([...new Set(writes)], ["db.tabletDashboardLayout"]);
+});
+
+test("saveTabletLayout takes whose row to write from the server's lens, never from the input", () => {
+  const body = bodyOf(TABLET_SOURCE, "saveTabletLayout");
+  assert.match(body, /readTabletLens\(/);
+  assert.match(body, /tabletViewKey\(lens\?\.id \?\? null\)/);
+  assert.match(body, /where: \{ viewKey: key\.viewKey \}/);
+  assert.equal(/viewKey[^\n]*\binput\b/.test(body), false);
+  assert.equal(/tabletViewKey\([^)]*\binput\b/.test(body), false);
+  // The guards still come first: the lens is read after the PIN step and before the write.
+  assert.equal(body.indexOf("passPinGate(") < body.indexOf("readTabletLens("), true);
+  assert.equal(body.indexOf("readTabletLens(") < body.indexOf("db."), true);
+});
+
+test("preferences.ts no longer defines saveTabletLayout", () => {
+  assert.equal(SOURCE.includes("function saveTabletLayout"), false);
+  assert.equal(TABLET_SOURCE.includes("export async function saveTabletLayout"), true);
 });
 
 // --- negative controls: the checks above must fail on bad code ----------
@@ -106,4 +125,11 @@ test("control: a PIN step after the write, before the guard, or missing is caugh
   assert.equal(guardBeforeWrite(bodyOf(late, "a"), PIN_STEP), false);
   assert.equal(pinStepAfterGuard(bodyOf(early, "a")), false);
   assert.equal(guardBeforeWrite(bodyOf(missing, "a"), PIN_STEP), false);
+});
+
+test("control: a write key built from the input is caught", () => {
+  const bad = `export async function t(input) {\n  const lens = await readTabletLens(user);\n  await db.tabletDashboardLayout.upsert({ where: { viewKey: input.viewKey } });\n}\n`;
+  const body = bodyOf(bad, "t");
+  assert.equal(/viewKey[^\n]*\binput\b/.test(body), true);
+  assert.equal(/tabletViewKey\(lens\?\.id \?\? null\)/.test(body), false);
 });

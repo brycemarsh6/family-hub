@@ -264,7 +264,15 @@ From AGENTS.md, absolute for every agent:
 
 ### C2 — the dashboard under a face (server page and the layout save)
 
-- **Status:** pending (after C1 is committed)
+- **Status:** DONE (Stark, 2026-12-02). tsc 0, eslint 0 errors, Denver 2992
+  pass, UTC 2992 (2982 pass, 10 skipped), build 0. Page 299 lines with the
+  layout read moved to `src/lib/dashboardViewRead.ts`; preferences.ts 272.
+  Fury read the three login branches (person: own prefs, `readers` as
+  before; Tablet Everyone: Everyone row, habits null; Tablet face: own tablet
+  row else a read-only copy of the phone layout, lens readers, no notes) and
+  confirmed the hours sheet's `viewerId` is `viewer.userId` (habitsToday.ts
+  :312), the lens person under a face. Mutation: building the save key from
+  the input fails the guard test.
 - **Objective:** Under a face the dashboard reads that person's tablet
   layout, loads every tile through `dashboardReaders`, checks things off for
   that person with the Tablet's rights, and Customize saves to that person's
@@ -348,10 +356,77 @@ From AGENTS.md, absolute for every agent:
 
 ### C3 — faces in the chrome and the screensaver reset
 
-- **Status:** pending (after Bryce's answers)
-- **Objective:** header faces, menu button badge, the menu's Who's viewing
-  row (drawer and pinned sidebar), the rail button badge, and clearing the
-  lens when the screensaver comes on (`useScreensaverCount`).
+- **Status:** pending (after C2 is committed)
+- **Objective:** On the Tablet only: faces in the dashboard header left of
+  Customize, a small face on the floating menu button and on the rail's menu
+  button, a "Who's viewing" face grid at the top of the side menu (drawer and
+  pinned sidebar), all agreeing at once on a tap; the lens clears when the
+  screensaver comes on. Every other login renders exactly as today.
+- **Boundaries:**
+  - may touch: `src/app/(app)/layout.tsx` (load `loadTabletFacesFor(user)`,
+    pass it to AppChrome); `src/components/AppChrome.tsx`; new
+    `src/components/TabletViewingProvider.tsx` (client context + the
+    screensaver reset); new `src/components/TabletFaces.tsx` (the face
+    buttons, two looks: `header` and `menu`); `src/components/HamburgerButton.tsx`
+    (badge only); `src/components/PinnedNav.tsx` (rail button badge only);
+    `src/components/NavList.tsx` (the face grid at the top, non-compact
+    only); `src/lib/tabletFaces.ts` + test (words only, if a word is
+    missing); `docs/structure/layout.md` (a short "Who's viewing" note);
+    `docs/structure/slideshow.md` (the screensaver signal now also clears
+    the lens).
+  - must not touch: `NavDrawer.tsx` (the context reaches NavList without
+    threading), `src/lib/appChrome.ts` (the button's size and
+    `HAMBURGER_ROW_HEIGHT` must not change), `ScreensaverHost.tsx`,
+    `src/lib/screensaverSignal.ts`, any action file, any lib rule file
+    (`tabletLens.ts`, `tabletRules.ts`, the access files), the dashboard page
+    and tiles, `package.json`, any database.
+- **Detail:**
+  - Layout: `const tabletFaces = user ? await loadTabletFacesFor(user) : null`
+    (null for every login but the Tablet; a comment says it is display
+    data, the lens is re-checked on the server). AppChrome gets
+    `tabletFaces?: { faces: HouseholdPerson[]; viewingId: string | null } | null`
+    and, when it is non-null and has at least one face, wraps the page in
+    `TabletViewingProvider`. With no faces (all unticked) nothing new renders.
+  - `TabletViewingProvider` (client): context `{ faces, viewingId, choose(id | null) }`.
+    `viewingId` is optimistic: a tap sets it at once, then calls
+    `setTabletViewing(id)` and `router.refresh()` inside a transition; on an
+    error it goes back to the server's value. The server prop wins after a
+    refresh (derive from props plus a pending override, no setState in an
+    effect body). Screensaver: `useScreensaverCount()`; when the count moves
+    past the value seen at mount (or last handled) and a person is being
+    viewed, `choose(null)`. Export `useTabletViewing()` returning the context
+    or null (null outside the provider, so every consumer renders nothing
+    extra for other logins).
+  - `TabletFaces` `look="header"`: a group labelled "Who's viewing" (visible
+    label at `md` and up), Everyone first (Lucide `Users` on the sage
+    avatar, as the approved mock) then each face (`AvatarBadge` plus first
+    name); 48px tall targets, the selected one `aria-pressed="true"` with the
+    mock's soft sage fill and sage border; wraps onto its own row below the
+    wordmark under `md` rather than overflowing. `look="menu"`: the mock's
+    "Who's viewing" heading and a 4-column grid of avatar over name, the
+    selected one lit; tapping a face calls `choose` and then `onNavigate`
+    (closes the drawer; stays on the same page).
+  - AppChrome header (dashboard only): the faces sit between the wordmark
+    and the `WORDMARK_HEADER_ACTIONS_ID` slot (which stays the Customize
+    slot, at the far right). The header's own button gets no badge (the
+    approved mock shows none there).
+  - Badge: the floating `HamburgerButton` and the rail's menu button in
+    `PinnedNav` show the viewed person's `AvatarBadge` (22px) on the
+    bottom-right corner, a 2px ring in `--bg`, `aria-hidden`, and the button's
+    `aria-label` adds the name ("Menu, viewing as Emily"). No badge on
+    Everyone. The button's own box (h-12 w-12) does not change.
+  - NavList (non-compact only): the `menu` faces at the very top, then a
+    divider, then the sections, as the mock's frame 2. Compact (rail) shows
+    none; the rail's drawer (non-compact) does.
+  - Text size: sizes in rem except inside the pinned menu, which already
+    resets text size (`data-text-size-reset`).
+- **Verification:** the full Gauntlet; `grep -rn "TabletViewingProvider\|useTabletViewing" src`;
+  `wc -l` of every touched file; `git diff src/lib/appChrome.ts` empty.
+- **Evidence required:** the diff; tails; counts.
+- **Done criteria:** Fury and Strange check, as a parent login in the
+  preview, that nothing changed for a person; the Tablet's look is checked
+  from code plus Strange's render of `TabletFaces` in both looks (the
+  preview cannot sign in as the Tablet).
 
 ### C4 — the faces setting and the Customize words
 

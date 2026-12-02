@@ -20,13 +20,17 @@ import type { LateStars } from "@/lib/rewardVocabulary";
  * and undo a skip. A carried row's tap is for the missed day, not today. An
  * hours row has no check: its tap calls `openLog` for the log sheet (decision
  * 189) and never writes one. Every check or uncheck first sends the
- * star flight what it pays (mission 80), then runs exactly as before.
+ * star flight what it pays (mission 80), then runs exactly as before. Under a
+ * face on the wall tablet (mission 114) `forUserId` is that person, passed to
+ * every action so the check is for them (the Tablet's own rights); left out,
+ * the actions act for the signed-in login as before.
  */
 export function habitRowTaps(
   row: HabitRowView,
   run: (change: HabitChange, action: () => Promise<{ error?: string }>, onSuccess?: () => void, onError?: (message: string) => void) => void,
   openLog: ((row: HabitRowView) => void) | undefined,
   stars: { fly: StarFlight; lateStars: LateStars },
+  forUserId?: string,
 ) {
   const day = row.carriedFrom ? formatCalendarDate(row.carriedFrom) : undefined;
   return {
@@ -35,13 +39,13 @@ export function habitRowTaps(
       const change: HabitChange = { type: row.doneToday ? "uncheck" : "check", habitId: row.id };
       const payments = starPayments([row], change, stars.lateStars);
       stars.fly(from ?? null, payments);
-      if (row.doneToday) return run(change, () => uncheckHabit(row.id, undefined, day));
+      if (row.doneToday) return run(change, () => uncheckHabit(row.id, forUserId, day));
       // A failed save cancels any ring still in the air for these people.
-      run(change, () => checkHabit(row.id, undefined, day), undefined, () => stars.fly(null, takeBackPayments(payments)));
+      run(change, () => checkHabit(row.id, forUserId, day), undefined, () => stars.fly(null, takeBackPayments(payments)));
     },
     onSkip: () =>
-      run({ type: row.carriedFrom ? "skipCarried" : "skip", habitId: row.id }, () => skipHabit(row.id, undefined, day)),
-    onUnskip: () => run({ type: "unskip", habitId: row.id }, () => unskipHabit(row.id)),
+      run({ type: row.carriedFrom ? "skipCarried" : "skip", habitId: row.id }, () => skipHabit(row.id, forUserId, day)),
+    onUnskip: () => run({ type: "unskip", habitId: row.id }, () => unskipHabit(row.id, forUserId)),
   };
 }
 
@@ -92,6 +96,7 @@ export function HabitTileRows({
   showStreaks,
   limit,
   lateStars,
+  logFor,
 }: {
   rows: HabitRowView[];
   /** The server's full Today rows for this tile's kind, for a shown row the tile filter drops. */
@@ -102,6 +107,8 @@ export function HabitTileRows({
   limit?: number;
   /** The household's Late checks setting: a carried row's chip shows what the late tap pays. */
   lateStars: LateStars;
+  /** Under a face: whose habits these are, so a tap checks for them. Null or left out: the signed-in login's own. */
+  logFor?: string | null;
 }) {
   const state = useHabitTileState({ rows, todayRows, empty });
   const { live, keep, error, fly, openLog, emptyLine } = state;
@@ -116,7 +123,7 @@ export function HabitTileRows({
         <ul className={`-mx-4 divide-y divide-line border-t border-line ${error || hidden > 0 ? "border-b" : "-mb-4"}`}>
           {shown.map((row) => (
             <li key={row.id}>
-              <HabitRow row={row} showStreaks={showStreaks} lateStars={lateStars} {...habitRowTaps(row, keep, openLog, { fly, lateStars })} />
+              <HabitRow row={row} showStreaks={showStreaks} lateStars={lateStars} {...habitRowTaps(row, keep, openLog, { fly, lateStars }, logFor ?? undefined)} />
             </li>
           ))}
         </ul>
@@ -140,6 +147,7 @@ export default function HabitsTile({
   showStreaks,
   limit,
   lateStars,
+  logFor,
 }: {
   rows: HabitRowView[];
   todayRows: HabitRowView[];
@@ -149,6 +157,8 @@ export default function HabitsTile({
   limit?: number;
   /** The household's Late checks setting: a carried row's chip shows what the late tap pays. */
   lateStars: LateStars;
+  /** Under a face: whose habits these are (see HabitTileRows). */
+  logFor?: string | null;
 }) {
   return (
     <DashboardTile
@@ -158,7 +168,7 @@ export default function HabitsTile({
       title="Habits"
     >
       {label && <p className="mb-1 text-sm text-muted">{label}</p>}
-      <HabitTileRows rows={rows} todayRows={todayRows} empty={empty} showStreaks={showStreaks} limit={limit} lateStars={lateStars} />
+      <HabitTileRows rows={rows} todayRows={todayRows} empty={empty} showStreaks={showStreaks} limit={limit} lateStars={lateStars} logFor={logFor} />
     </DashboardTile>
   );
 }

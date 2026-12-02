@@ -19,6 +19,7 @@ import {
   layoutFromStore,
   picksOf,
   splitPicks,
+  tabletViewKey,
   togglePick,
 } from "./dashboardPicks";
 import { DASHBOARD_WIDGET_KINDS } from "./dashboardWidgets";
@@ -42,13 +43,13 @@ test("picksOf reads one widget's items, empty when it has none", () => {
 });
 
 test("the tablet's layout leaves out habits and chores and keeps the rest in order", () => {
-  const ids = layoutForViewer(DEFAULT_DASHBOARD_LAYOUT, true).widgets.map((w) => w.uid);
+  const ids = layoutForViewer(DEFAULT_DASHBOARD_LAYOUT, "everyone").widgets.map((w) => w.uid);
   assert.deepEqual(ids, ["calendar", "lists", "todayMeals", "goals", "inventory", "grocery", "recipes"]);
 });
 
 test("the tablet drops every instance of an off-tablet kind and keeps sizes", () => {
   const two = addWidget(addWidget(DEFAULT_DASHBOARD_LAYOUT, "habits", "m"), "inventory", "m");
-  const out = layoutForViewer(two, true);
+  const out = layoutForViewer(two, "everyone");
   assert.equal(out.version, 2);
   assert.deepEqual(out.widgets.map((w) => `${w.uid}:${w.size}`), [
     "calendar:l", "lists:l", "todayMeals:m", "goals:m", "inventory:s", "grocery:s", "recipes:m", "inventory-2:m",
@@ -57,7 +58,7 @@ test("the tablet drops every instance of an off-tablet kind and keeps sizes", ()
 });
 
 test("a person's layout is returned as it is", () => {
-  assert.equal(layoutForViewer(DEFAULT_DASHBOARD_LAYOUT, false), DEFAULT_DASHBOARD_LAYOUT);
+  assert.equal(layoutForViewer(DEFAULT_DASHBOARD_LAYOUT, "person"), DEFAULT_DASHBOARD_LAYOUT);
 });
 
 // --- picker ----------------------------------------------------------
@@ -102,11 +103,11 @@ test("the Everyone row's key is 'everyone'", () => {
 });
 
 test("layoutFromStore with nothing stored gives the default, minus Habits and Chores for the device", () => {
-  const tablet = layoutForViewer(DEFAULT_DASHBOARD_LAYOUT, true);
-  assert.deepEqual(layoutFromStore(null, true), tablet);
-  assert.deepEqual(layoutFromStore(undefined, true), tablet);
-  assert.deepEqual(layoutFromStore(null, false), DEFAULT_DASHBOARD_LAYOUT);
-  assert.deepEqual(layoutFromStore("", false), DEFAULT_DASHBOARD_LAYOUT);
+  const tablet = layoutForViewer(DEFAULT_DASHBOARD_LAYOUT, "everyone");
+  assert.deepEqual(layoutFromStore(null, "everyone"), tablet);
+  assert.deepEqual(layoutFromStore(undefined, "everyone"), tablet);
+  assert.deepEqual(layoutFromStore(null, "person"), DEFAULT_DASHBOARD_LAYOUT);
+  assert.deepEqual(layoutFromStore("", "person"), DEFAULT_DASHBOARD_LAYOUT);
 });
 
 test("layoutFromStore keeps only Calendar for the device and all three for a person", () => {
@@ -115,21 +116,26 @@ test("layoutFromStore keeps only Calendar for the device and all three for a per
   layout = addWidget(layout, "chores", "m");
   layout = addWidget(layout, "calendar", "m");
   const stored = serializeDashboardLayout(layout);
-  assert.deepEqual(layoutFromStore(stored, true).widgets.map((w) => w.kind), ["calendar"]);
-  assert.deepEqual(layoutFromStore(stored, false).widgets.map((w) => w.kind), ["habits", "chores", "calendar"]);
+  assert.deepEqual(layoutFromStore(stored, "everyone").widgets.map((w) => w.kind), ["calendar"]);
+  assert.deepEqual(layoutFromStore(stored, "person").widgets.map((w) => w.kind), ["habits", "chores", "calendar"]);
 });
 
 test("layoutFromStore repairs garbage the way the parser does and never shows Habits or Chores on the device", () => {
   const garbage = "{not json";
-  const out = layoutFromStore(garbage, true);
-  assert.deepEqual(out, layoutForViewer(parseDashboardLayout(garbage), true));
+  const out = layoutFromStore(garbage, "everyone");
+  assert.deepEqual(out, layoutForViewer(parseDashboardLayout(garbage), "everyone"));
   assert.equal(out.widgets.some((w) => w.kind === "habits" || w.kind === "chores"), false);
 });
 
 test("kindsForViewer: the device gets no habits or chores, in registry order; a person gets every kind", () => {
-  const device = kindsForViewer(true);
+  const device = kindsForViewer("everyone");
   assert.equal(device.includes("habits"), false);
   assert.equal(device.includes("chores"), false);
   assert.deepEqual(device, DASHBOARD_WIDGET_KINDS.filter((k) => k !== "habits" && k !== "chores"));
-  assert.deepEqual(kindsForViewer(false), [...DASHBOARD_WIDGET_KINDS]);
+  assert.deepEqual(kindsForViewer("person"), [...DASHBOARD_WIDGET_KINDS]);
+});
+
+test("tabletViewKey: no person is the shared Everyone row; a person's row is keyed by their id in both columns", () => {
+  assert.deepEqual(tabletViewKey(null), { viewKey: TABLET_EVERYONE_LAYOUT_KEY, personId: null });
+  assert.deepEqual(tabletViewKey("emily"), { viewKey: "emily", personId: "emily" });
 });

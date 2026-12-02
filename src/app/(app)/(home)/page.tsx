@@ -13,12 +13,15 @@ import CalendarWidgetTile from "@/components/CalendarWidgetTile";
 import DashboardWidgetList from "@/components/DashboardWidgetList";
 import HabitsWidgetTile from "./HabitsWidgetTile";
 import { SetupChecklistCard } from "@/components/SetupChecklistCard";
-import { db } from "@/lib/db";
 import { requireVerifiedUser } from "@/lib/dal";
 import { widgetStyleOf, type DashboardWidget } from "@/lib/dashboardLayout";
 import { calendarOptionsOf, listsOptionsOf } from "@/lib/dashboardWidgetOptions";
-import { TABLET_EVERYONE_LAYOUT_KEY, kindsForViewer, layoutFromStore, picksOf } from "@/lib/dashboardPicks";
-import { saveDashboardLayout, saveTabletLayout } from "@/app/actions/preferences";
+import { kindsForViewer, layoutFromStore, picksOf } from "@/lib/dashboardPicks";
+import { saveDashboardLayout } from "@/app/actions/preferences";
+import { saveTabletLayout } from "@/app/actions/tabletLayout";
+import { dashboardReaders } from "@/lib/tabletLens";
+import { readTabletLens } from "@/lib/tabletLensRead";
+import { loadDashboardLayoutText } from "@/lib/dashboardViewRead";
 import {
   loadCalendarWidget,
   loadGrocerySummary,
@@ -73,25 +76,17 @@ export default async function DashboardPage() {
   // Plans pages use, never serverNow.
   const goalsToday = householdToday(new Date())!;
 
-  // Whatever is stored is a claim, never a type: parse, don't cast. The tablet
-  // reads its own shared "Everyone" row, always minus the Habits and Chores
-  // tiles (decision 138); a person reads their own preferences. The layout is
-  // read first because it decides which kinds are loaded below: a dashboard
-  // with no Recipes widget never counts recipes.
-  const storedText = isDevice
-    ? (
-        await db.tabletDashboardLayout.findUnique({
-          where: { viewKey: TABLET_EVERYONE_LAYOUT_KEY },
-          select: { layout: true },
-        })
-      )?.layout
-    : (
-        await db.userPreferences.findUnique({
-          where: { userId: user.userId },
-          select: { dashboardLayout: true },
-        })
-      )?.dashboardLayout;
-  const layout = layoutFromStore(storedText, isDevice);
+  // Who is shown: the Tablet under a face (the lens, null for every other login) or the login itself.
+  // dashboardReaders builds the one viewer each loader below gets (tabletLens.ts says why each is safe).
+  const lens = await readTabletLens(user);
+  const readers = dashboardReaders(user, lens);
+  // Only the Tablet's Everyone view (no face) leaves out Habits and Chores
+  // (decision 138); a person's phone view and a face keep them.
+  const view = isDevice && !lens ? "everyone" : "person";
+
+  // Whatever is stored is a claim, never a type: parse, don't cast (which row is read: dashboardViewRead.ts).
+  // The layout is read first because it decides which kinds are loaded below: no Recipes widget, no recipe count.
+  const layout = layoutFromStore(await loadDashboardLayoutText(user, lens), view);
   const kinds = new Set(layout.widgets.map((widget) => widget.kind));
   // The Week and Week report styles read the Report's own week; load it only when one is on the layout.
   const needsWeek = layout.widgets.some((widget) => widget.kind === "habits" && ["week", "weekReport"].includes(widgetStyleOf(widget) ?? ""));
@@ -102,23 +97,24 @@ export default async function DashboardPage() {
   // A kind with two widgets is read once; each widget applies its own picks
   // below. Goals load for every signed-in viewer, so the Goals
   // picker has its list even before a Goals widget is on the layout. Habits & Chores read the same rows Today does and have no widget on
-  // the tablet; the cards above the tiles (nudges and the rest) need them
-  // whenever the viewer is not a device, with or without a Habits widget.
+  // the tablet's Everyone view; the cards above the tiles (nudges and the rest) need them
+  // for a person, with or without a Habits widget. Under a face the habits load
+  // as the lens person with the Tablet's rights, and no card acts as them.
   const [mealPlans, inventory, grocery, recipes, goalsData, habitsData, calendarData, lateStars, checklist, habitReport, listsData, tabletPermissions, pinStatus] = await Promise.all([
     kinds.has("todayMeals") ? loadMealPlans(serverNow) : null,
     kinds.has("inventory") ? loadInventorySummary(serverNow) : null,
     kinds.has("grocery") ? loadGrocerySummary() : null,
     kinds.has("recipes") ? loadRecipesSummary() : null,
-    loadGoalsTile({ userId: user.userId, isDevice: user.isDevice }, goalsToday),
-    !user.isDevice ? loadDashboardHabits({ userId: user.userId, role: user.role }, goalsToday) : null,
+    loadGoalsTile(readers.goals, goalsToday),
+    readers.habits ? loadDashboardHabits(readers.habits, goalsToday) : null,
     // Every Calendar widget shares this one padded read; the browser decides today (see loadCalendarWidget).
-    kinds.has("calendar") ? loadCalendarWidget({ userId: user.userId, role: user.role }, goalsToday) : null,
+    kinds.has("calendar") ? loadCalendarWidget(readers.calendar, goalsToday) : null,
     loadLateStars(),
     // Null unless an admin on a set-up copy still has the card (the loader checks everything else).
-    !user.isDevice ? loadSetupChecklist(user.role) : null,
-    needsWeek && !user.isDevice ? loadHabitReport({ userId: user.userId, role: user.role }, parseReportParams({}, goalsToday), goalsToday) : null,
-    // Every Lists widget shares this read; the Tablet reads it only when its layout has a Lists widget (its tile never shows a private list).
-    !user.isDevice || kinds.has("lists") ? loadListsWidget({ userId: user.userId, role: user.role }, listsChoices) : null,
+    readers.personNotes ? loadSetupChecklist(user.role) : null,
+    needsWeek && readers.personNotes && readers.habits ? loadHabitReport(readers.habits, parseReportParams({}, goalsToday), goalsToday) : null,
+    // Every Lists widget shares this read; the Tablet with no face reads it only when its layout has a Lists widget (its tile never shows a private list, nor does a face's).
+    readers.habits || kinds.has("lists") ? loadListsWidget(readers.lists, listsChoices) : null,
     // This picks what to load (the tablet's data), not who may do what: that is tabletCustomizeGate, and the server checks again.
     // Only the tablet's Customize can be asked for the parent PIN (mission 113); nobody else loads these.
     isDevice ? loadTabletPermissions() : null,
@@ -134,7 +130,7 @@ export default async function DashboardPage() {
     switch (widget.kind) {
       case "habits":
         if (!habitsData) return null;
-        return <HabitsWidgetTile widget={widget} habitsData={habitsData} habitReport={habitReport} showStreaks={user.showStreaks} lateStars={lateStars} limit={limit} />;
+        return <HabitsWidgetTile widget={widget} habitsData={habitsData} habitReport={habitReport} showStreaks={user.showStreaks} lateStars={lateStars} limit={limit} logFor={readers.logFor} />;
       case "chores":
         if (!habitsData) return null;
         return (
@@ -146,6 +142,7 @@ export default async function DashboardPage() {
             showStreaks={user.showStreaks}
             limit={limit}
             lateStars={lateStars}
+            logFor={readers.logFor}
           />
         );
       case "lists": {
@@ -252,18 +249,20 @@ export default async function DashboardPage() {
   }
   // The client saves this filtered list when a person customizes. That is safe:
   // a widget loses its tile only when its data is missing (Habits and Chores
-  // are loaded for every non-device viewer, and the tablet's layout never
-  // holds them), so today nothing is dropped from a layout that can be saved.
+  // are loaded for a person and for a face, and the tablet's Everyone layout
+  // never holds them), so today nothing is dropped from a layout that can be saved.
   const renderable = { ...layout, widgets: layout.widgets.filter((widget) => widget.uid in tiles) };
 
   // The nudge and Sunday cards sit under the heading row, above the tiles,
   // nudges first (decision 139), then Planned today and the Pick a day cards
-  // (decisions 141, 145). They are not widgets and the tablet gets none.
+  // (decisions 141, 145). They are not widgets, and they act as the person, so
+  // the tablet gets none, with or without a face.
   const hasNotes =
+    readers.personNotes &&
     habitsData &&
     (habitsData.nudges.length > 0 || habitsData.shoutOut || habitsData.plannedToday.length > 0 || habitsData.prompts.length > 0);
   const notes =
-    habitsData && hasNotes ? (
+    readers.personNotes && habitsData && hasNotes ? (
       <>
         <NudgeCards nudges={habitsData.nudges} />
         {habitsData.shoutOut && <ChoreShoutOutCard />}
@@ -287,8 +286,8 @@ export default async function DashboardPage() {
         pickable={{ habits: habitsData?.pickable ?? [], goals: goalsData?.pickable ?? [] }}
         listChoices={(listsData?.lists ?? []).map(({ id, name, color, icon }) => ({ id, name, color, icon }))}
         save={isDevice ? saveTabletLayout : saveDashboardLayout}
-        addableKinds={kindsForViewer(isDevice)}
-        defaultLayout={layoutFromStore(null, isDevice)}
+        addableKinds={kindsForViewer(view)}
+        defaultLayout={layoutFromStore(null, view)}
         customizeGate={
           tabletPermissions && pinStatus
             ? tabletCustomizeGate(user.role, { customizeNeedsPin: tabletPermissions.customizeNeedsPin, pinSet: pinStatus.pinSet })

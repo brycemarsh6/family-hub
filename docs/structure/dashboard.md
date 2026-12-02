@@ -132,3 +132,23 @@ The setup checklist card (mission-94) renders above `DashboardWidgetList`, outsi
   `calendarWidget.ts` imports only pure calendar and dashboard-vocabulary
   modules (`mealPlanDates`, `calendarDates`, `scheduleWindow`,
   `dashboardWidgets`, types), never `db` or a `*Read.ts`.
+
+**Who's viewing lens (mission 114).** On the wall tablet a face sets the lens
+(a cookie, read only in `src/lib/tabletLensRead.ts`, decided by
+`src/lib/tabletLens.ts`). The page calls `readTabletLens(user)` once and
+`dashboardReaders(user, lens)` once: that object is the only viewer any tile's
+loader gets, and `logFor` is whose habit a tap checks (passed to `habitRowTaps`
+as `forUserId`; the write still goes through `canLogFor` with the Tablet as the
+actor). Three explicit privacy rules keep the person's private things off the
+tablet: habits (a `device` actor, `canSeeHabit`), goals (`throughTablet` in
+`goals.ts`) and lists (`throughTablet` in `lists/access.ts`). `DashboardView`
+(`"everyone" | "person"`) replaces the old boolean: only the tablet's Everyone
+view leaves out Habits and Chores; a face keeps them. `tabletViewKey(personId)`
+in `dashboardPicks.ts` is the only builder of a `TabletDashboardLayout` row's
+`viewKey` and `personId`. `loadDashboardLayoutText` (`dashboardViewRead.ts`) is
+the one read of the stored text: a face reads its tablet row, else a read-only
+copy of that person's phone layout. `saveTabletLayout` lives in
+`src/app/actions/tabletLayout.ts` and reads the lens on the server after the
+PIN step; the client never says whose row to write, and nothing under a face
+writes `UserPreferences`. Nudges, shout-outs, plan-the-day and the setup card
+are person notes and never show under a face.
