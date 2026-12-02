@@ -1,7 +1,7 @@
 # Mission 111: Habits filter remembers (Who's viewing, Build 1)
 
 **Project:** family-hub (Marshee)
-**Status:** DELIVERING (all assembled gates PASS)
+**Status:** DELIVERED (merged as PR 190, merge commit 12efd3b, 2026-12-01; Vision PASS, Strange PASS)
 **Started:** 2026-12-01 · **Updated:** 2026-12-01
 **Plan:** `.avengers/plans/tablet-whos-viewing-v1.md`, "Build 1: Habits filter remembers"
 **Branch:** `claude/habits-filter-memory-9427c9`, reset to `origin/main` 6f202aa2 (PR 189, the plan)
@@ -149,4 +149,18 @@ remembered (Vision note 5). No code changed.
 
 ## Delivery
 
-(not yet)
+- **PR 190** (`claude/habits-filter-memory-9427c9`), Gauntlet check pass
+  (3m39s), merged by auto-merge at 2026-12-02 00:08 UTC (evening of
+  2026-12-01 in Denver), merge commit `12efd3b`.
+- **Production:** Vercel deployment `dpl_hrTACjKxDsLE75MPLgzBYmhPxDws` for
+  `12efd3b`, target production, state READY.
+- **Bryce's test:** added to `.avengers/status.md` ("Habits filter remembers").
+- **Deliberate leftovers (all NOTES, none blocking):**
+  - Two tabs on one login can overwrite each other's filter (no browser
+    "storage" event subscription). Same in the Calendar store; fix both together.
+  - Cold-load flash: all columns for a moment, then the hidden ones drop. Same
+    as the Calendar filter; removing it needs the server to know the filter.
+  - On a phone, "Filter · 1" pushes the Report icon onto its own row.
+  - The sheet does not say People is remembered; a caption is Bryce's call.
+- **For Build 5:** add the viewing person inside `habitsFilterKey`
+  (`src/lib/habitsFilterStore.ts`) only; the cache is already one slot per key.
