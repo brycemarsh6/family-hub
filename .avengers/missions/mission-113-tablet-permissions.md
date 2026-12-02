@@ -1,7 +1,7 @@
 # Mission 113: Tablet permissions and the PIN switch (Who's viewing, Build 3)
 
 **Project:** family-hub (Marshee)
-**Status:** C1 done; mock approved; C2 (screens) building
+**Status:** all gates PASS; PR next
 **Started:** 2026-12-01 · **Updated:** 2026-12-01
 **Plan:** `.avengers/plans/tablet-whos-viewing-v1.md`, "Build 3: Tablet permissions and the PIN switch"
 **Branch:** `claude/tablet-permissions-f164d2`, at `origin/main` a0fbc791 (PR 193, after Build 2's PR 192)
@@ -183,6 +183,8 @@ From AGENTS.md, absolute for every agent:
 | 1 | Vision | PASS | none | Re-ran the gauntlet (tsc 0, eslint 0 errors, Denver 2969/2969, UTC 2959 pass + 10 skipped, build 0, prisma validate ok); boundaries clean; migration SQL identical to an offline schema-to-schema diff; mutation-tested the guard tests 3 ways, each caught. Notes: after a PIN refusal the error only shows after the next unlock, and `pinAsked` stays on until reload (UX only; server rule intact); a parent's Change PIN while the tablet is unlocked costs the tablet one wrong try on the shared counter before the pad returns (never a wrong save); the home page's `isDevice ? load...` lines choose data, not permissions; each tablet save with the switch on runs a bcrypt check (fine for one tablet); the build's `@min-[Nrem]` CSS warning comes from two old mission markdown files, not this diff. |
 | 1 | Captain | PASS | none | Placement, naming (PR 193 rule), dependency direction, one source of truth, sizes and test glob all hold. Notes (taken into F1): STRUCTURE.md pointer for the shared PIN gate and table; dashboard.md guard order + "Tablet permissions" paragraph; slideshow.md screensaver signal; rewards.md components and pinPolicy wording; one `pinRejected` helper instead of three copies; `checkTabletPin` guard first; stale comments in rewards.ts, tabletPermissions.ts, preferences.ts, ScreensaverHost.tsx. Left for a later touch: drop `RewardRefusal` alias (RewardSheet imports `PinRefusal` directly); `preferences.ts` is 330 lines, so its next growth moves `saveTabletLayout` to its own action file. |
 | 1 | Strange | BLOCKED | 1 | Checked as a parent on dev (no PIN set, so the switch stayed Off and was never flipped; Set PIN opened and cancelled, nothing saved) at 1180x820 and 375x812, light and dark, and xxl text in-page only; phone Customize unchanged. BLOCKER: after the right PIN, Customize could show a stale "Enter the PIN." / "That PIN isn't right." from the refused save (fix F1). Notes taken into F1 (Fury: Bryce said "as shown", so match the mock): Lock icon on the switch row, Unlock as the primary button, the no-PIN hint in the soft amber box with Set PIN below it, one voice on the tablet's not-set screen, clear the error on unlock in the Permissions card too. |
+| 2 | Vision | PASS | none | F1 only: full gauntlet re-run incl. build (tsc 0, eslint 0 errors, Denver 2970/2970, UTC 2960 pass + 10 skipped, build 0, prisma valid); boundaries clean; `pinRejected` matches RedeemSheet's old three values exactly; `checkTabletPin` guard order fine. Note: closing Customize now also clears an old error line on phones (a small improvement Fury accepts; saves are called exactly as before). |
+| 2 | Strange | PASS | none | BLOCKER fixed (error cleared on unlock and on close). Permissions card matches mock frame 3 at 1180x820 and 375x812, light and dark (amber hint 4.53:1, no role, Set PIN below). Tablet states from code match frames 4 to 7. Switch never flipped (dev has no PIN); dev server stopped. Note: the On/Off line should sit under the label, not the icon (Fury applied `pl-[2.125rem]`, a one-class change, after the gate). |
 
 ### F1: gate fixes (dispatched 2026-12-01)
 
@@ -201,3 +203,4 @@ All of the above "taken into F1" items, in one Stark dispatch (boundaries in the
   above). `origin/main` had not moved past a0fbc791, so no rebase needed
   yet. C2 written and dispatched.
 - 2026-12-01: C2 committed. Gates pass 1: Vision PASS, Captain PASS, Strange BLOCKED (one stale error line). F1 dispatched with every fix and record note batched.
+- 2026-12-01: F1 committed. Pass 2: Vision PASS, Strange PASS. Fury indented the switch's help line (Strange's note) and added Bryce's tablet test to `.avengers/status.md`.

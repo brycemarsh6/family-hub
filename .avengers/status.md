@@ -6,6 +6,20 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Parent PIN for the tablet's Customize (Who's viewing build 3, mission 113)**,
+  about 5 minutes, on your iPhone, then the wall tablet. On your iPhone:
+  Settings, Wall tablet, scroll to Permissions at the bottom. If you have no
+  parent PIN yet, the switch is grey and Set PIN sits under an amber note; set
+  one there. Then "PIN is set" shows with Change PIN. Turn on "Ask for a
+  parent PIN to customize". On the tablet: tap Customize, the PIN pad comes
+  first; a wrong PIN says so, the right one opens Customize. Change something,
+  close, tap Customize again: it asks again. Then open Settings, Wall tablet on
+  the tablet: Permissions shows Locked; Unlock asks for the PIN and then shows
+  the switch. Leave the tablet until the slideshow starts, tap to wake: both
+  ask again. Finally turn the switch off from your iPhone (or leave it on, your
+  choice); with it off the tablet customizes with no PIN, as before. Agents
+  never use the Tablet's password, so the tablet path was proven by unit tests,
+  the server's own check and a parent-login check only.
 - **Customize on the tablet (Who's viewing build 2, mission 112)**, about
   3 minutes, on the wall tablet, then your iPhone. On the tablet's dashboard
   tap Customize (top right). Tap Add widget: Habits and Chores are not in the

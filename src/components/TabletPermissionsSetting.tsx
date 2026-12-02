@@ -89,7 +89,7 @@ export function TabletPermissionsSetting({
               </span>
               <ToggleSwitch checked={optimisticOn} onChange={toggle} label={WORDS.customizeLabel} disabled={!pinSet && !optimisticOn} />
             </div>
-            <p className="text-sm text-muted">{optimisticOn ? WORDS.customizeOn : WORDS.customizeOff}</p>
+            <p className="pl-[2.125rem] text-sm text-muted">{optimisticOn ? WORDS.customizeOn : WORDS.customizeOff}</p>
             {!pinSet && (
               <div className="mt-3">
                 <p className="rounded-xl bg-warn-soft px-4 py-3 text-sm font-medium text-warn">
