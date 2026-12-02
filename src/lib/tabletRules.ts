@@ -60,3 +60,13 @@ export function tabletMayAddWishes(role: Role): boolean {
 export function tabletMayCustomizeDashboard(role: Role): boolean {
   return role === "device";
 }
+
+/**
+ * The tablet may change its own permissions, the switch that asks for the
+ * parent PIN before Customize (Bryce, 2026-12-01, mission 113). Parents and
+ * admins may too, by the manager rule; this adds only `device`. The PIN step
+ * is added by `tabletPermissionsGate` in tabletGates.ts, not here.
+ */
+export function tabletMayChangePermissions(role: Role): boolean {
+  return role === "device";
+}

@@ -7,6 +7,7 @@ import assert from "node:assert/strict";
 import { ROLES } from "./constants";
 import {
   tabletMayAddWishes,
+  tabletMayChangePermissions,
   tabletMayChangeWallTablet,
   tabletMayCompleteAnyTask,
   tabletMayCustomizeDashboard,
@@ -54,6 +55,14 @@ test("tabletMayCustomizeDashboard: true for the device role", () => {
 test("tabletMayCustomizeDashboard: device is the only role that passes", () => {
   assert.deepEqual(
     ROLES.filter((role) => tabletMayCustomizeDashboard(role)),
+    ["device"],
+  );
+});
+
+test("tabletMayChangePermissions: device is the only role that passes", () => {
+  assert.equal(tabletMayChangePermissions("device"), true);
+  assert.deepEqual(
+    ROLES.filter((role) => tabletMayChangePermissions(role)),
     ["device"],
   );
 });

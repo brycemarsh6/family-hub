@@ -10,7 +10,8 @@
 // person's phone layout. The menu style and the text size are different: devices
 // may save them too, since the wall tablet has its own Settings rows. Every row is keyed by the session's
 // userId or a fixed key (the tablet layout's Everyone row), never by anything
-// the caller sends.
+// the caller sends. The tablet's layout save can also ask for the parent PIN
+// (mission 113), checked by passPinGate before anything is written.
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
@@ -21,10 +22,14 @@ import {
 } from "@/lib/dashboardLayout";
 import { layoutForViewer, TABLET_EVERYONE_LAYOUT_KEY } from "@/lib/dashboardPicks";
 import { MANAGER_ROLES } from "@/lib/constants";
+import { passPinGate, type PinRefusal } from "@/lib/parentPinGate";
+import { loadPinStatus } from "@/lib/rewardSettingsRead";
 import { CELEBRATIONS_WORDS } from "@/lib/rewardVocabulary";
 import { NAV_MODES } from "@/lib/navMode";
 import { isStartPage, START_PAGE_WORDS } from "@/lib/startPage";
+import { tabletCustomizeGate } from "@/lib/tabletGates";
 import { tabletMayChangeWallTablet, tabletMayCustomizeDashboard } from "@/lib/tabletRules";
+import { loadTabletPermissions } from "@/lib/tabletSettingsRead";
 import { TEXT_SIZES } from "@/lib/textSize";
 
 export type PreferencesResult = { error?: string };
@@ -69,11 +74,26 @@ export async function saveDashboardLayout(
  */
 export async function saveTabletLayout(
   input: unknown,
-): Promise<PreferencesResult> {
+  pin?: unknown,
+): Promise<PreferencesResult | PinRefusal> {
   const user = await getVerifiedUser();
   if (!user) return { error: "Not signed in." };
   if (!tabletMayCustomizeDashboard(user.role)) {
     return { error: "Only the wall tablet can change its dashboard." };
+  }
+
+  // The optional parent PIN (mission 113): when the tablet's switch is on, the
+  // tablet sends the PIN with every save and it is checked here.
+  try {
+    const gate = tabletCustomizeGate(user.role, {
+      ...(await loadTabletPermissions()),
+      pinSet: (await loadPinStatus()).pinSet,
+    });
+    const refusal = await passPinGate(gate, pin, "Only the wall tablet can change its dashboard.");
+    if (refusal) return refusal;
+  } catch {
+    console.error("saveTabletLayout PIN step failed");
+    return { error: "Couldn't save the tablet's dashboard. Try again." };
   }
 
   const layout = serializeDashboardLayout(

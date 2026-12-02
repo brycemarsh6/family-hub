@@ -1,0 +1,149 @@
+# Mission 113: Tablet permissions and the PIN switch (Who's viewing, Build 3)
+
+**Project:** family-hub (Marshee)
+**Status:** MOCK SENT, waiting on Bryce; C1 (server groundwork) building
+**Started:** 2026-12-01 · **Updated:** 2026-12-01
+**Plan:** `.avengers/plans/tablet-whos-viewing-v1.md`, "Build 3: Tablet permissions and the PIN switch"
+**Branch:** `claude/tablet-permissions-f164d2`, at `origin/main` a0fbc791 (PR 193, after Build 2's PR 192)
+**Mock:** https://claude.ai/artifact/8kqViTAhnpQEXr9DcT7J24 (file `.avengers/mocks/tablet-permissions-mock.html`)
+
+## Brief
+
+- **Goal:** an optional lock on the tablet's Customize. A new one-row
+  `TabletSettings` table holds "Ask for a parent PIN to customize" (off by
+  default). `/settings/wall-tablet` gets a Permissions section: a parent on
+  their phone flips it freely; on the tablet the section opens only after the
+  parent PIN. With the switch on, Customize on the tablet asks for the PIN
+  once per opening of the sheet, and the server refuses a tablet layout save
+  without the right PIN.
+- **Done means:** with the switch off, the tablet customizes exactly as
+  today. With it on, `saveTabletLayout` from the device refuses with no PIN
+  or a wrong one, and saves with the right one (unit tests over the gate, a
+  source-order guard test over the action). The switch cannot be turned on
+  while no parent PIN exists (server refuses; page says where to set one).
+  The device cannot change the switch without the PIN. Closing the sheet or
+  the screensaver coming on forgets the PIN. Gauntlet green in both time
+  zones, PR merged, production deploy READY, migration applied.
+- **Out of scope:** faces and "who gets a face" (Build 4); per-viewer filters
+  (Build 5); any change to the Rewards PIN rules or its own "Ask for the PIN"
+  switch; a second PIN.
+
+## Bryce's decisions (from the planning chat, 2026-12-01)
+
+- Off by default; reuses the one parent PIN Rewards already has; on the
+  tablet, changing the setting needs the PIN first. Each family copy chooses
+  for itself.
+- Mock decisions (placement, words, "No PIN yet", tablet unlock): pending.
+
+## Calls Fury made (structure)
+
+1. **The server checks the PIN on every tablet save.** While the Customize
+   sheet is open the tablet holds the PIN in memory and sends it with each
+   `saveTabletLayout` call; the server runs it through the same
+   `checkRewardPin` (same 5-try lock). No unlock token or cookie: nothing new
+   to sign, expire or leak. Closing the sheet, or the screensaver coming on,
+   drops it.
+2. **A PIN-only check action** (`checkTabletPin`) lets the PIN pad say
+   "wrong" before the sheet opens. It is device only, and it counts wrong
+   tries like every other check, so it is no easier to guess through.
+3. **Gates are pure** in `src/lib/tabletGates.ts`, combining `tabletRules.ts`
+   with `pinPolicy.ts` the way `rewardGates.ts` does; the role answer stays a
+   `tabletMay...` function in `tabletRules.ts`.
+4. **`passGate` moves** out of `src/app/actions/rewards.ts` into
+   `src/lib/parentPinGate.ts` (server-only), used by Rewards and the tablet.
+5. **A new table**, not a column on `ScreensaverSettings` (a change there
+   restarts a running slideshow) and not `RewardSettings` (Build 4's face
+   ticks belong to the tablet, not to Rewards).
+6. **The screensaver tells the page it came on** through a tiny browser-only
+   store (`src/lib/screensaverSignal.ts`, read with `useSyncExternalStore`);
+   Build 4 reuses it to drop the lens.
+
+## Danger register
+
+From AGENTS.md, absolute for every agent:
+- Local dev runs on the Neon `dev` branch only (`ep-hidden-pine-a6ajzk11-pooler`,
+  checked 2026-12-01 in the main checkout's `.env`, copied to the worktree).
+  A `DATABASE_URL` on any other host: stop.
+- Never `npm run db:seed`, `db:reset`, `prisma migrate dev`, `migrate reset`,
+  `db push`. Builders never touch a database. Fury reads the migration SQL and
+  applies it to the dev branch with `npx prisma migrate deploy` after checking
+  the host. Migration additive only.
+- The dev branch holds real family data, including password hashes: private.
+- **Never type the Tablet's password and never create a test device user**
+  (no clean script for `User`). The device path is proven by unit tests and a
+  tablet test for Bryce in `.avengers/status.md`.
+- **Never set or change the real parent PIN** on the dev database from a
+  browser check: it is the family's copy of a real setting's shape, and the
+  PIN is shared with Rewards.
+- The PIN is never logged, never sent back in a result, never put in a URL
+  or storage.
+- Stage by explicit path, never `git add -A` / `git add .`; `git show --stat HEAD` after each commit.
+- `npm test` pins Denver; UTC is proven only by the direct command below.
+- A permission check that tests `role === "device"` or `isDevice` inline
+  outside `src/lib/tabletRules.ts` is a STRUCTURE.md BLOCKER (mission 39).
+
+## Gauntlet
+
+- `npx tsc --noEmit`
+- `npx eslint .`
+- `npm test` (Denver)
+- `TZ=UTC node --import tsx --test src/lib/*.test.ts src/lib/voice/*.test.ts src/lib/assistant/*.test.ts src/lib/habits/*.test.ts src/lib/google/*.test.ts src/lib/rewards/*.test.ts src/lib/lists/*.test.ts src/lib/ownerSupport/*.test.ts`
+- `npm run build`
+- CI: the Gauntlet check on the PR (it also builds an empty Postgres from every migration)
+
+## Assembled
+
+- Stark + Vision (always).
+- Strange: a new settings section and a PIN step in front of Customize.
+- Captain: a new table, new lib files, a helper moved between files.
+- Banner: out. Fury read the code inline.
+
+## What exists today (Fury, 2026-12-01)
+
+- `src/app/actions/rewards.ts:56-67` private `passGate(gate, pin)`; used by
+  `saveReward`, `deleteReward`, `redeemReward`. `RewardRefusal` type at :49.
+- `src/lib/rewardWrites.ts:243` `checkRewardPin(pin, now)` (transaction, wrong
+  count, lock). `src/lib/rewardSettingsRead.ts` `loadPinStatus()`.
+- `src/lib/rewards/pinPolicy.ts` `pinGate(asked, required, set)`.
+- `src/lib/rewardGates.ts` `Gate` type and the reward gates (pattern to copy).
+- `src/app/actions/preferences.ts:70` `saveTabletLayout(input)`: guard order
+  `getVerifiedUser`, `tabletMayCustomizeDashboard`, parse, write. Pinned by
+  `src/lib/dashboardLayoutGuards.test.ts`.
+- `src/components/DashboardWidgetList.tsx`: `save` prop, `open` state opens
+  `DashboardCustomizeSheet`; `(home)/page.tsx:283` passes `saveTabletLayout`
+  for the device.
+- `src/components/PinPad.tsx`, `SetPinSheet.tsx`, `RedeemSheet.tsx` (a PIN
+  pad inside a sheet). `src/components/ScreensaverHost.tsx` `setShow`.
+- `/settings/wall-tablet/page.tsx`: StartPage, Celebrations, then
+  `WallTabletSettings` (Slideshow, Overlay, Sleep sections).
+
+## Contracts
+
+### C1: server groundwork (no screens)
+
+- **Objective:** the table, the reads and writes, the shared PIN gate, the
+  pure gates, the two new actions, and `saveTabletLayout`'s PIN check.
+- **May touch:** `prisma/schema.prisma` (add model only),
+  `prisma/migrations/20261201220000_tablet_settings/migration.sql` (new),
+  `src/lib/tabletSettingsRead.ts` (new), `src/lib/tabletSettingsWrites.ts`
+  (new), `src/lib/parentPinGate.ts` (new), `src/lib/tabletGates.ts` (new),
+  `src/lib/tabletGates.test.ts` (new), `src/lib/tabletPermissions.ts` (new,
+  words), `src/lib/tabletPermissions.test.ts` (new, pins words),
+  `src/lib/tabletRules.ts`, `src/lib/tabletRules.test.ts`,
+  `src/app/actions/rewards.ts`, `src/app/actions/tabletSettings.ts` (new),
+  `src/app/actions/preferences.ts` (only `saveTabletLayout` and imports),
+  `src/lib/dashboardLayoutGuards.test.ts`, `src/lib/parentPinGuards.test.ts`
+  (new, optional source-order guards for the new actions).
+- **Must not touch:** any component, any page, `package.json`, any other
+  migration, `rewardWrites.ts`, `pinPolicy.ts`, `rewardGates.ts` (import only).
+- **Verification:** the gauntlet, minus `npm run build` if Fury runs it.
+- **Done:** see the dispatch prompt (kept there in full).
+
+### C2: screens (after Bryce's yes on the mock)
+
+Written once the mock is approved.
+
+## Log
+
+- 2026-12-01: branch fast-forwarded to origin/main a0fbc791. Mock published
+  and sent to the planning chat with four questions. C1 dispatched.
