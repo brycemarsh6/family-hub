@@ -560,6 +560,10 @@ model User {
   /// they have ever changed anything. Absent = everything at its default.
   preferences UserPreferences?
 
+  /// Customize on the wall tablet (mission 112): this person's own tablet
+  /// layout, once Build 4 adds one. Nothing writes it yet.
+  tabletDashboardLayout TabletDashboardLayout?
+
   /// Plans & Goals (mission 27): goals this person owns and goals they
   /// created (both SetNull: a goal outlives a deactivated person's row), and
   /// the habit taps they logged (SetNull: the tap still counts).
@@ -826,6 +830,23 @@ model UserPreferences {
   choreStreakAsOf    DateTime?
 
   createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+/// The wall tablet's dashboard layout (mission 112). One shared row, viewKey
+/// "everyone", for every device login now; Build 4 adds one row per person
+/// (viewKey = the person's id, personId the same id, so it goes when the
+/// person does). `viewKey` is the id so there is exactly one Everyone row (a
+/// nullable unique column would allow many nulls). `layout` is the text from
+/// serializeDashboardLayout, read only through parseDashboardLayout. A
+/// person's own phone layout stays in UserPreferences.dashboardLayout.
+model TabletDashboardLayout {
+  viewKey  String  @id
+  personId String? @unique
+  person   User?   @relation(fields: [personId], references: [id], onDelete: Cascade)
+
+  layout String
+
   updatedAt DateTime @updatedAt
 }
 

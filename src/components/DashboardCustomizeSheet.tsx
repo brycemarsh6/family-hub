@@ -54,6 +54,7 @@ type View =
 export default function DashboardCustomizeSheet({
   layout,
   pickable,
+  addableKinds,
   error,
   onAdd,
   onRemove,
@@ -68,6 +69,8 @@ export default function DashboardCustomizeSheet({
   layout: DashboardLayout;
   /** What each picker can list: the person's habits and open goals. */
   pickable: Record<PickableWidgetId, PickItem[]>;
+  /** The kinds the Add list offers (the wall tablet's has no Habits or Chores). */
+  addableKinds: readonly DashboardWidgetKind[];
   error: string | null;
   onAdd: (kind: DashboardWidgetKind, size: WidgetSize, style?: WidgetStyle) => void;
   onRemove: (uid: string) => void;
@@ -159,6 +162,7 @@ export default function DashboardCustomizeSheet({
           <DashboardAddWidget
             key={showing.name === "addKind" ? showing.kind : "kinds"}
             kind={showing.name === "addKind" ? showing.kind : null}
+            kinds={addableKinds}
             onDashboard={new Set(layout.widgets.map((w) => w.kind))}
             onKind={(kind) => setView({ name: "addKind", kind })}
             onAdd={(kind, size, style) => {

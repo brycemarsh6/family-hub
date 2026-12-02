@@ -6,6 +6,17 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Customize on the tablet (Who's viewing build 2, mission 112)**, about
+  3 minutes, on the wall tablet, then your iPhone. On the tablet's dashboard
+  tap Customize (top right). Tap Add widget: Habits and Chores are not in the
+  list. Add a Recipes tile, make the Calendar tile a different size, drag one
+  tile to a new spot, close the sheet. Pull down to reload: it all stays.
+  The layout is saved on the server, so any browser signed in as the Tablet
+  shows the same one. Then on your iPhone, check your own dashboard did not change. Back
+  on the tablet, Customize, Reset to default puts the tablet's starting
+  layout back (still no Habits or Chores). Agents never use the Tablet's
+  password, so this path was proven by unit tests and a parent-login check
+  only.
 - **Habits filter remembers (Who's viewing build 1, mission 111)**, about
   2 minutes, on the wall tablet, then your iPhone. On the tablet open Habits
   & Chores, tap Filter, untick Eleanor and Lucy, close the sheet. Go to the

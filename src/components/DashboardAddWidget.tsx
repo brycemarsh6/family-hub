@@ -7,14 +7,13 @@ import {
   DASHBOARD_WIDGETS,
   defaultStyle,
   kindHasStyles,
-  DASHBOARD_WIDGET_KINDS,
   DASHBOARD_WIDGET_WORDS,
 } from "@/lib/dashboardWidgets";
 import type { DashboardWidgetKind, WidgetSize, WidgetStyle } from "@/lib/dashboardWidgets";
 
 /**
  * The two Add views inside the Customize sheet (decisions 205, 206). With no
- * `kind`: "Add a widget", every kind as a 56px row, a muted "On your
+ * `kind`: "Add a widget", every kind it is given (`kinds`) as a 56px row, a muted "On your
  * dashboard" line under a kind that is already there (it can still be added
  * again). With a `kind`: its name, the Size gallery with the default size
  * selected, and a 48px "Add widget" button that adds it at the end. A body
@@ -22,6 +21,7 @@ import type { DashboardWidgetKind, WidgetSize, WidgetStyle } from "@/lib/dashboa
  */
 export default function DashboardAddWidget({
   kind,
+  kinds,
   onDashboard,
   onKind,
   onAdd,
@@ -30,6 +30,8 @@ export default function DashboardAddWidget({
 }: {
   /** The kind being added, or null for the list of kinds. */
   kind: DashboardWidgetKind | null;
+  /** The kinds the list offers, in order. */
+  kinds: readonly DashboardWidgetKind[];
   /** Kinds that already have a widget. */
   onDashboard: ReadonlySet<DashboardWidgetKind>;
   onKind: (kind: DashboardWidgetKind) => void;
@@ -87,7 +89,7 @@ export default function DashboardAddWidget({
         </>
       ) : (
         <ul className="flex flex-col gap-1">
-          {DASHBOARD_WIDGET_KINDS.map((k) => (
+          {kinds.map((k) => (
             <li key={k}>
               <button
                 type="button"

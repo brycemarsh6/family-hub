@@ -1,0 +1,84 @@
+// Guards for the two dashboard-layout actions in preferences.ts (mission 112).
+// They read the source as text, because the actions need a session and a
+// database. The rule: a phone layout is never written from the wall tablet,
+// and the tablet's layout is never written by anyone but the tablet. Each
+// check has a negative control below, so it cannot pass by accident.
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+const SOURCE = readFileSync(path.join(process.cwd(), "src/app/actions/preferences.ts"), "utf8");
+
+/** Remove `/* ... *\/` and `// ...` comments. Good enough for this file: no `//` inside strings that matter. */
+function stripComments(text: string): string {
+  return text.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "");
+}
+
+/** The body of one exported async function: from its `export async function NAME` to the next one (or the end), comments removed. */
+function bodyOf(source: string, name: string): string {
+  const start = source.indexOf(`export async function ${name}`);
+  assert.notEqual(start, -1, `${name} not found`);
+  const rest = source.slice(start + 1);
+  const next = rest.indexOf("export async function");
+  const end = next === -1 ? source.length : start + 1 + next;
+  return stripComments(source.slice(start, end));
+}
+
+/** True when `guard` appears in `body` before the first `db.`. */
+function guardBeforeWrite(body: string, guard: RegExp): boolean {
+  const g = guard.exec(body);
+  const w = body.indexOf("db.");
+  return g !== null && w !== -1 && g.index < w;
+}
+
+const DEVICE_GUARD = /if \(user\.isDevice\)\s*\{\s*return \{ error/;
+const TABLET_GUARD = /if \(!tabletMayCustomizeDashboard\(user\.role\)\)/;
+
+test("saveDashboardLayout refuses the device before it touches the database", () => {
+  assert.equal(guardBeforeWrite(bodyOf(SOURCE, "saveDashboardLayout"), DEVICE_GUARD), true);
+});
+
+test("saveDashboardLayout never mentions the tablet's table", () => {
+  assert.equal(bodyOf(SOURCE, "saveDashboardLayout").includes("tabletDashboardLayout"), false);
+});
+
+test("saveTabletLayout checks the tablet rule before it touches the database", () => {
+  assert.equal(guardBeforeWrite(bodyOf(SOURCE, "saveTabletLayout"), TABLET_GUARD), true);
+});
+
+test("saveTabletLayout writes only the tablet's table, never a person's preferences", () => {
+  const body = bodyOf(SOURCE, "saveTabletLayout");
+  assert.equal(body.includes("db.tabletDashboardLayout"), true);
+  assert.equal(body.includes("db.userPreferences"), false);
+  const writes = body.match(/db\.\w+/g) ?? [];
+  assert.deepEqual([...new Set(writes)], ["db.tabletDashboardLayout"]);
+});
+
+// --- negative controls: the checks above must fail on bad code ----------
+
+const GOOD = `export async function a() {\n  if (user.isDevice) {\n    return { error: "no" };\n  }\n  await db.x.upsert({});\n}\n`;
+
+test("control: a guard placed after the write is caught", () => {
+  const late = `export async function a() {\n  await db.x.upsert({});\n  if (user.isDevice) {\n    return { error: "no" };\n  }\n}\n`;
+  assert.equal(guardBeforeWrite(bodyOf(GOOD, "a"), DEVICE_GUARD), true);
+  assert.equal(guardBeforeWrite(bodyOf(late, "a"), DEVICE_GUARD), false);
+});
+
+test("control: a guard that exists only in a comment is caught", () => {
+  const commented = `export async function a() {\n  // if (user.isDevice) { return { error: "no" }; }\n  /* if (user.isDevice) { return { error: "no" }; } */\n  await db.x.upsert({});\n}\n`;
+  assert.equal(guardBeforeWrite(bodyOf(commented, "a"), DEVICE_GUARD), false);
+});
+
+test("control: the cutter stops at the next exported function", () => {
+  const two = `export async function a() {\n  await db.x.upsert({});\n}\n\nexport async function b() {\n  await db.tabletDashboardLayout.upsert({});\n}\n`;
+  assert.equal(bodyOf(two, "a").includes("tabletDashboardLayout"), false);
+  assert.equal(bodyOf(two, "b").includes("tabletDashboardLayout"), true);
+});
+
+test("control: a tablet action that also writes preferences is caught", () => {
+  const bad = `export async function t() {\n  await db.tabletDashboardLayout.upsert({});\n  await db.userPreferences.upsert({});\n}\n`;
+  const writes = bodyOf(bad, "t").match(/db\.\w+/g) ?? [];
+  assert.notDeepEqual([...new Set(writes)], ["db.tabletDashboardLayout"]);
+});

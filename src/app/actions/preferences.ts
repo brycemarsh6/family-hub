@@ -1,12 +1,16 @@
 "use server";
 
-// Per-person settings. Today that is six things: the dashboard widget layout,
-// the menu style, the start page, the text size, the "Show streaks" switch and the "Celebrations" switch. Any signed-in
+// Per-login settings: the dashboard widget layout, the menu style, the start
+// page, the text size, the "Show streaks" switch and the "Celebrations" switch,
+// plus three wall-tablet ones (its start page, its Celebrations switch and its
+// dashboard layout). Any signed-in
 // ACCOUNT may save its own dashboard layout; a device-mode session (the wall
-// tablet) is refused there, because it always shows the default layout and has
-// no Customize button. The menu style and the text size are different: devices
+// tablet) is refused there. The wall tablet saves its own layout instead, with
+// saveTabletLayout, to its own table (one shared row for everyone), never to a
+// person's phone layout. The menu style and the text size are different: devices
 // may save them too, since the wall tablet has its own Settings rows. Every row is keyed by the session's
-// userId, never by anything the caller sends.
+// userId or a fixed key (the tablet layout's Everyone row), never by anything
+// the caller sends.
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
@@ -15,11 +19,12 @@ import {
   parseDashboardLayout,
   serializeDashboardLayout,
 } from "@/lib/dashboardLayout";
+import { layoutForViewer, TABLET_EVERYONE_LAYOUT_KEY } from "@/lib/dashboardPicks";
 import { MANAGER_ROLES } from "@/lib/constants";
 import { CELEBRATIONS_WORDS } from "@/lib/rewardVocabulary";
 import { NAV_MODES } from "@/lib/navMode";
 import { isStartPage, START_PAGE_WORDS } from "@/lib/startPage";
-import { tabletMayChangeWallTablet } from "@/lib/tabletRules";
+import { tabletMayChangeWallTablet, tabletMayCustomizeDashboard } from "@/lib/tabletRules";
 import { TEXT_SIZES } from "@/lib/textSize";
 
 export type PreferencesResult = { error?: string };
@@ -49,6 +54,41 @@ export async function saveDashboardLayout(
   } catch (err) {
     console.error("saveDashboardLayout failed", err);
     return { error: "Couldn't save your dashboard. Try again." };
+  }
+
+  revalidatePath("/");
+  return {};
+}
+
+/**
+ * Save the wall tablet's dashboard layout (mission 112). Only the device may;
+ * it goes to the tablet's own table, never to a person's UserPreferences. The
+ * input is a claim from a public POST endpoint, so it is parsed, then
+ * Habits and Chores are dropped (the tablet has no habits of its own), and
+ * the cleaned layout is what gets stored.
+ */
+export async function saveTabletLayout(
+  input: unknown,
+): Promise<PreferencesResult> {
+  const user = await getVerifiedUser();
+  if (!user) return { error: "Not signed in." };
+  if (!tabletMayCustomizeDashboard(user.role)) {
+    return { error: "Only the wall tablet can change its dashboard." };
+  }
+
+  const layout = serializeDashboardLayout(
+    layoutForViewer(parseDashboardLayout(input), true),
+  );
+
+  try {
+    await db.tabletDashboardLayout.upsert({
+      where: { viewKey: TABLET_EVERYONE_LAYOUT_KEY },
+      create: { viewKey: TABLET_EVERYONE_LAYOUT_KEY, layout },
+      update: { layout },
+    });
+  } catch (err) {
+    console.error("saveTabletLayout failed", err);
+    return { error: "Couldn't save the tablet's dashboard. Try again." };
   }
 
   revalidatePath("/");

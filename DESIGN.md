@@ -631,7 +631,12 @@ A new one-off that duplicates one of these jobs is a design violation:
   widget" (`DashboardAddWidget`). `DashboardWidgetGallery` is the one
   swipeable size strip (scroll snap, dots, every preview a real button,
   decision 206) and `DashboardWidgetPreview` its drawn miniature, never
-  live data. A kind may be on the dashboard more than once (decision 205)
+  live data. A kind may be on the dashboard more than once (decision 205).
+  The wall tablet has the same Customize (mission 112, retiring the old
+  "no Customize on the tablet" half of decision 138): its layout is its
+  own, never a person's; its Add list never offers, and its Reset never
+  brings back, Habits or Chores, which stay off the tablet because it has no
+  habits of its own.
 - `PageTabs`: the one tab control for switching views of a page (Plans &
   Goals, the Habits Report): a `nav` of links lit by `aria-current`, its tabs
   passed in by the page; a new tab is a column in it, never a second control.

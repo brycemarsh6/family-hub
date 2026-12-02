@@ -51,3 +51,12 @@ export function tabletMayManageRewards(role: Role): boolean {
 export function tabletMayAddWishes(role: Role): boolean {
   return role === "device";
 }
+
+/**
+ * The tablet may rearrange, resize, add and remove tiles on its own dashboard
+ * (Bryce, 2026-12-01, mission 112). It saves to its own table, never to a
+ * person's phone layout; `saveDashboardLayout` still refuses the device.
+ */
+export function tabletMayCustomizeDashboard(role: Role): boolean {
+  return role === "device";
+}
