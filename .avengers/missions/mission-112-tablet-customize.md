@@ -1,7 +1,7 @@
 # Mission 112: Customize on the tablet (Who's viewing, Build 2)
 
 **Project:** family-hub (Marshee)
-**Status:** AT-THE-GATES
+**Status:** GATES PASSED (Vision, Strange, Captain); delivering
 **Started:** 2026-12-01 · **Updated:** 2026-12-01
 **Plan:** `.avengers/plans/tablet-whos-viewing-v1.md`, "Build 2: Customize on the tablet"
 **Branch:** `claude/tablet-customize-ce1268`, at `origin/main` c8783f23 (PR 191)
@@ -219,5 +219,8 @@ plus C1's tests; Bryce's tablet test is in `.avengers/status.md`.
 
 | Pass | Gate | Verdict | Blockers | Notes |
 |---|---|---|---|---|
+| 1 | Vision | PASS | none | Re-ran the Gauntlet (tsc 0, eslint 0 errors, Denver 2948 pass, UTC 2948 with 2938 pass + 10 skipped, build 0, prisma validate ok); boundaries clean; SQL from a schema-to-schema diff identical to the migration; mutation-tested the guard test 4 ways, each caught. Notes: dashboard.md said `kindsForViewer` runs through `layoutForViewer` (fixed: both use `onTablet`); `saveDashboardLayout`'s refusal words "A shared device can't customize the dashboard." are now untrue (crafted POST only; frozen by C1, later tidy-up); tablet Lists "Shows" offers only To-do until the page refreshes after adding a Lists widget (self-healing); Build 4 must set `viewKey` and `personId` from one value; DESIGN.md sentence lacked a full stop (fixed). |
+| 1 | Strange | PASS | none | Person Customize unchanged at 1180x820 and 375x812, light and dark, and at 150% root text; tablet path judged from code. Notes: DESIGN.md "never a phone's" should be "never a person's", Reset is an action not a list (both fixed); "your dashboard" words on a shared screen are a Build 4 question; until Build 3's PIN anyone at the wall can rearrange; the Lists "Shows" edge case. |
+| 1 | Captain | PASS | none | Placement, imports, one source of truth, Tablet-rules home all hold. Notes: the "tablet appears only in..." naming clause, read literally, would catch `TabletDashboardLayout`/`saveTabletLayout` (precedent `saveTabletStartPage`, `saveTabletCelebrations`); proposed amendment left for Bryce. Build 4: one helper builds both `viewKey` and `personId`, ignore a deactivated person's row, make `layoutForViewer`/`kindsForViewer`/`saveTabletLayout` view-aware in place. Guard test's regex comment stripper is fine for one caller. preferences.ts header comment stale (fixed). STRUCTURE.md pointer and the companion's size line (added). |
 
 ## Delivery

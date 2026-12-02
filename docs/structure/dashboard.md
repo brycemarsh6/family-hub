@@ -58,8 +58,8 @@ The setup checklist card (mission-94) renders above `DashboardWidgetList`, outsi
   per person, keyed by their user id with `personId` set (unique, cascades
   with the person). `layoutFromStore(stored, isDevice)` in
   `dashboardPicks.ts` is the only "stored text, or the default" rule for
-  either table, and `kindsForViewer(isDevice)` the only Add list; both run
-  through `layoutForViewer`, so Habits and Chores never reach the tablet.
+  either table, and `kindsForViewer(isDevice)` the only Add list; both use
+  the registry's `onTablet` flag, so Habits and Chores never reach the tablet.
   `saveTabletLayout` in `src/app/actions/preferences.ts` is the only
   writer: `tabletMayCustomizeDashboard(role)` (tabletRules.ts) first, then
   the parser, then `layoutForViewer(..., true)` before the upsert.

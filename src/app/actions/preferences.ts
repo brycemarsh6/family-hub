@@ -1,13 +1,16 @@
 "use server";
 
-// Per-person settings. Today that is six things: the dashboard widget layout,
-// the menu style, the start page, the text size, the "Show streaks" switch and the "Celebrations" switch. Any signed-in
+// Per-login settings: the dashboard widget layout, the menu style, the start
+// page, the text size, the "Show streaks" switch and the "Celebrations" switch,
+// plus three wall-tablet ones (its start page, its Celebrations switch and its
+// dashboard layout). Any signed-in
 // ACCOUNT may save its own dashboard layout; a device-mode session (the wall
 // tablet) is refused there. The wall tablet saves its own layout instead, with
 // saveTabletLayout, to its own table (one shared row for everyone), never to a
 // person's phone layout. The menu style and the text size are different: devices
 // may save them too, since the wall tablet has its own Settings rows. Every row is keyed by the session's
-// userId, never by anything the caller sends.
+// userId or a fixed key (the tablet layout's Everyone row), never by anything
+// the caller sends.
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
