@@ -7,6 +7,7 @@ import { redeemReward, undoRedeem } from "@/app/actions/rewards";
 import { HOUSEHOLD_TIME_ZONE } from "@/lib/constants";
 import { calendarDateInZone, formatLongCalendarDate } from "@/lib/householdDate";
 import type { Gate } from "@/lib/rewardGates";
+import { pinRejected } from "@/lib/rewards/pinPolicy";
 import { celebrationLines, isWish, redeemConfirmLines } from "@/lib/rewards/rewardRules";
 import type { RewardView } from "@/lib/rewardsRead";
 import {
@@ -71,7 +72,7 @@ export function RedeemSheet({ reward, ownerName, bank, gate, onClose }: { reward
       const result = await redeemReward(reward.id, pin);
       if ("error" in result) {
         if (result.pin === "notSet") setNotSet(true);
-        if (result.pin === "needed" || result.pin === "wrong" || result.pin === "locked") setPinAsked(true);
+        if (pinRejected(result.pin)) setPinAsked(true);
         setLockMs(result.pin === "locked" ? (result.lockMs ?? null) : null);
         // The pad speaks for a PIN that is needed or locked; only a wrong PIN or a plain refusal needs a line.
         return setError(result.pin === "needed" || result.pin === "locked" ? null : result.error);

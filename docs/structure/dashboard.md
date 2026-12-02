@@ -62,11 +62,13 @@ The setup checklist card (mission-94) renders above `DashboardWidgetList`, outsi
   the registry's `onTablet` flag, so Habits and Chores never reach the tablet.
   `saveTabletLayout` in `src/app/actions/preferences.ts` is the only
   writer: `tabletMayCustomizeDashboard(role)` (tabletRules.ts) first, then
-  the parser, then `layoutForViewer(..., true)` before the upsert.
+  the parent PIN step (`tabletCustomizeGate`, then `passPinGate`; mission
+  113), then the parser, then `layoutForViewer(..., true)` before the upsert.
   `saveDashboardLayout` keeps refusing the device. `DashboardWidgetList`
   never imports a save action: the page hands in `save`, `addableKinds`
   and `defaultLayout`. `dashboardLayoutGuards.test.ts` pins both actions'
   guard order.
+  **Tablet permissions (mission 113, Who's viewing Build 3):** `TabletSettings` (one row, `id` "household", a missing row reads as the defaults) holds `customizeNeedsPin`. `tabletSettingsRead.ts` is its only reader and `tabletSettingsWrites.ts` its only writer, called only by `saveTabletCustomizeNeedsPin` in `actions/tabletSettings.ts`. `src/lib/tabletGates.ts` is the only answer to whether the tablet may customize or change its permissions and whether it needs the PIN: `tabletCustomizeGate` (through `pinGate`) and `tabletPermissionsGate`. The role answers stay `tabletMay...` helpers in `tabletRules.ts`. Pages compute the gate and hand components a plain `Gate`. Every check goes through `passPinGate` (`parentPinGate.ts`), the same PIN and 5-try lock as Rewards. `checkTabletPin` is the pad's check-only action. The client holds an entered PIN only in React state, as a `TabletUnlock` read through `unlockedPin` (`tabletUnlock.ts`), and sends it with each save; closing the sheet or the screensaver coming on forgets it. The PIN is never stored, logged or returned. `TABLET_PERMISSIONS_WORDS` (`tabletPermissions.ts`) holds every word. `dashboardLayoutGuards.test.ts` and `parentPinGuards.test.ts` pin the guard order.
   **Upgrade rule (mission-43):** a version 1 layout is upgraded on read,
   sized by v1's own pairing rule, so a saved dashboard opens unchanged; the
   v1 insertion rule (mission-29) lives on only inside that upgrade, and runs

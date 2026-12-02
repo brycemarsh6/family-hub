@@ -1,6 +1,6 @@
 // The words for the wall tablet's Permissions card and its PIN pad prompts
-// (mission 113). A proposal until Bryce confirms the wording; every word is in
-// this one object so changing them is one file.
+// (mission 113). Every word is in this one object so changing them is one
+// file.
 
 export const TABLET_PERMISSIONS_WORDS = {
   section: "Permissions",

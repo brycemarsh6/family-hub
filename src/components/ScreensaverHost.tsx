@@ -57,7 +57,9 @@ function differs(
  * is the hit target from the first touch; it swallows `pointerdown` and wakes
  * on its own `click`, so the whole tap belongs to it. Taps anywhere else,
  * caught on `window`, reset the idle clock. Nothing here touches the screen's
- * power or light.
+ * power or light. It calls `noteScreensaverShown()` (src/lib/screensaverSignal.ts)
+ * when the screen goes from nothing to a slideshow or sleep, so pages can
+ * forget things (a held PIN) then.
  */
 export function ScreensaverHost({
   initialSettings,

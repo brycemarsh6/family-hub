@@ -46,9 +46,9 @@ export async function saveTabletCustomizeNeedsPin(on: unknown, pin?: unknown): P
 
 /** Lets the PIN pad check a PIN before a screen opens. Writes nothing itself (the PIN check counts wrong tries). */
 export async function checkTabletPin(purpose: unknown, pin: unknown): Promise<{ error?: string } | PinRefusal> {
-  if (purpose !== "customize" && purpose !== "permissions") return { error: TABLET_PERMISSIONS_WORDS.notAllowed };
   const user = await getVerifiedUser();
   if (!user) return { error: TABLET_PERMISSIONS_WORDS.notAllowed };
+  if (purpose !== "customize" && purpose !== "permissions") return { error: TABLET_PERMISSIONS_WORDS.notAllowed };
 
   try {
     const { pinSet } = await loadPinStatus();

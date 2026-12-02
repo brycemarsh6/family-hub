@@ -8,6 +8,7 @@ import { TabletPinSheet } from "./TabletPinSheet";
 import { ToggleSwitch } from "./ToggleSwitch";
 import { saveTabletCustomizeNeedsPin } from "@/app/actions/tabletSettings";
 import type { Gate } from "@/lib/rewardGates";
+import { pinRejected } from "@/lib/rewards/pinPolicy";
 import { PIN_CHANGE_LABEL, PIN_IS_SET, PIN_SAVED, PIN_SET_LABEL } from "@/lib/rewardVocabulary";
 import { useScreensaverCount } from "@/lib/screensaverSignal";
 import { TABLET_PERMISSIONS_WORDS as WORDS } from "@/lib/tabletPermissions";
@@ -42,7 +43,7 @@ export function TabletPermissionsSetting({
 }) {
   const router = useRouter();
   const [optimisticOn, setOptimisticOn] = useOptimistic(customizeNeedsPin);
-  const { run, error } = useOptimisticRun<boolean>(setOptimisticOn);
+  const { run, error, setError } = useOptimisticRun<boolean>(setOptimisticOn);
   const [unlock, setUnlock] = useState<TabletUnlock | null>(null);
   const [unlockOpen, setUnlockOpen] = useState(false);
   const [pinSheetOpen, setPinSheetOpen] = useState(false);
@@ -58,7 +59,7 @@ export function TabletPermissionsSetting({
     run(next, async () => {
       const result = await saveTabletCustomizeNeedsPin(next, heldPin ?? undefined);
       // The server did not accept the PIN: forget it (the page goes back to Locked) and let the error show.
-      if ("pin" in result && (result.pin === "needed" || result.pin === "wrong" || result.pin === "locked")) setUnlock(null);
+      if ("pin" in result && pinRejected(result.pin)) setUnlock(null);
       return result;
     });
   }
@@ -75,20 +76,25 @@ export function TabletPermissionsSetting({
               <div className="text-base font-medium">{WORDS.lockedTitle}</div>
               <p className="text-sm text-muted">{WORDS.lockedSub}</p>
             </div>
-            <button type="button" onClick={() => setUnlockOpen(true)} className={BUTTON}>
+            <button type="button" onClick={() => setUnlockOpen(true)} className="flex min-h-12 shrink-0 items-center justify-center rounded-xl bg-accent px-4 text-base font-semibold text-accent-fg transition-opacity active:opacity-80">
               {WORDS.unlockLabel}
             </button>
           </div>
         ) : (
           <>
             <div className="flex items-center justify-between gap-3">
-              <span className="text-base">{WORDS.customizeLabel}</span>
+              <span className="flex min-w-0 items-center gap-3 text-base">
+                <Lock aria-hidden="true" size={22} className="shrink-0 text-muted" />
+                {WORDS.customizeLabel}
+              </span>
               <ToggleSwitch checked={optimisticOn} onChange={toggle} label={WORDS.customizeLabel} disabled={!pinSet && !optimisticOn} />
             </div>
             <p className="text-sm text-muted">{optimisticOn ? WORDS.customizeOn : WORDS.customizeOff}</p>
             {!pinSet && (
-              <div className="mt-3 flex items-center justify-between gap-3">
-                <p className="text-sm text-muted">{canSetPin ? WORDS.noPinHint : WORDS.noPinHintTablet}</p>
+              <div className="mt-3">
+                <p className="rounded-xl bg-warn-soft px-4 py-3 text-sm font-medium text-warn">
+                  {canSetPin ? WORDS.noPinHint : WORDS.noPinHintTablet}
+                </p>
                 {canSetPin && (
                   <button
                     type="button"
@@ -96,7 +102,7 @@ export function TabletPermissionsSetting({
                       setSaved(false);
                       setPinSheetOpen(true);
                     }}
-                    className={`${BUTTON} shrink-0`}
+                    className={`${BUTTON} mt-3`}
                   >
                     {PIN_SET_LABEL}
                   </button>
@@ -137,6 +143,7 @@ export function TabletPermissionsSetting({
           prompt={WORDS.permissionsPinPrompt}
           purpose="permissions"
           onUnlocked={(pin) => {
+            setError(null);
             setUnlock({ pin, count });
             setUnlockOpen(false);
           }}

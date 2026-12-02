@@ -176,6 +176,18 @@ From AGENTS.md, absolute for every agent:
   look.
 - **Verification:** the gauntlet, plus `npm run build`.
 
+## Gate log
+
+| Pass | Gate | Verdict | Blockers | Notes |
+|---|---|---|---|---|
+| 1 | Vision | PASS | none | Re-ran the gauntlet (tsc 0, eslint 0 errors, Denver 2969/2969, UTC 2959 pass + 10 skipped, build 0, prisma validate ok); boundaries clean; migration SQL identical to an offline schema-to-schema diff; mutation-tested the guard tests 3 ways, each caught. Notes: after a PIN refusal the error only shows after the next unlock, and `pinAsked` stays on until reload (UX only; server rule intact); a parent's Change PIN while the tablet is unlocked costs the tablet one wrong try on the shared counter before the pad returns (never a wrong save); the home page's `isDevice ? load...` lines choose data, not permissions; each tablet save with the switch on runs a bcrypt check (fine for one tablet); the build's `@min-[Nrem]` CSS warning comes from two old mission markdown files, not this diff. |
+| 1 | Captain | PASS | none | Placement, naming (PR 193 rule), dependency direction, one source of truth, sizes and test glob all hold. Notes (taken into F1): STRUCTURE.md pointer for the shared PIN gate and table; dashboard.md guard order + "Tablet permissions" paragraph; slideshow.md screensaver signal; rewards.md components and pinPolicy wording; one `pinRejected` helper instead of three copies; `checkTabletPin` guard first; stale comments in rewards.ts, tabletPermissions.ts, preferences.ts, ScreensaverHost.tsx. Left for a later touch: drop `RewardRefusal` alias (RewardSheet imports `PinRefusal` directly); `preferences.ts` is 330 lines, so its next growth moves `saveTabletLayout` to its own action file. |
+| 1 | Strange | BLOCKED | 1 | Checked as a parent on dev (no PIN set, so the switch stayed Off and was never flipped; Set PIN opened and cancelled, nothing saved) at 1180x820 and 375x812, light and dark, and xxl text in-page only; phone Customize unchanged. BLOCKER: after the right PIN, Customize could show a stale "Enter the PIN." / "That PIN isn't right." from the refused save (fix F1). Notes taken into F1 (Fury: Bryce said "as shown", so match the mock): Lock icon on the switch row, Unlock as the primary button, the no-PIN hint in the soft amber box with Set PIN below it, one voice on the tablet's not-set screen, clear the error on unlock in the Permissions card too. |
+
+### F1: gate fixes (dispatched 2026-12-01)
+
+All of the above "taken into F1" items, in one Stark dispatch (boundaries in the dispatch prompt). Re-gate: Vision and Strange.
+
 ## Log
 
 - 2026-12-01: branch fast-forwarded to origin/main a0fbc791. Mock published
@@ -188,3 +200,4 @@ From AGENTS.md, absolute for every agent:
 - 2026-12-01: Bryce approved the mock as shown, plus Change PIN (quoted
   above). `origin/main` had not moved past a0fbc791, so no rebase needed
   yet. C2 written and dispatched.
+- 2026-12-01: C2 committed. Gates pass 1: Vision PASS, Captain PASS, Strange BLOCKED (one stale error line). F1 dispatched with every fix and record note batched.

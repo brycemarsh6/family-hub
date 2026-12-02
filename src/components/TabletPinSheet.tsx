@@ -4,8 +4,7 @@ import { useEffect, useState, useSyncExternalStore, useTransition } from "react"
 import { createPortal } from "react-dom";
 import { PinPad } from "./PinPad";
 import { checkTabletPin } from "@/app/actions/tabletSettings";
-import { PIN_NOT_SET_TITLE, PIN_TITLE, REWARD_CLOSE_LABEL } from "@/lib/rewardVocabulary";
-import { TABLET_PERMISSIONS_WORDS } from "@/lib/tabletPermissions";
+import { PIN_NOT_SET_HINT, PIN_NOT_SET_TITLE, PIN_TITLE, REWARD_CLOSE_LABEL } from "@/lib/rewardVocabulary";
 import { SAVE_FAILED } from "@/lib/useOptimisticRun";
 
 /**
@@ -86,7 +85,7 @@ export function TabletPinSheet({
         {notSet ? (
           <>
             <h2 className="mt-3 text-lg font-semibold">{PIN_NOT_SET_TITLE}</h2>
-            <p className="mt-1 text-sm text-muted">{TABLET_PERMISSIONS_WORDS.noPinHintTablet}</p>
+            <p className="mt-1 text-sm text-muted">{PIN_NOT_SET_HINT}</p>
             <div className="mt-5 flex w-full flex-col gap-2">
               <button type="button" onClick={onClose} className="min-h-12 w-full rounded-xl bg-accent text-base font-semibold text-accent-fg transition-opacity active:opacity-80">
                 {REWARD_CLOSE_LABEL}

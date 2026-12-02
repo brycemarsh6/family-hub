@@ -20,6 +20,7 @@ import { DASHBOARD_CELL_CLASSES, DASHBOARD_GRID_CLASSES, gridAreaVars } from "@/
 import { useWordmarkHeaderActionsTarget } from "@/lib/appChrome";
 import { DASHBOARD_WIDGET_WORDS } from "@/lib/dashboardWidgets";
 import type { PinRefusal } from "@/lib/parentPinGate";
+import { pinRejected } from "@/lib/rewards/pinPolicy";
 import type { Gate } from "@/lib/rewardGates";
 import { useScreensaverCount } from "@/lib/screensaverSignal";
 import { TABLET_PERMISSIONS_WORDS } from "@/lib/tabletPermissions";
@@ -98,7 +99,7 @@ export default function DashboardWidgetList({
 }) {
   const [optimisticLayout, setOptimisticLayout] = useOptimistic(layout);
   const [open, setOpen] = useState(false);
-  const { run, error } = useOptimisticRun(setOptimisticLayout);
+  const { run, error, setError } = useOptimisticRun(setOptimisticLayout);
   // The held PIN and whether the server has asked for one since this page loaded (the switch may be turned on later).
   const [unlock, setUnlock] = useState<TabletUnlock | null>(null);
   const [pinAsked, setPinAsked] = useState(false);
@@ -111,7 +112,7 @@ export default function DashboardWidgetList({
     run(next, async () => {
       const result = heldPin === null ? await save(next) : await save(next, heldPin);
       // The server wants the PIN (or did not accept it): forget ours, and the sheet falls back to the pad.
-      if (result.pin === "needed" || result.pin === "wrong" || result.pin === "locked") {
+      if (pinRejected(result.pin)) {
         setPinAsked(true);
         setUnlock(null);
       }
@@ -122,6 +123,7 @@ export default function DashboardWidgetList({
   function closeSheet() {
     setOpen(false);
     setUnlock(null);
+    setError(null);
   }
 
   const { widgets } = optimisticLayout;
@@ -182,7 +184,11 @@ export default function DashboardWidgetList({
         <TabletPinSheet
           prompt={TABLET_PERMISSIONS_WORDS.customizePinPrompt}
           purpose="customize"
-          onUnlocked={(pin) => setUnlock({ pin, count: screensaverCount })}
+          onUnlocked={(pin) => {
+            // A refusal from before the pad must not show under the list now the right PIN is in.
+            setError(null);
+            setUnlock({ pin, count: screensaverCount });
+          }}
           onClose={closeSheet}
         />
       )}

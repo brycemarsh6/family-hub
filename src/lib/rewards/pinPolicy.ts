@@ -21,6 +21,11 @@ export function pinGate(asked: boolean, pinRequired: boolean, pinSet: boolean): 
   return pinSet ? "pin" : "noPin";
 }
 
+/** Did the server refuse this PIN (asked for, wrong, or locked)? Not "notSet" (no PIN exists) and not a missing value. */
+export function pinRejected(pin: unknown): boolean {
+  return pin === "needed" || pin === "wrong" || pin === "locked";
+}
+
 /** Is PIN entry locked right now? A lock that ends exactly at `now` is over. */
 export function pinLockActive(lockedUntil: Date | null, now: Date): boolean {
   return lockedUntil !== null && lockedUntil.getTime() > now.getTime();

@@ -119,6 +119,7 @@ export default async function DashboardPage() {
     needsWeek && !user.isDevice ? loadHabitReport({ userId: user.userId, role: user.role }, parseReportParams({}, goalsToday), goalsToday) : null,
     // Every Lists widget shares this read; the Tablet reads it only when its layout has a Lists widget (its tile never shows a private list).
     !user.isDevice || kinds.has("lists") ? loadListsWidget({ userId: user.userId, role: user.role }, listsChoices) : null,
+    // This picks what to load (the tablet's data), not who may do what: that is tabletCustomizeGate, and the server checks again.
     // Only the tablet's Customize can be asked for the parent PIN (mission 113); nobody else loads these.
     isDevice ? loadTabletPermissions() : null,
     isDevice ? loadPinStatus() : null,

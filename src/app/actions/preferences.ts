@@ -70,7 +70,9 @@ export async function saveDashboardLayout(
  * it goes to the tablet's own table, never to a person's UserPreferences. The
  * input is a claim from a public POST endpoint, so it is parsed, then
  * Habits and Chores are dropped (the tablet has no habits of its own), and
- * the cleaned layout is what gets stored.
+ * the cleaned layout is what gets stored. Mission 113 adds a PIN step: the
+ * tablet rule first, then tabletCustomizeGate and passPinGate, and only then
+ * the parse and the write.
  */
 export async function saveTabletLayout(
   input: unknown,

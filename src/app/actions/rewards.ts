@@ -3,10 +3,10 @@
 // The Rewards page's writes (mission 81, 82). Each action checks the login and
 // the role itself (a Server Action is a public POST) and never throws on bad
 // input. Who may do what, and whether the parent PIN is asked, is answered
-// only by src/lib/rewardGates.ts; the PIN is checked here, on the server, on
-// every call that needs it. The rules are in src/lib/rewards/rewardRules.ts and
-// the words in src/lib/rewardVocabulary.ts; the writes are in
-// src/lib/rewardWrites.ts. The PIN is never logged or sent back.
+// only by src/lib/rewardGates.ts; the PIN is checked on the server, on every
+// call that needs it, by src/lib/parentPinGate.ts (`passPinGate`). The rules
+// are in src/lib/rewards/rewardRules.ts and the words in
+// src/lib/rewardVocabulary.ts; the writes are in src/lib/rewardWrites.ts. The PIN is never logged or sent back.
 
 import { revalidatePath } from "next/cache";
 
