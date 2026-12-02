@@ -70,3 +70,20 @@ export function tabletMayCustomizeDashboard(role: Role): boolean {
 export function tabletMayChangePermissions(role: Role): boolean {
   return role === "device";
 }
+
+/**
+ * The tablet may choose who is viewing: tap a face, which sets the lens that
+ * shows that person's dashboard and non-private things (mission 114). Not a
+ * sign-in; it only ever narrows what the tablet shows.
+ */
+export function tabletMayChooseViewer(role: Role): boolean {
+  return role === "device";
+}
+
+/**
+ * The tablet may change which people get a face (mission 114). Parents and
+ * admins may too, by the manager rule; this adds only `device`.
+ */
+export function tabletMayChangeFaces(role: Role): boolean {
+  return role === "device";
+}

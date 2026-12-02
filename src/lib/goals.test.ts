@@ -6,6 +6,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
+import { dashboardReaders } from "./tabletLens";
 import {
   GOAL_TITLE_MAX,
   GOAL_WHY_MAX,
@@ -341,4 +342,32 @@ test("countsInScope: completed goals still count; only someone else's goals drop
   assert.equal(countsInScope(theirs, ME, "mine"), false);
   assert.equal(countsInScope(theirs, ME, "everyone"), true);
   assert.equal(countsInScope(theirs, TABLET, "mine"), true);
+});
+
+// The tablet lens (mission 114): a face on the wall tablet never shows a private goal.
+test("lens: a private goal shows for its owner, not through the lens built by dashboardReaders", () => {
+  const emily: Viewer = { userId: "emily", isDevice: false };
+  const lens = dashboardReaders({ userId: "tablet", role: "device", isDevice: true }, { id: "emily", displayName: "Emily", avatarColor: "blue" }).goals;
+  const mine = goal({ ownerId: "emily", visibility: "private" });
+  const togetherPrivate = goal({ ownerId: null, visibility: "private" });
+  // Positive control: her own private goal shows for her.
+  assert.equal(canSee(mine, emily), true);
+  assert.equal(canSee(mine, lens), false);
+  assert.equal(canSee(togetherPrivate, lens), false);
+  assert.equal(canSee(goal({ ownerId: "emily", visibility: "shared" }), lens), true);
+  assert.equal(canSee(goal({ ownerId: null }), lens), true);
+});
+
+test("lens: the tablet's rights only, never edit, log on Together only", () => {
+  const emily: Viewer = { userId: "emily", isDevice: false };
+  const lens = dashboardReaders({ userId: "tablet", role: "device", isDevice: true }, { id: "emily", displayName: "Emily", avatarColor: "blue" }).goals;
+  const mine = goal({ ownerId: "emily" });
+  const together = goal({ ownerId: null });
+  // Positive control: Emily herself may edit and log her own goal.
+  assert.equal(canEdit(mine, emily), true);
+  assert.equal(canLog(mine, emily), true);
+  assert.equal(canEdit(mine, lens), false);
+  assert.equal(canEdit(together, lens), false);
+  assert.equal(canLog(mine, lens), false);
+  assert.equal(canLog(together, lens), true);
 });

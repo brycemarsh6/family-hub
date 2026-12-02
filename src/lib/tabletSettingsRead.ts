@@ -11,3 +11,9 @@ export async function loadTabletPermissions(client: Prisma.TransactionClient = d
   const row = await client.tabletSettings.findUnique({ where: { id: "household" }, select: { customizeNeedsPin: true } });
   return { customizeNeedsPin: row?.customizeNeedsPin ?? false };
 }
+
+/** The people who get no face on the tablet (mission 114). A missing row is nobody hidden, so new people start with a face. */
+export async function loadTabletFaces(client: Prisma.TransactionClient = db): Promise<{ hiddenFaceIds: string[] }> {
+  const row = await client.tabletSettings.findUnique({ where: { id: "household" }, select: { hiddenFaceIds: true } });
+  return { hiddenFaceIds: row?.hiddenFaceIds ?? [] };
+}

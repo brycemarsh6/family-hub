@@ -1,0 +1,368 @@
+# Mission 114: Who's viewing faces and each person's dashboard (Who's viewing, Build 4)
+
+**Project:** family-hub (Marshee)
+**Status:** BUILDING (C1); screens wait on Bryce's three answers
+**Started:** 2026-12-02 · **Updated:** 2026-12-02
+**Plan:** `.avengers/plans/tablet-whos-viewing-v1.md`, "Build 4"
+**Branch:** `claude/tablet-faces-6969c3`, at `origin/main` 842432cc (PR 194). PR 195 (mission 113 Delivery, docs only) may land first: rebase before pushing.
+**Approved mock:** https://claude.ai/artifact/Dy7xCWd5122EiDs7nZVBnA
+**Questions mock (this build):** https://claude.ai/artifact/RG8sJGbydUWbr25GU3srdL (file `.avengers/mocks/tablet-faces-mock.html`)
+
+## Brief
+
+- **Goal:** On the wall tablet (role `device`), faces in the dashboard header
+  (to the left of Customize), a small face on the floating menu button and on
+  the rail's menu button, and a "Who's viewing" row at the top of the side
+  menu. Tapping a face sets a lens (a cookie, not a sign-in): the dashboard
+  shows that person's tablet layout and that person's things. Everyone goes
+  back to the family view. The screensaver coming on clears the lens. A
+  "Who's viewing" setting on `/settings/wall-tablet` unticks people who get
+  no face.
+- **Done means:**
+  - Unit tests prove a private habit, a private goal and a private list of
+    the viewed person return nothing through the lens, after a positive
+    control proves the same items show for their owner.
+  - The lens is null for any login but the device, and for a person who is
+    deactivated, not a household member, or unticked.
+  - Under a face the dashboard reads that person's tablet layout row (or a
+    copy of their phone layout, read only), shows their Habits and Chores
+    tiles, and Customize saves to their tablet row, never to
+    `UserPreferences`. Everyone works as today.
+  - Writes are unchanged: a check-off under a face goes through the Tablet's
+    existing rights (`canLogFor` with the device actor).
+  - Gauntlet green in both time zones; three gates pass; PR merged with the
+    migration applied; production READY.
+- **Out of scope:** per-viewer filters on Calendar and Habits (Build 5), To-do
+  by person (Build 6); narrowing the Calendar or To-do tiles to the person
+  (they show the family under a face until those builds); the Everyone
+  tile's "left today" per person (mission 39 C8); nudges, shout-outs and
+  plan-the-day notes under a face (they act as the person, plan call 2).
+
+## Bryce's decisions
+
+From the plan (approved 2026-12-01): faces in the dashboard header left of
+Customize; a face on the menu button on other pages; faces first in the menu;
+each person's tablet layout separate from their phone; which faces show is a
+tablet setting, new people ticked, no names hard-coded; back to Everyone when
+the screensaver comes on; private never shows.
+
+Open, sent to the planning chat 2026-12-02 with my picks:
+1. Who may change the faces setting (pick: parents and the tablet, no PIN).
+2. "Your dashboard" words on the tablet (pick: "this dashboard"; title
+   "Customize Emily's dashboard" plus "Only the tablet changes. Emily's phone
+   stays the same." under a face).
+3. A "Viewing as Emily" line above the tiles (pick: none).
+
+## Calls Fury made (structure)
+
+1. **Each area gets one explicit lens rule in the file that owns its
+   privacy.** Habits: the lens actor is `{ userId: person, role: "device" }`;
+   `canSeeHabit` already hides private habits from a device. Goals: `Viewer`
+   gains `throughTablet?: true`; `canSee` hides every private goal for it,
+   `canEdit` is false for it, `canLog` allows only Together goals for it (the
+   Tablet's real rights, so the tile never offers a button the server
+   refuses). Lists: `ListViewer` gains `throughTablet?: true`; `canSeeList`
+   and `visibleListsWhere` hide every private list for it.
+2. **One pure file decides the lens:** `src/lib/tabletLens.ts` (cookie name,
+   the "is this cookie a valid lens" decision over plain values, and
+   `dashboardReaders`, the one function that builds every loader's viewer
+   for a login plus lens). One server reader, `src/lib/tabletLensRead.ts`.
+3. **The faces setting is a column** `hiddenFaceIds TEXT[]` on Build 3's
+   `TabletSettings` (additive `ALTER TABLE ... ADD COLUMN` with a default),
+   read and written only through `tabletSettingsRead.ts` /
+   `tabletSettingsWrites.ts` (STRUCTURE.md, mission 113).
+4. **`saveTabletLayout` moves** to `src/app/actions/tabletLayout.ts`
+   (preferences.ts is 332 lines, Captain's note) and reads the lens on the
+   server; the client never says whose row to write.
+5. **The cookie** is httpOnly, sameSite lax, secure in production, path `/`,
+   12 hours max age (a backstop; the screensaver clears it sooner). Its value
+   is a person id and is re-checked against the database on every read.
+
+## Danger register
+
+From AGENTS.md, absolute for every agent:
+- Local dev runs on the Neon `dev` branch only (`ep-hidden-pine-a6ajzk11-pooler`,
+  checked 2026-12-02 in the main checkout's `.env`, copied to the worktree).
+  A `DATABASE_URL` on any other host: stop.
+- Never `npm run db:seed`, `db:reset`, `prisma migrate dev`, `migrate reset`,
+  `db push`. Builders never touch a database. Fury reads the migration SQL and
+  applies it to the dev branch with `npx prisma migrate deploy` after checking
+  the host. Migration additive only.
+- The dev branch holds real family data, including password hashes: private.
+- **Never type the Tablet's password and never create a test device user**
+  (no clean script for `User`). The device path is proven by unit tests and a
+  tablet test for Bryce in `.avengers/status.md`.
+- Never set or change the real parent PIN on the dev database.
+- Stage by explicit path, never `git add -A` / `git add .`; `git show --stat HEAD` after each commit.
+- `npm test` pins Denver; UTC is proven only by the direct command below.
+- A permission check that tests `role === "device"` or `isDevice` inline
+  outside `src/lib/tabletRules.ts` is a STRUCTURE.md BLOCKER (mission 39).
+  (`canSeeHabit`'s existing device test is grandfathered.)
+
+## Gauntlet
+
+- `npx tsc --noEmit`
+- `npx eslint .`
+- `npm test` (Denver)
+- `TZ=UTC node --import tsx --test src/lib/*.test.ts src/lib/voice/*.test.ts src/lib/assistant/*.test.ts src/lib/habits/*.test.ts src/lib/google/*.test.ts src/lib/rewards/*.test.ts src/lib/lists/*.test.ts src/lib/ownerSupport/*.test.ts`
+- `npm run build`
+- `npx prisma validate`
+- CI: the Gauntlet check on the PR (it also builds an empty Postgres from every migration)
+
+## Assembled
+
+- Stark + Vision (always).
+- Strange: new faces in the header, menu and settings, and Customize words.
+- Captain: new lib files, a new action file, a moved action, a schema column.
+- Banner: ran once (2026-12-02) for the loaders and privacy rules; brief
+  summarized below.
+
+## What exists today (Banner's brief, checked by Fury)
+
+- `(home)/page.tsx` (300 lines): `isDevice` picks the layout row (:81-94);
+  loaders in one `Promise.all` (:107-126): `loadGoalsTile({userId,isDevice})`,
+  `loadDashboardHabits({userId,role})` only for a person,
+  `loadCalendarWidget({userId,role})`, `loadListsWidget({userId,role})`,
+  `loadSetupChecklist`, `loadHabitReport` only for a person; the notes
+  (nudges, shout-out, planned today) need `habitsData` (:262-273); `save`,
+  `addableKinds`, `defaultLayout`, `customizeGate` at :289-294.
+- Goals: `findGoals()` reads every goal, privacy in code via `canSee`
+  (`goalsRead.ts:89,112`); `canSee` lets the owner see a private goal, so a
+  lens using the person's id alone would leak it.
+- Lists: `visibleListsWhere` lets the maker see a private list; same leak.
+- Habits: `loadTodayPage` reads the person's habits by participant id,
+  private ones dropped by `canSeeHabit` in `habitsToday.ts`; a device actor
+  never sees one. `checkHabit(habitId, forUserId?)` checks `canLogFor`, which
+  lets the device log for any participant.
+- Calendar events and Tasks have no privacy field.
+- `householdPeople.ts` `HOUSEHOLD_PERSON_WHERE` excludes the device and
+  deactivated people. `AvatarBadge` takes `displayName`, `avatarColor`, `size`.
+
+## Contracts
+
+### C1 — the lens, the privacy rules and the faces setting (server only, no screens)
+
+- **Status:** DONE (Stark, 2026-12-02). tsc 0, eslint 0 errors (1 old warning
+  in `WeeklyPlanSession.tsx`), Denver 2970 to 2988 pass, UTC 2988 (2978 pass,
+  10 skipped), build ok, prisma validate ok. Fix round: `visibleListsWhere`
+  keeps the OR shape through the lens (`{ OR: [{ isPrivate: false }] }`, no
+  overloads); one faces reader `loadTabletFaceList` in `tabletLensRead.ts`,
+  used by the action. Fury mutation-tested six rules by hand (goal `canSee`,
+  goal `canLog`, list `canSeeList`, `visibleListsWhere`, the lens habit role,
+  the lens goal flag): each removal fails its test. Migration SQL read (one
+  `ALTER TABLE "TabletSettings" ADD COLUMN "hiddenFaceIds" TEXT[] DEFAULT
+  ARRAY[]::TEXT[]`), host checked, applied to dev with `prisma migrate deploy`.
+  `migrate diff` flags in Prisma 7.9 are `--from-schema` / `--to-schema`.
+- **Objective:** Add the lens (pure decision, server reader, set/clear
+  action), the three explicit privacy rules with tests, and the faces
+  setting's column, read, write and action, with no screen changes.
+- **Boundaries:**
+  - may touch: `prisma/schema.prisma` (one field on `TabletSettings`); new
+    `prisma/migrations/20261202120000_tablet_faces/migration.sql`;
+    `src/lib/tabletRules.ts` + `src/lib/tabletRules.test.ts` (append);
+    new `src/lib/tabletLens.ts`, new `src/lib/tabletLens.test.ts`,
+    new `src/lib/tabletLensRead.ts`; `src/lib/tabletSettingsRead.ts`,
+    `src/lib/tabletSettingsWrites.ts`; `src/lib/goals.ts` + `src/lib/goals.test.ts`;
+    `src/lib/lists/access.ts` + `src/lib/lists/access.test.ts`;
+    `src/lib/habits/access.test.ts` (append lens tests only);
+    new `src/app/actions/tabletViewing.ts`; `src/app/actions/tabletSettings.ts`
+    (append `saveTabletFaces`); new `src/lib/tabletFaces.ts` +
+    new `src/lib/tabletFaces.test.ts` (pure: words for the setting, `facesFor`).
+  - must not touch: any component, any page, `src/app/(app)/layout.tsx`,
+    `src/app/actions/preferences.ts`, `src/lib/dashboardPicks.ts`,
+    `src/lib/habits/access.ts`, `package.json`, any other migration, any
+    database.
+- **Detail:**
+  - Schema: `hiddenFaceIds String[] @default([])` on `TabletSettings`, with a
+    `///` comment: people who get no face on the tablet; new people start with
+    one. Migration exactly:
+    `ALTER TABLE "TabletSettings" ADD COLUMN "hiddenFaceIds" TEXT[] DEFAULT ARRAY[]::TEXT[];`
+    (generate it with `npx prisma migrate diff --from-schema-datamodel <temp copy of git show HEAD:prisma/schema.prisma> --to-schema-datamodel prisma/schema.prisma --script`, no database).
+  - `tabletRules.ts`: `tabletMayChooseViewer(role)` (device only; the faces
+    and the lens) and `tabletMayChangeFaces(role)` (device only; parents and
+    admins by the manager rule, as `tabletMayChangeWallTablet`). Tests: true
+    only for `device` across `ROLES`.
+  - `tabletFaces.ts` (pure): `TABLET_FACES_WORDS` (title "Who's viewing",
+    help "Untick anyone who shouldn't get a face on the tablet. New people
+    start ticked.", everyone "Everyone", saveError "Couldn't save. Try
+    again.", notAllowed "Only a parent or the wall tablet can change this.");
+    `facesFor(people: readonly HouseholdPerson[], hiddenIds: readonly string[]): HouseholdPerson[]`
+    keeps order and drops hidden; `cleanHiddenFaceIds(input: unknown, peopleIds: readonly string[]): string[] | null`
+    (array of strings, each a known person, de-duplicated; anything else null).
+  - `tabletLens.ts` (pure, imports only types and `tabletRules`):
+    - `TABLET_VIEWING_COOKIE = "marshee_tablet_viewing"`,
+      `TABLET_VIEWING_MAX_AGE_SECONDS = 12 * 60 * 60`.
+    - `type LensPerson = HouseholdPerson`.
+    - `lensFromCookie(role: Role, cookieValue: string | undefined, faces: readonly HouseholdPerson[]): LensPerson | null`:
+      null unless `tabletMayChooseViewer(role)` and the value is the id of
+      someone in `faces` (faces = active household people with a face).
+    - `dashboardReaders(user: { userId: string; role: Role; isDevice: boolean }, lens: LensPerson | null)`
+      returns `{ habits: HabitActor | null; goals: Viewer; lists: ListViewer; calendar: HabitActor; personNotes: boolean; logFor: string | null }`:
+      - no lens: exactly what the page passes today (habits null for the
+        device, else `{userId, role}`; goals `{userId, isDevice}`; lists and
+        calendar `{userId, role}`; `personNotes: !isDevice`; `logFor: null`).
+      - lens: habits `{ userId: lens.id, role: "device" }`; goals
+        `{ userId: lens.id, isDevice: false, throughTablet: true }`; lists
+        `{ userId: lens.id, role: "device", throughTablet: true }`; calendar
+        `{ userId: lens.id, role: "device" }`; `personNotes: false`;
+        `logFor: lens.id`.
+      Comment why each is safe (the rule each relies on).
+  - `tabletLensRead.ts` (`server-only`): `readTabletLens(user: VerifiedUser): Promise<LensPerson | null>`:
+    returns null without any db read unless `tabletMayChooseViewer(user.role)`
+    and the cookie exists; else loads `loadHouseholdPeople()` and
+    `loadTabletFaces()` and returns `lensFromCookie(...)` over
+    `facesFor(...)`. Also `loadTabletFacesFor(user)` returning
+    `{ faces: HouseholdPerson[]; viewingId: string | null } | null` (null for
+    any login but the device) for the chrome in C3. One read path, no copies.
+  - `tabletSettingsRead.ts`: `loadTabletFaces(client = db): Promise<{ hiddenFaceIds: string[] }>` (missing row: `[]`).
+    `tabletSettingsWrites.ts`: `writeHiddenFaces(ids: string[], userId: string)` (upsert, as `writeCustomizeNeedsPin`).
+  - `goals.ts`: `Viewer = { userId: string; isDevice: boolean; throughTablet?: true }`;
+    `canSee`: a private goal is never seen `throughTablet`; `canEdit` false
+    `throughTablet`; `canLog` `throughTablet` only for `ownerId === null`.
+    Update the comments. No other goal rule changes.
+  - `lists/access.ts`: `ListViewer = { userId: string; role: string; throughTablet?: true }`;
+    `canSeeList` false for a private list `throughTablet`;
+    `visibleListsWhere` returns `{ isPrivate: false }` `throughTablet`. Header
+    comment: the lens.
+  - `actions/tabletViewing.ts` (`"use server"`): `setTabletViewing(personId: unknown): Promise<{ error?: string }>`:
+    `getVerifiedUser`; refuse unless `tabletMayChooseViewer(user.role)`;
+    `null` clears the cookie; a string is accepted only if it is a face
+    (same `facesFor` over `loadHouseholdPeople` + `loadTabletFaces`), else an
+    error and no cookie change; sets the cookie with the options above;
+    `revalidatePath("/", "layout")`. Never throws.
+  - `actions/tabletSettings.ts`: `saveTabletFaces(hiddenIds: unknown): Promise<{ error?: string }>`:
+    login; allowed for `MANAGER_ROLES` or `tabletMayChangeFaces(role)`;
+    `cleanHiddenFaceIds` against `loadHouseholdPeople()` ids (null: error);
+    `writeHiddenFaces`; `revalidatePath("/settings/wall-tablet")` and
+    `revalidatePath("/", "layout")`.
+  - **Privacy tests (the core):**
+    - `habits/access.test.ts`: a private habit with participant `emily`:
+      positive control `canSeeHabit({userId:"emily",role:"parent"})` true;
+      `canSeeHabit(dashboardReaders(device, emilyLens).habits!, habit)` false.
+      Also `canLogFor(deviceActor, "emily", sharedHabit)` true (the write
+      path is unchanged).
+    - `goals.test.ts`: Emily's private goal: owner sees it; the lens viewer
+      from `dashboardReaders` does not; a private Together goal neither;
+      her shared goal and a Together goal still show through the lens;
+      `canEdit` false and `canLog` only Together through the lens.
+    - `lists/access.test.ts`: Emily's private list: owner sees it, lens
+      viewer does not; `visibleListsWhere(lensViewer)` deepEquals
+      `{ isPrivate: false }`, and evaluated with the matcher from
+      `listsTile.test.ts` (copy the tiny matcher, or import it if exported)
+      it rejects her private list and keeps a shared one.
+    - `tabletLens.test.ts`: `lensFromCookie` null for each non-device role,
+      for undefined, for an unknown id, for a hidden person (not in faces);
+      returns the person for the device. `dashboardReaders` with no lens
+      equals today's shapes for a person and for the device (positive
+      control), and every lens viewer is one of the safe shapes above.
+    - `tabletFaces.test.ts`: `facesFor`, `cleanHiddenFaceIds` (non-array,
+      non-string, unknown id, duplicates).
+- **Preflight (2026-12-02):** one hard failure accepted: `prisma/schema.prisma` is over the 650 cap, as the one schema file always is (STRUCTURE.md exempts it). The "test imports must-not-touch" review line is a false match (`lists/access.test.ts` imports `lists/access.ts`, which is in bounds).
+- **Verification:** the full Gauntlet; `npx prisma validate`; `wc -l` of every touched file.
+- **Evidence required:** the diff; the migration SQL; test counts before and after in both zones; tsc, lint and build tails; `grep -rn 'role === "device"\|isDevice' ` over the new files (only `dashboardReaders` passes `isDevice` through, no new permission test).
+- **Done criteria:** Fury reads the SQL (additive only) and applies it to dev; Fury re-runs the privacy tests and breaks each rule once by hand to see its test fail.
+
+### C2 — the dashboard under a face (server page and the layout save)
+
+- **Status:** pending (after C1 is committed)
+- **Objective:** Under a face the dashboard reads that person's tablet
+  layout, loads every tile through `dashboardReaders`, checks things off for
+  that person with the Tablet's rights, and Customize saves to that person's
+  tablet row; Everyone and phones behave exactly as today.
+- **Boundaries:**
+  - may touch: `src/lib/dashboardPicks.ts` + `src/lib/dashboardPicks.test.ts`;
+    new `src/app/actions/tabletLayout.ts`; `src/app/actions/preferences.ts`
+    (remove `saveTabletLayout` and its now-unused imports, header comment);
+    `src/lib/dashboardLayoutGuards.test.ts`; `src/app/(app)/(home)/page.tsx`;
+    new `src/lib/dashboardViewRead.ts` (server-only, if the page would pass
+    300 lines: the layout read and the lens); `src/app/(app)/(home)/HabitsWidgetTile.tsx`;
+    `src/components/HabitsTile.tsx`, `src/components/ChoresTile.tsx`,
+    `src/components/HabitRingsTile.tsx` (only to thread `logFor` into the
+    check, uncheck, skip and unskip calls); `docs/structure/dashboard.md`
+    (the lens paragraph); `src/lib/tabletLens.ts` (only if `dashboardReaders`
+    needs a field the page lacks; say why).
+  - must not touch: `src/lib/goals.ts`, `src/lib/lists/access.ts`,
+    `src/lib/habits/access.ts`, `src/lib/tabletRules.ts`, any chrome
+    component, `DashboardWidgetList.tsx` and the Customize sheet components
+    (C4), any migration or the schema, `package.json`, any database.
+- **Detail:**
+  - `dashboardPicks.ts`: `type DashboardView = "everyone" | "person"` (a
+    phone and a person's tablet view are both "person"; only the tablet's
+    Everyone view leaves out kinds with `onTablet: false`). Change in place:
+    `layoutForViewer(layout, view)`, `kindsForViewer(view)`,
+    `layoutFromStore(stored, view)`, all through one private
+    `showsFor(kind, view)`. Add `tabletViewKey(personId: string | null): { viewKey: string; personId: string | null }`
+    (null: `{ viewKey: TABLET_EVERYONE_LAYOUT_KEY, personId: null }`; an id:
+    `{ viewKey: id, personId: id }`), the only builder of both columns.
+    Update every caller (grep), and the tests (Everyone equals the old
+    `true`, person equals the old `false`; `tabletViewKey` both ways).
+  - `actions/tabletLayout.ts` (`"use server"`): `saveTabletLayout(input, pin?)`
+    moved word for word, then: after the PIN step, `const lens = await readTabletLens(user)`;
+    `const key = tabletViewKey(lens?.id ?? null)`; layout through
+    `layoutForViewer(parse(input), lens ? "person" : "everyone")`; upsert
+    `where { viewKey: key.viewKey }`, create `{ ...key, layout }`, update
+    `{ layout }`. Never writes `userPreferences`. Guard order unchanged:
+    login, `tabletMayCustomizeDashboard`, PIN, then lens, parse, write.
+  - `dashboardLayoutGuards.test.ts`: read the new file for
+    `saveTabletLayout`, keep every existing assertion (and its negative
+    control), add: the write's key comes from `tabletViewKey(` and the lens
+    from `readTabletLens(` (not from the input), and `preferences.ts` no
+    longer defines `saveTabletLayout`.
+  - Page: `const lens = await readTabletLens(user)`; `const readers = dashboardReaders(user, lens)`;
+    `const view = isDevice && !lens ? "everyone" : "person"`. Layout text:
+    device with lens: the `tabletDashboardLayout` row for `tabletViewKey(lens.id).viewKey`,
+    else that person's `userPreferences.dashboardLayout` (read only), else
+    null; device without lens: the Everyone row (as today); a person: their
+    own preferences (as today). Then `layoutFromStore(text, view)`.
+    Loaders: goals `readers.goals`, habits `readers.habits` (non-null for a
+    person and for a lens), calendar `readers.calendar`, lists
+    `readers.lists` (load when `readers.habits` is non-null or a Lists
+    widget is on the layout), setup checklist and week report only when
+    `readers.personNotes`. The notes block (nudges, shout-out, planned today,
+    plan-the-day) only when `readers.personNotes`. `save`: the device always
+    `saveTabletLayout`, a person `saveDashboardLayout`. `addableKinds={kindsForViewer(view)}`,
+    `defaultLayout={layoutFromStore(null, view)}`. Pass `logFor={readers.logFor}`
+    to the Habits and Chores tiles. Update the page's comments (the
+    decision-138 one: Everyone never has Habits or Chores; a face does).
+    If the page passes 300 lines, move the layout read into
+    `dashboardViewRead.ts` (`loadDashboardLayoutText(user, lens)`).
+  - Tiles: `HabitsWidgetTile` takes `logFor: string | null`. When the style
+    is Week or Week report and `habitReport` is null (a face: the tablet
+    never reads a Report), it renders the plain `HabitsTile` instead of
+    nothing, so the widget keeps its tile and is never dropped from a saved
+    layout. `habitRowTaps` and the rings tile pass `logFor ?? undefined` as
+    `forUserId` to every check, uncheck, skip and unskip; `ChoresTile`
+    threads it to `HabitTileRows`. Phones pass null: no change in behaviour.
+    The hours sheet already uses `logging.viewerId` (the lens person's id
+    under a face): leave it, and confirm it in the report.
+  - `docs/structure/dashboard.md`: a "Who's viewing lens" paragraph (where
+    the lens is decided, the three privacy rules, the row key helper, that
+    the save reads the lens on the server).
+- **Verification:** the full Gauntlet; `grep -rn "saveTabletLayout" src`
+  (defined only in `actions/tabletLayout.ts`); `grep -rn "layoutForViewer\|kindsForViewer\|layoutFromStore" src`
+  (no boolean argument left); `wc -l` of every touched file.
+- **Evidence required:** the diff; tsc, lint, both test runs and build tails; the two greps.
+- **Done criteria:** Fury reads the page's branch for each of the three
+  logins (person, tablet Everyone, tablet face); the guard test fails when
+  the write key is built from the input (mutation by hand).
+
+### C3 — faces in the chrome and the screensaver reset
+
+- **Status:** pending (after Bryce's answers)
+- **Objective:** header faces, menu button badge, the menu's Who's viewing
+  row (drawer and pinned sidebar), the rail button badge, and clearing the
+  lens when the screensaver comes on (`useScreensaverCount`).
+
+### C4 — the faces setting and the Customize words
+
+- **Status:** pending (after Bryce's answers)
+
+## Gate log
+
+| Pass | Gate | Verdict | Blockers | Notes |
+|---|---|---|---|---|
+
+## Log
+
+- 2026-12-02: branch at origin/main 842432cc. Banner's brief in. Questions
+  mock published and sent to the planning chat. C1 written.

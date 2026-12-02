@@ -35,7 +35,14 @@ import { calendarDaysBetween, parseDateParam, type CalendarDate } from "./househ
 
 export type { PaceStatus, PlanHabit, PlanItemRow, PlanItemView } from "./goalsProgress";
 
-export type Viewer = { userId: string; isDevice: boolean };
+/**
+ * `throughTablet` is the wall tablet's "who's viewing" lens (mission 114): the
+ * viewer is a person's id, but the screen is the shared tablet. It sees no
+ * private goal (not even that person's own) and has the Tablet's real rights
+ * (never edits, logs only on Together), so a tile never offers a button the
+ * server would refuse.
+ */
+export type Viewer = { userId: string; isDevice: boolean; throughTablet?: true };
 
 export type GoalRow = {
   id: string;
@@ -98,20 +105,22 @@ export function goalOnBoard(goal: Pick<GoalRow, "ownerId">, board: VisionBoardKe
   return board === TOGETHER_BOARD ? goal.ownerId === null : goal.ownerId === board;
 }
 
-/** A private goal is seen by its owner only (a private goal with no owner by nobody). */
+/** A private goal is seen by its owner only (a private goal with no owner by nobody), and never through the tablet lens. */
 export function canSee(goal: Owned, viewer: Viewer): boolean {
   if (!isPrivateGoal(goal)) return true;
+  if (viewer.throughTablet) return false;
   return goal.ownerId !== null && goal.ownerId === viewer.userId;
 }
 
-/** Shared devices never change goals; Together is anyone's; Mine is its owner's. */
+/** Shared devices (and the tablet lens) never change goals; Together is anyone's; Mine is its owner's. */
 export function canEdit(goal: Owned, viewer: Viewer): boolean {
-  if (viewer.isDevice) return false;
+  if (viewer.isDevice || viewer.throughTablet) return false;
   return goal.ownerId === null || goal.ownerId === viewer.userId;
 }
 
-/** Like canEdit, except a shared device may log on a Together goal. */
+/** Like canEdit, except a shared device may log on a Together goal. Through the tablet lens only Together, never the person's own. */
 export function canLog(goal: Owned, viewer: Viewer): boolean {
+  if (viewer.throughTablet) return goal.ownerId === null;
   return goal.ownerId === null || goal.ownerId === viewer.userId;
 }
 

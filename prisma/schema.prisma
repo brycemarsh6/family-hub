@@ -854,6 +854,8 @@ model TabletDashboardLayout {
 model TabletSettings {
   id                String   @id @default("household")
   customizeNeedsPin Boolean  @default(false)
+  /// People who get no face on the tablet (mission 114); new people start with one.
+  hiddenFaceIds     String[] @default([])
   updatedAt         DateTime @updatedAt
   updatedById       String?
 }

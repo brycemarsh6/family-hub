@@ -7,10 +7,15 @@
 // to its maker alone: admins, the Tablet and Winnie never see it, and when
 // the maker's account is gone (`createdById` null) no one does. Only a parent
 // or an admin may make a list private.
+//
+// The tablet lens (mission 114): `throughTablet` marks a viewer who is a
+// person's id on the shared wall tablet. It sees no private list at all, not
+// even that person's own, so a face on the tablet never shows what the person
+// keeps private.
 
 import { MANAGER_ROLES } from "../constants";
 
-export type ListViewer = { userId: string; role: string };
+export type ListViewer = { userId: string; role: string; throughTablet?: true };
 
 /** The two columns every access question is about. */
 export type ListAccessRow = { isPrivate: boolean; createdById: string | null };
@@ -18,6 +23,7 @@ export type ListAccessRow = { isPrivate: boolean; createdById: string | null };
 /** True when the viewer may see this list, and so may change it too. */
 export function canSeeList(list: ListAccessRow, viewer: ListViewer): boolean {
   if (!list.isPrivate) return true;
+  if (viewer.throughTablet) return false;
   return list.createdById !== null && list.createdById === viewer.userId;
 }
 
@@ -48,8 +54,14 @@ export function mayRestorePrivate(viewer: ListViewer, makerId: string | null): b
   return canUsePrivate(viewer.role) && makerId !== null && makerId === viewer.userId;
 }
 
-/** The where-clause for every query that returns lists: shared ones, and the viewer's own private ones. */
+/**
+ * The where-clause for every query that returns lists: shared ones, and the
+ * viewer's own private ones. Through the tablet lens, shared ones only, kept
+ * in the same `OR` shape so the type matches what every caller already
+ * expects and never differs from the runtime value.
+ */
 export function visibleListsWhere(viewer: ListViewer) {
+  if (viewer.throughTablet) return { OR: [{ isPrivate: false }] };
   return {
     OR: [{ isPrivate: false }, { isPrivate: true, createdById: viewer.userId }],
   };
