@@ -49,6 +49,24 @@ The setup checklist card (mission-94) renders above `DashboardWidgetList`, outsi
   (`HabitsWidgetTile.tsx`, which takes `limit` from the page), never in
   `src/components/`.
   **Styles (mission-108):** `WIDGET_STYLES` / `WIDGET_STYLE_LABELS` in `dashboardWidgets.ts` are the only style list and style names (decision 289), and each kind's `styles` per size in `DASHBOARD_WIDGETS` (first = that size's default, read through `stylesFor` / `defaultStyle`) is the only "which styles may this widget take" rule. `kindHasStyles(kind)` beside them is the only "does this kind have styles" test (the edit and Add strip heading, decision 292). The parser keeps a stored `style` only when allowed at the snapped size; a v1 upgrade sets none. `widgetStyleOf(widget)` is the only way to read the style a widget draws, and `setWidgetLook` the only edit that sets one (`addWidget` takes one under the same rule). `widgetLookLabel` (in `dashboardWidgetOptions.ts`) is the only "Large, Week" text, used by the gallery and by `widgetRowDetail`; `widgetRowNames` is the only Customize row name: the kind's label, numbered "Habits 2" for a later row whose label and detail match (decision 212), used by the list row, the edit view's title and `SortableList`'s label. `HABIT_WIDGET_WORDS` in `habitVocabulary.ts` holds the Habits styles' words (there because `habitsDashboard.ts` may import only that file).
+  **Tablet layouts (mission 112, Who's viewing Build 2):** the Tablet
+  login's layout lives in its own table, `TabletDashboardLayout`, never in
+  `UserPreferences.dashboardLayout`, so the tablet can never change a
+  phone layout. One row per view: `viewKey` `"everyone"`
+  (`TABLET_EVERYONE_LAYOUT_KEY` in `dashboardPicks.ts`, the only spelling)
+  for the Everyone view, shared by every device login; Build 4 adds one row
+  per person, keyed by their user id with `personId` set (unique, cascades
+  with the person). `layoutFromStore(stored, isDevice)` in
+  `dashboardPicks.ts` is the only "stored text, or the default" rule for
+  either table, and `kindsForViewer(isDevice)` the only Add list; both run
+  through `layoutForViewer`, so Habits and Chores never reach the tablet.
+  `saveTabletLayout` in `src/app/actions/preferences.ts` is the only
+  writer: `tabletMayCustomizeDashboard(role)` (tabletRules.ts) first, then
+  the parser, then `layoutForViewer(..., true)` before the upsert.
+  `saveDashboardLayout` keeps refusing the device. `DashboardWidgetList`
+  never imports a save action: the page hands in `save`, `addableKinds`
+  and `defaultLayout`. `dashboardLayoutGuards.test.ts` pins both actions'
+  guard order.
   **Upgrade rule (mission-43):** a version 1 layout is upgraded on read,
   sized by v1's own pairing rule, so a saved dashboard opens unchanged; the
   v1 insertion rule (mission-29) lives on only inside that upgrade, and runs
@@ -82,7 +100,7 @@ The setup checklist card (mission-94) renders above `DashboardWidgetList`, outsi
   for ownership per instance, through `keepOwnPicks` in `src/lib/dashboardPicks.ts`, which also holds
   `picksOf(widget)` (the only way to read a widget's picks), `layoutForViewer` (the
   tablet's layout leaves out kinds whose `onTablet` is false: `habits` and
-  `chores`, decision 138),
+  `chores`, decision 138, whose "no Customize" half mission 112 retired),
   and the picker's pure rules (`splitPicks`, `togglePick`); the layout
   edits (`addWidget`, `removeWidget`, `setWidgetLook`, `setWidgetItems`,
   `reorderWidgets`) all sit in `dashboardLayout.ts`; `habitsTileFor` (in

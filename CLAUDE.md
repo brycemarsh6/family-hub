@@ -88,8 +88,8 @@ files named beside it.
 - **Dashboard** (`/`): tiles (Calendar, Lists, Today's meals, Inventory,
   Grocery, Recipes, Habits, Chores and more) are widgets in four sizes; Habits also
   has styles (rings, bars, a week). Each person adds, removes, resizes,
-  restyles and reorders them in Customize; the tablet gets the default
-  layout and no Customize. Plan: `.avengers/plans/dashboard-widgets-v2.md`.
+  restyles and reorders them in Customize; the tablet has its own Customize
+  and layout (no Habits or Chores). Plan: `.avengers/plans/dashboard-widgets-v2.md`.
 - **One side drawer** for the whole app, opened by a hamburger button at the
   top left (the wordmark header shows only on the dashboard and login). It
   lists Dashboard, Calendar, Habits & Chores, Rewards, Plans & Goals, Lists, a Kitchen

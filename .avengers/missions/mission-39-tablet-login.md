@@ -2,6 +2,11 @@
 
 **Project:** family-hub (Marshee)
 **Status:** PR A GATES PASSED (Vision, Strange, Captain); merging. PR B (C5 to C7) and PR C (C8) not started
+**Update 2026-12-01:** PR B is replaced by the Who's viewing plan
+(`.avengers/plans/tablet-whos-viewing-v1.md`). **C5 is done there as Build 2,
+mission 112** (`.avengers/missions/mission-112-tablet-customize.md`), in a new
+shape: the tablet saves to its own `TabletDashboardLayout` table, not through
+`saveDashboardLayout`. C6, C7 and C8 stay here for later.
 **Started:** 2026-11-06 · **Updated:** 2026-11-06
 **Branch (planning only):** `claude/nice-visvesvaraya-ff9197` (from origin/main 812b537). The build gets its own branch.
 
@@ -292,6 +297,10 @@ Fury's recommendations, recorded; Bryce can overturn any:
   right password signs out; a person login still signs out with one tap.
 
 ### C5 — The tablet's own dashboard (PR B)
+- **Superseded 2026-12-01: built as mission 112 (Who's viewing Build 2).**
+  The sketch below is kept as history; it is not what shipped (the device
+  still cannot call `saveDashboardLayout`; Habits and Chores still stay off
+  the tablet).
 - `preferences.ts` (`saveDashboardLayout` allows device; Show streaks stays
   refused), `dashboardPicks.ts` (drop the device filter), `(home)/page.tsx`
   (read the tablet's saved layout, show Customize). Decision 138 retired in
