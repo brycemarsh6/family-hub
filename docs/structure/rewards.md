@@ -179,6 +179,10 @@ mission-82 file.
   (Vision, mission 82 pass 1); a timeout or error answers refused. A wrong
   try is an atomic `increment`; a live lock refuses before any bcrypt
   work; a new PIN clears the lock.
+- The PIN check itself lives in `src/lib/parentPinGate.ts` (`passPinGate`),
+  shared with the wall tablet's permissions (mission 113,
+  `src/lib/tabletGates.ts`), so the tablet uses the same PIN and the same
+  5-try lock; its pad is `TabletPinSheet.tsx`.
 - A wish is a `Reward` with a null `cost`, made by `createWish` (no cost,
   one time) through `saveWish` and `checkWishInput`; only its title and
   picture change (`updateWish`), and a no-PIN delete goes only while the

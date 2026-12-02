@@ -7,6 +7,7 @@ import DashboardCustomizeSheet from "./DashboardCustomizeSheet";
 import type { PickItem } from "./DashboardItemPicker";
 import { EmptyState } from "./EmptyState";
 import { SkeletonBlock } from "./Skeleton";
+import { TabletPinSheet } from "./TabletPinSheet";
 import {
   addWidget,
   removeWidget,
@@ -18,6 +19,11 @@ import {
 import { DASHBOARD_CELL_CLASSES, DASHBOARD_GRID_CLASSES, gridAreaVars } from "@/lib/dashboardGrid";
 import { useWordmarkHeaderActionsTarget } from "@/lib/appChrome";
 import { DASHBOARD_WIDGET_WORDS } from "@/lib/dashboardWidgets";
+import type { PinRefusal } from "@/lib/parentPinGate";
+import type { Gate } from "@/lib/rewardGates";
+import { useScreensaverCount } from "@/lib/screensaverSignal";
+import { TABLET_PERMISSIONS_WORDS } from "@/lib/tabletPermissions";
+import { unlockedPin, type TabletUnlock } from "@/lib/tabletUnlock";
 import { useOptimisticRun } from "@/lib/useOptimisticRun";
 import type { DashboardLayout } from "@/lib/dashboardLayout";
 import type { DashboardWidgetKind } from "@/lib/dashboardWidgets";
@@ -53,6 +59,13 @@ import type { ListChoice } from "@/lib/lists/listsTile";
  * kinds the Add list offers (`addableKinds`) and what Reset goes back to
  * (`defaultLayout`), so the wall tablet gets the button too without ever being
  * offered Habits or Chores.
+ *
+ * The parent PIN step (mission 113): `customizeGate` (from tabletCustomizeGate,
+ * decided on the page; default "open", so phones are unchanged) puts a PIN pad
+ * in front of the Customize sheet. The right PIN is held in memory with the
+ * screensaver count it was typed at and sent with every save; closing the sheet
+ * or the screensaver coming on forgets it, and a save the server refuses for the
+ * PIN (a parent turned the switch on after this page loaded) drops it and asks again.
  */
 export default function DashboardWidgetList({
   layout,
@@ -63,6 +76,7 @@ export default function DashboardWidgetList({
   save,
   addableKinds,
   defaultLayout,
+  customizeGate = "open",
 }: {
   layout: DashboardLayout;
   /** One tile per widget uid. A widget with no tile yet (just added) shows a skeleton until the server sends it. */
@@ -74,18 +88,40 @@ export default function DashboardWidgetList({
   /** The lists this person can see, for a Lists widget's "Shows" in Customize. */
   listChoices?: ListChoice[];
   /** Stores a changed layout: the person's own action, or the tablet's. */
-  save: (layout: DashboardLayout) => Promise<{ error?: string }>;
+  save: (layout: DashboardLayout, pin?: string) => Promise<{ error?: string; pin?: PinRefusal["pin"]; lockMs?: number }>;
   /** The kinds the Add list offers. */
   addableKinds: readonly DashboardWidgetKind[];
   /** What Reset goes back to. */
   defaultLayout: DashboardLayout;
+  /** Whether Customize asks for the parent PIN first: only the wall tablet is ever not "open". */
+  customizeGate?: Gate;
 }) {
   const [optimisticLayout, setOptimisticLayout] = useOptimistic(layout);
   const [open, setOpen] = useState(false);
   const { run, error } = useOptimisticRun(setOptimisticLayout);
+  // The held PIN and whether the server has asked for one since this page loaded (the switch may be turned on later).
+  const [unlock, setUnlock] = useState<TabletUnlock | null>(null);
+  const [pinAsked, setPinAsked] = useState(false);
+  // A held unlock is good only while the screensaver has not come on since (derived here, never cleared in an effect).
+  const screensaverCount = useScreensaverCount();
+  const heldPin = unlockedPin(unlock, screensaverCount);
+  const askForPin = (customizeGate === "pin" || pinAsked) && heldPin === null;
 
   function change(next: DashboardLayout) {
-    run(next, () => save(next));
+    run(next, async () => {
+      const result = heldPin === null ? await save(next) : await save(next, heldPin);
+      // The server wants the PIN (or did not accept it): forget ours, and the sheet falls back to the pad.
+      if (result.pin === "needed" || result.pin === "wrong" || result.pin === "locked") {
+        setPinAsked(true);
+        setUnlock(null);
+      }
+      return result;
+    });
+  }
+
+  function closeSheet() {
+    setOpen(false);
+    setUnlock(null);
   }
 
   const { widgets } = optimisticLayout;
@@ -139,7 +175,18 @@ export default function DashboardWidgetList({
         )}
       </div>
 
-      {open && (
+      {open && customizeGate === "noPin" && (
+        <TabletPinSheet prompt={TABLET_PERMISSIONS_WORDS.customizePinPrompt} purpose="customize" notSet onUnlocked={() => {}} onClose={closeSheet} />
+      )}
+      {open && customizeGate !== "noPin" && askForPin && (
+        <TabletPinSheet
+          prompt={TABLET_PERMISSIONS_WORDS.customizePinPrompt}
+          purpose="customize"
+          onUnlocked={(pin) => setUnlock({ pin, count: screensaverCount })}
+          onClose={closeSheet}
+        />
+      )}
+      {open && customizeGate !== "noPin" && !askForPin && (
         <DashboardCustomizeSheet
           layout={optimisticLayout}
           pickable={pickable}
@@ -153,7 +200,7 @@ export default function DashboardWidgetList({
           onPicks={(uid, ids) => change(setWidgetItems(optimisticLayout, uid, ids))}
           onOptions={(uid, patch) => change(setWidgetOptions(optimisticLayout, uid, patch))}
           onReset={() => change(defaultLayout)}
-          onClose={() => setOpen(false)}
+          onClose={closeSheet}
         />
       )}
     </div>

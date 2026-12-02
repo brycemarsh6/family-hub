@@ -7,6 +7,7 @@ import { ScreensaverSlide } from "@/components/ScreensaverSlide";
 import { loadScreensaverShow } from "@/app/actions/screensaver";
 import { HOUSEHOLD_TIME_ZONE } from "@/lib/constants";
 import { DEFAULT_START_PAGE } from "@/lib/startPage";
+import { noteScreensaverShown } from "@/lib/screensaverSignal";
 import { SCREENSAVER_WORDS, screensaverState, type ScreensaverSettings } from "@/lib/screensaver";
 import type { SlideshowShowItem } from "@/lib/slideshowRead";
 
@@ -91,6 +92,8 @@ export function ScreensaverHost({
   );
 
   const setShow = useCallback((next: Show) => {
+    // Tell the page the screensaver came on (it forgets a parent's PIN unlock); a refresh of a running slideshow is not "coming on".
+    if (next !== null && showRef.current === null) noteScreensaverShown();
     showRef.current = next;
     setShowState(next);
   }, []);
