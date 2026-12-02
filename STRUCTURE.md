@@ -576,8 +576,11 @@ amendment id.
   permissions and stay where they are (sorting the tablet last, its icon,
   choosing the sign-out sheet, the household people filter); the existing
   device tests are grandfathered and PR B moves each one it rewrites. Code
-  calls the role `device`; "tablet" appears only in this file's name, the
-  `tabletMay...` prefix and UI copy. (Mission 39 PR A, Captain's A1.)
+  calls the role `device`. "Tablet" may name a tablet-only feature (a table,
+  an action, a settings page, such as `TabletDashboardLayout` or
+  `saveTabletLayout`), but every permission check on the role still goes
+  through a `tabletMay...` helper in this file. (Mission 39 PR A, Captain's
+  A1; naming loosened by Bryce 2026-12-01 after mission 112.)
 - **Habits & Chores PR B homes (mission-31).**
   (Rules: docs/structure/habits.md, "Habits & Chores PR B homes".)
 - `formatShortCalendarDate` in `householdDate.ts`: the shared "Nov 3"
