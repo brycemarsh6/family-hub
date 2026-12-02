@@ -9,6 +9,8 @@ import type { DrawerUser } from "@/components/NavList";
 import { MarsheeWordmark } from "@/components/MarsheeWordmark";
 import { PinnedNav } from "@/components/PinnedNav";
 import { ScreensaverHost } from "@/components/ScreensaverHost";
+import { TabletFaces } from "@/components/TabletFaces";
+import { TabletViewingProvider } from "@/components/TabletViewingProvider";
 import {
   HAMBURGER_ROW_HEIGHT,
   NAV_RAIL_WIDTH,
@@ -17,6 +19,7 @@ import {
   hidesMenu,
   showsWordmarkHeader,
 } from "@/lib/appChrome";
+import type { HouseholdPerson } from "@/lib/householdPeople";
 import type { NavMode } from "@/lib/navMode";
 import type { ScreensaverSettings } from "@/lib/screensaver";
 
@@ -44,6 +47,7 @@ export function AppChrome({
   user,
   navMode,
   screensaver = null,
+  tabletFaces = null,
   startPage,
   forwardsToOwner = false,
   showAdultsOnly = false,
@@ -53,6 +57,8 @@ export function AppChrome({
   navMode: NavMode;
   /** The wall tablet's screensaver settings; null for every login but a device login, which mounts no screensaver. */
   screensaver?: ScreensaverSettings | null;
+  /** The Tablet's "Who's viewing" faces and who is selected; null for every other login, which renders nothing new. */
+  tabletFaces?: { faces: HouseholdPerson[]; viewingId: string | null } | null;
   /** The device login's start page, where a tap on the screensaver goes; unused for every other login. */
   startPage?: string;
   /** True when feedback from this copy also reaches Bryce; the sheet then words itself to match. */
@@ -71,6 +77,16 @@ export function AppChrome({
   // /welcome shows no menu at all, so the menu parts see no user there.
   const menuUser = hidesMenu(pathname) ? null : user;
   const pinnedMode = menuUser && navMode !== "hamburger" ? navMode : null;
+  // With every face unticked nothing new renders (no provider, no row).
+  const hasFaces = !!menuUser && !!tabletFaces && tabletFaces.faces.length > 0;
+  const withFaces = (node: React.ReactNode) =>
+    hasFaces ? (
+      <TabletViewingProvider faces={tabletFaces.faces} viewingId={tabletFaces.viewingId}>
+        {node}
+      </TabletViewingProvider>
+    ) : (
+      node
+    );
 
   const page = (
     <>
@@ -82,7 +98,7 @@ export function AppChrome({
           `src/lib/appChrome.ts`, which carries the dependents list.
         */
         <header className="print:hidden sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
-          <div className="mx-auto flex w-full max-w-3xl items-center gap-2 px-4 py-3 md:[body:has([data-page-width=wide])_&]:max-w-none">
+          <div className={`mx-auto flex w-full max-w-3xl items-center gap-2 px-4 py-3 ${hasFaces ? "flex-wrap md:flex-nowrap " : ""}md:[body:has([data-page-width=wide])_&]:max-w-none`}>
             {menuUser && <HamburgerButton onSendFeedback={openFeedback} showAdultsOnly={showAdultsOnly} pinned={pinnedMode !== null} />}
             {/* The wordmark alone, in brand Sage — no icon tile beside it.
                 The mark and the word say the same thing, so showing both in
@@ -92,9 +108,11 @@ export function AppChrome({
             <Link href="/" className="flex min-h-12 items-center">
               <MarsheeWordmark className="h-10 w-auto text-brand-sage" />
             </Link>
+            {/* The Tablet's faces, between the wordmark and the Customize slot (under md they wrap onto their own row). */}
+            {hasFaces && <TabletFaces look="header" />}
             {/* Empty slot: a wide page portals its action here (the
                 dashboard's Customize button). */}
-            <div id={WORDMARK_HEADER_ACTIONS_ID} className="ml-auto flex items-center" />
+            <div id={WORDMARK_HEADER_ACTIONS_ID} className={`ml-auto flex items-center${hasFaces ? " md:ml-0" : ""}`} />
           </div>
         </header>
       ) : (
@@ -140,9 +158,9 @@ export function AppChrome({
     </>
   );
 
-  if (!user || !pinnedMode) return page;
+  if (!user || !pinnedMode) return withFaces(page);
 
-  return (
+  return withFaces(
     // `--app-nav-width-lg` carries the number; the `lg:` class turns it into
     // `--app-nav-width` only at 1024px and up. Below that the variable stays
     // unset and the fixed bars fall back to 0. mission-72: in sidebar mode,

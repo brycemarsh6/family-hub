@@ -356,7 +356,12 @@ From AGENTS.md, absolute for every agent:
 
 ### C3 — faces in the chrome and the screensaver reset
 
-- **Status:** pending (after C2 is committed)
+- **Status:** DONE (Stark, 2026-12-02). tsc 0, eslint 0 errors, Denver 2992
+  pass, UTC 2992 (2982 pass, 10 skipped), build ok, `appChrome.ts`
+  unchanged. `useOptimistic` + transition for the tap, one effect for the
+  screensaver reset (one `exhaustive-deps` disable, reason in a comment).
+  The badge and the "viewing as" label live in `TabletFaces.tsx`. Not yet
+  rendered: Strange's check.
 - **Objective:** On the Tablet only: faces in the dashboard header left of
   Customize, a small face on the floating menu button and on the rail's menu
   button, a "Who's viewing" face grid at the top of the side menu (drawer and

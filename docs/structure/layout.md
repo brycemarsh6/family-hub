@@ -337,3 +337,20 @@ Wide pages: the
   height (`SCHEDULE_HEADER_BAR_HEIGHT_REM`) and `SCHEDULE_TITLE_SLOT_ID` stay in
   `CalendarHeader.tsx`. Mission 44 adds `WORDMARK_HEADER_ACTIONS_ID` (the
   wordmark header's right-end slot) to `src/lib/appChrome.ts`. (Added 2026-09-05, mission-16; Bryce approved.) (Story: docs/history/structure-rationale.md, "Chrome dimension rule: the 73px header story".)
+
+### Who's viewing (the Tablet's faces, mission 114)
+
+The `(app)` layout reads `loadTabletFacesFor(user)` (null for every login but
+the Tablet) and hands it to `AppChrome`, which, when there is at least one
+face, wraps everything in `TabletViewingProvider` (client context: the faces,
+the selected id, `choose`). `TabletFaces` has two looks over that one state:
+`header` (pills between the wordmark and the Customize slot, on their own row
+under `md`) and `menu` (a face grid at the top of `NavList`, non-compact only,
+tapping also closes the drawer). The floating `HamburgerButton` and the rail's
+menu button wear the viewed person's 22px face (`TabletViewerBadge`) on their
+bottom-right corner; the buttons' boxes and `HAMBURGER_ROW_HEIGHT` do not
+change. The state is display only: the lens is a cookie re-checked by every
+server read. `choose` is optimistic (`useOptimistic` over the server's value),
+then `setTabletViewing` and `router.refresh()`. The screensaver coming on
+(`useScreensaverCount()`) calls `choose(null)`. Any other login has no
+provider, so every consumer renders nothing extra.
