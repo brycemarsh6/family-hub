@@ -150,5 +150,8 @@ the one read of the stored text: a face reads its tablet row, else a read-only
 copy of that person's phone layout. `saveTabletLayout` lives in
 `src/app/actions/tabletLayout.ts` and reads the lens on the server after the
 PIN step; the client never says whose row to write, and nothing under a face
-writes `UserPreferences`. Nudges, shout-outs, plan-the-day and the setup card
+writes `UserPreferences`. Planned today rows show under a face (a planned habit
+leaves the Habits tile, so they must show somewhere); `PlannedTodayCard` gets
+`logFor` and its taps log for the person with the Tablet's rights. The cards
+that act as the person (nudges, shout-outs, plan-the-day) and the setup card
 are person notes and never show under a face.

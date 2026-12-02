@@ -255,19 +255,20 @@ export default async function DashboardPage() {
 
   // The nudge and Sunday cards sit under the heading row, above the tiles,
   // nudges first (decision 139), then Planned today and the Pick a day cards
-  // (decisions 141, 145). They are not widgets, and they act as the person, so
-  // the tablet gets none, with or without a face.
+  // (decisions 141, 145). They are not widgets. Under a Tablet face only
+  // Planned today shows (taps log via `logFor`; a planned habit leaves the
+  // Habits tile); the cards that act as the person stay off the tablet.
+  const showNotes = readers.personNotes;
+  const showPlanned = showNotes || readers.logFor !== null;
   const hasNotes =
-    readers.personNotes &&
-    habitsData &&
-    (habitsData.nudges.length > 0 || habitsData.shoutOut || habitsData.plannedToday.length > 0 || habitsData.prompts.length > 0);
+    showNotes && habitsData && (habitsData.nudges.length > 0 || habitsData.shoutOut || habitsData.prompts.length > 0);
   const notes =
-    readers.personNotes && habitsData && hasNotes ? (
+    habitsData && (hasNotes || (showPlanned && habitsData.plannedToday.length > 0)) ? (
       <>
-        <NudgeCards nudges={habitsData.nudges} />
-        {habitsData.shoutOut && <ChoreShoutOutCard />}
-        <PlannedTodayCard rows={habitsData.plannedToday} showStreaks={user.showStreaks} lateStars={lateStars} />
-        <PlanDayCard prompts={habitsData.prompts} />
+        {showNotes && <NudgeCards nudges={habitsData.nudges} />}
+        {showNotes && habitsData.shoutOut && <ChoreShoutOutCard />}
+        {showPlanned && <PlannedTodayCard rows={habitsData.plannedToday} showStreaks={user.showStreaks} lateStars={lateStars} logFor={readers.logFor} />}
+        {showNotes && <PlanDayCard prompts={habitsData.prompts} />}
       </>
     ) : null;
 

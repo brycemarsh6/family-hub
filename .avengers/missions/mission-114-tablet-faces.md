@@ -437,10 +437,34 @@ From AGENTS.md, absolute for every agent:
 
 - **Status:** pending (after Bryce's answers)
 
+### F1 — gate fixes, pass 1
+
+- **Status:** DONE (Stark, 2026-12-02). tsc 0, eslint 0 errors, Denver 2992, UTC 2982 + 10 skipped, build 0; page.tsx 300. Fury read the notes block: phones unchanged (planned card when `personNotes`), a face shows only Planned today with `logFor`.
+- **Objective:** Under a face the Planned today card shows, its taps logging
+  for the person with the Tablet's rights; the duplicate first-name helper
+  goes.
+- **Boundaries:**
+  - may touch: `src/components/PlannedTodayCard.tsx`, `src/app/(app)/(home)/page.tsx`,
+    `src/components/TabletFaces.tsx`, `src/lib/tabletLens.ts` + `src/lib/tabletLens.test.ts`
+    (only if a field is renamed or added), `docs/structure/dashboard.md`.
+  - must not touch: everything else.
+- **Detail:** `PlannedTodayCard` takes optional `logFor?: string | null` and
+  passes `logFor ?? undefined` as `habitRowTaps`' fifth argument. The page
+  renders it when `readers.personNotes` OR `readers.logFor` is set (under a
+  face: with `logFor`); nudges, the shout-out and `PlanDayCard` stay
+  `personNotes` only. Update the page's comments and the dashboard.md lens
+  paragraph (planned rows show under a face; the cards that act as the
+  person do not). `TabletFaces.tsx` imports `firstNameOf` from
+  `src/lib/choreChart.ts` (confirm that file is safe to import in a client
+  component: no `server-only`, no db) and drops its own copy; if it is not
+  safe, leave it and say so.
+- **Verification:** the full Gauntlet; `wc -l` of touched files (page.tsx stays at or under 300).
+
 ## Gate log
 
 | Pass | Gate | Verdict | Blockers | Notes |
 |---|---|---|---|---|
+| 1 (C1-C3) | Vision | BLOCKED | 1 | Gauntlet re-run green (tsc 0, eslint 0 errors, Denver 2992, UTC 2982 + 10 skipped, build 0, prisma valid; migration equals an offline schema diff). Boundaries clean. Privacy trace: no private habit, goal or list reaches the tablet through a face (goals via `canSee` in `toParts`/`habitsOf`, habits via `visibleInOrderOf`, lists via `visibleListsWhere`, Customize pickers from the same data). Writes unchanged. BLOCKER: a habit planned for today leaves the Habits tile (decision 145) and the Planned today card was hidden under a face, so it showed nowhere (contract fault; F1). Notes: Customize sheet open while the lens changes could save one view's layout to the other row (C4: close the sheet on a lens change); screensaver reset needs live JS (cookie backstop); phone-layout copy sends raw pick ids (ids only); Week style without a report now shows the list (phones too, an improvement); `firstName` duplicates `firstNameOf` (F1); two reads per Tablet navigation (performance only); rebase before push. |
 
 ## Log
 

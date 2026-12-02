@@ -3,11 +3,8 @@
 import { Users } from "lucide-react";
 import { AvatarBadge } from "@/components/AvatarBadge";
 import { useTabletViewing } from "@/components/TabletViewingProvider";
+import { firstNameOf } from "@/lib/choreChart";
 import { TABLET_FACES_WORDS } from "@/lib/tabletFaces";
-
-function firstName(displayName: string): string {
-  return displayName.trim().split(/\s+/)[0] || displayName;
-}
 
 /** Everyone's circle: the Users icon on Sage, the same size as an AvatarBadge. */
 function EveryoneBadge({ size }: { size: number }) {
@@ -45,7 +42,7 @@ export function TabletViewerBadge() {
 export function useViewingAsLabel(): string {
   const viewing = useTabletViewing();
   const person = viewing?.faces.find((face) => face.id === viewing.viewingId);
-  return person ? `, viewing as ${firstName(person.displayName)}` : "";
+  return person ? `, viewing as ${firstNameOf(person.displayName)}` : "";
 }
 
 /**
@@ -59,7 +56,7 @@ export function TabletFaces({ look, onNavigate }: { look: "header" | "menu"; onN
   const viewing = useTabletViewing();
   if (!viewing) return null;
   const { faces, viewingId, choose } = viewing;
-  const entries = [{ id: null as string | null, name: TABLET_FACES_WORDS.everyone, person: null }, ...faces.map((person) => ({ id: person.id as string | null, name: firstName(person.displayName), person }))];
+  const entries = [{ id: null as string | null, name: TABLET_FACES_WORDS.everyone, person: null }, ...faces.map((person) => ({ id: person.id as string | null, name: firstNameOf(person.displayName), person }))];
 
   if (look === "header") {
     return (
