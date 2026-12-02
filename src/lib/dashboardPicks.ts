@@ -1,8 +1,13 @@
-import type { DashboardLayout, DashboardWidget } from "./dashboardLayout";
-import { DASHBOARD_WIDGETS } from "./dashboardWidgets";
+import {
+  DEFAULT_DASHBOARD_LAYOUT,
+  parseDashboardLayout,
+  type DashboardLayout,
+  type DashboardWidget,
+} from "./dashboardLayout";
+import { DASHBOARD_WIDGETS, DASHBOARD_WIDGET_KINDS, type DashboardWidgetKind } from "./dashboardWidgets";
 
 // Pure rules for the dashboard's picked items and the wall tablet's layout
-// (decisions 132, 136, 137, 138). Picks belong to one widget instance, so a
+// (decisions 132, 136, 137, 138; mission 112). Picks belong to one widget instance, so a
 // second Habits widget has its own. The parser keeps `items` as a claim about
 // ids (shape only, no db); keepOwnPicks is where the page turns that claim
 // into something it may use, and splitPicks and togglePick are what the
@@ -23,10 +28,28 @@ export function keepOwnPicks(picks: string[], allowed: Iterable<string>): string
   return picks.filter((id) => ok.has(id));
 }
 
-/** The wall tablet drops every kind the registry marks `onTablet: false`, today Habits and Chores (decision 138); everyone else's layout is unchanged. */
+/** The wall tablet drops every kind the registry marks `onTablet: false`, today Habits and Chores (decision 138: the tablet has no habits of its own, so they stay off it even now it can customize); everyone else's layout is unchanged. */
 export function layoutForViewer(layout: DashboardLayout, isDevice: boolean): DashboardLayout {
   if (!isDevice) return layout;
   return { version: 2, widgets: layout.widgets.filter((w) => DASHBOARD_WIDGETS[w.kind].onTablet) };
+}
+
+/** The key of the one shared "Everyone" row in TabletDashboardLayout (mission 112); Build 4 uses a person's id for theirs. */
+export const TABLET_EVERYONE_LAYOUT_KEY = "everyone";
+
+/**
+ * The layout to show from a stored one (a person's UserPreferences text, or
+ * the tablet's own row): the stored text run through the parser, or the
+ * default when nothing is stored, then cut down for the viewer. The wall
+ * tablet never gets Habits or Chores, whatever is stored.
+ */
+export function layoutFromStore(stored: string | null | undefined, isDevice: boolean): DashboardLayout {
+  return layoutForViewer(stored ? parseDashboardLayout(stored) : DEFAULT_DASHBOARD_LAYOUT, isDevice);
+}
+
+/** The widget kinds this viewer may add (and reset to): every kind, minus the ones the wall tablet cannot show, in registry order. */
+export function kindsForViewer(isDevice: boolean): DashboardWidgetKind[] {
+  return DASHBOARD_WIDGET_KINDS.filter((kind) => !isDevice || DASHBOARD_WIDGETS[kind].onTablet);
 }
 
 /**

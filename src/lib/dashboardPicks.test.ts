@@ -4,8 +4,24 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { DEFAULT_DASHBOARD_LAYOUT, addWidget, setWidgetItems } from "./dashboardLayout";
-import { keepOwnPicks, layoutForViewer, picksOf, splitPicks, togglePick } from "./dashboardPicks";
+import {
+  DEFAULT_DASHBOARD_LAYOUT,
+  addWidget,
+  parseDashboardLayout,
+  serializeDashboardLayout,
+  setWidgetItems,
+} from "./dashboardLayout";
+import {
+  TABLET_EVERYONE_LAYOUT_KEY,
+  keepOwnPicks,
+  kindsForViewer,
+  layoutForViewer,
+  layoutFromStore,
+  picksOf,
+  splitPicks,
+  togglePick,
+} from "./dashboardPicks";
+import { DASHBOARD_WIDGET_KINDS } from "./dashboardWidgets";
 
 test("keepOwnPicks drops ids that are not the viewer's and keeps picked order", () => {
   assert.deepEqual(keepOwnPicks(["c", "x", "a", "gone"], ["a", "b", "c"]), ["c", "a"]);
@@ -77,4 +93,43 @@ test("togglePick removes a picked item and keeps the others in order", () => {
 
 test("togglePick drops picks that are no longer pickable", () => {
   assert.deepEqual(togglePick(items, ["gone", "a"], "b"), ["a", "b"]);
+});
+
+// --- the tablet's own layout (mission 112) ------------------------------
+
+test("the Everyone row's key is 'everyone'", () => {
+  assert.equal(TABLET_EVERYONE_LAYOUT_KEY, "everyone");
+});
+
+test("layoutFromStore with nothing stored gives the default, minus Habits and Chores for the device", () => {
+  const tablet = layoutForViewer(DEFAULT_DASHBOARD_LAYOUT, true);
+  assert.deepEqual(layoutFromStore(null, true), tablet);
+  assert.deepEqual(layoutFromStore(undefined, true), tablet);
+  assert.deepEqual(layoutFromStore(null, false), DEFAULT_DASHBOARD_LAYOUT);
+  assert.deepEqual(layoutFromStore("", false), DEFAULT_DASHBOARD_LAYOUT);
+});
+
+test("layoutFromStore keeps only Calendar for the device and all three for a person", () => {
+  let layout = parseDashboardLayout({ version: 2, widgets: [] });
+  layout = addWidget(layout, "habits", "m");
+  layout = addWidget(layout, "chores", "m");
+  layout = addWidget(layout, "calendar", "m");
+  const stored = serializeDashboardLayout(layout);
+  assert.deepEqual(layoutFromStore(stored, true).widgets.map((w) => w.kind), ["calendar"]);
+  assert.deepEqual(layoutFromStore(stored, false).widgets.map((w) => w.kind), ["habits", "chores", "calendar"]);
+});
+
+test("layoutFromStore repairs garbage the way the parser does and never shows Habits or Chores on the device", () => {
+  const garbage = "{not json";
+  const out = layoutFromStore(garbage, true);
+  assert.deepEqual(out, layoutForViewer(parseDashboardLayout(garbage), true));
+  assert.equal(out.widgets.some((w) => w.kind === "habits" || w.kind === "chores"), false);
+});
+
+test("kindsForViewer: the device gets no habits or chores, in registry order; a person gets every kind", () => {
+  const device = kindsForViewer(true);
+  assert.equal(device.includes("habits"), false);
+  assert.equal(device.includes("chores"), false);
+  assert.deepEqual(device, DASHBOARD_WIDGET_KINDS.filter((k) => k !== "habits" && k !== "chores"));
+  assert.deepEqual(kindsForViewer(false), [...DASHBOARD_WIDGET_KINDS]);
 });

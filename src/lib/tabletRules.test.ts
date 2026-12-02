@@ -9,6 +9,7 @@ import {
   tabletMayAddWishes,
   tabletMayChangeWallTablet,
   tabletMayCompleteAnyTask,
+  tabletMayCustomizeDashboard,
   tabletMayManageRewards,
   tabletMayRedeemRewards,
 } from "./tabletRules";
@@ -44,4 +45,15 @@ test("the tablet's reward rules: device is the only role that passes", () => {
       ["device"],
     );
   }
+});
+
+test("tabletMayCustomizeDashboard: true for the device role", () => {
+  assert.equal(tabletMayCustomizeDashboard("device"), true);
+});
+
+test("tabletMayCustomizeDashboard: device is the only role that passes", () => {
+  assert.deepEqual(
+    ROLES.filter((role) => tabletMayCustomizeDashboard(role)),
+    ["device"],
+  );
 });
