@@ -6,6 +6,16 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Habits filter remembers (Who's viewing build 1, mission 111)**, about
+  2 minutes, on the wall tablet, then your iPhone. On the tablet open Habits
+  & Chores, tap Filter, untick Eleanor and Lucy, close the sheet. Go to the
+  dashboard, come back: they are still hidden and the button reads
+  "Filter · 1". Pull down to reload: still hidden. Pick "Evening" in the
+  sheet, leave and come back: time of day is back to All (only People is
+  remembered). On your iPhone, Whole family view, do the same: your phone
+  remembers its own choice, separate from the tablet. On a slow load you may
+  see all five columns for a moment before two drop away; say if that bugs
+  you.
 - **Habits widget styles (Dashboard W3, mission 108)**, about 8 minutes, on
   your iPhone, then the iPad sideways, in light and then dark. Dashboard,
   Customize, Add widget, Habits: the strip reads "Size and style" and offers

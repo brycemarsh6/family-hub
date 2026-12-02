@@ -12,6 +12,7 @@ import { manageHref, personParam } from "@/lib/habitsManage";
 import type { TodayPage } from "@/lib/habitsRead";
 import type { HabitRowView } from "@/lib/habitsToday";
 import type { LateStars } from "@/lib/rewardVocabulary";
+import { useHabitsHiddenPeople } from "@/lib/habitsFilterStore";
 import { REPORT_FILTER_ALL, activeReportFilter, matchesHabitsFilter, narrowedFilterCount, reportFilterOptions, shownColumns, stillHiddenPeople } from "@/lib/habitsReportScope";
 
 /**
@@ -60,7 +61,8 @@ export function HabitsDayView({
 }) {
   const [timeKey, setTimeKey] = useState(REPORT_FILTER_ALL);
   const [togetherOnly, setTogetherOnly] = useState(false);
-  const [hiddenPeople, setHiddenPeople] = useState<string[]>([]);
+  // Remembered per login per device (mission 111); the other two filters reset each visit.
+  const [hiddenPeople, setHiddenPeople] = useHabitsHiddenPeople(viewerId);
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const isToday = day === todayKey;
@@ -148,7 +150,7 @@ export function HabitsDayView({
           onTogetherOnly={setTogetherOnly}
           people={people}
           hiddenPeople={hidden}
-          onTogglePerson={(id) => setHiddenPeople((current) => (current.includes(id) ? current.filter((entry) => entry !== id) : [...current, id]))}
+          onTogglePerson={(id) => setHiddenPeople(hiddenPeople.includes(id) ? hiddenPeople.filter((entry) => entry !== id) : [...hiddenPeople, id])}
           onClose={() => setSheetOpen(false)}
         />
       )}
