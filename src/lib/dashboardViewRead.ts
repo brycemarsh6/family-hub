@@ -4,6 +4,10 @@ import { db } from "@/lib/db";
 import type { VerifiedUser } from "@/lib/dal";
 import { tabletViewKey } from "@/lib/dashboardPicks";
 import type { LensPerson } from "@/lib/tabletLens";
+import type { Gate } from "@/lib/rewardGates";
+import { loadPinStatus } from "@/lib/rewardSettingsRead";
+import { tabletCustomizeGate } from "@/lib/tabletGates";
+import { loadTabletPermissions } from "@/lib/tabletSettingsRead";
 
 // The one read of the stored dashboard layout text (split out of the dashboard
 // page, mission 114). Whatever comes back is a claim: the page parses it.
@@ -30,4 +34,16 @@ export async function loadDashboardLayoutText(user: VerifiedUser, lens: LensPers
     return (await db.tabletDashboardLayout.findUnique({ where: { viewKey: tabletViewKey(null).viewKey }, select: { layout: true } }))?.layout;
   }
   return (await db.userPreferences.findUnique({ where: { userId: user.userId }, select: { dashboardLayout: true } }))?.dashboardLayout;
+}
+
+/**
+ * Whether Customize asks for the parent PIN first (mission 113): only the
+ * Tablet ever does, so every other login reads nothing and gets undefined
+ * (the list's "open"). This picks what to load, not who may do what: that is
+ * `tabletCustomizeGate`, and the save checks again on the server.
+ */
+export async function loadCustomizeGate(user: VerifiedUser): Promise<Gate | undefined> {
+  if (!user.isDevice) return undefined;
+  const [permissions, pinStatus] = await Promise.all([loadTabletPermissions(), loadPinStatus()]);
+  return tabletCustomizeGate(user.role, { customizeNeedsPin: permissions.customizeNeedsPin, pinSet: pinStatus.pinSet });
 }

@@ -4,7 +4,8 @@
 // preferences.ts in mission 114). Only the device may; it goes to the tablet's
 // own table, never to a person's UserPreferences. Which row is written is
 // decided here, on the server, from the tablet lens cookie: the client never
-// says whose row to write.
+// says whose row to write. The client does say which view it was editing, and
+// the save is refused when that is not the view the server holds now.
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
@@ -25,11 +26,14 @@ export type TabletLayoutResult = { error?: string };
  * POST endpoint, so it is parsed, cut down for the view (Everyone drops Habits
  * and Chores, a face keeps them) and the cleaned layout is what gets stored.
  * Order: the tablet rule, then tabletCustomizeGate and passPinGate (mission
- * 113), and only then the lens read, the parse and the write.
+ * 113), and only then the lens read, the view check, the parse and the write.
+ * `viewId` is the lens id the page rendered (null for Everyone); a layout
+ * edited under one view must never land in another view's row.
  */
 export async function saveTabletLayout(
   input: unknown,
   pin?: unknown,
+  viewId?: unknown,
 ): Promise<TabletLayoutResult | PinRefusal> {
   const user = await getVerifiedUser();
   if (!user) return { error: "Not signed in." };
@@ -53,6 +57,9 @@ export async function saveTabletLayout(
 
   // Whose row: the lens the server reads (null is Everyone), never the input.
   const lens = await readTabletLens(user);
+  if ((viewId ?? null) !== (lens?.id ?? null)) {
+    return { error: "The tablet switched to another view. Close Customize and try again." };
+  }
   const key = tabletViewKey(lens?.id ?? null);
   const layout = serializeDashboardLayout(
     layoutForViewer(parseDashboardLayout(input), lens ? "person" : "everyone"),

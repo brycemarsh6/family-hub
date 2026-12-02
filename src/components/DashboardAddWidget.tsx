@@ -23,6 +23,7 @@ export default function DashboardAddWidget({
   kind,
   kinds,
   onDashboard,
+  onDashboardLabel,
   onKind,
   onAdd,
   onBack,
@@ -34,6 +35,8 @@ export default function DashboardAddWidget({
   kinds: readonly DashboardWidgetKind[];
   /** Kinds that already have a widget. */
   onDashboard: ReadonlySet<DashboardWidgetKind>;
+  /** The muted line under a kind that is already there ("On your dashboard", or the tablet's words). */
+  onDashboardLabel: string;
   onKind: (kind: DashboardWidgetKind) => void;
   onAdd: (kind: DashboardWidgetKind, size: WidgetSize, style?: WidgetStyle) => void;
   /** From the kind view this goes back to the list of kinds; from the list, back to Customize. */
@@ -99,7 +102,7 @@ export default function DashboardAddWidget({
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-base font-medium text-fg">{DASHBOARD_WIDGETS[k].label}</span>
                   {onDashboard.has(k) && (
-                    <span className="block text-sm text-muted">{DASHBOARD_WIDGET_WORDS.onDashboard}</span>
+                    <span className="block text-sm text-muted">{onDashboardLabel}</span>
                   )}
                 </span>
                 <ChevronRight aria-hidden="true" size={18} className="shrink-0 text-muted" />

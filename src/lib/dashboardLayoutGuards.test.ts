@@ -84,6 +84,15 @@ test("saveTabletLayout takes whose row to write from the server's lens, never fr
   assert.equal(body.indexOf("readTabletLens(") < body.indexOf("db."), true);
 });
 
+test("saveTabletLayout refuses a view that is not the server's lens, before it writes", () => {
+  const body = bodyOf(TABLET_SOURCE, "saveTabletLayout");
+  assert.match(body, /\(viewId \?\? null\) !== \(lens\?\.id \?\? null\)/);
+  assert.equal(body.indexOf("readTabletLens(") < body.indexOf("viewId ??"), true);
+  assert.equal(body.indexOf("viewId ??") < body.indexOf("db."), true);
+  // The refusal returns, so the write below it is not reached.
+  assert.match(body, /\{\s*return \{ error: "The tablet switched to another view/);
+});
+
 test("preferences.ts no longer defines saveTabletLayout", () => {
   assert.equal(SOURCE.includes("function saveTabletLayout"), false);
   assert.equal(TABLET_SOURCE.includes("export async function saveTabletLayout"), true);
@@ -92,6 +101,14 @@ test("preferences.ts no longer defines saveTabletLayout", () => {
 // --- negative controls: the checks above must fail on bad code ----------
 
 const GOOD = `export async function a() {\n  if (user.isDevice) {\n    return { error: "no" };\n  }\n  await db.x.upsert({});\n}\n`;
+
+test("control: a view check placed after the write is caught", () => {
+  const goodBody = `export async function s(viewId) {\n  const lens = await readTabletLens(u);\n  if ((viewId ?? null) !== (lens?.id ?? null)) return 1;\n  await db.x.upsert({});\n}\n`;
+  const lateBody = `export async function s(viewId) {\n  const lens = await readTabletLens(u);\n  await db.x.upsert({});\n  if ((viewId ?? null) !== (lens?.id ?? null)) return 1;\n}\n`;
+  const before = (src: string) => src.indexOf("viewId ??") < src.indexOf("db.");
+  assert.equal(before(bodyOf(goodBody, "s")), true);
+  assert.equal(before(bodyOf(lateBody, "s")), false);
+});
 
 test("control: a guard placed after the write is caught", () => {
   const late = `export async function a() {\n  await db.x.upsert({});\n  if (user.isDevice) {\n    return { error: "no" };\n  }\n}\n`;

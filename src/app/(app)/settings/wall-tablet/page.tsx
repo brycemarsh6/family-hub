@@ -4,7 +4,9 @@ import { BackLink } from "@/components/BackLink";
 import { StartPageSetting } from "@/components/StartPageSetting";
 import { TabletPermissionsSetting } from "@/components/TabletPermissionsSetting";
 import { TabletCelebrationsSetting } from "@/components/TabletCelebrationsSetting";
+import { TabletFacesSetting } from "@/components/TabletFacesSetting";
 import { WallTabletSettings } from "@/components/WallTabletSettings";
+import { loadHouseholdPeople } from "@/lib/householdPeople";
 import { MANAGER_ROLES } from "@/lib/constants";
 import { requireVerifiedUser } from "@/lib/dal";
 import { NARROW_PAGE_CLASSES } from "@/lib/gridClasses";
@@ -17,7 +19,7 @@ import { loadTabletCelebrations } from "@/lib/tabletCelebrationsRead";
 import { loadTabletStartPage } from "@/lib/startPageRead";
 import { tabletMayChangeWallTablet } from "@/lib/tabletRules";
 import { tabletPermissionsGate } from "@/lib/tabletGates";
-import { loadTabletPermissions } from "@/lib/tabletSettingsRead";
+import { loadTabletFaces, loadTabletPermissions } from "@/lib/tabletSettingsRead";
 
 // Reads the session, so it can never be cached.
 export const dynamic = "force-dynamic";
@@ -28,20 +30,23 @@ export const dynamic = "force-dynamic";
  * is the tablet's gate), and the save actions check the login again. The
  * tablet gets no link to Slideshow photos (that page stays parents and admins
  * only), so it is not sent the count. The Permissions section at the bottom
- * (mission 113) shows when `tabletPermissionsGate` is not "no". A short page: all of it, BackLink and
+ * (mission 113) shows when `tabletPermissionsGate` is not "no". Who's viewing (mission 114, the
+ * faces on the tablet) shows to everyone the page admits. A short page: all of it, BackLink and
  * title included, sits inside NARROW_PAGE_CLASSES.
  */
 export default async function WallTabletPage() {
   const user = await requireVerifiedUser();
   const canManagePhotos = MANAGER_ROLES.includes(user.role);
   if (!canManagePhotos && !tabletMayChangeWallTablet(user.role)) redirect("/");
-  const [settings, photoCount, startPage, celebrations, permissions, pinStatus] = await Promise.all([
+  const [settings, photoCount, startPage, celebrations, permissions, pinStatus, people, faces] = await Promise.all([
     loadScreensaverSettings(),
     canManagePhotos ? countSlideshowPhotos() : 0,
     loadTabletStartPage(),
     loadTabletCelebrations(),
     loadTabletPermissions(),
     loadPinStatus(),
+    loadHouseholdPeople(),
+    loadTabletFaces(),
   ]);
   const permissionsGate = tabletPermissionsGate(user.role, pinStatus.pinSet);
 
@@ -55,6 +60,8 @@ export default async function WallTabletPage() {
 
         {startPage !== null && <StartPageSetting forTablet startPage={startPage} />}
         {celebrations !== null && <TabletCelebrationsSetting celebrations={celebrations} />}
+
+        <TabletFacesSetting people={people} hiddenIds={faces.hiddenFaceIds} />
 
         <WallTabletSettings initialSettings={settings} photoCount={photoCount} canManagePhotos={canManagePhotos} />
 

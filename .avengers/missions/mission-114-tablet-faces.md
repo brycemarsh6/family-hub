@@ -1,7 +1,7 @@
 # Mission 114: Who's viewing faces and each person's dashboard (Who's viewing, Build 4)
 
 **Project:** family-hub (Marshee)
-**Status:** BUILDING (C1); screens wait on Bryce's three answers
+**Status:** BUILDING (C4), then all three gates
 **Started:** 2026-12-02 · **Updated:** 2026-12-02
 **Plan:** `.avengers/plans/tablet-whos-viewing-v1.md`, "Build 4"
 **Branch:** `claude/tablet-faces-6969c3`, at `origin/main` 842432cc (PR 194). PR 195 (mission 113 Delivery, docs only) may land first: rebase before pushing.
@@ -46,7 +46,10 @@ each person's tablet layout separate from their phone; which faces show is a
 tablet setting, new people ticked, no names hard-coded; back to Everyone when
 the screensaver comes on; private never shows.
 
-Open, sent to the planning chat 2026-12-02 with my picks:
+Answered 2026-12-02, relayed by the planning chat, Bryce's words quoted:
+"Yes to all three." So my three picks below are his decisions.
+
+Sent to the planning chat 2026-12-02 with my picks:
 1. Who may change the faces setting (pick: parents and the tablet, no PIN).
 2. "Your dashboard" words on the tablet (pick: "this dashboard"; title
    "Customize Emily's dashboard" plus "Only the tablet changes. Emily's phone
@@ -435,7 +438,63 @@ From AGENTS.md, absolute for every agent:
 
 ### C4 — the faces setting and the Customize words
 
-- **Status:** pending (after Bryce's answers)
+- **Status:** DONE (Stark, 2026-12-02). tsc 0, eslint 0 errors, Denver 2998, UTC 2988 + 10 skipped, build 0, prisma valid; page.tsx 296 (the Customize gate reads moved to `loadCustomizeGate` in `dashboardViewRead.ts`). The stale-view check also hides the PIN pads.
+- **Objective:** The "Who's viewing" tick list on `/settings/wall-tablet`;
+  Customize on the tablet says "this dashboard" and, under a face, names the
+  person; Customize cannot save one view's layout into another view's row.
+- **Boundaries:**
+  - may touch: `src/app/(app)/settings/wall-tablet/page.tsx`; new
+    `src/components/TabletFacesSetting.tsx`; new `src/lib/dashboardAudienceWords.ts`
+    + new `src/lib/dashboardAudienceWords.test.ts`; `src/lib/tabletFaces.ts`
+    + test (words only); `src/components/DashboardWidgetList.tsx`,
+    `src/components/DashboardCustomizeSheet.tsx`, `src/components/DashboardAddWidget.tsx`;
+    `src/app/(app)/(home)/page.tsx` (props to DashboardWidgetList only; stay
+    at or under 300 lines, by moving a block into `src/lib/dashboardViewRead.ts`
+    if needed); `src/app/actions/tabletLayout.ts` + `src/lib/dashboardLayoutGuards.test.ts`
+    (the view check below); `docs/structure/dashboard.md`.
+  - must not touch: `src/lib/dashboardWidgets.ts`, `src/lib/habitVocabulary.ts`,
+    `src/lib/goalVocabulary.ts` (compose their words, don't edit them), the
+    chrome components, any rule file (`tabletRules.ts`, `tabletLens.ts`, the
+    access files), any migration or the schema, `package.json`, any database.
+- **Detail:**
+  - Faces setting (Bryce, decision 1): a section card titled
+    `TABLET_FACES_WORDS.title` ("Who's viewing") with the help line, between
+    `TabletCelebrationsSetting` and `WallTabletSettings`, shown to whoever
+    the page already admits (parents, admins, the Tablet), no PIN. One row
+    per household person (`loadHouseholdPeople()`, household order):
+    `AvatarBadge` 32px, name, a checkbox on the right; the whole row is the
+    48px tap target; ticked = has a face. Optimistic (`useOptimistic` +
+    transition), calls `saveTabletFaces(hiddenIds)`, shows the error line
+    on failure and reverts. Match the look of the questions mock frame 1
+    (https://claude.ai/artifact/RG8sJGbydUWbr25GU3srdL) and the other cards
+    on that page (same card classes as `TabletCelebrationsSetting`).
+  - Words (Bryce, decision 2): `dashboardAudienceWords.ts` (pure) exports
+    `dashboardWordsFor(audience: { tablet: false } | { tablet: true; personName: string | null })`
+    returning `{ customizeTitle, sheetNote, onDashboard, emptyTitle, full, habitsPickerTitle, goalsPickerTitle }`.
+    Phone: today's exact words (from `DASHBOARD_WIDGET_WORDS`,
+    `HABITS_PICKER_TITLE`, `GOALS_PICKER_TITLE`), `sheetNote` null. Tablet:
+    "On this dashboard", "This dashboard is empty.", "This dashboard is full.
+    Remove a widget to add another.", "Habits on this dashboard", "Goals on
+    this dashboard"; title "Customize dashboard" on Everyone and
+    "Customize Emily's dashboard" under a face (first name via
+    `firstNameOf`); `sheetNote` null on Everyone and "Only the tablet
+    changes. Emily's phone stays the same." under a face. Tests pin every
+    string both ways. The page passes the result to `DashboardWidgetList`,
+    which hands it down; the sheet shows `sheetNote` as a muted line under
+    its title. Decision 3: no "Viewing as" line anywhere on the dashboard.
+  - View check (Vision pass-1 note): the page passes the lens id it
+    rendered (`lens?.id ?? null`) to `DashboardWidgetList`. On the tablet,
+    every save sends it, and `saveTabletLayout` refuses when it differs
+    from the server's lens ("The tablet switched to another view. Close
+    Customize and try again."), checked after the lens read and before the
+    write; the guard test pins it (with a negative control). On the client,
+    when `useTabletViewing()?.viewingId` differs from the rendered id, the
+    sheet does not render (derived, no effect) so a stale layout is never
+    edited. Phones are unchanged (`saveDashboardLayout` untouched).
+- **Verification:** the full Gauntlet; `wc -l` of touched files.
+- **Evidence required:** per-file diff summary; tails; counts.
+- **Done criteria:** Strange renders the faces setting as a parent and checks
+  phone Customize words are unchanged; Vision re-checks the save guard.
 
 ### F1 — gate fixes, pass 1
 

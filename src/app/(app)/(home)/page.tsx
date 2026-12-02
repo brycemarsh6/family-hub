@@ -21,7 +21,8 @@ import { saveDashboardLayout } from "@/app/actions/preferences";
 import { saveTabletLayout } from "@/app/actions/tabletLayout";
 import { dashboardReaders } from "@/lib/tabletLens";
 import { readTabletLens } from "@/lib/tabletLensRead";
-import { loadDashboardLayoutText } from "@/lib/dashboardViewRead";
+import { loadCustomizeGate, loadDashboardLayoutText } from "@/lib/dashboardViewRead";
+import { dashboardWordsFor } from "@/lib/dashboardAudienceWords";
 import {
   loadCalendarWidget,
   loadGrocerySummary,
@@ -37,12 +38,10 @@ import { loadDashboardHabits } from "@/lib/habitsRead";
 import { HABITS_TILE_DEFAULT_LIMIT } from "@/lib/habitVocabulary";
 import { parseReportParams } from "@/lib/habitsReportScope";
 import { loadHabitReport } from "@/lib/habitsStatsRead";
-import { loadLateStars, loadPinStatus } from "@/lib/rewardSettingsRead";
+import { loadLateStars } from "@/lib/rewardSettingsRead";
 import { loadSetupChecklist } from "@/lib/setupChecklistRead";
 import { resolveTileList } from "@/lib/lists/listsTile";
 import { tabletMayCompleteAnyTask } from "@/lib/tabletRules";
-import { tabletCustomizeGate } from "@/lib/tabletGates";
-import { loadTabletPermissions } from "@/lib/tabletSettingsRead";
 import { MANAGER_ROLES } from "@/lib/constants";
 
 // "force-dynamic" tells Next.js: never serve a cached copy of this page,
@@ -100,7 +99,7 @@ export default async function DashboardPage() {
   // the tablet's Everyone view; the cards above the tiles (nudges and the rest) need them
   // for a person, with or without a Habits widget. Under a face the habits load
   // as the lens person with the Tablet's rights, and no card acts as them.
-  const [mealPlans, inventory, grocery, recipes, goalsData, habitsData, calendarData, lateStars, checklist, habitReport, listsData, tabletPermissions, pinStatus] = await Promise.all([
+  const [mealPlans, inventory, grocery, recipes, goalsData, habitsData, calendarData, lateStars, checklist, habitReport, listsData, customizeGate] = await Promise.all([
     kinds.has("todayMeals") ? loadMealPlans(serverNow) : null,
     kinds.has("inventory") ? loadInventorySummary(serverNow) : null,
     kinds.has("grocery") ? loadGrocerySummary() : null,
@@ -115,10 +114,8 @@ export default async function DashboardPage() {
     needsWeek && readers.personNotes && readers.habits ? loadHabitReport(readers.habits, parseReportParams({}, goalsToday), goalsToday) : null,
     // Every Lists widget shares this read; the Tablet with no face reads it only when its layout has a Lists widget (its tile never shows a private list, nor does a face's).
     readers.habits || kinds.has("lists") ? loadListsWidget(readers.lists, listsChoices) : null,
-    // This picks what to load (the tablet's data), not who may do what: that is tabletCustomizeGate, and the server checks again.
-    // Only the tablet's Customize can be asked for the parent PIN (mission 113); nobody else loads these.
-    isDevice ? loadTabletPermissions() : null,
-    isDevice ? loadPinStatus() : null,
+    // Only the tablet's Customize can be asked for the parent PIN (mission 113); undefined for everyone else.
+    loadCustomizeGate(user),
   ]);
 
   // One tile per widget, keyed by its uid. A widget whose data is missing
@@ -289,11 +286,10 @@ export default async function DashboardPage() {
         save={isDevice ? saveTabletLayout : saveDashboardLayout}
         addableKinds={kindsForViewer(view)}
         defaultLayout={layoutFromStore(null, view)}
-        customizeGate={
-          tabletPermissions && pinStatus
-            ? tabletCustomizeGate(user.role, { customizeNeedsPin: tabletPermissions.customizeNeedsPin, pinSet: pinStatus.pinSet })
-            : undefined
-        }
+        customizeGate={customizeGate}
+        words={dashboardWordsFor(isDevice ? { tablet: true, personName: lens?.displayName ?? null } : { tablet: false })}
+        // The view this page rendered (the lens id, null for Everyone), sent with every tablet save; undefined on a phone.
+        viewLensId={isDevice ? (lens?.id ?? null) : undefined}
       />
     </>
   );

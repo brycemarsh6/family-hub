@@ -155,3 +155,20 @@ leaves the Habits tile, so they must show somewhere); `PlannedTodayCard` gets
 `logFor` and its taps log for the person with the Tablet's rights. The cards
 that act as the person (nudges, shout-outs, plan-the-day) and the setup card
 are person notes and never show under a face.
+
+**Customize words and the view check (mission 114, C4).** The words that depend
+on who is looking come from one pure file, `dashboardAudienceWords.ts`
+(`dashboardWordsFor`): a phone keeps today's words (composed from
+`DASHBOARD_WIDGET_WORDS`, `HABITS_PICKER_TITLE`, `GOALS_PICKER_TITLE`, which stay
+where they are); the tablet says "this dashboard" and, under a face, names the
+person ("Customize Emily's dashboard", plus a `sheetNote` line under the sheet
+title). The page passes the result to `DashboardWidgetList`, which hands it to the
+sheet and the Add view. The page also passes `viewLensId`, the lens id it
+rendered (null for Everyone, undefined on a phone). Every tablet save sends it as
+the third argument of `saveTabletLayout`, which refuses when it differs from the
+lens the server reads (after the lens read, before the write), so a layout edited
+under one view never lands in another view's row. On the client the sheet is not
+rendered while `useTabletViewing().viewingId` differs from `viewLensId`
+(derived, no effect). The "Who's viewing" tick list on `/settings/wall-tablet`
+(`TabletFacesSetting`) stores the unticked people through `saveTabletFaces`.
+`loadCustomizeGate` (`dashboardViewRead.ts`) holds the Customize PIN gate read.
