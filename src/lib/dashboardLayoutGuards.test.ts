@@ -35,6 +35,14 @@ function guardBeforeWrite(body: string, guard: RegExp): boolean {
 
 const DEVICE_GUARD = /if \(user\.isDevice\)\s*\{\s*return \{ error/;
 const TABLET_GUARD = /if \(!tabletMayCustomizeDashboard\(user\.role\)\)/;
+const PIN_STEP = /passPinGate\(/;
+
+/** True when the PIN step comes after the tablet-rule guard. */
+function pinStepAfterGuard(body: string): boolean {
+  const g = TABLET_GUARD.exec(body);
+  const p = PIN_STEP.exec(body);
+  return g !== null && p !== null && g.index < p.index;
+}
 
 test("saveDashboardLayout refuses the device before it touches the database", () => {
   assert.equal(guardBeforeWrite(bodyOf(SOURCE, "saveDashboardLayout"), DEVICE_GUARD), true);
@@ -46,6 +54,12 @@ test("saveDashboardLayout never mentions the tablet's table", () => {
 
 test("saveTabletLayout checks the tablet rule before it touches the database", () => {
   assert.equal(guardBeforeWrite(bodyOf(SOURCE, "saveTabletLayout"), TABLET_GUARD), true);
+});
+
+test("saveTabletLayout checks the PIN after the tablet rule and before it touches the database", () => {
+  const body = bodyOf(SOURCE, "saveTabletLayout");
+  assert.equal(guardBeforeWrite(body, PIN_STEP), true);
+  assert.equal(pinStepAfterGuard(body), true);
 });
 
 test("saveTabletLayout writes only the tablet's table, never a person's preferences", () => {
@@ -81,4 +95,15 @@ test("control: a tablet action that also writes preferences is caught", () => {
   const bad = `export async function t() {\n  await db.tabletDashboardLayout.upsert({});\n  await db.userPreferences.upsert({});\n}\n`;
   const writes = bodyOf(bad, "t").match(/db\.\w+/g) ?? [];
   assert.notDeepEqual([...new Set(writes)], ["db.tabletDashboardLayout"]);
+});
+
+test("control: a PIN step after the write, before the guard, or missing is caught", () => {
+  const good = `export async function a() {\n  if (!tabletMayCustomizeDashboard(user.role)) {\n    return { error: "no" };\n  }\n  await passPinGate(g, pin);\n  await db.x.upsert({});\n}\n`;
+  const late = `export async function a() {\n  if (!tabletMayCustomizeDashboard(user.role)) {\n    return { error: "no" };\n  }\n  await db.x.upsert({});\n  await passPinGate(g, pin);\n}\n`;
+  const early = `export async function a() {\n  await passPinGate(g, pin);\n  if (!tabletMayCustomizeDashboard(user.role)) {\n    return { error: "no" };\n  }\n  await db.x.upsert({});\n}\n`;
+  const missing = `export async function a() {\n  if (!tabletMayCustomizeDashboard(user.role)) {\n    return { error: "no" };\n  }\n  await db.x.upsert({});\n}\n`;
+  assert.equal(guardBeforeWrite(bodyOf(good, "a"), PIN_STEP) && pinStepAfterGuard(bodyOf(good, "a")), true);
+  assert.equal(guardBeforeWrite(bodyOf(late, "a"), PIN_STEP), false);
+  assert.equal(pinStepAfterGuard(bodyOf(early, "a")), false);
+  assert.equal(guardBeforeWrite(bodyOf(missing, "a"), PIN_STEP), false);
 });

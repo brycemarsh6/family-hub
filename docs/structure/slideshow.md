@@ -76,7 +76,8 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   `HOUSEHOLD_TIME_ZONE` in the browser on purpose: the tablet shows Denver
   whatever its own zone. `ScreensaverSlide` builds image URLs only with
   `slideshowImageUrl`. `ScreensaverSettings` has no relation to `User`
-  (`updatedById` is a plain id, the `SlideshowPhoto` precedent). A second
+  (`updatedById` is a plain id, the `SlideshowPhoto` precedent).
+  `src/lib/screensaverSignal.ts` (browser-only, `useSyncExternalStore`, module memory only) is the only "the screensaver came on" signal: `ScreensaverHost`'s `setShow` calls `noteScreensaverShown()` only when going from nothing showing to a show, and readers compare `useScreensaverCount()` with a remembered count (mission 113's PIN unlock; Build 4's face lens). A second listener or event for the same moment is a BLOCKER. A second
   reader, writer, state rule, shuffle or step list is a BLOCKER. (Added
   mission-62, on Captain's ruling, Bryce-approved.)
 

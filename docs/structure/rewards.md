@@ -154,7 +154,7 @@ mission-82 file.
 - `src/lib/rewards/pinPolicy.ts` (pure) is the only home of the PIN's
   shape (`isPinShaped`: exactly 4 ASCII digits), its numbers
   (`PIN_LENGTH`, `PIN_MAX_TRIES` 5, `PIN_LOCK_MS` 5 minutes), when it is
-  asked (`pinGate`) and the lock's arithmetic (active, ended, minutes
+  asked for by Rewards (`pinGate`; the tablet permissions card's own rule is `tabletPermissionsGate` in `tabletGates.ts`), whether the server refused a PIN (`pinRejected`) and the lock's arithmetic (active, ended, minutes
   left, the lock to write after a wrong try). A PIN number or lock time
   typed anywhere else is a BLOCKER.
 - `src/lib/rewardGates.ts` (pure, top of `src/lib/` because it combines
@@ -179,6 +179,10 @@ mission-82 file.
   (Vision, mission 82 pass 1); a timeout or error answers refused. A wrong
   try is an atomic `increment`; a live lock refuses before any bcrypt
   work; a new PIN clears the lock.
+- The PIN check itself lives in `src/lib/parentPinGate.ts` (`passPinGate`),
+  shared with the wall tablet's permissions (mission 113,
+  `src/lib/tabletGates.ts`), so the tablet uses the same PIN and the same
+  5-try lock; its pad is `TabletPinSheet.tsx`.
 - A wish is a `Reward` with a null `cost`, made by `createWish` (no cost,
   one time) through `saveWish` and `checkWishInput`; only its title and
   picture change (`updateWish`), and a no-PIN delete goes only while the
@@ -190,7 +194,9 @@ mission-82 file.
   decides a tile itself).
 - Components: `PinPad.tsx` is the only PIN keypad (no text input, so no
   autofill; it calls no action), used by `SetPinSheet.tsx` (Settings),
-  `RedeemSheet` and `RewardSheet`. `WishSheet.tsx` is the wish sheet.
+  `RedeemSheet`, `RewardSheet` and `TabletPinSheet.tsx` (the wall tablet,
+  mission 113). `TabletPermissionsSetting` opens `SetPinSheet` for Set PIN and
+  Change PIN. `WishSheet.tsx` is the wish sheet.
 
 - **R5's star adjustments and history (mission 83).** `StarAdjustment`
   (person, signed amount never 0, note or null, giver, when) has one

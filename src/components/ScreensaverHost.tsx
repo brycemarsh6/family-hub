@@ -7,6 +7,7 @@ import { ScreensaverSlide } from "@/components/ScreensaverSlide";
 import { loadScreensaverShow } from "@/app/actions/screensaver";
 import { HOUSEHOLD_TIME_ZONE } from "@/lib/constants";
 import { DEFAULT_START_PAGE } from "@/lib/startPage";
+import { noteScreensaverShown } from "@/lib/screensaverSignal";
 import { SCREENSAVER_WORDS, screensaverState, type ScreensaverSettings } from "@/lib/screensaver";
 import type { SlideshowShowItem } from "@/lib/slideshowRead";
 
@@ -56,7 +57,9 @@ function differs(
  * is the hit target from the first touch; it swallows `pointerdown` and wakes
  * on its own `click`, so the whole tap belongs to it. Taps anywhere else,
  * caught on `window`, reset the idle clock. Nothing here touches the screen's
- * power or light.
+ * power or light. It calls `noteScreensaverShown()` (src/lib/screensaverSignal.ts)
+ * when the screen goes from nothing to a slideshow or sleep, so pages can
+ * forget things (a held PIN) then.
  */
 export function ScreensaverHost({
   initialSettings,
@@ -91,6 +94,8 @@ export function ScreensaverHost({
   );
 
   const setShow = useCallback((next: Show) => {
+    // Tell the page the screensaver came on (it forgets a parent's PIN unlock); a refresh of a running slideshow is not "coming on".
+    if (next !== null && showRef.current === null) noteScreensaverShown();
     showRef.current = next;
     setShowState(next);
   }, []);

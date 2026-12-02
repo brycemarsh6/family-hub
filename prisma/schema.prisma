@@ -850,6 +850,14 @@ model TabletDashboardLayout {
   updatedAt DateTime @updatedAt
 }
 
+/// The wall tablet's own permissions (mission 113): one row, `id` always "household". A missing row reads as the defaults; the first save creates it. Not on ScreensaverSettings (a change there restarts a running slideshow). `updatedById` is a plain id, no relation (same as ScreensaverSettings).
+model TabletSettings {
+  id                String   @id @default("household")
+  customizeNeedsPin Boolean  @default(false)
+  updatedAt         DateTime @updatedAt
+  updatedById       String?
+}
+
 /// A goal in Plans & Goals (mission 27, .avengers/plans/plans-goals-v1.md): a
 /// result the household wants by a date, in one of five life areas.
 /// `ownerId` null means "Together" (the whole household); set means it is that

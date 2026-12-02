@@ -1,0 +1,245 @@
+<title>Tablet Permissions Mock</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Manrope:wght@600;700&display=swap">
+<style>
+/* Layout: a gallery of device frames, each one screen of the new flow, with a caption under it. Colors are Marshee's own. */
+:root {
+  --bg: #f6f0e8; --surface: #ffffff; --surface-2: #ede6d9; --fg: #4e5256; --muted: #6f6a60;
+  --line: #e2d9c9; --accent: #5a6b4f; --accent-fg: #f6f0e8; --accent-soft: #e4e9dc;
+  --warn: #8a6410; --warn-soft: #faebc3; --frame: #d8cfbf; --page: #efe8dc;
+  --font-body: "Inter", system-ui, sans-serif; --font-head: "Manrope", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #1c1b16; --surface: #262420; --surface-2: #302d27; --fg: #f6f0e8; --muted: #a9a296;
+  --line: #3b372f; --accent: #b7c3a6; --accent-fg: #232b1c; --accent-soft: #2c3324;
+  --warn: #f4d26b; --warn-soft: #3d3212; --frame: #3b372f; --page: #141310; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #1c1b16; --surface: #262420; --surface-2: #302d27; --fg: #f6f0e8; --muted: #a9a296;
+  --line: #3b372f; --accent: #b7c3a6; --accent-fg: #232b1c; --accent-soft: #2c3324;
+  --warn: #f4d26b; --warn-soft: #3d3212; --frame: #3b372f; --page: #141310; color-scheme: dark }
+body { background: var(--page); color: var(--fg); font-family: var(--font-body); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+h1, h2, h3 { font-family: var(--font-head); text-wrap: balance; }
+h1 { font-size: 1.7rem; margin: 0 0 6px; }
+.lede { color: var(--muted); max-width: 65ch; margin: 0 0 24px; line-height: 1.5; }
+.row { display: flex; flex-wrap: wrap; gap: 28px; align-items: flex-start; margin-bottom: 36px; }
+.group-title { font-size: 1.1rem; margin: 8px 0 14px; }
+figure { margin: 0; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+figcaption { font-size: 13px; color: var(--muted); max-width: 340px; line-height: 1.45; }
+figcaption b { color: var(--fg); }
+.tag { display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); margin-bottom: 4px; }
+.phone { width: 320px; max-width: 100%; border: 10px solid var(--frame); border-radius: 34px; background: var(--bg); overflow: hidden; position: relative; min-height: 520px; }
+.tablet { width: 560px; max-width: 100%; border: 12px solid var(--frame); border-radius: 26px; background: var(--bg); overflow: hidden; position: relative; min-height: 390px; }
+.screen { padding: 16px; font-size: 14px; }
+.back { color: var(--accent); font-weight: 500; font-size: 14px; margin-bottom: 8px; }
+.ptitle { font-size: 1.35rem; margin: 0; }
+.psub { color: var(--muted); font-size: 13px; margin: 4px 0 0; }
+.sec { font-size: 1.05rem; margin: 18px 0 8px; }
+.card { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 12px 14px; }
+.setrow { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.setrow .lab { display: flex; gap: 10px; align-items: flex-start; font-weight: 500; }
+.setrow .lab small { display: block; font-weight: 400; color: var(--muted); font-size: 12.5px; margin-top: 2px; line-height: 1.4; }
+.ico { width: 20px; height: 20px; flex-shrink: 0; color: var(--muted); margin-top: 1px; }
+.sw { width: 46px; height: 28px; border-radius: 999px; background: var(--line); position: relative; flex-shrink: 0; }
+.sw::after { content: ""; position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; border-radius: 50%; background: var(--surface); box-shadow: 0 1px 2px rgba(0,0,0,.2); }
+.sw.on { background: var(--accent); }
+.sw.on::after { left: 21px; }
+.sw.off-dim { opacity: .4; }
+.hint { margin-top: 10px; padding: 8px 10px; border-radius: 10px; background: var(--warn-soft); color: var(--warn); font-size: 12.5px; line-height: 1.4; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); font-weight: 500; color: var(--fg); font-size: 13.5px; }
+.btn.primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
+.faded { opacity: .35; }
+.dim { position: absolute; inset: 0; background: rgba(28,27,22,.45); }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; background: var(--surface); border-radius: 20px 20px 0 0; padding: 16px 16px 14px; }
+.tablet .sheet { left: 90px; right: 90px; }
+.pad { display: flex; flex-direction: column; align-items: center; }
+.pad h3 { margin: 0; font-size: 1.05rem; }
+.pad p { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; text-align: center; }
+.dots { display: flex; gap: 10px; margin: 12px 0 6px; }
+.dots i { width: 13px; height: 13px; border-radius: 50%; border: 2px solid var(--muted); }
+.dots i.f { background: var(--accent); border-color: var(--accent); }
+.err { min-height: 18px; color: var(--warn); font-size: 12.5px; margin-bottom: 4px; }
+.keys { display: grid; grid-template-columns: repeat(3, 52px); gap: 7px; }
+.keys span { height: 42px; border-radius: 12px; background: var(--surface-2); display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 17px; }
+.keys span.blank { background: transparent; }
+.cancel { margin-top: 8px; color: var(--muted); font-weight: 500; font-size: 13.5px; }
+.dash-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.tile { height: 74px; border-radius: 14px; background: var(--surface); border: 1px solid var(--line); padding: 10px; font-weight: 600; font-size: 12.5px; }
+.tile.wide { grid-column: span 2; }
+.notes { border-top: 1px solid var(--line); padding-top: 20px; max-width: 760px; }
+.notes ol { padding-left: 20px; line-height: 1.55; }
+.notes li { margin-bottom: 10px; }
+.rec { color: var(--accent); font-weight: 600; }
+</style>
+
+<div class="wrap">
+  <h1>Tablet permissions: the PIN switch</h1>
+  <p class="lede">Build 3 of "Who's viewing". A new <b>Permissions</b> section at the bottom of Settings → Wall tablet, and a PIN step in front of Customize on the tablet. It uses the same parent PIN Rewards already has. Off by default, so nothing changes until a parent turns it on.</p>
+
+  <h2 class="group-title">On a parent's phone</h2>
+  <div class="row">
+    <figure>
+      <div class="phone"><div class="screen">
+        <div class="back">‹ Settings</div>
+        <h2 class="ptitle">Wall tablet</h2>
+        <p class="psub">These change the kitchen tablet. They save as you tap.</p>
+        <div class="faded" style="margin-top:14px">
+          <div class="card" style="height:40px"></div>
+          <div class="sec">Slideshow</div>
+          <div class="card" style="height:70px"></div>
+          <div class="sec">Sleep hours</div>
+          <div class="card" style="height:44px"></div>
+        </div>
+        <div class="sec">Permissions</div>
+        <div class="card">
+          <div class="setrow">
+            <div class="lab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Ask for a parent PIN to customize<small>Off: anyone at the tablet can change its dashboard.</small></span></div>
+            <div class="sw"></div>
+          </div>
+        </div>
+      </div></div>
+      <figcaption><span class="tag">1 · Switch off</span><br>The default. A parent flips it straight from their phone, no PIN asked.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone"><div class="screen">
+        <div class="back">‹ Settings</div>
+        <h2 class="ptitle">Wall tablet</h2>
+        <p class="psub">These change the kitchen tablet. They save as you tap.</p>
+        <div class="faded" style="margin-top:14px">
+          <div class="card" style="height:40px"></div>
+          <div class="sec">Slideshow</div>
+          <div class="card" style="height:70px"></div>
+          <div class="sec">Sleep hours</div>
+          <div class="card" style="height:44px"></div>
+        </div>
+        <div class="sec">Permissions</div>
+        <div class="card">
+          <div class="setrow">
+            <div class="lab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Ask for a parent PIN to customize<small>On: the tablet asks for the PIN before Customize opens. Phones are never asked.</small></span></div>
+            <div class="sw on"></div>
+          </div>
+        </div>
+      </div></div>
+      <figcaption><span class="tag">2 · Switch on</span><br>The line under the label changes to say what "on" does.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="phone"><div class="screen">
+        <div class="back">‹ Settings</div>
+        <h2 class="ptitle">Wall tablet</h2>
+        <p class="psub">These change the kitchen tablet. They save as you tap.</p>
+        <div class="faded" style="margin-top:14px">
+          <div class="card" style="height:40px"></div>
+          <div class="sec">Slideshow</div>
+          <div class="card" style="height:70px"></div>
+        </div>
+        <div class="sec">Permissions</div>
+        <div class="card">
+          <div class="setrow">
+            <div class="lab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Ask for a parent PIN to customize<small>Off: anyone at the tablet can change its dashboard.</small></span></div>
+            <div class="sw off-dim"></div>
+          </div>
+          <div class="hint">Set a parent PIN first. It's the same PIN Rewards uses.</div>
+          <div style="margin-top:10px"><span class="btn">Set PIN</span></div>
+        </div>
+      </div></div>
+      <figcaption><span class="tag">3 · No PIN yet</span><br>The switch is greyed out. On a parent's phone a <b>Set PIN</b> button opens the same Set PIN sheet Rewards uses, right here. (On the tablet, which can't set a PIN, the hint instead says "Settings, then Rewards, then Set PIN.")</figcaption>
+    </figure>
+  </div>
+
+  <h2 class="group-title">On the wall tablet</h2>
+  <div class="row">
+    <figure>
+      <div class="tablet"><div class="screen">
+        <div class="back">‹ Settings</div>
+        <h2 class="ptitle">Wall tablet</h2>
+        <div class="faded" style="margin-top:10px">
+          <div class="sec">Sleep hours</div>
+          <div class="card" style="height:44px"></div>
+        </div>
+        <div class="sec">Permissions</div>
+        <div class="card">
+          <div class="setrow">
+            <div class="lab"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Locked<small>A parent enters the PIN to change these.</small></span></div>
+            <span class="btn primary">Unlock</span>
+          </div>
+        </div>
+      </div></div>
+      <figcaption><span class="tag">4 · Tablet, locked</span><br>On the tablet the section starts closed. The rest of the page works as today.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="tablet"><div class="screen">
+        <div class="back">‹ Settings</div>
+        <h2 class="ptitle">Wall tablet</h2>
+        <div class="sec">Permissions</div>
+        <div class="card" style="height:44px"></div>
+      </div>
+        <div class="dim"></div>
+        <div class="sheet"><div class="pad">
+          <h3>Parent PIN</h3>
+          <p>A parent enters the PIN to change permissions.</p>
+          <div class="dots"><i class="f"></i><i class="f"></i><i></i><i></i></div>
+          <div class="err"></div>
+          <div class="keys"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span class="blank"></span><span>0</span><span style="background:transparent">⌫</span></div>
+          <div class="cancel">Cancel</div>
+        </div></div>
+      </div>
+      <figcaption><span class="tag">5 · Tap Unlock</span><br>The same PIN pad Rewards uses. Right PIN: the sheet closes and the switch from frame 1 shows. It stays unlocked until you leave the page or the screensaver comes on.</figcaption>
+    </figure>
+  </div>
+
+  <div class="row">
+    <figure>
+      <div class="tablet"><div class="screen">
+        <div class="dash-head"><h2 class="ptitle">Good morning</h2><span class="btn">Customize</span></div>
+        <div class="tiles"><div class="tile wide">Calendar</div><div class="tile">Grocery</div><div class="tile">Lists</div><div class="tile wide">Today's meals</div></div>
+      </div>
+        <div class="dim"></div>
+        <div class="sheet"><div class="pad">
+          <h3>Parent PIN</h3>
+          <p>A parent enters the PIN to customize the dashboard.</p>
+          <div class="dots"><i></i><i></i><i></i><i></i></div>
+          <div class="err"></div>
+          <div class="keys"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span class="blank"></span><span>0</span><span style="background:transparent">⌫</span></div>
+          <div class="cancel">Cancel</div>
+        </div></div>
+      </div>
+      <figcaption><span class="tag">6 · Customize, switch on</span><br>Tapping Customize opens the sheet with the PIN pad first. Right PIN: the same sheet turns into the Customize list you have today. It asks again next time the sheet opens, or after the screensaver.</figcaption>
+    </figure>
+
+    <figure>
+      <div class="tablet"><div class="screen">
+        <div class="dash-head"><h2 class="ptitle">Good morning</h2><span class="btn">Customize</span></div>
+        <div class="tiles"><div class="tile wide">Calendar</div><div class="tile">Grocery</div><div class="tile">Lists</div><div class="tile wide">Today's meals</div></div>
+      </div>
+        <div class="dim"></div>
+        <div class="sheet"><div class="pad">
+          <h3>Parent PIN</h3>
+          <p>A parent enters the PIN to customize the dashboard.</p>
+          <div class="dots"><i></i><i></i><i></i><i></i></div>
+          <div class="err">That PIN isn't right.</div>
+          <div class="keys"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span class="blank"></span><span>0</span><span style="background:transparent">⌫</span></div>
+          <div class="cancel">Cancel</div>
+        </div></div>
+      </div>
+      <figcaption><span class="tag">7 · Wrong PIN</span><br>Same words and same 5-tries lock as Rewards ("Too many wrong tries. Try again in 5 minutes…"). It's one PIN, so one shared count.</figcaption>
+    </figure>
+  </div>
+
+  <div class="notes">
+    <h2 class="group-title">What I need from you</h2>
+    <ol>
+      <li><b>Where the section sits.</b> <span class="rec">My pick: at the bottom of the Wall tablet page.</span> It's set once and rarely touched, and Build 4 adds the "who gets a face" ticks to this same section.</li>
+      <li><b>The words.</b> Label "Ask for a parent PIN to customize". Off line: "Off: anyone at the tablet can change its dashboard." On line: "On: the tablet asks for the PIN before Customize opens. Phones are never asked." PIN prompts: "…to change permissions" and "…to customize the dashboard." <span class="rec">My pick: as shown.</span></li>
+      <li><b>No PIN yet (frame 3).</b> <span class="rec">My pick: a Set PIN button right in the section on a parent's phone</span>, so they don't have to go find Rewards. The alternative is only the hint text, like the tablet gets.</li>
+      <li><b>Tablet unlocking (frames 4 and 5).</b> <span class="rec">My pick: a closed "Locked" row with an Unlock button</span>, so the rest of the page (slideshow, sleep hours) stays usable without a PIN, as it is today.</li>
+    </ol>
+  </div>
+</div>

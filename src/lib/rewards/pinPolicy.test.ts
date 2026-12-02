@@ -13,6 +13,7 @@ import {
   pinLockEnded,
   pinMinutesFromMs,
   pinMinutesLeft,
+  pinRejected,
 } from "./pinPolicy";
 import {
   PIN_HELP_OFF,
@@ -103,4 +104,12 @@ test("the words that state the PIN's length are functions of it", () => {
     PIN_HELP_OFF,
     "Off: kids and the wall tablet redeem without a PIN, and the tablet can change rewards without one. Kids still can't set costs.",
   );
+});
+
+test("pinRejected: needed, wrong and locked are refusals; notSet and nothing are not", () => {
+  assert.equal(pinRejected("needed"), true);
+  assert.equal(pinRejected("wrong"), true);
+  assert.equal(pinRejected("locked"), true);
+  assert.equal(pinRejected("notSet"), false);
+  assert.equal(pinRejected(undefined), false);
 });

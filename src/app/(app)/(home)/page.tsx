@@ -34,10 +34,12 @@ import { loadDashboardHabits } from "@/lib/habitsRead";
 import { HABITS_TILE_DEFAULT_LIMIT } from "@/lib/habitVocabulary";
 import { parseReportParams } from "@/lib/habitsReportScope";
 import { loadHabitReport } from "@/lib/habitsStatsRead";
-import { loadLateStars } from "@/lib/rewardSettingsRead";
+import { loadLateStars, loadPinStatus } from "@/lib/rewardSettingsRead";
 import { loadSetupChecklist } from "@/lib/setupChecklistRead";
 import { resolveTileList } from "@/lib/lists/listsTile";
 import { tabletMayCompleteAnyTask } from "@/lib/tabletRules";
+import { tabletCustomizeGate } from "@/lib/tabletGates";
+import { loadTabletPermissions } from "@/lib/tabletSettingsRead";
 import { MANAGER_ROLES } from "@/lib/constants";
 
 // "force-dynamic" tells Next.js: never serve a cached copy of this page,
@@ -102,7 +104,7 @@ export default async function DashboardPage() {
   // picker has its list even before a Goals widget is on the layout. Habits & Chores read the same rows Today does and have no widget on
   // the tablet; the cards above the tiles (nudges and the rest) need them
   // whenever the viewer is not a device, with or without a Habits widget.
-  const [mealPlans, inventory, grocery, recipes, goalsData, habitsData, calendarData, lateStars, checklist, habitReport, listsData] = await Promise.all([
+  const [mealPlans, inventory, grocery, recipes, goalsData, habitsData, calendarData, lateStars, checklist, habitReport, listsData, tabletPermissions, pinStatus] = await Promise.all([
     kinds.has("todayMeals") ? loadMealPlans(serverNow) : null,
     kinds.has("inventory") ? loadInventorySummary(serverNow) : null,
     kinds.has("grocery") ? loadGrocerySummary() : null,
@@ -117,6 +119,10 @@ export default async function DashboardPage() {
     needsWeek && !user.isDevice ? loadHabitReport({ userId: user.userId, role: user.role }, parseReportParams({}, goalsToday), goalsToday) : null,
     // Every Lists widget shares this read; the Tablet reads it only when its layout has a Lists widget (its tile never shows a private list).
     !user.isDevice || kinds.has("lists") ? loadListsWidget({ userId: user.userId, role: user.role }, listsChoices) : null,
+    // This picks what to load (the tablet's data), not who may do what: that is tabletCustomizeGate, and the server checks again.
+    // Only the tablet's Customize can be asked for the parent PIN (mission 113); nobody else loads these.
+    isDevice ? loadTabletPermissions() : null,
+    isDevice ? loadPinStatus() : null,
   ]);
 
   // One tile per widget, keyed by its uid. A widget whose data is missing
@@ -283,6 +289,11 @@ export default async function DashboardPage() {
         save={isDevice ? saveTabletLayout : saveDashboardLayout}
         addableKinds={kindsForViewer(isDevice)}
         defaultLayout={layoutFromStore(null, isDevice)}
+        customizeGate={
+          tabletPermissions && pinStatus
+            ? tabletCustomizeGate(user.role, { customizeNeedsPin: tabletPermissions.customizeNeedsPin, pinSet: pinStatus.pinSet })
+            : undefined
+        }
       />
     </>
   );
