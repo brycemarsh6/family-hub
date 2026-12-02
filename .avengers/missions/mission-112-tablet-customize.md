@@ -1,8 +1,8 @@
 # Mission 112: Customize on the tablet (Who's viewing, Build 2)
 
 **Project:** family-hub (Marshee)
-**Status:** GATES PASSED (Vision, Strange, Captain); delivering
-**Started:** 2026-12-01 · **Updated:** 2026-12-01
+**Status:** DELIVERED (PR 192, merged 2026-12-02)
+**Started:** 2026-12-01 · **Updated:** 2026-12-02
 **Plan:** `.avengers/plans/tablet-whos-viewing-v1.md`, "Build 2: Customize on the tablet"
 **Branch:** `claude/tablet-customize-ce1268`, at `origin/main` c8783f23 (PR 191)
 **Replaces:** mission 39's contract C5 (`.avengers/missions/mission-39-tablet-login.md`)
@@ -224,3 +224,28 @@ plus C1's tests; Bryce's tablet test is in `.avengers/status.md`.
 | 1 | Captain | PASS | none | Placement, imports, one source of truth, Tablet-rules home all hold. Notes: the "tablet appears only in..." naming clause, read literally, would catch `TabletDashboardLayout`/`saveTabletLayout` (precedent `saveTabletStartPage`, `saveTabletCelebrations`); proposed amendment left for Bryce. Build 4: one helper builds both `viewKey` and `personId`, ignore a deactivated person's row, make `layoutForViewer`/`kindsForViewer`/`saveTabletLayout` view-aware in place. Guard test's regex comment stripper is fine for one caller. preferences.ts header comment stale (fixed). STRUCTURE.md pointer and the companion's size line (added). |
 
 ## Delivery
+
+Written by the planning chat on 2026-12-02: the build chat merged and checked
+production but left this heading empty.
+
+- **PR:** https://github.com/brycemarsh6/family-hub/pull/192, merged
+  2026-12-02 00:31 UTC by auto-merge after the Gauntlet went green. Merge
+  commit `6cf30640`. Branch commits: `65263728` (C1), `063d1f4a` (C2),
+  `1762affa` (records), `4093a1f9` (C2 done, browser check), `62b098d1`
+  (gate notes folded in).
+- **Production:** Vercel deployment `dpl_F8X4yaSkV6v7heLmPSAirofsmi31` for
+  `6cf30640` succeeded. Its build log shows "Applying migration
+  `20261201200000_tablet_dashboard_layout`" against the production database.
+- **Shipped check:** every branch commit above is on `origin/main`.
+- **Gates:** Vision, Strange and Captain all PASS on pass 1 (Gate log above).
+- **Bryce's tablet test:** in `.avengers/status.md`, "Customize on the tablet
+  (Who's viewing build 2, mission 112)". Not run by an agent: the Tablet
+  login's password is real.
+- **Left on purpose:**
+  - `saveDashboardLayout`'s refusal words "A shared device can't customize
+    the dashboard." are now untrue (crafted POST only).
+  - The words "your dashboard" on a shared screen: a Build 4 question.
+  - The tablet Lists "Shows" option offers only To-do until the page
+    refreshes after a Lists widget is added (self-healing).
+  - The STRUCTURE.md naming clause Captain flagged: loosened by Bryce
+    (PR 193).
