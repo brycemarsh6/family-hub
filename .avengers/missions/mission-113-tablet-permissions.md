@@ -1,8 +1,8 @@
 # Mission 113: Tablet permissions and the PIN switch (Who's viewing, Build 3)
 
 **Project:** family-hub (Marshee)
-**Status:** all gates PASS; PR next
-**Started:** 2026-12-01 · **Updated:** 2026-12-01
+**Status:** DELIVERED (PR 194 merged 2026-12-02, production READY)
+**Started:** 2026-12-01 · **Updated:** 2026-12-02
 **Plan:** `.avengers/plans/tablet-whos-viewing-v1.md`, "Build 3: Tablet permissions and the PIN switch"
 **Branch:** `claude/tablet-permissions-f164d2`, at `origin/main` a0fbc791 (PR 193, after Build 2's PR 192)
 **Mock:** https://claude.ai/artifact/8kqViTAhnpQEXr9DcT7J24 (file `.avengers/mocks/tablet-permissions-mock.html`)
@@ -190,6 +190,38 @@ From AGENTS.md, absolute for every agent:
 
 All of the above "taken into F1" items, in one Stark dispatch (boundaries in the dispatch prompt). Re-gate: Vision and Strange.
 
+## Delivery
+
+- **PR:** https://github.com/brycemarsh6/family-hub/pull/194, merged
+  2026-12-02 06:09 UTC by auto-merge after the Gauntlet went green. Merge
+  commit `842432cc`. Branch commits: `6b32745c` (C1), `d9dd081f` (Bryce's
+  answer and the C2 contract), `0f9f2657` (C2), `c5553b87` (F1), `1d3d7676`
+  (pass 2 log, help line indent, Bryce's tablet test).
+- **Production:** Vercel deployment `dpl_6zWhQCYbZE9uP2K68muaYk3p6q4L` for
+  `842432cc` is READY. Its build log shows "Applying migration
+  `20261201220000_tablet_settings`" against the production database. The
+  `marshee-rehearsal` project canceled its build of the same commit, as it
+  does for every commit (its usual pattern, not a failure).
+- **Shipped check:** `git log origin/main..HEAD` on the build branch was empty
+  after the merge.
+- **Gates:** Vision PASS (passes 1 and 2), Captain PASS (pass 1), Strange
+  PASS (pass 2, after one BLOCKER fixed in F1).
+- **Bryce's tablet test:** at the top of `.avengers/status.md`, "Parent PIN
+  for the tablet's Customize (Who's viewing build 3, mission 113)". Not run
+  by an agent: the Tablet login's password is real.
+- **Left on purpose (for Build 4 or a later touch):**
+  - `pinAsked` stays true until the page reloads (look only; the server rule
+    holds).
+  - After a parent's Change PIN, an unlocked tablet spends one wrong try on
+    the shared 5-try counter before the pad comes back.
+  - Drop the `RewardRefusal` alias in `src/app/actions/rewards.ts`.
+  - `src/app/actions/preferences.ts` is over 330 lines: its next growth
+    moves `saveTabletLayout` to its own action file (Captain).
+  - `saveDashboardLayout`'s refusal words still say a shared device can't
+    customize (crafted POST only; from mission 112).
+  - Build 4 reuses `src/lib/screensaverSignal.ts` to send the tablet back to
+    Everyone when the screensaver comes on.
+
 ## Log
 
 - 2026-12-01: branch fast-forwarded to origin/main a0fbc791. Mock published
@@ -204,3 +236,4 @@ All of the above "taken into F1" items, in one Stark dispatch (boundaries in the
   yet. C2 written and dispatched.
 - 2026-12-01: C2 committed. Gates pass 1: Vision PASS, Captain PASS, Strange BLOCKED (one stale error line). F1 dispatched with every fix and record note batched.
 - 2026-12-01: F1 committed. Pass 2: Vision PASS, Strange PASS. Fury indented the switch's help line (Strange's note) and added Bryce's tablet test to `.avengers/status.md`.
+- 2026-12-02: PR 194 merged (`842432cc`); production READY with the migration applied; Delivery written on `claude/mission-113-delivery`.
