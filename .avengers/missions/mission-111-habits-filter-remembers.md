@@ -1,7 +1,7 @@
 # Mission 111: Habits filter remembers (Who's viewing, Build 1)
 
 **Project:** family-hub (Marshee)
-**Status:** AT-THE-GATES
+**Status:** DELIVERING (all assembled gates PASS)
 **Started:** 2026-12-01 · **Updated:** 2026-12-01
 **Plan:** `.avengers/plans/tablet-whos-viewing-v1.md`, "Build 1: Habits filter remembers"
 **Branch:** `claude/habits-filter-memory-9427c9`, reset to `origin/main` 6f202aa2 (PR 189, the plan)
@@ -116,9 +116,36 @@ From AGENTS.md, absolute for every agent:
 - **Evidence required:** the diff; test counts before and after in both zones; tsc, lint and build output tails.
 - **Done criteria:** Fury re-runs the Gauntlet; `grep -rn "marshee:habits-filter" src` shows the key string only inside `habitsFilterKey`; the browser check in Done means.
 
+## Fury's browser check (2026-12-01, dev branch, 1180x820)
+
+Preview from `.claude/launch.json`, the pane already signed in as Bryce (a
+phone-style login; Fury typed no password). `/habits?view=family`:
+- Filter sheet: untick Eleanor and Lucy, pick Evening. localStorage then holds
+  `marshee:habits-filter:<Bryce's id>` = `{"hiddenPeople":[<Eleanor>,<Lucy>]}`.
+- Full reload (via `/` then back to the page): columns Bryce, Emily, Ledger
+  only; the bar reads "Filter · 1" (People); Evening is back to All. In dev
+  mode the first paint shows all five columns for about two seconds before
+  hydration hides two (server snapshot is nobody hidden, same as the Calendar
+  store); production hydrates much faster. Left for Strange to judge.
+- Leave through the menu to Lists, browser Back (no reload, proven by a window
+  marker): Eleanor and Lucy still hidden, "Filter · 1".
+- `/habits` (Mine): bar reads "Filter" with no count; the stored value is
+  unchanged.
+- **Not driven: the Tablet login.** Its password is a real family password,
+  which an agent never types. The Tablet runs the same component and key
+  function with its own login id (`habits/page.tsx` passes `user.userId`;
+  `family` is forced on for the device). Bryce's tablet test goes in status.md.
+
 ## Gate log
 
-(none yet)
+| Pass | Gate | Verdict | Blockers | Notes |
+|---|---|---|---|---|
+| 1 | Vision | PASS | none | Gauntlet re-run: tsc 0, eslint 0 errors, Denver 2933 pass, UTC 2923 pass + 10 skipped, build 0. Notes: (1) the browser "storage" event is not subscribed (same as Calendar): two tabs on one login can overwrite each other; fix both stores together later; (2) the toggle reads the last render's list (same root); (3) `?person=` scroll runs during hydration before hidden columns drop (no in-app link makes `?person=` on `/habits`); (4) hiding everyone now persists ("No one to show yet." with "Filter · 1"); (5) `habits/page.tsx:36` comment "a fresh filter for each view" is now only partly true (People carry across); (6) first-paint flash, Strange's call. |
+| 1 | Strange | PASS | none | Badge, chips (aria-pressed) and columns agree after reload at 1180x820, 820x1180, 390x844, 375x812; client navigation has no flash. Notes: (1) cold-load layout shift at hydration (same as Calendar; fixing needs the server to know the filter, which the plan avoids); (2) on a phone "Filter · 1" pushes the Report icon onto its own row, already true whenever a filter was on, now the resting state for a phone login that hides people (Bryce's call to tidy); (3) nothing in the sheet says People is remembered and Time of day is not; a caption like "Remembered on this device" is Bryce's call; (4) old: with Evening picked a card reads "0 of 1 done" over "Nothing here today." |
+
+**After the gates (Fury, comment only):** `src/app/(app)/habits/page.tsx:36`
+comment now says Time of day and Together only start fresh and People are
+remembered (Vision note 5). No code changed.
 
 ## Delivery
 

@@ -33,7 +33,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: Promi
   return (
     <div data-page-width="wide" className={`py-2 ${familyPage ? "md:flex md:min-h-0 md:flex-1 md:flex-col" : ""}`}>
       <HabitsDayView
-        // The Mine / Whole family switch is a link, so a fresh filter for each view.
+        // The Mine / Whole family switch is a link, so Time of day and Together only start fresh for each view; People are remembered (mission 111).
         key={family ? "family" : "mine"}
         mine={todayPage}
         family={familyPage}
