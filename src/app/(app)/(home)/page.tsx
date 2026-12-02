@@ -15,9 +15,10 @@ import HabitsWidgetTile from "./HabitsWidgetTile";
 import { SetupChecklistCard } from "@/components/SetupChecklistCard";
 import { db } from "@/lib/db";
 import { requireVerifiedUser } from "@/lib/dal";
-import { DEFAULT_DASHBOARD_LAYOUT, parseDashboardLayout, widgetStyleOf, type DashboardWidget } from "@/lib/dashboardLayout";
+import { widgetStyleOf, type DashboardWidget } from "@/lib/dashboardLayout";
 import { calendarOptionsOf, listsOptionsOf } from "@/lib/dashboardWidgetOptions";
-import { layoutForViewer, picksOf } from "@/lib/dashboardPicks";
+import { TABLET_EVERYONE_LAYOUT_KEY, kindsForViewer, layoutFromStore, picksOf } from "@/lib/dashboardPicks";
+import { saveDashboardLayout, saveTabletLayout } from "@/app/actions/preferences";
 import {
   loadCalendarWidget,
   loadGrocerySummary,
@@ -50,9 +51,9 @@ export const dynamic = "force-dynamic";
  * whole Kitchen branch plus Habits, Chores and Goals), each a tap straight into
  * its page. Nothing here is role-gated (the login gate is this page's own
  * requireVerifiedUser() below; proxy.ts is only redirect UX), and the
- * session is also read to find this person's saved widget layout. Device
- * logins (the wall tablet) always get the default layout and no Customize
- * button.
+ * session is also read to find the saved widget layout: this person's own, or,
+ * for a device login (the wall tablet), the one shared "Everyone" layout. Both
+ * can customize; the tablet's Add list and Reset never include Habits or Chores.
  */
 export default async function DashboardPage() {
   // Used only to bound the kitchen reads in dashboardLoaders.ts (a wide
@@ -71,20 +72,24 @@ export default async function DashboardPage() {
   const goalsToday = householdToday(new Date())!;
 
   // Whatever is stored is a claim, never a type: parse, don't cast. The tablet
-  // always gets the default layout, minus the Habits and Chores tiles
-  // (decision 138). The layout is read first because it decides which kinds
-  // are loaded below: a dashboard with no Recipes widget never counts recipes.
-  const stored =
-    !user.isDevice
-      ? await db.userPreferences.findUnique({
+  // reads its own shared "Everyone" row, always minus the Habits and Chores
+  // tiles (decision 138); a person reads their own preferences. The layout is
+  // read first because it decides which kinds are loaded below: a dashboard
+  // with no Recipes widget never counts recipes.
+  const storedText = isDevice
+    ? (
+        await db.tabletDashboardLayout.findUnique({
+          where: { viewKey: TABLET_EVERYONE_LAYOUT_KEY },
+          select: { layout: true },
+        })
+      )?.layout
+    : (
+        await db.userPreferences.findUnique({
           where: { userId: user.userId },
           select: { dashboardLayout: true },
         })
-      : null;
-  const layout = layoutForViewer(
-    stored?.dashboardLayout ? parseDashboardLayout(stored.dashboardLayout) : DEFAULT_DASHBOARD_LAYOUT,
-    isDevice,
-  );
+      )?.dashboardLayout;
+  const layout = layoutFromStore(storedText, isDevice);
   const kinds = new Set(layout.widgets.map((widget) => widget.kind));
   // The Week and Week report styles read the Report's own week; load it only when one is on the layout.
   const needsWeek = layout.widgets.some((widget) => widget.kind === "habits" && ["week", "weekReport"].includes(widgetStyleOf(widget) ?? ""));
@@ -241,8 +246,8 @@ export default async function DashboardPage() {
   }
   // The client saves this filtered list when a person customizes. That is safe:
   // a widget loses its tile only when its data is missing (Habits and Chores
-  // are loaded for every non-device viewer and devices cannot customize),
-  // so today nothing is dropped from a layout that can be saved.
+  // are loaded for every non-device viewer, and the tablet's layout never
+  // holds them), so today nothing is dropped from a layout that can be saved.
   const renderable = { ...layout, widgets: layout.widgets.filter((widget) => widget.uid in tiles) };
 
   // The nudge and Sunday cards sit under the heading row, above the tiles,
@@ -275,7 +280,9 @@ export default async function DashboardPage() {
         notes={notes}
         pickable={{ habits: habitsData?.pickable ?? [], goals: goalsData?.pickable ?? [] }}
         listChoices={(listsData?.lists ?? []).map(({ id, name, color, icon }) => ({ id, name, color, icon }))}
-        canCustomize={!isDevice}
+        save={isDevice ? saveTabletLayout : saveDashboardLayout}
+        addableKinds={kindsForViewer(isDevice)}
+        defaultLayout={layoutFromStore(null, isDevice)}
       />
     </>
   );

@@ -7,9 +7,7 @@ import DashboardCustomizeSheet from "./DashboardCustomizeSheet";
 import type { PickItem } from "./DashboardItemPicker";
 import { EmptyState } from "./EmptyState";
 import { SkeletonBlock } from "./Skeleton";
-import { saveDashboardLayout } from "@/app/actions/preferences";
 import {
-  DEFAULT_DASHBOARD_LAYOUT,
   addWidget,
   removeWidget,
   reorderWidgets,
@@ -22,6 +20,7 @@ import { useWordmarkHeaderActionsTarget } from "@/lib/appChrome";
 import { DASHBOARD_WIDGET_WORDS } from "@/lib/dashboardWidgets";
 import { useOptimisticRun } from "@/lib/useOptimisticRun";
 import type { DashboardLayout } from "@/lib/dashboardLayout";
+import type { DashboardWidgetKind } from "@/lib/dashboardWidgets";
 import type { ListChoice } from "@/lib/lists/listsTile";
 
 /**
@@ -49,8 +48,11 @@ import type { ListChoice } from "@/lib/lists/listsTile";
  * optimistic through useOptimisticRun: it shows at once and saves in the
  * background, and a failed save puts the old layout back and says so in the
  * sheet. A widget added a moment ago has no tile until the server answers, so
- * it shows a skeleton block in its cell. Device sessions pass
- * `canCustomize={false}` and get no button.
+ * it shows a skeleton block in its cell. The page hands in which action
+ * saves (`save`: a person's own layout, or the wall tablet's shared one), the
+ * kinds the Add list offers (`addableKinds`) and what Reset goes back to
+ * (`defaultLayout`), so the wall tablet gets the button too without ever being
+ * offered Habits or Chores.
  */
 export default function DashboardWidgetList({
   layout,
@@ -58,25 +60,32 @@ export default function DashboardWidgetList({
   notes = null,
   pickable = { habits: [], goals: [] },
   listChoices = [],
-  canCustomize,
+  save,
+  addableKinds,
+  defaultLayout,
 }: {
   layout: DashboardLayout;
   /** One tile per widget uid. A widget with no tile yet (just added) shows a skeleton until the server sends it. */
   tiles: Record<string, React.ReactNode>;
   /** Cards between the heading row and the grid (the nudge and Sunday cards, decision 139). */
   notes?: React.ReactNode;
-  /** What the Habits and Goals pickers list (decision 137); empty for the tablet, which cannot customize. */
+  /** What the Habits and Goals pickers list (decision 137); Habits is empty for the tablet, which has no habits. */
   pickable?: { habits: PickItem[]; goals: PickItem[] };
   /** The lists this person can see, for a Lists widget's "Shows" in Customize. */
   listChoices?: ListChoice[];
-  canCustomize: boolean;
+  /** Stores a changed layout: the person's own action, or the tablet's. */
+  save: (layout: DashboardLayout) => Promise<{ error?: string }>;
+  /** The kinds the Add list offers. */
+  addableKinds: readonly DashboardWidgetKind[];
+  /** What Reset goes back to. */
+  defaultLayout: DashboardLayout;
 }) {
   const [optimisticLayout, setOptimisticLayout] = useOptimistic(layout);
   const [open, setOpen] = useState(false);
   const { run, error } = useOptimisticRun(setOptimisticLayout);
 
   function change(next: DashboardLayout) {
-    run(next, () => saveDashboardLayout(next));
+    run(next, () => save(next));
   }
 
   const { widgets } = optimisticLayout;
@@ -97,7 +106,7 @@ export default function DashboardWidgetList({
 
   return (
     <div data-page-width="wide" className="py-4">
-      {canCustomize && headerSlot && createPortal(customizeButton, headerSlot)}
+      {headerSlot && createPortal(customizeButton, headerSlot)}
       {notes && (
         <div className="@container mb-1">
           <div className="grid grid-cols-1 items-start gap-x-4 @min-[45rem]:grid-cols-2">
@@ -130,10 +139,11 @@ export default function DashboardWidgetList({
         )}
       </div>
 
-      {open && canCustomize && (
+      {open && (
         <DashboardCustomizeSheet
           layout={optimisticLayout}
           pickable={pickable}
+          addableKinds={addableKinds}
           listChoices={listChoices}
           error={error}
           onAdd={(kind, size, style) => change(addWidget(optimisticLayout, kind, size, style))}
@@ -142,7 +152,7 @@ export default function DashboardWidgetList({
           onReorder={(uids) => change(reorderWidgets(optimisticLayout, uids))}
           onPicks={(uid, ids) => change(setWidgetItems(optimisticLayout, uid, ids))}
           onOptions={(uid, patch) => change(setWidgetOptions(optimisticLayout, uid, patch))}
-          onReset={() => change(DEFAULT_DASHBOARD_LAYOUT)}
+          onReset={() => change(defaultLayout)}
           onClose={() => setOpen(false)}
         />
       )}
