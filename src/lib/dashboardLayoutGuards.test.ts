@@ -90,7 +90,7 @@ test("saveTabletLayout refuses a view that is not the server's lens, before it w
   assert.equal(body.indexOf("readTabletLens(") < body.indexOf("viewId ??"), true);
   assert.equal(body.indexOf("viewId ??") < body.indexOf("db."), true);
   // The refusal returns, so the write below it is not reached.
-  assert.match(body, /\{\s*return \{ error: "The tablet switched to another view/);
+  assert.match(body, /\{\s*return \{ error: TABLET_FACES_WORDS\.staleViewSave, staleView: true \}/);
 });
 
 test("preferences.ts no longer defines saveTabletLayout", () => {

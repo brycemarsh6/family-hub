@@ -4,6 +4,11 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { QuantityStepper } from "./QuantityStepper";
 import { setLastStore } from "@/lib/lastStore";
 
+/** Whether a pinned add bar is mounted right now. Read at the moment of the call (a tap's failure path), never in render. */
+export function addBarIsShowing(): boolean {
+  return document.documentElement.style.getPropertyValue("--add-bar-height") !== "";
+}
+
 /**
  * The floating "add something" bar pinned near the bottom of the screen.
  *
@@ -30,9 +35,11 @@ export function AddItemBar({
   const [isPending, startTransition] = useTransition();
 
   // Publishes the bar's live height as --add-bar-height on the root element,
-  // so a bar that must sit above this one (Shopping's UndoBar) clears it even
-  // when it grows (expanded) and never inherits a stale height once it is gone.
-  // This writes a CSS variable; it does not read browser state into React.
+  // so a bar that must sit above this one clears it even when it grows
+  // (expanded) and never inherits a stale height once it is gone. Two readers:
+  // Shopping's UndoBar (through the CSS variable) and the tablet's failed-tap
+  // bar (through addBarIsShowing()). This writes a CSS variable; it does not
+  // read browser state into React.
   useEffect(() => {
     const el = barRef.current;
     if (!el) return;

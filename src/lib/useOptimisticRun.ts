@@ -9,8 +9,10 @@ export const SAVE_FAILED = "Couldn't save that. Check your connection and try ag
  * The await half of `run`, without React: awaits the action, then calls
  * `onSuccess`, or `fail` with `result.error` or, when the call never reached
  * the server (network down), SAVE_FAILED instead of the error page.
- * Exported for useOptimisticRun.test.ts and for TabletViewingProvider's `choose`
- * (its change may be null, Everyone); every other caller uses `run`.
+ * Exported for useOptimisticRun.test.ts and for `settleFaceTap`
+ * (src/lib/tabletFaceTap.ts), which TabletViewingProvider's `choose` calls (its
+ * change may be null, Everyone; a failure shows in a warn bar); every other
+ * caller uses `run`.
  */
 export async function settleAction(
   action: () => Promise<{ error?: string }>,

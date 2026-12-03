@@ -2,7 +2,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanHiddenFaceIds, facesFor, hiddenAmong } from "./tabletFaces";
+import { TABLET_FACES_WORDS, cleanHiddenFaceIds, faceSwitchFailed, facesFor, hiddenAmong } from "./tabletFaces";
 import type { HouseholdPerson } from "./householdPeople";
 
 const person = (id: string): HouseholdPerson => ({ id, displayName: id, avatarColor: "blue" });
@@ -38,4 +38,15 @@ test("hiddenAmong: drops stored ids of people who are gone, and the result passe
   assert.deepEqual(cleanHiddenFaceIds(kept, emily.map((p) => p.id)), ["emily"]);
   // Positive control: the raw stored list is what the strict check refuses.
   assert.equal(cleanHiddenFaceIds(["grandpa", "emily"], ["emily"]), null);
+});
+
+test("faceSwitchFailed: names the tapped face by first name, Everyone for null, saveError for an unknown id", () => {
+  const faces: HouseholdPerson[] = [{ id: "e", displayName: "Emily Marsh", avatarColor: "blue" }];
+  assert.equal(faceSwitchFailed("e", faces), "Couldn't switch to Emily. Try again.");
+  assert.equal(faceSwitchFailed(null, faces), "Couldn't switch to Everyone. Try again.");
+  assert.equal(faceSwitchFailed("gone", faces), TABLET_FACES_WORDS.saveError);
+});
+
+test("TABLET_FACES_WORDS.staleViewSave is the approved line", () => {
+  assert.equal(TABLET_FACES_WORDS.staleViewSave, "Couldn't save that. Try again.");
 });

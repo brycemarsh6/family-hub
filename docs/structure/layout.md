@@ -351,6 +351,10 @@ menu button wear the viewed person's 22px face (`TabletViewerBadge`) on their
 bottom-right corner; the buttons' boxes and `HAMBURGER_ROW_HEIGHT` do not
 change. The state is display only: the lens is a cookie re-checked by every
 server read. `choose` is optimistic (`useOptimistic` over the server's value),
-then `setTabletViewing` and `router.refresh()`. The screensaver coming on
+then `settleFaceTap` (`src/lib/tabletFaceTap.ts`) awaits `setTabletViewing`
+and `router.refresh()` runs. A failed tap (refused, or never reached the
+server) shows the provider's own warn `UndoBar`, "Couldn't switch to Emily. Try
+again." (mission 115); it sits above a pinned add bar when one is showing
+(Shopping, Inventory). The screensaver coming on
 (`useScreensaverCount()`) calls `choose(null)`. Any other login has no
 provider, so every consumer renders nothing extra.

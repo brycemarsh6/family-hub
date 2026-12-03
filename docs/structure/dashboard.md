@@ -158,9 +158,9 @@ leaves the Habits tile, so they must show somewhere); `PlannedTodayCard` gets
 `logFor` and its taps log for the person with the Tablet's rights. The cards
 that act as the person (nudges, shout-outs, plan-the-day) and the setup card
 are person notes and never show under a face. `src/lib/tabletFaces.ts` (pure)
-holds `TABLET_FACES_WORDS`, `facesFor`, `cleanHiddenFaceIds` and `hiddenAmong`
+holds `TABLET_FACES_WORDS`, `facesFor`, `cleanHiddenFaceIds`, `hiddenAmong`
 (the stored hidden ids that still belong to a person, so a deactivated person's
-id never blocks a save); `loadTabletFaceList` (`tabletLensRead.ts`) is the only
+id never blocks a save) and `faceSwitchFailed` (a failed tap's warn line); `loadTabletFaceList` (`tabletLensRead.ts`) is the only
 "who has a face" read, and `setTabletViewing` (`actions/tabletViewing.ts`) the
 only writer of the lens cookie. Habits privacy under a face rests on
 `canSeeHabit`'s grandfathered device rule (the lens actor has `role:
