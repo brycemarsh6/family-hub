@@ -1,7 +1,7 @@
 # Mission 115: Who's viewing wording follow-up (after Build 4)
 
 **Project:** family-hub (Marshee)
-**Status:** GATING (C1 built)
+**Status:** GATES PASSED (Vision PASS pass 2, Strange PASS pass 2); shipping
 **Started:** 2026-12-03 · **Updated:** 2026-12-03
 **Plan:** `.avengers/plans/tablet-whos-viewing-v1.md` (a follow-up to Build 4, not a build of its own)
 **Follows:** `.avengers/missions/mission-114-tablet-faces.md` (its gate log notes: "failed face tap has no words", "after a stale-view refresh the line still says Close Customize and try again", "the faces setting shows SAVE_FAILED")
@@ -185,6 +185,8 @@ From AGENTS.md, absolute for every agent:
 |---|---|---|---|---|
 | 1 | Vision | PASS | 0 | Gauntlet re-run green (tsc 0, eslint 0 errors, Denver 3005, UTC 2995 + 10 skipped, build 0). Boundaries clean. Seven scratch mutations all caught. Bar shows after a menu tap (provider wraps the drawer); stale refusal still returns before the write with `staleView: true`; tabletFaces.ts stays pure for server actions; structure subset clean. Notes: layout.md and dashboard.md did not mention the bar or `faceSwitchFailed` (Fury fixed both); a lost reply can say "Couldn't switch" while the refresh shows the switch (same ambiguity as every SAVE_FAILED); a failed screensaver reset raises an unseen bar; pinned-menu mode places the bar the same; two bars can overlap within 5 seconds; tabletFaceTap.ts has no "use client" (only a client file imports it). |
 | 1 | Strange | BLOCKED | 1 | Rendered with the app's compiled CSS in headless Chrome at 1180x820 and 820x1180, light and dark (parent session, no saves). Warn tone, role alert, 5 seconds; contrast 4.53:1 light, 8.58:1 dark; clear of the faces and Customize. Customize line only a word change, passes. BLOCKER: on Shopping and Inventory the provider's bar sits on the pinned add bar, covering the input and Add (DESIGN.md UndoBar rule, `abovePinnedBar`); fix F1. Notes: two bars at once within 5 seconds (rare); unseen bar under the screensaver; for Bryce: after a stale-view refusal the sheet's title changes to the new view and the new line no longer says why; "Try again" also shows when the server refused a just-unticked face (the refresh removes it); header wrap at 820 (out of scope). |
+| 2 (F1) | Vision | PASS | 0 | Gauntlet re-run green (tsc 0, eslint 0 errors, Denver 3005, UTC 2995 + 10 skipped, build 0). Boundaries clean. `addBarIsShowing()` true on Shopping and Inventory, false elsewhere and after leaving (AddItemBar's cleanup); `document` read only after the awaited action, never in render or on the server; AddItemBar import is harmless (small bundle cost). Docs true. Notes: the position is decided once, so a page change inside the 5 seconds can leave it wrong; on Shopping the provider's bar and GroceryList's bar now share one spot; UndoBar.tsx's comment names only Shopping; no unit test for the DOM read. |
+| 2 (F1) | Strange | PASS | 0 | Pass 1 BLOCKER fixed. Headless Chrome with the fresh build CSS and AddItemBar's own height code: all 20 Shopping and Inventory scenes (1180x820 and 820x1180, light and dark, collapsed 66px and expanded 123px, rail and sidebar) sit 18px above the add bar, edges aligned 0px, never covering the input or Add. Dashboard unchanged. Notes: a failed tap then opening Shopping within 5 seconds leaves the bar over the add bar's right end (clears itself; later fix in UndoBar or close the bar on a page change); two bars in one spot on Shopping; contrast as pass 1. |
 
 ## Log
 
