@@ -1,12 +1,13 @@
 "use client";
 
-import { createContext, useContext, useEffect, useOptimistic, useRef, useTransition } from "react";
+import { createContext, useContext, useEffect, useOptimistic, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { setTabletViewing } from "@/app/actions/tabletViewing";
 import type { HouseholdPerson } from "@/lib/householdPeople";
 import { settleFaceTap } from "@/lib/tabletFaceTap";
 import { useUndoBar } from "@/lib/useUndoBar";
 import { UndoBar } from "./UndoBar";
+import { addBarIsShowing } from "./AddItemBar";
 import { useScreensaverCount } from "@/lib/screensaverSignal";
 
 type TabletViewing = {
@@ -51,6 +52,8 @@ export function TabletViewingProvider({
   const [, startTransition] = useTransition();
   const [viewingId, setViewingId] = useOptimistic(serverViewingId);
   const { bar, showBar, closeBar } = useUndoBar();
+  // Whether a pinned add bar was showing when the tap failed, so the bar sits above it.
+  const [aboveAddBar, setAboveAddBar] = useState(false);
 
   function choose(personId: string | null) {
     if (personId === viewingId) return;
@@ -58,7 +61,10 @@ export function TabletViewingProvider({
       setViewingId(personId);
       // A thrown network failure or a refusal ends the same way: say so, then refresh so the faces snap back to the server's view.
       const failed = await settleFaceTap(personId, faces, () => setTabletViewing(personId));
-      if (failed) showBar({ message: failed, tone: "warn" });
+      if (failed) {
+        setAboveAddBar(addBarIsShowing());
+        showBar({ message: failed, tone: "warn" });
+      }
       router.refresh();
     });
   }
@@ -77,7 +83,7 @@ export function TabletViewingProvider({
   return (
     <TabletViewingContext.Provider value={{ faces, viewingId, choose }}>
       {children}
-      {bar && <UndoBar key={bar.id} message={bar.message} tone={bar.tone} onClose={closeBar} />}
+      {bar && <UndoBar key={bar.id} message={bar.message} tone={bar.tone} abovePinnedBar={aboveAddBar} onClose={closeBar} />}
     </TabletViewingContext.Provider>
   );
 }

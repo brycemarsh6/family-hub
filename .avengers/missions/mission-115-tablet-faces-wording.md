@@ -150,10 +150,41 @@ From AGENTS.md, absolute for every agent:
 - **Evidence required:** diff summary per item; test counts both zones; the two greps.
 - **Done criteria:** Vision and Strange gate it.
 
+### F1: the bar sits above a pinned add bar
+
+- **Status:** DONE (Stark, 2026-12-03). tsc 0, eslint 0 errors, Denver 3005, UTC 2995 + 10 skipped, build 0. Fury read the diff.
+- **Objective:** on a page showing the pinned add bar (Shopping, Inventory),
+  the provider's failed-tap bar sits above it (`abovePinnedBar`), as
+  GroceryList's own bar does; everywhere else it is unchanged.
+- **Boundaries:**
+  - may touch: `src/components/TabletViewingProvider.tsx`,
+    `src/components/AddItemBar.tsx` (a new exported reader and its comment,
+    nothing else), `docs/structure/layout.md` (the faces paragraph's bar sentence only).
+  - must not touch: everything else, `UndoBar.tsx`, `GroceryList.tsx`, `useUndoBar.ts`.
+- **Detail:** the add bar is the one source of truth for "a pinned add bar
+  is showing": it sets `--add-bar-height` on the root while mounted and
+  removes it on unmount. Export from `AddItemBar.tsx` a small
+  `addBarIsShowing(): boolean` that reads
+  `document.documentElement.style.getPropertyValue("--add-bar-height") !== ""`
+  (a read at the moment of the call, never in render), and update the
+  existing comment there to name both readers (Shopping's UndoBar via the
+  CSS variable, the tablet's failed-tap bar via this function). In
+  `TabletViewingProvider`, when a tap fails, capture
+  `addBarIsShowing()` into state (`useState(false)`) in the same update as
+  `showBar`, and pass it as `abovePinnedBar` to the provider's `<UndoBar>`.
+  Keep the bar's `key`, tone and words unchanged. One line in layout.md:
+  the bar sits above a pinned add bar when one is showing.
+- **Verification:** the full Gauntlet; `wc -l` of touched files;
+  `grep -rn "addBarIsShowing" src` shows the definition and the provider only.
+- **Done criteria:** Strange re-gates the Shopping case at 1180 and 820,
+  light and dark; Vision re-runs the gauntlet on the diff.
+
 ## Gate log
 
 | Pass | Gate | Verdict | Blockers | Notes |
 |---|---|---|---|---|
+| 1 | Vision | PASS | 0 | Gauntlet re-run green (tsc 0, eslint 0 errors, Denver 3005, UTC 2995 + 10 skipped, build 0). Boundaries clean. Seven scratch mutations all caught. Bar shows after a menu tap (provider wraps the drawer); stale refusal still returns before the write with `staleView: true`; tabletFaces.ts stays pure for server actions; structure subset clean. Notes: layout.md and dashboard.md did not mention the bar or `faceSwitchFailed` (Fury fixed both); a lost reply can say "Couldn't switch" while the refresh shows the switch (same ambiguity as every SAVE_FAILED); a failed screensaver reset raises an unseen bar; pinned-menu mode places the bar the same; two bars can overlap within 5 seconds; tabletFaceTap.ts has no "use client" (only a client file imports it). |
+| 1 | Strange | BLOCKED | 1 | Rendered with the app's compiled CSS in headless Chrome at 1180x820 and 820x1180, light and dark (parent session, no saves). Warn tone, role alert, 5 seconds; contrast 4.53:1 light, 8.58:1 dark; clear of the faces and Customize. Customize line only a word change, passes. BLOCKER: on Shopping and Inventory the provider's bar sits on the pinned add bar, covering the input and Add (DESIGN.md UndoBar rule, `abovePinnedBar`); fix F1. Notes: two bars at once within 5 seconds (rare); unseen bar under the screensaver; for Bryce: after a stale-view refusal the sheet's title changes to the new view and the new line no longer says why; "Try again" also shows when the server refused a just-unticked face (the refresh removes it); header wrap at 820 (out of scope). |
 
 ## Log
 
