@@ -2,16 +2,13 @@
 
 // Per-login settings: the dashboard widget layout, the menu style, the start
 // page, the text size, the "Show streaks" switch and the "Celebrations" switch,
-// plus three wall-tablet ones (its start page, its Celebrations switch and its
-// dashboard layout). Any signed-in
-// ACCOUNT may save its own dashboard layout; a device-mode session (the wall
-// tablet) is refused there. The wall tablet saves its own layout instead, with
-// saveTabletLayout, to its own table (one shared row for everyone), never to a
-// person's phone layout. The menu style and the text size are different: devices
+// plus two wall-tablet ones (its start page and its Celebrations switch). Any
+// signed-in ACCOUNT may save its own dashboard layout; a device-mode session
+// (the wall tablet) is refused there. The wall tablet saves its own layout
+// instead, with saveTabletLayout (src/app/actions/tabletLayout.ts), to its own
+// table, never to a person's phone layout. The menu style and the text size are different: devices
 // may save them too, since the wall tablet has its own Settings rows. Every row is keyed by the session's
-// userId or a fixed key (the tablet layout's Everyone row), never by anything
-// the caller sends. The tablet's layout save can also ask for the parent PIN
-// (mission 113), checked by passPinGate before anything is written.
+// userId, never by anything the caller sends.
 
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
@@ -20,16 +17,11 @@ import {
   parseDashboardLayout,
   serializeDashboardLayout,
 } from "@/lib/dashboardLayout";
-import { layoutForViewer, TABLET_EVERYONE_LAYOUT_KEY } from "@/lib/dashboardPicks";
 import { MANAGER_ROLES } from "@/lib/constants";
-import { passPinGate, type PinRefusal } from "@/lib/parentPinGate";
-import { loadPinStatus } from "@/lib/rewardSettingsRead";
 import { CELEBRATIONS_WORDS } from "@/lib/rewardVocabulary";
 import { NAV_MODES } from "@/lib/navMode";
 import { isStartPage, START_PAGE_WORDS } from "@/lib/startPage";
-import { tabletCustomizeGate } from "@/lib/tabletGates";
-import { tabletMayChangeWallTablet, tabletMayCustomizeDashboard } from "@/lib/tabletRules";
-import { loadTabletPermissions } from "@/lib/tabletSettingsRead";
+import { tabletMayChangeWallTablet } from "@/lib/tabletRules";
 import { TEXT_SIZES } from "@/lib/textSize";
 
 export type PreferencesResult = { error?: string };
@@ -59,58 +51,6 @@ export async function saveDashboardLayout(
   } catch (err) {
     console.error("saveDashboardLayout failed", err);
     return { error: "Couldn't save your dashboard. Try again." };
-  }
-
-  revalidatePath("/");
-  return {};
-}
-
-/**
- * Save the wall tablet's dashboard layout (mission 112). Only the device may;
- * it goes to the tablet's own table, never to a person's UserPreferences. The
- * input is a claim from a public POST endpoint, so it is parsed, then
- * Habits and Chores are dropped (the tablet has no habits of its own), and
- * the cleaned layout is what gets stored. Mission 113 adds a PIN step: the
- * tablet rule first, then tabletCustomizeGate and passPinGate, and only then
- * the parse and the write.
- */
-export async function saveTabletLayout(
-  input: unknown,
-  pin?: unknown,
-): Promise<PreferencesResult | PinRefusal> {
-  const user = await getVerifiedUser();
-  if (!user) return { error: "Not signed in." };
-  if (!tabletMayCustomizeDashboard(user.role)) {
-    return { error: "Only the wall tablet can change its dashboard." };
-  }
-
-  // The optional parent PIN (mission 113): when the tablet's switch is on, the
-  // tablet sends the PIN with every save and it is checked here.
-  try {
-    const gate = tabletCustomizeGate(user.role, {
-      ...(await loadTabletPermissions()),
-      pinSet: (await loadPinStatus()).pinSet,
-    });
-    const refusal = await passPinGate(gate, pin, "Only the wall tablet can change its dashboard.");
-    if (refusal) return refusal;
-  } catch {
-    console.error("saveTabletLayout PIN step failed");
-    return { error: "Couldn't save the tablet's dashboard. Try again." };
-  }
-
-  const layout = serializeDashboardLayout(
-    layoutForViewer(parseDashboardLayout(input), true),
-  );
-
-  try {
-    await db.tabletDashboardLayout.upsert({
-      where: { viewKey: TABLET_EVERYONE_LAYOUT_KEY },
-      create: { viewKey: TABLET_EVERYONE_LAYOUT_KEY, layout },
-      update: { layout },
-    });
-  } catch (err) {
-    console.error("saveTabletLayout failed", err);
-    return { error: "Couldn't save the tablet's dashboard. Try again." };
   }
 
   revalidatePath("/");

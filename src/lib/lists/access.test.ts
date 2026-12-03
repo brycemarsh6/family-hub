@@ -12,6 +12,7 @@ import {
   visibleListsWhere,
   type ListViewer,
 } from "./access";
+import { dashboardReaders } from "../tabletLens";
 
 const maker: ListViewer = { userId: "u-maker", role: "parent" };
 const otherParent: ListViewer = { userId: "u-parent", role: "parent" };
@@ -112,4 +113,34 @@ test("mayRestorePrivate refuses another parent, a kid, the Tablet and a missing 
   assert.equal(mayRestorePrivate(kid, kid.userId), false);
   assert.equal(mayRestorePrivate(tablet, tablet.userId), false);
   for (const viewer of everyone) assert.equal(mayRestorePrivate(viewer, null), false);
+});
+
+// The tablet lens (mission 114): a face on the wall tablet never shows a private list.
+test("lens: a private list shows for its maker, not through the lens built by dashboardReaders", () => {
+  const emily: ListViewer = { userId: "emily", role: "parent" };
+  const privateList = { isPrivate: true, createdById: "emily" };
+  const sharedList = { isPrivate: false, createdById: "emily" };
+  // Positive control: the same list, the same person, no lens.
+  assert.equal(canSeeList(privateList, emily), true);
+  const lens = dashboardReaders({ userId: "tablet", role: "device", isDevice: true }, { id: "emily", displayName: "Emily", avatarColor: "blue" }).lists;
+  assert.equal(canSeeList(privateList, lens), false);
+  assert.equal(canSeeList(sharedList, lens), true);
+  assert.deepEqual(visibleListsWhere(lens), { OR: [{ isPrivate: false }] });
+});
+
+test("lens: the where-clause, run against rows, rejects her private list and keeps a shared one", () => {
+  const rows = [
+    { id: "p", isPrivate: true, createdById: "emily" },
+    { id: "s", isPrivate: false, createdById: "emily" },
+  ];
+  // The two shapes visibleListsWhere returns: a plain match, or OR branches.
+  const matches = (row: Record<string, unknown>, where: Record<string, unknown>): boolean => {
+    const branches = (where.OR as Record<string, unknown>[] | undefined) ?? [where];
+    return branches.some((branch) => Object.entries(branch).every(([column, value]) => row[column] === value));
+  };
+  const lens = dashboardReaders({ userId: "tablet", role: "device", isDevice: true }, { id: "emily", displayName: "Emily", avatarColor: "blue" }).lists;
+  const emily: ListViewer = { userId: "emily", role: "parent" };
+  // Positive control: her own where-clause keeps both.
+  assert.deepEqual(rows.filter((row) => matches(row, visibleListsWhere(emily))).map((row) => row.id), ["p", "s"]);
+  assert.deepEqual(rows.filter((row) => matches(row, visibleListsWhere(lens))).map((row) => row.id), ["s"]);
 });

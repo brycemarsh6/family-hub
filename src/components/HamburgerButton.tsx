@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Menu } from "lucide-react";
 import { NavDrawer } from "@/components/NavDrawer";
+import { TabletViewerBadge, useViewingAsLabel } from "@/components/TabletFaces";
 
 // Tailwind's `lg` breakpoint, the width where the pinned menu appears. Tailwind
 // has no JS constant for it, so it is written out here.
@@ -41,6 +42,7 @@ export function HamburgerButton({
   pinned?: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const viewingAs = useViewingAsLabel();
 
   // Close from the change listener, not the effect body: the drawer is already
   // closed on mount, and setState in an effect body is a lint error.
@@ -58,17 +60,19 @@ export function HamburgerButton({
     <button
       type="button"
       onClick={() => setOpen(true)}
-      aria-label="Menu"
+      aria-label={`Menu${viewingAs}`}
       aria-expanded={open}
       aria-controls="app-nav-drawer"
       {...(floating ? { "data-floating-menu-button": "" } : {})}
       className={
         floating
-          ? `pointer-events-auto flex h-12 w-12 items-center justify-center rounded-full border border-line bg-surface/90 shadow-sm backdrop-blur transition-opacity active:opacity-80${pinned ? " lg:invisible" : ""}`
+          ? `pointer-events-auto relative flex h-12 w-12 items-center justify-center rounded-full border border-line bg-surface/90 shadow-sm backdrop-blur transition-opacity active:opacity-80${pinned ? " lg:invisible" : ""}`
           : `flex h-12 w-12 items-center justify-center rounded-full transition-colors active:bg-surface-2${pinned ? " lg:hidden" : ""}`
       }
     >
       <Menu aria-hidden="true" size={24} />
+      {/* The Tablet's viewed person, on the corner; only on the floating button (the header shows the faces themselves). */}
+      {floating && <TabletViewerBadge />}
     </button>
   );
 

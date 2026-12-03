@@ -15,23 +15,23 @@ import {
 } from "@/lib/dashboardWidgets";
 import type { DashboardWidgetKind, PickableWidgetId, WidgetSize, WidgetStyle } from "@/lib/dashboardWidgets";
 import type { DashboardLayout } from "@/lib/dashboardLayout";
+import type { DashboardWords } from "@/lib/dashboardAudienceWords";
 import { listsOptionsOf, widgetRowDetail, widgetRowNames } from "@/lib/dashboardWidgetOptions";
 import type { DashboardWidgetOptions } from "@/lib/dashboardWidgetOptions";
 import { tileListName } from "@/lib/lists/listsTile";
 import type { ListChoice } from "@/lib/lists/listsTile";
 import { picksOf } from "@/lib/dashboardPicks";
-import { GOALS_PICKER_NONE, GOALS_PICKER_NOTHING_PICKED, GOALS_PICKER_TITLE } from "@/lib/goalVocabulary";
+import { GOALS_PICKER_NONE, GOALS_PICKER_NOTHING_PICKED } from "@/lib/goalVocabulary";
 import {
   HABITS_PICKER_NONE,
   HABITS_PICKER_NOTHING_PICKED,
-  HABITS_PICKER_TITLE,
 } from "@/lib/habitVocabulary";
 
-/** The kinds with a "Pick" button, with the picker's words (decision 137). */
-const PICKERS: Record<PickableWidgetId, { title: string; nothingPicked: string; none: string }> = {
-  habits: { title: HABITS_PICKER_TITLE, nothingPicked: HABITS_PICKER_NOTHING_PICKED, none: HABITS_PICKER_NONE },
-  goals: { title: GOALS_PICKER_TITLE, nothingPicked: GOALS_PICKER_NOTHING_PICKED, none: GOALS_PICKER_NONE },
-};
+/** The kinds with a "Pick" button, with the picker's words (decision 137); the titles depend on who is looking. */
+const pickersFor = (words: DashboardWords): Record<PickableWidgetId, { title: string; nothingPicked: string; none: string }> => ({
+  habits: { title: words.habitsPickerTitle, nothingPicked: HABITS_PICKER_NOTHING_PICKED, none: HABITS_PICKER_NONE },
+  goals: { title: words.goalsPickerTitle, nothingPicked: GOALS_PICKER_NOTHING_PICKED, none: GOALS_PICKER_NONE },
+});
 
 /** Which body the sheet shows. One state, so the sheet is one dialog and never a stack of them. */
 type View =
@@ -49,7 +49,9 @@ type View =
  * RadioSheet (backdrop, dialog, Escape, z-index). Apart from which view is
  * open it holds no state: every change is handed to the dashboard list, which
  * shows it at once and saves it. `error` is the last failed save, shown
- * inline so a miss is never silent.
+ * inline so a miss is never silent. `words` is the title, the "On ..." line,
+ * the full line and the picker titles for who is looking; its `sheetNote` is
+ * a muted line under the title of the main list.
  */
 export default function DashboardCustomizeSheet({
   layout,
@@ -65,6 +67,7 @@ export default function DashboardCustomizeSheet({
   onReset,
   onClose,
   listChoices = [],
+  words,
 }: {
   layout: DashboardLayout;
   /** What each picker can list: the person's habits and open goals. */
@@ -82,6 +85,8 @@ export default function DashboardCustomizeSheet({
   onClose: () => void;
   /** The lists the viewer can see, for a Lists widget's "Shows" and its row name. */
   listChoices?: ListChoice[];
+  /** The words that depend on who is looking (the tablet says "this dashboard"). */
+  words: DashboardWords;
 }) {
   const [view, setView] = useState<View>({ name: "list" });
   useEffect(() => {
@@ -104,18 +109,19 @@ export default function DashboardCustomizeSheet({
     if (w.kind === "lists") listNames[w.uid] = tileListName(listsOptionsOf(w).list, listChoices);
   }
   const names = widgetRowNames(layout.widgets, listNames);
+  const pickers = pickersFor(words);
   const full = layout.widgets.length >= MAX_DASHBOARD_WIDGETS;
 
   const title =
     target && showing.name === "edit"
       ? names[target.uid]
       : target && showing.name === "pick" && isPickableWidget(target.kind)
-        ? PICKERS[target.kind].title
+        ? pickers[target.kind].title
         : showing.name === "add"
           ? DASHBOARD_WIDGET_WORDS.addTitle
           : showing.name === "addKind"
             ? DASHBOARD_WIDGETS[showing.kind].label
-            : DASHBOARD_WIDGET_WORDS.customizeTitle;
+            : words.customizeTitle;
 
   return (
     <div className="fixed inset-0 z-[60] flex items-end justify-center md:items-center">
@@ -135,7 +141,7 @@ export default function DashboardCustomizeSheet({
       >
         {showing.name === "pick" && target && isPickableWidget(target.kind) ? (
           <DashboardItemPicker
-            {...PICKERS[target.kind]}
+            {...pickers[target.kind]}
             items={pickable[target.kind]}
             picks={picksOf(target)}
             onChange={(ids) => onPicks(target.uid, ids)}
@@ -163,6 +169,7 @@ export default function DashboardCustomizeSheet({
             key={showing.name === "addKind" ? showing.kind : "kinds"}
             kind={showing.name === "addKind" ? showing.kind : null}
             kinds={addableKinds}
+            onDashboardLabel={words.onDashboard}
             onDashboard={new Set(layout.widgets.map((w) => w.kind))}
             onKind={(kind) => setView({ name: "addKind", kind })}
             onAdd={(kind, size, style) => {
@@ -185,6 +192,7 @@ export default function DashboardCustomizeSheet({
                 ×
               </button>
             </div>
+            {words.sheetNote && <p className="mb-2 px-1 text-sm text-muted">{words.sheetNote}</p>}
 
             <SortableList
               items={layout.widgets.map((widget) => ({ ...widget, id: widget.uid }))}
@@ -220,7 +228,7 @@ export default function DashboardCustomizeSheet({
             >
               {DASHBOARD_WIDGET_WORDS.addWidget}
             </button>
-            {full && <p className="mt-2 px-3 text-sm text-muted">{DASHBOARD_WIDGET_WORDS.full}</p>}
+            {full && <p className="mt-2 px-3 text-sm text-muted">{words.full}</p>}
           </>
         )}
 

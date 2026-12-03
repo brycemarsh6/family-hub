@@ -29,19 +29,22 @@ export default function HabitRingsTile({
   todayRows,
   showStreaks,
   lateStars,
+  logFor,
 }: {
   size: keyof typeof RING_COUNTS;
   rows: HabitRowView[];
   todayRows: HabitRowView[];
   showStreaks: boolean;
   lateStars: LateStars;
+  /** Under a face: whose habits these are, so a tap checks for them. */
+  logFor?: string | null;
 }) {
   const shownRows = rows.slice(0, RING_COUNTS[size]);
   const hidden = rows.length - shownRows.length;
   const state = useHabitTileState({ rows: shownRows, todayRows, empty: shownRows.length === 0 ? HABITS_TILE_NOTHING_DUE : null });
   const { live, keep, fly, openLog, emptyLine } = state;
   const counts = doneCounts(live);
-  const tapsOf = (row: HabitRowView) => habitRowTaps(row, keep, openLog, { fly, lateStars });
+  const tapsOf = (row: HabitRowView) => habitRowTaps(row, keep, openLog, { fly, lateStars }, logFor ?? undefined);
 
   if (size === "s") {
     const row = live[0];

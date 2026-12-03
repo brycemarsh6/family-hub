@@ -1,0 +1,131 @@
+<title>Tablet Faces Questions</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: three numbered questions, each a small tablet frame showing my recommendation, with the choice written under it. Marshee's own tokens. */
+:root {
+  --bg: #f6f0e8; --surface: #ffffff; --surface-2: #ede6d9; --fg: #4e5256; --muted: #6f6a60;
+  --line: #e2d9c9; --accent: #5a6b4f; --sage: #5a6b4f; --on-sage: #f6f0e8; --rec: #e4e9dc;
+  --p-bryce: #3f6c8f; --p-emily: #a2547a; --p-ledger: #b0672a; --p-eleanor: #6b5ca8; --p-lucy: #2f7f76; --on-person: #ffffff;
+  --font: "Nunito", ui-rounded, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #1c1b16; --surface: #262420; --surface-2: #302d27; --fg: #f6f0e8; --muted: #a9a296;
+  --line: #3b372f; --accent: #b7c3a6; --sage: #9fb08c; --on-sage: #1c1b16; --rec: #2f3528;
+  --p-bryce: #8fbbe0; --p-emily: #e3a3c4; --p-ledger: #edb27c; --p-eleanor: #b9aeea; --p-lucy: #86d0c6; --on-person: #1c1b16; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #1c1b16; --surface: #262420; --surface-2: #302d27; --fg: #f6f0e8; --muted: #a9a296;
+  --line: #3b372f; --accent: #b7c3a6; --sage: #9fb08c; --on-sage: #1c1b16; --rec: #2f3528;
+  --p-bryce: #8fbbe0; --p-emily: #e3a3c4; --p-ledger: #edb27c; --p-eleanor: #b9aeea; --p-lucy: #86d0c6; --on-person: #1c1b16; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 16px; line-height: 1.45; }
+.wrap { max-width: 1000px; margin: 0 auto; padding-block: 28px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: flex; flex-direction: column; gap: 36px; }
+h1 { font-size: 1.6rem; font-weight: 800; margin: 0; text-wrap: balance; }
+h2 { font-size: 1.15rem; font-weight: 800; margin: 0; text-wrap: balance; }
+p { margin: 0; }
+.lede { color: var(--muted); max-width: 64ch; }
+.q { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+@media (max-width: 760px) { .q { grid-template-columns: 1fr; } }
+.ask { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.qnum { font-size: .75rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.rec { background: var(--rec); border-radius: 12px; padding: 10px 12px; font-size: .95rem; }
+.rec strong { font-weight: 800; }
+.alt { color: var(--muted); font-size: .92rem; }
+.frame { background: var(--bg); border: 8px solid var(--surface-2); border-radius: 22px; outline: 1px solid var(--line); padding: 14px; display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.card h3 { margin: 0; font-size: 1.05rem; font-weight: 800; }
+.help { color: var(--muted); font-size: .88rem; }
+.person { display: flex; align-items: center; gap: 12px; min-height: 48px; border-top: 1px solid var(--line); }
+.person:first-of-type { border-top: 0; }
+.person.off { color: var(--muted); }
+.av { width: 32px; height: 32px; border-radius: 999px; display: grid; place-items: center; color: var(--on-person); font-weight: 800; font-size: .85rem; flex-shrink: 0; }
+.av.sm { width: 24px; height: 24px; font-size: .7rem; }
+.av.all { background: var(--sage); color: var(--on-sage); }
+.bryce { background: var(--p-bryce); } .emily { background: var(--p-emily); } .ledger { background: var(--p-ledger); } .eleanor { background: var(--p-eleanor); } .lucy { background: var(--p-lucy); }
+.tick { margin-left: auto; width: 26px; height: 26px; border-radius: 7px; border: 2px solid var(--sage); display: grid; place-items: center; color: var(--on-sage); }
+.tick.on { background: var(--sage); }
+.sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.btn { border: 1px solid var(--line); border-radius: 999px; padding: 8px 16px; font-weight: 700; font-size: .9rem; background: var(--surface); color: var(--fg); }
+.group { font-size: .72rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.row { display: flex; align-items: center; gap: 10px; background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-weight: 600; }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 8px 12px; }
+.brand { font-weight: 800; color: var(--accent); margin-right: auto; }
+.face { display: flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 10px 3px 3px; font-weight: 700; font-size: .85rem; border: 2px solid transparent; }
+.face.on { background: var(--rec); border-color: var(--sage); }
+.note { font-size: .88rem; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+.note strong { color: var(--fg); }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px; font-weight: 700; font-size: .9rem; min-height: 54px; }
+.label { font-size: .75rem; font-weight: 700; color: var(--muted); }
+</style>
+
+<div class="wrap">
+  <div class="ask">
+    <h1>Three small questions before Build 4</h1>
+    <p class="lede">The approved mock covers the faces, the menu badge and the menu row. These three things are not in it. Each frame shows what I recommend.</p>
+  </div>
+
+  <section class="q">
+    <div class="frame" aria-label="Wall tablet settings, Who's viewing section">
+      <div class="card">
+        <h3>Who's viewing</h3>
+        <p class="help">Untick anyone who shouldn't get a face on the tablet. New people start ticked.</p>
+        <div class="person"><span class="av bryce" aria-hidden="true">B</span>Bryce<span class="tick on" aria-label="has a face">✓</span></div>
+        <div class="person"><span class="av emily" aria-hidden="true">E</span>Emily<span class="tick on" aria-label="has a face">✓</span></div>
+        <div class="person"><span class="av ledger" aria-hidden="true">L</span>Ledger<span class="tick on" aria-label="has a face">✓</span></div>
+        <div class="person off"><span class="av eleanor" aria-hidden="true">E</span>Eleanor<span class="tick" aria-label="no face"></span></div>
+        <div class="person off"><span class="av lucy" aria-hidden="true">L</span>Lucy<span class="tick" aria-label="no face"></span></div>
+      </div>
+    </div>
+    <div class="ask">
+      <span class="qnum">Question 1</span>
+      <h2>The faces setting on the Wall tablet page</h2>
+      <p>A new section on Settings, Wall tablet, between Celebrations and the slideshow settings. One tap ticks or unticks a person.</p>
+      <p class="rec"><strong>My pick:</strong> parents can change it on their phones, and the tablet can change it too, with no PIN. Same as the Start page setting. A face never shows anything private, so there is nothing to protect here.</p>
+      <p class="alt">Other choice: on the tablet it needs the parent PIN when "Ask for a PIN to customize" is on.</p>
+    </div>
+  </section>
+
+  <section class="q">
+    <div class="frame" aria-label="Customize sheet while viewing as Emily">
+      <div class="card">
+        <div class="sheet-head"><h3>Customize Emily's dashboard</h3><span class="btn">Done</span></div>
+        <p class="help">Only the tablet changes. Emily's phone stays the same.</p>
+        <span class="group">On this dashboard</span>
+        <div class="row">Habits</div>
+        <div class="row">Calendar</div>
+        <div class="row">Lists</div>
+      </div>
+    </div>
+    <div class="ask">
+      <span class="qnum">Question 2</span>
+      <h2>"Your dashboard" on a shared screen</h2>
+      <p>Customize says "On your dashboard", "Your dashboard is empty", "Habits on your dashboard". On the tablet "your" is nobody.</p>
+      <p class="rec"><strong>My pick:</strong> on the tablet only, say "this dashboard" in those places. Under a face the title names the person ("Customize Emily's dashboard") with the line "Only the tablet changes. Emily's phone stays the same." On Everyone the title stays "Customize dashboard" and there is no extra line. Phones keep "your".</p>
+      <p class="alt">Other choice: leave the words as they are.</p>
+    </div>
+  </section>
+
+  <section class="q">
+    <div class="frame" aria-label="Dashboard while viewing as Emily">
+      <div class="bar">
+        <span class="brand">Marshee</span>
+        <span class="face"><span class="av sm all" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>Everyone</span>
+        <span class="face"><span class="av sm bryce" aria-hidden="true">B</span>Bryce</span>
+        <span class="face on"><span class="av sm emily" aria-hidden="true">E</span>Emily</span>
+        <span class="face"><span class="av sm ledger" aria-hidden="true">L</span>Ledger</span>
+      </div>
+      <span class="label">No extra line (my pick)</span>
+      <div class="tiles"><div class="tile">Habits</div><div class="tile">Calendar</div></div>
+      <span class="label">With the line</span>
+      <p class="note"><span class="av sm emily" aria-hidden="true">E</span><strong>Viewing as Emily.</strong> Private things stay hidden.</p>
+      <div class="tiles"><div class="tile">Habits</div><div class="tile">Calendar</div></div>
+    </div>
+    <div class="ask">
+      <span class="qnum">Question 3</span>
+      <h2>A "Viewing as Emily" line on the dashboard</h2>
+      <p>The approved mock had a note line above the tiles. I read it as an explanation for you, not part of the screen, so I'm checking.</p>
+      <p class="rec"><strong>My pick:</strong> no extra line. Emily's face is already lit in the header right above it, so the line says the same thing twice and pushes the tiles down.</p>
+      <p class="alt">Other choice: show the line under a face (never on Everyone).</p>
+    </div>
+  </section>
+</div>

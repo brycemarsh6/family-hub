@@ -10,6 +10,7 @@ import { canUseWeeklyPlanning } from "@/lib/weeklyPlanAccess";
 import { DEFAULT_NAV_MODE } from "@/lib/navMode";
 import { DEFAULT_TEXT_SIZE } from "@/lib/textSize";
 import { loadScreensaverSettings } from "@/lib/screensaverRead";
+import { loadTabletFacesFor } from "@/lib/tabletLensRead";
 
 // Marshee's three brand faces. Named --font-inter/--font-manrope/
 // --font-accent-serif (not --font-sans etc.) so they don't collide with the
@@ -92,6 +93,9 @@ export default async function RootLayout({
   // The Weekly Planning menu row: adults on the owner copy only (false with no user).
   const showAdultsOnly = user ? canUseWeeklyPlanning(user, isOwnerCopy()) : false;
   const screensaver = user?.isDevice ? await loadScreensaverSettings() : null;
+  // The Tablet's "Who's viewing" faces; null for every other login. Display
+  // data only: every read of a person's things re-checks the lens on the server.
+  const tabletFaces = user ? await loadTabletFacesFor(user) : null;
 
   return (
     <html
@@ -103,6 +107,7 @@ export default async function RootLayout({
         <AppChrome
           navMode={user?.navMode ?? DEFAULT_NAV_MODE}
           screensaver={screensaver}
+          tabletFaces={tabletFaces}
           startPage={user?.startPage}
           forwardsToOwner={forwardsToOwner}
           showAdultsOnly={showAdultsOnly}

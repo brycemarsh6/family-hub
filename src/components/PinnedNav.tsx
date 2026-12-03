@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Menu } from "lucide-react";
 import { NavDrawer } from "@/components/NavDrawer";
 import { NavList } from "@/components/NavList";
+import { TabletViewerBadge, useViewingAsLabel } from "@/components/TabletFaces";
 import type { NavMode } from "@/lib/navMode";
 
 // Tailwind's `lg` breakpoint, where this menu appears (HamburgerButton keeps
@@ -16,7 +17,7 @@ const RAIL_DRAWER_ID = "app-nav-rail-drawer";
 
 // Same look as a rail row (NavList's COMPACT_ROW_CLASS).
 const RAIL_BUTTON_CLASS =
-  "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition-colors active:bg-surface-2";
+  "relative flex h-12 w-12 shrink-0 items-center justify-center rounded-xl transition-colors active:bg-surface-2";
 
 /**
  * The side menu pinned open on wide screens (`lg` and up), for people whose
@@ -49,6 +50,7 @@ export function PinnedNav({
 }) {
   const rail = mode === "rail";
   const [open, setOpen] = useState(false);
+  const viewingAs = useViewingAsLabel();
 
   // Close from the change listener, not the effect body (setState in an
   // effect body is a lint error): the drawer is already closed on mount.
@@ -68,13 +70,14 @@ export function PinnedNav({
           <button
             type="button"
             onClick={() => setOpen(true)}
-            aria-label="Show menu names"
+            aria-label={`Show menu names${viewingAs}`}
             title="Show menu names"
             aria-expanded={open}
             aria-controls={RAIL_DRAWER_ID}
             className={RAIL_BUTTON_CLASS}
           >
             <Menu aria-hidden="true" size={22} />
+            <TabletViewerBadge />
           </button>
         </div>
         <div aria-hidden="true" className="mx-auto my-0.5 w-8 border-t border-line" />

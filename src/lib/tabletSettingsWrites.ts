@@ -13,3 +13,12 @@ export async function writeCustomizeNeedsPin(on: boolean, userId: string): Promi
     update: { customizeNeedsPin: on, updatedById: userId },
   });
 }
+
+/** Which people get no face on the tablet (mission 114). Same row, same upsert. */
+export async function writeHiddenFaces(ids: string[], userId: string): Promise<void> {
+  await db.tabletSettings.upsert({
+    where: { id: "household" },
+    create: { id: "household", hiddenFaceIds: ids, updatedById: userId },
+    update: { hiddenFaceIds: ids, updatedById: userId },
+  });
+}

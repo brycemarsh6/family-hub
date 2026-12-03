@@ -18,7 +18,18 @@ import type { LateStars } from "@/lib/rewardVocabulary";
  * end when it is checked), so unlike a tile it follows the server's rows: a
  * habit planned from a Pick a day card appears here after the refresh.
  */
-export function PlannedTodayCard({ rows, showStreaks, lateStars }: { rows: HabitRowView[]; showStreaks: boolean; lateStars: LateStars }) {
+export function PlannedTodayCard({
+  rows,
+  showStreaks,
+  lateStars,
+  logFor,
+}: {
+  rows: HabitRowView[];
+  showStreaks: boolean;
+  lateStars: LateStars;
+  /** Under a Tablet face: whose habit a tap checks. Absent for a person's own login. */
+  logFor?: string | null;
+}) {
   const [live, applyOptimistic] = useOptimistic<HabitRowView[], HabitChange>(rows, applyHabitChange);
   const { run, error } = useOptimisticRun<HabitChange>(applyOptimistic);
   const fly = useStarFlight();
@@ -32,7 +43,7 @@ export function PlannedTodayCard({ rows, showStreaks, lateStars }: { rows: Habit
       <ul className="divide-y divide-line border-t border-line">
         {live.map((row) => (
           <li key={row.id}>
-            <HabitRow row={row} showStreaks={showStreaks} lateStars={lateStars} {...habitRowTaps(row, run, undefined, { fly, lateStars })} />
+            <HabitRow row={row} showStreaks={showStreaks} lateStars={lateStars} {...habitRowTaps(row, run, undefined, { fly, lateStars }, logFor ?? undefined)} />
           </li>
         ))}
       </ul>

@@ -21,6 +21,7 @@ export default function HabitsWidgetTile({
   showStreaks,
   lateStars,
   limit,
+  logFor,
 }: {
   widget: DashboardWidget;
   habitsData: DashboardHabits;
@@ -29,14 +30,17 @@ export default function HabitsWidgetTile({
   lateStars: LateStars;
   /** A Medium tile lists three rows and counts the rest (the page decides); undefined lists them all. */
   limit: number | undefined;
+  /** Under a face on the tablet: whose habits these are, so a tap checks for them; null on a phone. */
+  logFor: string | null;
 }) {
   const picks = picksOf(widget);
   const { tile, todayRows, own, styleRows } = habitsTileFor(habitsData, picks);
   const style = widgetStyleOf(widget);
-  if (style === "week" || style === "weekReport") {
+  // The Week styles need the Report, which the tablet never reads: under a face the widget keeps its tile as the plain list (so a saved layout never loses it).
+  if ((style === "week" || style === "weekReport") && habitReport) {
     // The Report's habit rows, in the picked order (picks that no longer exist are dropped by `own`).
-    const weekRows = (habitReport?.sections.find((section) => section.kind === "habit")?.rows ?? []) as ReportWeekRow[];
-    return habitReport ? <HabitWeekTile style={style} report={habitReport} rows={inPickedOrder(weekRows, own)} /> : null;
+    const weekRows = (habitReport.sections.find((section) => section.kind === "habit")?.rows ?? []) as ReportWeekRow[];
+    return <HabitWeekTile style={style} report={habitReport} rows={inPickedOrder(weekRows, own)} />;
   }
   if (style === "ring" || style === "rings") {
     return (
@@ -47,6 +51,7 @@ export default function HabitsWidgetTile({
         todayRows={todayRows}
         showStreaks={showStreaks}
         lateStars={lateStars}
+        logFor={logFor}
       />
     );
   }
@@ -63,6 +68,7 @@ export default function HabitsWidgetTile({
       showStreaks={showStreaks}
       limit={limit}
       lateStars={lateStars}
+      logFor={logFor}
     />
   );
 }

@@ -11,13 +11,17 @@
 
 import { revalidatePath } from "next/cache";
 
+import { MANAGER_ROLES } from "@/lib/constants";
 import { getVerifiedUser } from "@/lib/dal";
+import { loadHouseholdPeople } from "@/lib/householdPeople";
 import { passPinGate, type PinRefusal } from "@/lib/parentPinGate";
 import { loadPinStatus } from "@/lib/rewardSettingsRead";
+import { cleanHiddenFaceIds, TABLET_FACES_WORDS } from "@/lib/tabletFaces";
 import { tabletCustomizeGate, tabletPermissionsGate } from "@/lib/tabletGates";
 import { TABLET_PERMISSIONS_WORDS } from "@/lib/tabletPermissions";
+import { tabletMayChangeFaces } from "@/lib/tabletRules";
 import { loadTabletPermissions } from "@/lib/tabletSettingsRead";
-import { writeCustomizeNeedsPin } from "@/lib/tabletSettingsWrites";
+import { writeCustomizeNeedsPin, writeHiddenFaces } from "@/lib/tabletSettingsWrites";
 
 /** The "Ask for a parent PIN to customize" switch. The tablet sends the PIN; a parent or admin does not need to. */
 export async function saveTabletCustomizeNeedsPin(on: unknown, pin?: unknown): Promise<{ error?: string } | PinRefusal> {
@@ -63,5 +67,26 @@ export async function checkTabletPin(purpose: unknown, pin: unknown): Promise<{ 
     console.error("Tablet PIN check failed");
     return { error: TABLET_PERMISSIONS_WORDS.saveError };
   }
+  return {};
+}
+
+/** Who gets a face on the tablet (mission 114). Parents, admins and the Tablet; no PIN. */
+export async function saveTabletFaces(hiddenIds: unknown): Promise<{ error?: string }> {
+  const user = await getVerifiedUser();
+  if (!user || !((MANAGER_ROLES as readonly string[]).includes(user.role) || tabletMayChangeFaces(user.role))) {
+    return { error: TABLET_FACES_WORDS.notAllowed };
+  }
+
+  try {
+    const people = await loadHouseholdPeople();
+    const clean = cleanHiddenFaceIds(hiddenIds, people.map((person) => person.id));
+    if (!clean) return { error: TABLET_FACES_WORDS.saveError };
+    await writeHiddenFaces(clean, user.userId);
+  } catch {
+    console.error("Tablet faces save failed");
+    return { error: TABLET_FACES_WORDS.saveError };
+  }
+  revalidatePath("/settings/wall-tablet");
+  revalidatePath("/", "layout");
   return {};
 }

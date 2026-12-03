@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { MessageCircle } from "lucide-react";
+import { TabletFaces } from "@/components/TabletFaces";
 import type { Role } from "@/lib/constants";
 import {
   NAV_FOOTER_ITEMS,
@@ -121,6 +122,8 @@ export function NavList({
 
   return (
     <>
+      {/* The Tablet's "Who's viewing" grid (nothing for any other login, and none in the icons-only rail). */}
+      {!compact && <TabletFaces look="menu" onNavigate={onNavigate} />}
       <nav aria-label="Sections" className={`flex flex-col ${compact ? "gap-1" : "gap-4"}`}>
         {NAV_SECTIONS.map((section) => (
           <div

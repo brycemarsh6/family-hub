@@ -2,6 +2,7 @@
 
 import { useOptimistic, useState } from "react";
 import { createPortal } from "react-dom";
+import { useRouter } from "next/navigation";
 import { SlidersHorizontal } from "lucide-react";
 import DashboardCustomizeSheet from "./DashboardCustomizeSheet";
 import type { PickItem } from "./DashboardItemPicker";
@@ -18,11 +19,13 @@ import {
 } from "@/lib/dashboardLayout";
 import { DASHBOARD_CELL_CLASSES, DASHBOARD_GRID_CLASSES, gridAreaVars } from "@/lib/dashboardGrid";
 import { useWordmarkHeaderActionsTarget } from "@/lib/appChrome";
+import type { DashboardWords } from "@/lib/dashboardAudienceWords";
 import { DASHBOARD_WIDGET_WORDS } from "@/lib/dashboardWidgets";
 import type { PinRefusal } from "@/lib/parentPinGate";
 import { pinRejected } from "@/lib/rewards/pinPolicy";
 import type { Gate } from "@/lib/rewardGates";
 import { useScreensaverCount } from "@/lib/screensaverSignal";
+import { useTabletViewing } from "./TabletViewingProvider";
 import { TABLET_PERMISSIONS_WORDS } from "@/lib/tabletPermissions";
 import { unlockedPin, type TabletUnlock } from "@/lib/tabletUnlock";
 import { useOptimisticRun } from "@/lib/useOptimisticRun";
@@ -67,6 +70,13 @@ import type { ListChoice } from "@/lib/lists/listsTile";
  * screensaver count it was typed at and sent with every save; closing the sheet
  * or the screensaver coming on forgets it, and a save the server refuses for the
  * PIN (a parent turned the switch on after this page loaded) drops it and asks again.
+ *
+ * The words (`words`, from dashboardAudienceWords: "this dashboard" on the
+ * tablet, the person's name under a face) come from the page. On the tablet
+ * `viewLensId` is the view the page rendered (a person's id, null for
+ * Everyone; undefined on a phone): every save sends it so the server can
+ * refuse a layout edited under another view, and the sheet is not shown while
+ * the faces say a different person is being viewed (derived, no effect).
  */
 export default function DashboardWidgetList({
   layout,
@@ -78,6 +88,8 @@ export default function DashboardWidgetList({
   addableKinds,
   defaultLayout,
   customizeGate = "open",
+  words,
+  viewLensId,
 }: {
   layout: DashboardLayout;
   /** One tile per widget uid. A widget with no tile yet (just added) shows a skeleton until the server sends it. */
@@ -89,16 +101,21 @@ export default function DashboardWidgetList({
   /** The lists this person can see, for a Lists widget's "Shows" in Customize. */
   listChoices?: ListChoice[];
   /** Stores a changed layout: the person's own action, or the tablet's. */
-  save: (layout: DashboardLayout, pin?: string) => Promise<{ error?: string; pin?: PinRefusal["pin"]; lockMs?: number }>;
+  save: (layout: DashboardLayout, pin?: string, viewId?: string | null) => Promise<{ error?: string; pin?: PinRefusal["pin"]; lockMs?: number; staleView?: true }>;
   /** The kinds the Add list offers. */
   addableKinds: readonly DashboardWidgetKind[];
   /** What Reset goes back to. */
   defaultLayout: DashboardLayout;
   /** Whether Customize asks for the parent PIN first: only the wall tablet is ever not "open". */
   customizeGate?: Gate;
+  /** The words that depend on who is looking. */
+  words: DashboardWords;
+  /** The view this page rendered, sent with every tablet save; undefined on a phone. */
+  viewLensId?: string | null;
 }) {
   const [optimisticLayout, setOptimisticLayout] = useOptimistic(layout);
   const [open, setOpen] = useState(false);
+  const router = useRouter();
   const { run, error, setError } = useOptimisticRun(setOptimisticLayout);
   // The held PIN and whether the server has asked for one since this page loaded (the switch may be turned on later).
   const [unlock, setUnlock] = useState<TabletUnlock | null>(null);
@@ -106,16 +123,27 @@ export default function DashboardWidgetList({
   // A held unlock is good only while the screensaver has not come on since (derived here, never cleared in an effect).
   const screensaverCount = useScreensaverCount();
   const heldPin = unlockedPin(unlock, screensaverCount);
+  // The faces may have moved on to another person before the page followed: that view's layout must not be edited here.
+  const viewing = useTabletViewing();
+  const staleView = viewing !== null && viewLensId !== undefined && viewing.viewingId !== viewLensId;
   const askForPin = (customizeGate === "pin" || pinAsked) && heldPin === null;
 
   function change(next: DashboardLayout) {
     run(next, async () => {
-      const result = heldPin === null ? await save(next) : await save(next, heldPin);
+      // The tablet always names its view; a phone's call is unchanged.
+      const result =
+        viewLensId !== undefined
+          ? await save(next, heldPin ?? undefined, viewLensId)
+          : heldPin === null
+            ? await save(next)
+            : await save(next, heldPin);
       // The server wants the PIN (or did not accept it): forget ours, and the sheet falls back to the pad.
       if (pinRejected(result.pin)) {
         setPinAsked(true);
         setUnlock(null);
       }
+      // The server holds another view now: follow it, so the page shows what the next save will write.
+      if (result.staleView) router.refresh();
       return result;
     });
   }
@@ -158,7 +186,7 @@ export default function DashboardWidgetList({
           <div className="mt-6">
             <EmptyState
               emoji="🧩"
-              title={DASHBOARD_WIDGET_WORDS.emptyTitle}
+              title={words.emptyTitle}
               hint={DASHBOARD_WIDGET_WORDS.emptyHint}
             />
           </div>
@@ -177,10 +205,10 @@ export default function DashboardWidgetList({
         )}
       </div>
 
-      {open && customizeGate === "noPin" && (
+      {open && !staleView && customizeGate === "noPin" && (
         <TabletPinSheet prompt={TABLET_PERMISSIONS_WORDS.customizePinPrompt} purpose="customize" notSet onUnlocked={() => {}} onClose={closeSheet} />
       )}
-      {open && customizeGate !== "noPin" && askForPin && (
+      {open && !staleView && customizeGate !== "noPin" && askForPin && (
         <TabletPinSheet
           prompt={TABLET_PERMISSIONS_WORDS.customizePinPrompt}
           purpose="customize"
@@ -192,12 +220,13 @@ export default function DashboardWidgetList({
           onClose={closeSheet}
         />
       )}
-      {open && customizeGate !== "noPin" && !askForPin && (
+      {open && !staleView && customizeGate !== "noPin" && !askForPin && (
         <DashboardCustomizeSheet
           layout={optimisticLayout}
           pickable={pickable}
           addableKinds={addableKinds}
           listChoices={listChoices}
+          words={words}
           error={error}
           onAdd={(kind, size, style) => change(addWidget(optimisticLayout, kind, size, style))}
           onRemove={(uid) => change(removeWidget(optimisticLayout, uid))}

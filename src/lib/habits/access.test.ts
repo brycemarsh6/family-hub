@@ -229,3 +229,9 @@ test("the editor hides Private only for a not-private habit under a shared goal"
   assert.equal(privateBlockedByGoals(false, [true]), false);
   assert.equal(privateBlockedByGoals(false, []), false);
 });
+
+test("lens: the write path is unchanged, the tablet may still log a shared habit for a participant", () => {
+  const sharedHabit: HabitAccess = { isPrivate: false, participantIds: ["emily"] };
+  assert.equal(canLogFor(device, "emily", sharedHabit), true);
+  assert.equal(canLogFor(device, "emily", { isPrivate: true, participantIds: ["emily"] }), false);
+});

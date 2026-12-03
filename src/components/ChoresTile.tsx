@@ -20,6 +20,7 @@ export default function ChoresTile({
   showStreaks,
   limit,
   lateStars,
+  logFor,
 }: {
   rows: HabitRowView[];
   todayRows: HabitRowView[];
@@ -29,6 +30,8 @@ export default function ChoresTile({
   limit?: number;
   /** The household's Late checks setting: a carried row's chip shows what the late tap pays. */
   lateStars: LateStars;
+  /** Under a face: whose chores these are (see HabitTileRows). */
+  logFor?: string | null;
 }) {
   return (
     <DashboardTile
@@ -45,7 +48,7 @@ export default function ChoresTile({
         ) : undefined
       }
     >
-      <HabitTileRows rows={rows} todayRows={todayRows} empty={empty} showStreaks={showStreaks} limit={limit} lateStars={lateStars} />
+      <HabitTileRows rows={rows} todayRows={todayRows} empty={empty} showStreaks={showStreaks} limit={limit} lateStars={lateStars} logFor={logFor} />
     </DashboardTile>
   );
 }
