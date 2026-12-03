@@ -1,10 +1,10 @@
 # Mission 114: Who's viewing faces and each person's dashboard (Who's viewing, Build 4)
 
 **Project:** family-hub (Marshee)
-**Status:** GATES (Vision PASS, Strange PASS, Captain pass 3 on Fury's wording fixes)
-**Started:** 2026-12-02 · **Updated:** 2026-12-02
+**Status:** PR OPEN, waiting to merge (Vision PASS pass 3, Strange PASS pass 2, Captain PASS pass 3)
+**Started:** 2026-12-02 · **Updated:** 2026-12-03
 **Plan:** `.avengers/plans/tablet-whos-viewing-v1.md`, "Build 4"
-**Branch:** `claude/tablet-faces-6969c3`, at `origin/main` 842432cc (PR 194). PR 195 (mission 113 Delivery, docs only) may land first: rebase before pushing.
+**Branch:** `claude/tablet-faces-6969c3`, rebased onto `origin/main` 567342f4 (after PRs 195 and 196).
 **Approved mock:** https://claude.ai/artifact/Dy7xCWd5122EiDs7nZVBnA
 **Questions mock (this build):** https://claude.ai/artifact/RG8sJGbydUWbr25GU3srdL (file `.avengers/mocks/tablet-faces-mock.html`)
 
@@ -592,8 +592,17 @@ From AGENTS.md, absolute for every agent:
 | 3 (F2) | Vision | PASS | 0 | Gauntlet re-run green (tsc 0, eslint 0 errors, Denver 2999, UTC 2989 + 10 skipped, build 0, prisma valid). Pass 2 BLOCKER fixed: the page passes `hiddenAmong(...)` from the same people list the save checks; the test refuses the raw list, and a scratch mutation (no filter) fails it. `choose` cannot reach the error page and still snaps back. `staleView` keeps the guard order; phones untouched. Moved habits lens test fails under a role mutation. `firstNameOf` move inert. Notes: the two mission-file status lines in F2's commit are Fury's (committed with F2 by Fury, not Stark); the faces setting shows SAVE_FAILED on a network drop (clearer); after a stale-view refresh the line still says "Close Customize and try again" (wording, Bryce follow-up); failed face tap has no words (Bryce follow-up). |
 | 2 (F2) | Captain | BLOCKED | 2 | All four pass 1 BLOCKERS fixed; every name the new docs claim resolves in the code; F2 notes landed (`personNames.ts` sole `firstNameOf`, `viewingAs`, `settleAction` in `choose`, `staleView`, `hiddenAmong` with control). BLOCKERS (wording only, fixed by Fury in the next commit): (1) habits.md's choreChart import list lacked `personNames.ts`; (2) STRUCTURE.md said `run` is `settleAction`'s only caller (amended to name `choose` as the one other caller; useOptimisticRun.ts comment matched). Notes: `TabletFacesSetting` added to the useOptimisticRun list (done); tabletFaces.ts header said two rules (now three, done); moved test's `emily` shadows the file's top-level name (left); goals.ts/goals.test.ts soft cap, TabletCelebrationsSetting hand shape, two reads per navigation (left). |
 | 2 (F2) | Strange | PASS | 0 | Both pass 1 BLOCKERS fixed in the rendered app, light and dark (dev branch, parent session, no saves; all five still ticked after). Unticked box border 5.75:1 light, 8.39:1 dark; unticked name muted 5.38:1 / 6.12:1. Selected menu cell ring 5.75:1 / 8.39:1 against the drawer; only the chosen face is outlined, so Everyone's disc no longer reads as the choice. No new words. Notes: the faces setting's network-down line is now the app-wide SAVE_FAILED (truer, tell Bryce); the active page row has no ring while the selected face does (different meanings, fine); radio semantics, header wrap at 820 upright, failed-tap words still follow-ups. |
+| 3 (wording) | Captain | PASS | 0 | Both pass 2 BLOCKERS fixed and true against the code: choreChart's real imports match the amended list; `settleAction`'s only callers are `run`, `choose` and its test, as STRUCTURE.md now says; `TabletFacesSetting` in the wrapper list; tabletFaces.ts names three rules. tsc 0. Open notes unchanged (goals soft cap, TabletCelebrationsSetting hand shape, two reads per navigation, shadowed `emily` in a test). |
 
 ## Log
 
 - 2026-12-02: branch at origin/main 842432cc. Banner's brief in. Questions
   mock published and sent to the planning chat. C1 written.
+- 2026-12-02: rebased onto 567342f4. C1 to C4 and F1 built. Vision pass 1
+  BLOCKED (planned today, F1); Bryce approved the three C4 questions through
+  the planning chat.
+- 2026-12-03: Vision pass 2, Captain pass 1 and Strange pass 1 BLOCKED (5
+  blockers); Fury fixed Captain's two doc blockers, F2 fixed the rest.
+  Vision pass 3 PASS, Strange pass 2 PASS, Captain pass 2 BLOCKED on two
+  wording lines (Fury fixed), Captain pass 3 PASS. Pushed, PR opened with
+  auto-merge.
