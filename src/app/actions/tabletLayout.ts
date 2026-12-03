@@ -14,6 +14,7 @@ import { parseDashboardLayout, serializeDashboardLayout } from "@/lib/dashboardL
 import { layoutForViewer, tabletViewKey } from "@/lib/dashboardPicks";
 import { passPinGate, type PinRefusal } from "@/lib/parentPinGate";
 import { loadPinStatus } from "@/lib/rewardSettingsRead";
+import { TABLET_FACES_WORDS } from "@/lib/tabletFaces";
 import { tabletCustomizeGate } from "@/lib/tabletGates";
 import { readTabletLens } from "@/lib/tabletLensRead";
 import { tabletMayCustomizeDashboard } from "@/lib/tabletRules";
@@ -58,7 +59,7 @@ export async function saveTabletLayout(
   // Whose row: the lens the server reads (null is Everyone), never the input.
   const lens = await readTabletLens(user);
   if ((viewId ?? null) !== (lens?.id ?? null)) {
-    return { error: "The tablet switched to another view. Close Customize and try again.", staleView: true };
+    return { error: TABLET_FACES_WORDS.staleViewSave, staleView: true };
   }
   const key = tabletViewKey(lens?.id ?? null);
   const layout = serializeDashboardLayout(

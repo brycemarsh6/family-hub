@@ -6,6 +6,14 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Who's viewing wording (mission 115)**, about 2 minutes, on the wall
+  tablet. Turn the tablet's Wi-Fi off, tap Emily's face: it lights, then
+  goes back to the face that was lit, and a yellow line at the bottom says
+  "Couldn't switch to Emily. Try again." for about 5 seconds. Turn the Wi-Fi
+  back on and tap Emily again: it works. (The Customize line "Couldn't save
+  that. Try again." only shows if the view changes while Customize is open,
+  which is hard to make happen on purpose; tests cover it.) Agents never use
+  the Tablet's password, so this was proven by unit tests only.
 - **Who's viewing faces (Who's viewing build 4, mission 114)**, about
   6 minutes, on your iPhone, then the wall tablet. On your iPhone: Settings,
   Wall tablet, the Who's viewing card. Untick Eleanor and Lucy (one tap each).

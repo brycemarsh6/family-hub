@@ -4,7 +4,9 @@ import { createContext, useContext, useEffect, useOptimistic, useRef, useTransit
 import { useRouter } from "next/navigation";
 import { setTabletViewing } from "@/app/actions/tabletViewing";
 import type { HouseholdPerson } from "@/lib/householdPeople";
-import { settleAction } from "@/lib/useOptimisticRun";
+import { settleFaceTap } from "@/lib/tabletFaceTap";
+import { useUndoBar } from "@/lib/useUndoBar";
+import { UndoBar } from "./UndoBar";
 import { useScreensaverCount } from "@/lib/screensaverSignal";
 
 type TabletViewing = {
@@ -28,6 +30,10 @@ const TabletViewingContext = createContext<TabletViewing | null>(null);
  * the length of a tap's transition, so it snaps to the server's value when the
  * refresh lands (or when the save fails) with no state set in an effect.
  *
+ * A tap that fails (refused, or the call never reached the server) shows a
+ * warn UndoBar here, "Couldn't switch to Emily. Try again.", because a tap from
+ * the side menu closes the drawer and works on any page. The refresh still runs.
+ *
  * The screensaver coming on goes back to Everyone (`useScreensaverCount()`,
  * src/lib/screensaverSignal.ts): the count moving past the one last handled
  * while a person is selected calls `choose(null)`.
@@ -44,17 +50,15 @@ export function TabletViewingProvider({
   const router = useRouter();
   const [, startTransition] = useTransition();
   const [viewingId, setViewingId] = useOptimistic(serverViewingId);
+  const { bar, showBar, closeBar } = useUndoBar();
 
   function choose(personId: string | null) {
     if (personId === viewingId) return;
     startTransition(async () => {
       setViewingId(personId);
-      // A thrown network failure or a refusal ends the same way: refresh, so the faces snap back to the server's view.
-      await settleAction(
-        () => setTabletViewing(personId),
-        () => {},
-        () => {},
-      );
+      // A thrown network failure or a refusal ends the same way: say so, then refresh so the faces snap back to the server's view.
+      const failed = await settleFaceTap(personId, faces, () => setTabletViewing(personId));
+      if (failed) showBar({ message: failed, tone: "warn" });
       router.refresh();
     });
   }
@@ -70,7 +74,12 @@ export function TabletViewingProvider({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [screensaverCount, viewingId]);
 
-  return <TabletViewingContext.Provider value={{ faces, viewingId, choose }}>{children}</TabletViewingContext.Provider>;
+  return (
+    <TabletViewingContext.Provider value={{ faces, viewingId, choose }}>
+      {children}
+      {bar && <UndoBar key={bar.id} message={bar.message} tone={bar.tone} onClose={closeBar} />}
+    </TabletViewingContext.Provider>
+  );
 }
 
 /** The Tablet's faces state, or null outside the provider (every other login), so a consumer renders nothing extra. */
