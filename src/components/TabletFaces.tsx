@@ -3,7 +3,7 @@
 import { Users } from "lucide-react";
 import { AvatarBadge } from "@/components/AvatarBadge";
 import { useTabletViewing } from "@/components/TabletViewingProvider";
-import { firstNameOf } from "@/lib/choreChart";
+import { firstNameOf } from "@/lib/personNames";
 import { TABLET_FACES_WORDS } from "@/lib/tabletFaces";
 
 /** Everyone's circle: the Users icon on Sage, the same size as an AvatarBadge. */
@@ -42,7 +42,7 @@ export function TabletViewerBadge() {
 export function useViewingAsLabel(): string {
   const viewing = useTabletViewing();
   const person = viewing?.faces.find((face) => face.id === viewing.viewingId);
-  return person ? `, viewing as ${firstNameOf(person.displayName)}` : "";
+  return person ? TABLET_FACES_WORDS.viewingAs(firstNameOf(person.displayName)) : "";
 }
 
 /**
@@ -101,7 +101,7 @@ export function TabletFaces({ look, onNavigate }: { look: "header" | "menu"; onN
                 onNavigate?.();
               }}
               className={`flex min-h-12 min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-2 text-xs transition-colors active:bg-surface-2 ${
-                selected ? "bg-accent-soft font-semibold text-accent" : "font-medium text-fg"
+                selected ? "bg-accent-soft font-semibold text-accent ring-2 ring-inset ring-accent" : "font-medium text-fg"
               }`}
             >
               {entry.person ? <AvatarBadge displayName={entry.person.displayName} avatarColor={entry.person.avatarColor} size={36} /> : <EveryoneBadge size={36} />}

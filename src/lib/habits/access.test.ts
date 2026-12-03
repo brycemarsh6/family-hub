@@ -4,7 +4,6 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { canChangeChore, canEditChart, canOpenManageOf, canReorderListOf, canEditHabit, canLogFor, canNudge, canSeeHabit, canSeeHabitReport, canSeeHabitStats, fitsPrivacyOf, othersPrivateHidden, privateBlockedByGoals, savesPrivateUnderSharedGoal, showsOnFamilyView, type NudgeHabit } from "./access";
 import type { HabitAccess, HabitActor } from "./types";
-import { dashboardReaders } from "../tabletLens";
 
 const admin: HabitActor = { userId: "admin", role: "admin" };
 const parent: HabitActor = { userId: "parent", role: "parent" };
@@ -229,17 +228,6 @@ test("the editor hides Private only for a not-private habit under a shared goal"
   assert.equal(privateBlockedByGoals(false, [false]), true);
   assert.equal(privateBlockedByGoals(false, [true]), false);
   assert.equal(privateBlockedByGoals(false, []), false);
-});
-
-// The tablet lens (mission 114): a face on the wall tablet never shows a private habit.
-test("lens: a private habit shows for its participant, not through the lens built by dashboardReaders", () => {
-  const emily: HabitActor = { userId: "emily", role: "parent" };
-  const privateHabit: HabitAccess = { isPrivate: true, participantIds: ["emily"] };
-  // Positive control: Emily sees her own private habit.
-  assert.equal(canSeeHabit(emily, privateHabit), true);
-  const lens = dashboardReaders({ userId: "tablet", role: "device", isDevice: true }, { id: "emily", displayName: "Emily", avatarColor: "blue" }).habits!;
-  assert.equal(canSeeHabit(lens, privateHabit), false);
-  assert.equal(canSeeHabit(lens, { isPrivate: false, participantIds: ["emily"] }), true);
 });
 
 test("lens: the write path is unchanged, the tablet may still log a shared habit for a participant", () => {

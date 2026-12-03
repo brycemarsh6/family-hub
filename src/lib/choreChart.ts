@@ -18,13 +18,14 @@ import type { HabitActor, HabitLogDay, Vacation } from "./habits/types";
 import { changeAllowed, choreDayState, choreTag, overrideFromRow, type StoredWeekOverride } from "./habits/weekOverrides";
 import { CHORE_CHART_LABELS, choreTagLabel, habitWhoLabel, toHabitKind, type Weekday } from "./habitVocabulary";
 import { FULL_DAY_NAMES, SHORT_DAY_NAMES } from "./mealPlanDates";
+import { firstNameOf } from "./personNames";
 
 // The chore pages' pure builders, with no database: `habitsRead.ts` and
 // `habitsStatsRead.ts` fetch the rows and call these. Four jobs: the chore
 // header on Today and the family view (the streak, the Monday shout-out, the
 // vacation line: decisions 115, 120, 122), the chart page (116, 117, 119) and
 // the Settings vacation list (123), and the shared person chips (`personChipsFor`,
-// `firstNameOf`) the chart, the Report and Manage all use. Callers pass `today`; days leave this file
+// with first names from personNames.ts) the chart, the Report and Manage all use. Callers pass `today`; days leave this file
 // as "YYYY-MM-DD" strings.
 
 /** A habit as the chore builders read it; `TodayHabitInput` fits. */
@@ -111,8 +112,6 @@ export function choreHeader(
 }
 
 // ---- The chart page ----
-
-export const firstNameOf = (displayName: string) => displayName.trim().split(/\s+/)[0] || displayName;
 
 export type ChartChip = { id: string; name: string; avatarColor: string; selected: boolean };
 

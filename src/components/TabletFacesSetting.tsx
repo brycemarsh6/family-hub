@@ -1,11 +1,12 @@
 "use client";
 
-import { useOptimistic, useState, useTransition } from "react";
+import { useOptimistic } from "react";
 import { Check } from "lucide-react";
 import { AvatarBadge } from "@/components/AvatarBadge";
 import { saveTabletFaces } from "@/app/actions/tabletSettings";
 import type { HouseholdPerson } from "@/lib/householdPeople";
 import { TABLET_FACES_WORDS } from "@/lib/tabletFaces";
+import { useOptimisticRun } from "@/lib/useOptimisticRun";
 
 /**
  * The "Who's viewing" section of /settings/wall-tablet (mission 114): one row
@@ -16,23 +17,13 @@ import { TABLET_FACES_WORDS } from "@/lib/tabletFaces";
  */
 export function TabletFacesSetting({ people, hiddenIds }: { people: HouseholdPerson[]; hiddenIds: string[] }) {
   const [optimisticHidden, setOptimisticHidden] = useOptimistic(hiddenIds);
-  const [, startTransition] = useTransition();
-  const [error, setError] = useState<string | null>(null);
+  const { run, error } = useOptimisticRun<string[]>(setOptimisticHidden);
 
   function toggle(personId: string) {
     const next = optimisticHidden.includes(personId)
       ? optimisticHidden.filter((id) => id !== personId)
       : [...optimisticHidden, personId];
-    setError(null);
-    startTransition(async () => {
-      setOptimisticHidden(next);
-      try {
-        const result = await saveTabletFaces(next);
-        setError(result.error ?? null);
-      } catch {
-        setError(TABLET_FACES_WORDS.saveError);
-      }
-    });
+    run(next, () => saveTabletFaces(next));
   }
 
   return (
@@ -53,11 +44,11 @@ export function TabletFacesSetting({ people, hiddenIds }: { people: HouseholdPer
                 className="flex min-h-12 w-full items-center gap-3 px-4 text-left text-base font-medium transition-colors active:bg-surface-2"
               >
                 <AvatarBadge displayName={person.displayName} avatarColor={person.avatarColor} size={32} />
-                <span className="min-w-0 flex-1 truncate">{person.displayName}</span>
+                <span className={`min-w-0 flex-1 truncate ${ticked ? "" : "text-muted"}`}>{person.displayName}</span>
                 <span
                   aria-hidden="true"
                   className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-md border-2 ${
-                    ticked ? "border-accent bg-accent text-accent-fg" : "border-line bg-surface"
+                    ticked ? "border-accent bg-accent text-accent-fg" : "border-accent bg-surface"
                   }`}
                 >
                   {ticked && <Check size={16} strokeWidth={3} />}

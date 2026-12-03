@@ -5,7 +5,8 @@ import { perfectDayEntries } from "./habitsFamily";
 import type { HabitLogDay, Vacation, WeekOverride } from "./habits/types";
 import { monthCalendar, nothingDueText, openCountOf, openCountText, statsMonthTitle, type CellReason, type MonthCellState, type StatsInput } from "./habitsStats";
 import { monthParam, weekParam, type ReportFilterOption, type ReportItem, type ReportScope, type ReportView, type ScopedItem } from "./habitsReportScope";
-import { firstNameOf, type ChartChip } from "./choreChart";
+import { type ChartChip } from "./choreChart";
+import { firstNameOf } from "./personNames";
 import { FULL_MONTH_NAMES } from "./mealPlanDates";
 import { REPORT_LABELS, reportCountOf, reportYearTotals, type HabitKind } from "./habitVocabulary";
 

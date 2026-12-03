@@ -4,7 +4,7 @@
 // face names the person. Pure: no db, safe in a client component.
 
 import { DASHBOARD_WIDGET_WORDS } from "./dashboardWidgets";
-import { firstNameOf } from "./choreChart";
+import { firstNameOf } from "./personNames";
 import { GOALS_PICKER_TITLE } from "./goalVocabulary";
 import { HABITS_PICKER_TITLE } from "./habitVocabulary";
 

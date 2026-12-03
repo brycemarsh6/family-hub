@@ -19,7 +19,7 @@ import { readTabletLens } from "@/lib/tabletLensRead";
 import { tabletMayCustomizeDashboard } from "@/lib/tabletRules";
 import { loadTabletPermissions } from "@/lib/tabletSettingsRead";
 
-export type TabletLayoutResult = { error?: string };
+export type TabletLayoutResult = { error?: string; staleView?: true };
 
 /**
  * Save the wall tablet's dashboard layout. The input is a claim from a public
@@ -58,7 +58,7 @@ export async function saveTabletLayout(
   // Whose row: the lens the server reads (null is Everyone), never the input.
   const lens = await readTabletLens(user);
   if ((viewId ?? null) !== (lens?.id ?? null)) {
-    return { error: "The tablet switched to another view. Close Customize and try again." };
+    return { error: "The tablet switched to another view. Close Customize and try again.", staleView: true };
   }
   const key = tabletViewKey(lens?.id ?? null);
   const layout = serializeDashboardLayout(

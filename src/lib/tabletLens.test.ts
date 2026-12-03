@@ -6,6 +6,8 @@ import assert from "node:assert/strict";
 import { ROLES } from "./constants";
 import { dashboardReaders, lensFromCookie, TABLET_VIEWING_COOKIE, TABLET_VIEWING_MAX_AGE_SECONDS } from "./tabletLens";
 import type { HouseholdPerson } from "./householdPeople";
+import { canSeeHabit } from "./habits/access";
+import type { HabitAccess, HabitActor } from "./habits/types";
 
 const emily: HouseholdPerson = { id: "emily", displayName: "Emily", avatarColor: "blue" };
 const sam: HouseholdPerson = { id: "sam", displayName: "Sam", avatarColor: "rust" };
@@ -64,4 +66,15 @@ test("dashboardReaders: a lens builds only the safe shapes, whatever the login's
     personNotes: false,
     logFor: "emily",
   });
+});
+
+// The tablet lens (mission 114): a face on the wall tablet never shows a private habit.
+test("lens: a private habit shows for its participant, not through the lens built by dashboardReaders", () => {
+  const emily: HabitActor = { userId: "emily", role: "parent" };
+  const privateHabit: HabitAccess = { isPrivate: true, participantIds: ["emily"] };
+  // Positive control: Emily sees her own private habit.
+  assert.equal(canSeeHabit(emily, privateHabit), true);
+  const lens = dashboardReaders({ userId: "tablet", role: "device", isDevice: true }, { id: "emily", displayName: "Emily", avatarColor: "blue" }).habits!;
+  assert.equal(canSeeHabit(lens, privateHabit), false);
+  assert.equal(canSeeHabit(lens, { isPrivate: false, participantIds: ["emily"] }), true);
 });

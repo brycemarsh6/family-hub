@@ -10,6 +10,8 @@ export const TABLET_FACES_WORDS = {
   everyone: "Everyone",
   saveError: "Couldn't save. Try again.",
   notAllowed: "Only a parent or the wall tablet can change this.",
+  /** The menu buttons' spoken suffix while a face is selected. */
+  viewingAs: (name: string) => ", viewing as " + name,
 } as const;
 
 /** The people who get a face: the household in its order, minus the hidden ones. */
@@ -31,4 +33,14 @@ export function cleanHiddenFaceIds(input: unknown, peopleIds: readonly string[])
     if (!out.includes(id)) out.push(id);
   }
   return out;
+}
+
+/**
+ * The stored hidden ids that still belong to a household person, in stored
+ * order. A person who has since gone never reaches the setting, so the strict
+ * save check (`cleanHiddenFaceIds`) can never be tripped by an id nobody can untick.
+ */
+export function hiddenAmong(people: readonly HouseholdPerson[], hiddenIds: readonly string[]): string[] {
+  const known = new Set(people.map((person) => person.id));
+  return hiddenIds.filter((id) => known.has(id));
 }

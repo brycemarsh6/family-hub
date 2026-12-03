@@ -168,7 +168,7 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   `householdDate.ts` and `mealPlanDates.ts`. `habitsToday.ts`,
   `habitsFamily.ts`, `habitsRead.ts`, `habitsStatsRead.ts`, `habitsReport.ts`,
   `habitsReportScope.ts` and `habitsManage.ts` may import it (the two Report
-  files take `firstNameOf` and the chip types), and it never imports any of them. Among the write files,
+  files take the chip types; `firstNameOf` lives in `personNames.ts`), and it never imports any of them. Among the write files,
   `vacationWrites.ts` and `habitWrites.ts` may import `streakWrites.ts`;
   `streakWrites.ts` may import `choreWrites.ts`; `habitWrites.ts`,
   `streakWrites.ts`, `choreWrites.ts` and `vacationWrites.ts` may import
@@ -304,7 +304,7 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   one habit day, for the stats calendar and every Report grid;
   `HabitMonthCalendar`'s `compact` read-only mode is the Report's month grid,
   and a copy of either inside a Report component is a BLOCKER.
-  **Dependency direction:** `habitsReport.ts` imports only `habitsReportScope.ts`, `habitsStats.ts`, `habits/schedule.ts`, `habits/perfectDays.ts`, `habits/types.ts`, `householdDate.ts`, `mealPlanDates.ts` (month names), `habitVocabulary.ts`, `choreChart.ts` and `habitsFamily.ts` (`perfectDayEntries` only, mission-108). The week view's `perfectDays` is `perfectDaysInRange` over `perfectDayEntries`, the stats page's rule, counted Monday through today; a second perfect-day rule is a BLOCKER. `habitsReportScope.ts` imports
+  **Dependency direction:** `habitsReport.ts` imports only `habitsReportScope.ts`, `habitsStats.ts`, `habits/schedule.ts`, `habits/perfectDays.ts`, `habits/types.ts`, `householdDate.ts`, `mealPlanDates.ts` (month names), `habitVocabulary.ts`, `choreChart.ts`, `personNames.ts` and `habitsFamily.ts` (`perfectDayEntries` only, mission-108). The week view's `perfectDays` is `perfectDaysInRange` over `perfectDayEntries`, the stats page's rule, counted Monday through today; a second perfect-day rule is a BLOCKER. `habitsReportScope.ts` imports
   only `householdDate.ts`, `habits/` (`access.ts`, `carryOver.ts`,
   `habitRows.ts`, `schedule.ts`, `types.ts`), `goalVocabulary.ts`,
   `habitsToday.ts`, `habitVocabulary.ts` and `choreChart.ts`, and never

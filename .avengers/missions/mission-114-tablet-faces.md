@@ -1,7 +1,7 @@
 # Mission 114: Who's viewing faces and each person's dashboard (Who's viewing, Build 4)
 
 **Project:** family-hub (Marshee)
-**Status:** FIXING (F2 after Vision pass 2, Strange pass 1, Captain pass 1)
+**Status:** GATES (Vision pass 3, Strange pass 2, Captain pass 2 on F2)
 **Started:** 2026-12-02 · **Updated:** 2026-12-02
 **Plan:** `.avengers/plans/tablet-whos-viewing-v1.md`, "Build 4"
 **Branch:** `claude/tablet-faces-6969c3`, at `origin/main` 842432cc (PR 194). PR 195 (mission 113 Delivery, docs only) may land first: rebase before pushing.
@@ -521,7 +521,7 @@ From AGENTS.md, absolute for every agent:
 
 ### F2 — gate fixes, pass 2
 
-- **Status:** OPEN (Stark).
+- **Status:** DONE (Stark, 2026-12-03). tsc 0, eslint 0 errors, Denver 2999, UTC 2989 + 10 skipped, build 0; the three greps clean. Fury read the diff.
 - **Objective:** Clear the five gate blockers (Vision 1, Captain 2, Strange 2)
   and the batched notes, with no change to what a phone shows.
 - **Boundaries:**

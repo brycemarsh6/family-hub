@@ -2,7 +2,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { cleanHiddenFaceIds, facesFor } from "./tabletFaces";
+import { cleanHiddenFaceIds, facesFor, hiddenAmong } from "./tabletFaces";
 import type { HouseholdPerson } from "./householdPeople";
 
 const person = (id: string): HouseholdPerson => ({ id, displayName: id, avatarColor: "blue" });
@@ -29,4 +29,13 @@ test("cleanHiddenFaceIds: a non-array, a non-string or an unknown id is null", (
   assert.equal(cleanHiddenFaceIds({ 0: "a" }, ["a"]), null);
   assert.equal(cleanHiddenFaceIds([1], ["a"]), null);
   assert.equal(cleanHiddenFaceIds(["a", "zzz"], ["a"]), null);
+});
+
+test("hiddenAmong: drops stored ids of people who are gone, and the result passes cleanHiddenFaceIds", () => {
+  const emily = [person("emily")];
+  const kept = hiddenAmong(emily, ["grandpa", "emily"]);
+  assert.deepEqual(kept, ["emily"]);
+  assert.deepEqual(cleanHiddenFaceIds(kept, emily.map((p) => p.id)), ["emily"]);
+  // Positive control: the raw stored list is what the strict check refuses.
+  assert.equal(cleanHiddenFaceIds(["grandpa", "emily"], ["emily"]), null);
 });

@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useOptimistic, useRef, useTransit
 import { useRouter } from "next/navigation";
 import { setTabletViewing } from "@/app/actions/tabletViewing";
 import type { HouseholdPerson } from "@/lib/householdPeople";
+import { settleAction } from "@/lib/useOptimisticRun";
 import { useScreensaverCount } from "@/lib/screensaverSignal";
 
 type TabletViewing = {
@@ -48,7 +49,12 @@ export function TabletViewingProvider({
     if (personId === viewingId) return;
     startTransition(async () => {
       setViewingId(personId);
-      await setTabletViewing(personId);
+      // A thrown network failure or a refusal ends the same way: refresh, so the faces snap back to the server's view.
+      await settleAction(
+        () => setTabletViewing(personId),
+        () => {},
+        () => {},
+      );
       router.refresh();
     });
   }

@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { BackLink } from "@/components/BackLink";
 import { HabitManager } from "@/components/HabitManager";
 import { ReportPersonChips } from "@/components/ReportPersonChips";
-import { firstNameOf } from "@/lib/choreChart";
+import { firstNameOf } from "@/lib/personNames";
 import { requireVerifiedUser } from "@/lib/dal";
 import { canReorderListOf } from "@/lib/habits/access";
 import { loadHabitRoster, loadManageLists } from "@/lib/habitsRead";

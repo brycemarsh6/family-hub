@@ -2,6 +2,7 @@
 
 import { useOptimistic, useState } from "react";
 import { createPortal } from "react-dom";
+import { useRouter } from "next/navigation";
 import { SlidersHorizontal } from "lucide-react";
 import DashboardCustomizeSheet from "./DashboardCustomizeSheet";
 import type { PickItem } from "./DashboardItemPicker";
@@ -100,7 +101,7 @@ export default function DashboardWidgetList({
   /** The lists this person can see, for a Lists widget's "Shows" in Customize. */
   listChoices?: ListChoice[];
   /** Stores a changed layout: the person's own action, or the tablet's. */
-  save: (layout: DashboardLayout, pin?: string, viewId?: string | null) => Promise<{ error?: string; pin?: PinRefusal["pin"]; lockMs?: number }>;
+  save: (layout: DashboardLayout, pin?: string, viewId?: string | null) => Promise<{ error?: string; pin?: PinRefusal["pin"]; lockMs?: number; staleView?: true }>;
   /** The kinds the Add list offers. */
   addableKinds: readonly DashboardWidgetKind[];
   /** What Reset goes back to. */
@@ -114,6 +115,7 @@ export default function DashboardWidgetList({
 }) {
   const [optimisticLayout, setOptimisticLayout] = useOptimistic(layout);
   const [open, setOpen] = useState(false);
+  const router = useRouter();
   const { run, error, setError } = useOptimisticRun(setOptimisticLayout);
   // The held PIN and whether the server has asked for one since this page loaded (the switch may be turned on later).
   const [unlock, setUnlock] = useState<TabletUnlock | null>(null);
@@ -140,6 +142,8 @@ export default function DashboardWidgetList({
         setPinAsked(true);
         setUnlock(null);
       }
+      // The server holds another view now: follow it, so the page shows what the next save will write.
+      if (result.staleView) router.refresh();
       return result;
     });
   }

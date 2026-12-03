@@ -17,6 +17,7 @@ import { loadScreensaverSettings } from "@/lib/screensaverRead";
 import { countSlideshowPhotos } from "@/lib/slideshowRead";
 import { loadTabletCelebrations } from "@/lib/tabletCelebrationsRead";
 import { loadTabletStartPage } from "@/lib/startPageRead";
+import { hiddenAmong } from "@/lib/tabletFaces";
 import { tabletMayChangeWallTablet } from "@/lib/tabletRules";
 import { tabletPermissionsGate } from "@/lib/tabletGates";
 import { loadTabletFaces, loadTabletPermissions } from "@/lib/tabletSettingsRead";
@@ -61,7 +62,7 @@ export default async function WallTabletPage() {
         {startPage !== null && <StartPageSetting forTablet startPage={startPage} />}
         {celebrations !== null && <TabletCelebrationsSetting celebrations={celebrations} />}
 
-        <TabletFacesSetting people={people} hiddenIds={faces.hiddenFaceIds} />
+        <TabletFacesSetting people={people} hiddenIds={hiddenAmong(people, faces.hiddenFaceIds)} />
 
         <WallTabletSettings initialSettings={settings} photoCount={photoCount} canManagePhotos={canManagePhotos} />
 
