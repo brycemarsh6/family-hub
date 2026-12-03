@@ -49,26 +49,29 @@ The setup checklist card (mission-94) renders above `DashboardWidgetList`, outsi
   (`HabitsWidgetTile.tsx`, which takes `limit` from the page), never in
   `src/components/`.
   **Styles (mission-108):** `WIDGET_STYLES` / `WIDGET_STYLE_LABELS` in `dashboardWidgets.ts` are the only style list and style names (decision 289), and each kind's `styles` per size in `DASHBOARD_WIDGETS` (first = that size's default, read through `stylesFor` / `defaultStyle`) is the only "which styles may this widget take" rule. `kindHasStyles(kind)` beside them is the only "does this kind have styles" test (the edit and Add strip heading, decision 292). The parser keeps a stored `style` only when allowed at the snapped size; a v1 upgrade sets none. `widgetStyleOf(widget)` is the only way to read the style a widget draws, and `setWidgetLook` the only edit that sets one (`addWidget` takes one under the same rule). `widgetLookLabel` (in `dashboardWidgetOptions.ts`) is the only "Large, Week" text, used by the gallery and by `widgetRowDetail`; `widgetRowNames` is the only Customize row name: the kind's label, numbered "Habits 2" for a later row whose label and detail match (decision 212), used by the list row, the edit view's title and `SortableList`'s label. `HABIT_WIDGET_WORDS` in `habitVocabulary.ts` holds the Habits styles' words (there because `habitsDashboard.ts` may import only that file).
-  **Tablet layouts (mission 112, Who's viewing Build 2):** the Tablet
-  login's layout lives in its own table, `TabletDashboardLayout`, never in
-  `UserPreferences.dashboardLayout`, so the tablet can never change a
-  phone layout. One row per view: `viewKey` `"everyone"`
-  (`TABLET_EVERYONE_LAYOUT_KEY` in `dashboardPicks.ts`, the only spelling)
-  for the Everyone view, shared by every device login; Build 4 adds one row
+  **Tablet layouts (mission 112, Who's viewing Build 2; one row per person
+  since mission 114):** the Tablet login's layouts live in their own table,
+  `TabletDashboardLayout`, never in `UserPreferences.dashboardLayout`, so the
+  tablet can never change a phone layout. One row per view: `viewKey`
+  `"everyone"` (`TABLET_EVERYONE_LAYOUT_KEY` in `dashboardPicks.ts`, the only
+  spelling) for the Everyone view, shared by every device login, and one row
   per person, keyed by their user id with `personId` set (unique, cascades
-  with the person). `layoutFromStore(stored, isDevice)` in
-  `dashboardPicks.ts` is the only "stored text, or the default" rule for
-  either table, and `kindsForViewer(isDevice)` the only Add list; both use
-  the registry's `onTablet` flag, so Habits and Chores never reach the tablet.
-  `saveTabletLayout` in `src/app/actions/preferences.ts` is the only
+  with the person); `tabletViewKey(personId)` builds both columns (see "Who's
+  viewing lens" below). `layoutFromStore(stored, view)` in `dashboardPicks.ts`
+  is the only "stored text, or the default" rule for either table, and
+  `kindsForViewer(view)` the only Add list, where `view` is a `DashboardView`
+  (`"everyone" | "person"`); only `"everyone"` applies the registry's
+  `onTablet` flag, so Habits and Chores never reach the tablet's Everyone
+  view. `saveTabletLayout` in `src/app/actions/tabletLayout.ts` is the only
   writer: `tabletMayCustomizeDashboard(role)` (tabletRules.ts) first, then
   the parent PIN step (`tabletCustomizeGate`, then `passPinGate`; mission
-  113), then the parser, then `layoutForViewer(..., true)` before the upsert.
-  `saveDashboardLayout` keeps refusing the device. `DashboardWidgetList`
-  never imports a save action: the page hands in `save`, `addableKinds`
-  and `defaultLayout`. `dashboardLayoutGuards.test.ts` pins both actions'
-  guard order.
-  **Tablet permissions (mission 113, Who's viewing Build 3):** `TabletSettings` (one row, `id` "household", a missing row reads as the defaults) holds `customizeNeedsPin`. `tabletSettingsRead.ts` is its only reader and `tabletSettingsWrites.ts` its only writer, called only by `saveTabletCustomizeNeedsPin` in `actions/tabletSettings.ts`. `src/lib/tabletGates.ts` is the only answer to whether the tablet may customize or change its permissions and whether it needs the PIN: `tabletCustomizeGate` (through `pinGate`) and `tabletPermissionsGate`. The role answers stay `tabletMay...` helpers in `tabletRules.ts`. Pages compute the gate and hand components a plain `Gate`. Every check goes through `passPinGate` (`parentPinGate.ts`), the same PIN and 5-try lock as Rewards. `checkTabletPin` is the pad's check-only action. The client holds an entered PIN only in React state, as a `TabletUnlock` read through `unlockedPin` (`tabletUnlock.ts`), and sends it with each save; closing the sheet or the screensaver coming on forgets it. The PIN is never stored, logged or returned. `TABLET_PERMISSIONS_WORDS` (`tabletPermissions.ts`) holds every word. `dashboardLayoutGuards.test.ts` and `parentPinGuards.test.ts` pin the guard order.
+  113), then the lens read and the view check (mission 114), then the
+  parser, then `layoutForViewer(..., view)` before the upsert.
+  `saveDashboardLayout` (`actions/preferences.ts`) keeps refusing the device.
+  `DashboardWidgetList` never imports a save action: the page hands in
+  `save`, `addableKinds` and `defaultLayout`. `dashboardLayoutGuards.test.ts`
+  pins both actions' guard order.
+  **Tablet permissions (mission 113, Who's viewing Build 3):** `TabletSettings` (one row, `id` "household", a missing row reads as the defaults) holds `customizeNeedsPin` and `hiddenFaceIds` (mission 114). `tabletSettingsRead.ts` is its only reader and `tabletSettingsWrites.ts` its only writer, called only by `saveTabletCustomizeNeedsPin` and `saveTabletFaces` in `actions/tabletSettings.ts`. `src/lib/tabletGates.ts` is the only answer to whether the tablet may customize or change its permissions and whether it needs the PIN: `tabletCustomizeGate` (through `pinGate`) and `tabletPermissionsGate`. The role answers stay `tabletMay...` helpers in `tabletRules.ts`. Pages compute the gate and hand components a plain `Gate`. Every check goes through `passPinGate` (`parentPinGate.ts`), the same PIN and 5-try lock as Rewards. `checkTabletPin` is the pad's check-only action. The client holds an entered PIN only in React state, as a `TabletUnlock` read through `unlockedPin` (`tabletUnlock.ts`), and sends it with each save; closing the sheet or the screensaver coming on forgets it. The PIN is never stored, logged or returned. `TABLET_PERMISSIONS_WORDS` (`tabletPermissions.ts`) holds every word. `dashboardLayoutGuards.test.ts` and `parentPinGuards.test.ts` pin the guard order.
   **Upgrade rule (mission-43):** a version 1 layout is upgraded on read,
   sized by v1's own pairing rule, so a saved dashboard opens unchanged; the
   v1 insertion rule (mission-29) lives on only inside that upgrade, and runs
@@ -95,13 +98,13 @@ The setup checklist card (mission-94) renders above `DashboardWidgetList`, outsi
   `useNowMinute`), never the server; it matches events by
   `daysEventCovers`, tasks and habit days by `allDayInstantToLocalDay`, and
   orders events with Schedule's `compareEvents`. The page loads only the kinds on the layout (goals load for
-  every signed-in viewer and habits for every non-device viewer, for the
+  every signed-in viewer and habits for every view but the tablet's Everyone view, for the
   notes and the pickers).
   **Picks (mission-34, per instance since mission-43):** a widget's optional `items` (only `habits` and
   `goals`, `PICKABLE_WIDGET_IDS`) is checked for shape in the parser and
   for ownership per instance, through `keepOwnPicks` in `src/lib/dashboardPicks.ts`, which also holds
   `picksOf(widget)` (the only way to read a widget's picks), `layoutForViewer` (the
-  tablet's layout leaves out kinds whose `onTablet` is false: `habits` and
+  tablet's Everyone view leaves out kinds whose `onTablet` is false: `habits` and
   `chores`, decision 138, whose "no Customize" half mission 112 retired),
   and the picker's pure rules (`splitPicks`, `togglePick`); the layout
   edits (`addWidget`, `removeWidget`, `setWidgetLook`, `setWidgetItems`,
@@ -154,7 +157,16 @@ writes `UserPreferences`. Planned today rows show under a face (a planned habit
 leaves the Habits tile, so they must show somewhere); `PlannedTodayCard` gets
 `logFor` and its taps log for the person with the Tablet's rights. The cards
 that act as the person (nudges, shout-outs, plan-the-day) and the setup card
-are person notes and never show under a face.
+are person notes and never show under a face. `src/lib/tabletFaces.ts` (pure)
+holds `TABLET_FACES_WORDS`, `facesFor`, `cleanHiddenFaceIds` and `hiddenAmong`
+(the stored hidden ids that still belong to a person, so a deactivated person's
+id never blocks a save); `loadTabletFaceList` (`tabletLensRead.ts`) is the only
+"who has a face" read, and `setTabletViewing` (`actions/tabletViewing.ts`) the
+only writer of the lens cookie. Habits privacy under a face rests on
+`canSeeHabit`'s grandfathered device rule (the lens actor has `role:
+"device"`), while goals and lists have an explicit `throughTablet` flag: when
+that device rule moves into `tabletRules.ts`, the lens privacy moves with it
+and its tests in `tabletLens.test.ts` must still pass.
 
 **Customize words and the view check (mission 114, C4).** The words that depend
 on who is looking come from one pure file, `dashboardAudienceWords.ts`

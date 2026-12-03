@@ -1,7 +1,7 @@
 # Mission 114: Who's viewing faces and each person's dashboard (Who's viewing, Build 4)
 
 **Project:** family-hub (Marshee)
-**Status:** BUILDING (C4), then all three gates
+**Status:** FIXING (F2 after Vision pass 2, Strange pass 1, Captain pass 1)
 **Started:** 2026-12-02 · **Updated:** 2026-12-02
 **Plan:** `.avengers/plans/tablet-whos-viewing-v1.md`, "Build 4"
 **Branch:** `claude/tablet-faces-6969c3`, at `origin/main` 842432cc (PR 194). PR 195 (mission 113 Delivery, docs only) may land first: rebase before pushing.
@@ -519,11 +519,76 @@ From AGENTS.md, absolute for every agent:
   safe, leave it and say so.
 - **Verification:** the full Gauntlet; `wc -l` of touched files (page.tsx stays at or under 300).
 
+### F2 — gate fixes, pass 2
+
+- **Status:** OPEN (Stark).
+- **Objective:** Clear the five gate blockers (Vision 1, Captain 2, Strange 2)
+  and the batched notes, with no change to what a phone shows.
+- **Boundaries:**
+  - may touch: `src/lib/tabletFaces.ts` + `src/lib/tabletFaces.test.ts`,
+    `src/app/(app)/settings/wall-tablet/page.tsx`,
+    `src/components/TabletFacesSetting.tsx`, `src/components/TabletFaces.tsx`,
+    `src/components/TabletViewingProvider.tsx`,
+    `src/components/DashboardWidgetList.tsx`, `src/app/actions/tabletLayout.ts`,
+    the `save` prop type wherever it is declared for the tablet path,
+    `src/lib/habits/access.test.ts`, `src/lib/tabletLens.test.ts`,
+    new `src/lib/personNames.ts`, `src/lib/choreChart.ts`,
+    `src/lib/dashboardAudienceWords.ts`, `src/lib/habitsReport.ts`,
+    `src/app/(app)/habits/manage/page.tsx`, `docs/structure/habits.md`
+    (only the `firstNameOf` sentences), `docs/structure/dashboard.md` (only
+    the lines naming `firstNameOf`'s home or `hiddenAmong`).
+  - must not touch: everything else, `STRUCTURE.md`, the mission file,
+    `prisma/`, `package.json`.
+- **Detail:**
+  1. *Vision BLOCKER.* Add pure `hiddenAmong(people, hiddenIds)` to
+     `tabletFaces.ts`: the stored hidden ids that are still household people,
+     in stored order. Test: stored `["grandpa","emily"]` with people `[emily]`
+     gives `["emily"]`, and that result passes `cleanHiddenFaceIds`. The
+     wall-tablet page passes `hiddenIds={hiddenAmong(people, faces.hiddenFaceIds)}`.
+     The server's strict refusal stays.
+  2. *Captain BLOCKER 1.* `TabletFacesSetting` uses
+     `const { run, error } = useOptimisticRun<string[]>(setOptimisticHidden)`
+     and `toggle` calls `run(next, () => saveTabletFaces(next))`. No
+     hand-written transition, try/catch or error state left.
+  3. *Captain BLOCKER 2.* Move the "lens: a private habit shows for its
+     participant..." test from `habits/access.test.ts` into
+     `tabletLens.test.ts` (importing `canSeeHabit` from `./habits/access`,
+     types from `./habits/types`). Drop the `../tabletLens` import from the
+     habits test. The `canLogFor` lens test stays where it is.
+  4. *Strange BLOCKER 1.* `TabletFacesSetting`: the unticked box is
+     `border-accent bg-surface` (as Bryce's approved mock draws it) and the
+     name span gets `text-muted` when unticked.
+  5. *Strange BLOCKER 2.* `TabletFaces` menu look: the selected cell adds
+     `ring-2 ring-inset ring-accent`.
+  6. *Notes.* (a) `TABLET_FACES_WORDS.viewingAs(name)` returns
+     `", viewing as " + name`; `useViewingAsLabel` uses it. (b) `firstNameOf`
+     moves to new `src/lib/personNames.ts` (no imports); `choreChart.ts`
+     imports it from there and does not re-export it; the four other callers
+     import from `personNames`; habits.md's two `firstNameOf` mentions and
+     the habitsReport import list follow. (c) `choose` in
+     `TabletViewingProvider` awaits through `settleAction(() =>
+     setTabletViewing(personId), () => {}, ...)` and refreshes in both cases,
+     so a thrown network failure never reaches the error page and a refused
+     tap snaps back. No new words on screen. (d) `saveTabletLayout`'s view
+     refusal also returns `staleView: true`; `DashboardWidgetList` calls
+     `router.refresh()` when it sees it, so the page follows the lens.
+- **Verification:** the full Gauntlet (tsc, eslint, `npm test`, the direct
+  UTC command, `npm run build`); `grep -rn "useTransition" src/components/TabletFacesSetting.tsx`
+  is empty; `grep -rn "tabletLens" src/lib/habits/` is empty; `grep -rn
+  "firstNameOf" src` shows one definition, in `personNames.ts`; `wc -l` of
+  touched files.
+- **Evidence required:** per-item diff summary; test counts both zones; the
+  three greps.
+- **Done criteria:** Vision, Captain and Strange re-gate it.
+
 ## Gate log
 
 | Pass | Gate | Verdict | Blockers | Notes |
 |---|---|---|---|---|
 | 1 (C1-C3) | Vision | BLOCKED | 1 | Gauntlet re-run green (tsc 0, eslint 0 errors, Denver 2992, UTC 2982 + 10 skipped, build 0, prisma valid; migration equals an offline schema diff). Boundaries clean. Privacy trace: no private habit, goal or list reaches the tablet through a face (goals via `canSee` in `toParts`/`habitsOf`, habits via `visibleInOrderOf`, lists via `visibleListsWhere`, Customize pickers from the same data). Writes unchanged. BLOCKER: a habit planned for today leaves the Habits tile (decision 145) and the Planned today card was hidden under a face, so it showed nowhere (contract fault; F1). Notes: Customize sheet open while the lens changes could save one view's layout to the other row (C4: close the sheet on a lens change); screensaver reset needs live JS (cookie backstop); phone-layout copy sends raw pick ids (ids only); Week style without a report now shows the list (phones too, an improvement); `firstName` duplicates `firstNameOf` (F1); two reads per Tablet navigation (performance only); rebase before push. |
+| 2 (F1, C4) | Vision | BLOCKED | 1 | Gauntlet re-run green (tsc 0, eslint 0 errors, Denver 2998, UTC 2988 + 10 skipped, build 0, prisma valid). Pass 1 BLOCKER fixed (planned today shows under a face through the filtered rows; phones unchanged). Boundaries clean. View-check guard order right; its test fails on three hand mutations (moved, removed, return replaced). `saveTabletFaces` gate right. No privacy leak, no new inline device permission test. BLOCKER: the wall-tablet page passes the raw stored hidden ids; once a hidden person is deactivated, `cleanHiddenFaceIds` refuses every later save and nobody can clear the id (fix F2: `hiddenAmong` in tabletFaces.ts, page passes the filtered list). Notes: a server-side lens change without a refresh makes "Close Customize and try again" repeat (F2: refresh on that refusal); a stale view hides the sheet but leaves it open, so it returns on the new view (correct). |
+| 1 (whole branch) | Captain | BLOCKED | 4 | Tablet rules one home PASS (no new inline device permission test); TabletSettings one reader and one writer PASS; `tabletViewKey` sole builder PASS; `firstNameOf` single copy PASS; placement, server-only split, test glob and additive migration PASS; page.tsx 296. BLOCKERS: (1) `TabletFacesSetting.tsx` hand-writes the optimistic tap wrapper (use `useOptimisticRun`, F2); (2) `habits/access.test.ts` imports `tabletLens` against habits.md's import list (move that test to `tabletLens.test.ts`, F2); (3) `docs/structure/dashboard.md` tablet-layouts text contradicts the code (writer file, `view` params, faces writer, habits under a face; Fury); (4) STRUCTURE.md has no headline or pointer for the mission 114 companion entries, and the trend record needs a line (Fury). Notes: goals.ts 358 and goals.test.ts 373 past the soft cap (split the test on next touch); ", viewing as " typed in TabletFaces.tsx (F2: into TABLET_FACES_WORDS); `firstNameOf` from choreChart pulls the chore graph into the chrome bundle (F2: move to `personNames.ts`); `choose` has no catch (F2: `settleAction`); TabletCelebrationsSetting has the same hand shape (left for its next touch); two places derive the view (left); two reads per tablet navigation (performance, left); habits lens privacy rests on canSeeHabit's grandfathered device test (doc sentence, Fury). |
+| 1 (whole branch) | Strange | BLOCKED | 2 | Rendered the faces setting as a parent on the dev branch (no saves; all five still ticked after) and the tablet parts as injected markup of the real components with the app CSS (the preview cannot sign in as the Tablet). BLOCKERS: (1) the unticked box in the faces setting is `border-line`, 1.40:1 light and 1.31:1 dark, so an unticked person barely shows (F2: `border-accent`, name muted, as the approved mock); (2) the selected cell in the menu face grid is only `bg-accent-soft` (1.24:1), so in dark the always-sage Everyone disc reads as the choice (F2: `ring-2 ring-inset ring-accent`). Notes: header faces fit at 1180 with 8px to spare, wrap to two rows at 820 upright (check at the real Text size); a failed face tap snaps back with no words (F2 makes it safe; words are a Bryce follow-up); radio semantics would be truer than `aria-pressed` (left); menu badge keeps the button 48x48; EveryoneBadge px size copies AvatarBadge (move both to rem later); phone Customize words unchanged; tablet Customize words under a face match mock frame 2; header pill contrast passes; faces twice in sidebar mode agree. |
 
 ## Log
 

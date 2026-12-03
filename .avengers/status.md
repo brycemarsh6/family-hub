@@ -6,6 +6,22 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Who's viewing faces (Who's viewing build 4, mission 114)**, about
+  6 minutes, on your iPhone, then the wall tablet. On your iPhone: Settings,
+  Wall tablet, the Who's viewing card. Untick Eleanor and Lucy (one tap each).
+  On the tablet's dashboard: Everyone, Bryce, Emily and Ledger faces sit to the
+  left of Customize, with Everyone lit. Tap Emily: her face lights and the
+  dashboard shows her tablet layout (a copy of her phone layout the first
+  time), with her Habits and Chores tiles. Anything Emily marked private (a
+  habit, a goal, a list) does not show. Check off one of her habits: it works.
+  Tap Customize: the title says "Customize Emily's dashboard" with "Only the
+  tablet changes. Emily's phone stays the same." Move a tile, Done; then open
+  Emily's phone: her phone dashboard is unchanged. Open another page on the
+  tablet: the menu button wears a small Emily face, and the menu opens with
+  the faces at the top; tap Everyone there. Last, tap a face, leave the tablet
+  until the slideshow starts, tap to wake: it is back on Everyone. Agents never
+  use the Tablet's password, so the tablet path was proven by unit tests and a
+  parent-login check only.
 - **Parent PIN for the tablet's Customize (Who's viewing build 3, mission 113)**,
   about 5 minutes, on your iPhone, then the wall tablet. On your iPhone:
   Settings, Wall tablet, scroll to Permissions at the bottom. If you have no
