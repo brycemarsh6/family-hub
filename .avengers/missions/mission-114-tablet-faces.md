@@ -1,7 +1,7 @@
 # Mission 114: Who's viewing faces and each person's dashboard (Who's viewing, Build 4)
 
 **Project:** family-hub (Marshee)
-**Status:** PR OPEN, waiting to merge (Vision PASS pass 3, Strange PASS pass 2, Captain PASS pass 3)
+**Status:** DELIVERED (PR 197 merged 2026-12-03; production READY, migration applied)
 **Started:** 2026-12-02 · **Updated:** 2026-12-03
 **Plan:** `.avengers/plans/tablet-whos-viewing-v1.md`, "Build 4"
 **Branch:** `claude/tablet-faces-6969c3`, rebased onto `origin/main` 567342f4 (after PRs 195 and 196).
@@ -594,6 +594,53 @@ From AGENTS.md, absolute for every agent:
 | 2 (F2) | Strange | PASS | 0 | Both pass 1 BLOCKERS fixed in the rendered app, light and dark (dev branch, parent session, no saves; all five still ticked after). Unticked box border 5.75:1 light, 8.39:1 dark; unticked name muted 5.38:1 / 6.12:1. Selected menu cell ring 5.75:1 / 8.39:1 against the drawer; only the chosen face is outlined, so Everyone's disc no longer reads as the choice. No new words. Notes: the faces setting's network-down line is now the app-wide SAVE_FAILED (truer, tell Bryce); the active page row has no ring while the selected face does (different meanings, fine); radio semantics, header wrap at 820 upright, failed-tap words still follow-ups. |
 | 3 (wording) | Captain | PASS | 0 | Both pass 2 BLOCKERS fixed and true against the code: choreChart's real imports match the amended list; `settleAction`'s only callers are `run`, `choose` and its test, as STRUCTURE.md now says; `TabletFacesSetting` in the wrapper list; tabletFaces.ts names three rules. tsc 0. Open notes unchanged (goals soft cap, TabletCelebrationsSetting hand shape, two reads per navigation, shadowed `emily` in a test). |
 
+## Delivery
+
+- **PR:** https://github.com/brycemarsh6/family-hub/pull/197, merged
+  2026-12-03 23:00 UTC by auto-merge after the Gauntlet went green. Merge
+  commit `f0b6320d`. Branch commits: `1467ed70` (C1), `153c8789` (C2),
+  `89e51530` (C3), `a3878722` (F1), `e92d2ec3` (C4), `aa182e63` (gate
+  records, F2 contract, structure docs, Bryce's tablet check), `62cecc70`
+  (F2), `55e645ff` (Captain pass 2 wording), `e6c0308f` (gates pass).
+- **Production:** Vercel deployment `dpl_6xtYcDFbwjoyMnUspekxGT5BMYH5` for
+  `f0b6320d` is READY on the production domain. Its build log shows
+  "Applying migration `20261202120000_tablet_faces`" against the production
+  database.
+- **Shipped check:** `git log origin/main..HEAD` on the build branch was empty
+  after the merge.
+- **Gates:** Vision PASS (pass 3, after BLOCKERS fixed in F1 and F2), Strange
+  PASS (pass 2, after two BLOCKERS fixed in F2), Captain PASS (pass 3, after
+  four BLOCKERS fixed in F2 and Fury's doc commits, then two wording lines).
+- **Bryce's tablet test:** at the top of `.avengers/status.md`, "Who's viewing
+  faces (Who's viewing build 4, mission 114)". Not run by an agent: the
+  Tablet login's password is real.
+- **Approved for a separate small follow-up build** (Bryce, relayed by the
+  planning chat on 2026-12-03, quoted: "Yes, as suggested"; not built here,
+  the planning chat starts it as its own session):
+  1. A failed face tap shows "Couldn't switch to Emily. Try again." (today it
+     snaps back with no words; `choose` in `TabletViewingProvider.tsx`).
+  2. Customize after a stale-view refresh says "Couldn't save that. Try
+     again." instead of "Close Customize and try again"
+     (`src/app/actions/tabletLayout.ts` view refusal).
+  3. The faces setting with no internet keeps the app-wide "Couldn't save
+     that. Check your connection and try again." (`SAVE_FAILED`). No change.
+- **Left on purpose (for a later touch):**
+  - Face buttons are `aria-pressed` toggles; `role="radiogroup"` with radios
+    would describe the pick-one choice more truly (Strange).
+  - Header faces wrap to two rows at 820 upright, and could at a larger Text
+    size; check on the real tablet (Strange).
+  - `EveryoneBadge` and `AvatarBadge` size in px; move both to rem together.
+  - `goals.ts` (358) and `goals.test.ts` (373) are past the 350 soft cap:
+    split the test on its next touch (Captain).
+  - `TabletCelebrationsSetting` still hand-writes the optimistic tap wrapper
+    (Captain).
+  - Two database reads per Tablet navigation (lens and faces; performance
+    only).
+  - The moved lens test in `tabletLens.test.ts` declares a local `emily`
+    that shadows the file's top-level one (Captain).
+  - GroceryRow, AddToGroceriesSheet and TaskCard use the same faint unticked
+    box Strange blocked here (not this mission's files).
+
 ## Log
 
 - 2026-12-02: branch at origin/main 842432cc. Banner's brief in. Questions
@@ -606,3 +653,5 @@ From AGENTS.md, absolute for every agent:
   Vision pass 3 PASS, Strange pass 2 PASS, Captain pass 2 BLOCKED on two
   wording lines (Fury fixed), Captain pass 3 PASS. Pushed, PR opened with
   auto-merge.
+- 2026-12-03: PR 197 merged (`f0b6320d`); production READY with the migration
+  applied; Delivery written on `claude/mission-114-delivery`.
