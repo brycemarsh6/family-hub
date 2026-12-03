@@ -1,4 +1,4 @@
-// The words and the two pure rules for the wall tablet's "Who's viewing"
+// The words and the three pure rules for the wall tablet's "Who's viewing"
 // faces (mission 114). Every word is in this one object so changing them is
 // one file.
 

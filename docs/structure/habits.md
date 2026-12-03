@@ -165,7 +165,7 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   chore streak and Monday shout-out flag count private chores, but only the number
   and the flag leave the server. **Dependency direction:**
   `choreChart.ts` imports only `habits/`, `habitVocabulary.ts`,
-  `householdDate.ts` and `mealPlanDates.ts`. `habitsToday.ts`,
+  `householdDate.ts`, `mealPlanDates.ts` and `personNames.ts`. `habitsToday.ts`,
   `habitsFamily.ts`, `habitsRead.ts`, `habitsStatsRead.ts`, `habitsReport.ts`,
   `habitsReportScope.ts` and `habitsManage.ts` may import it (the two Report
   files take the chip types; `firstNameOf` lives in `personNames.ts`), and it never imports any of them. Among the write files,
