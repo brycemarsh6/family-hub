@@ -170,22 +170,24 @@ export function TodoView({
       </div>
 
       {hidden.length > 0 && (
-        <div className="mb-3 flex items-center gap-3 rounded-2xl border border-line bg-surface py-1 pl-3 pr-1">
-          <span className="flex shrink-0 items-center" aria-hidden="true">
-            {shownPeople.slice(0, 4).map((person, index) => (
-              <AvatarBadge
-                key={person.id}
-                displayName={person.displayName}
-                avatarColor={person.avatarColor}
-                size={28}
-                className={`ring-2 ring-surface ${index > 0 ? "-ml-2" : ""}`}
-              />
-            ))}
-          </span>
-          <p className="min-w-0 flex-1 text-sm text-muted">
+        <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-line bg-surface py-1 pl-3 pr-1">
+          {shownPeople.length > 0 && (
+            <span className="flex shrink-0 items-center" aria-hidden="true">
+              {shownPeople.slice(0, 4).map((person, index) => (
+                <AvatarBadge
+                  key={person.id}
+                  displayName={person.displayName}
+                  avatarColor={person.avatarColor}
+                  size={28}
+                  className={`ring-2 ring-surface ${index > 0 ? "-ml-2" : ""}`}
+                />
+              ))}
+            </span>
+          )}
+          <p className="min-w-[8rem] flex-1 text-sm text-muted">
             {SHOWING} <span className="font-semibold text-fg">{todoShowingNames(shownPeople.map((person) => person.displayName))}</span>
           </p>
-          <button type="button" onClick={showEveryone} className="min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold text-accent active:opacity-70">
+          <button type="button" onClick={showEveryone} className="ml-auto min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold text-accent active:opacity-70">
             {SHOW_EVERYONE}
           </button>
         </div>

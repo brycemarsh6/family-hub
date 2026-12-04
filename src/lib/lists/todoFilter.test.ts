@@ -10,6 +10,7 @@ import {
   todoHiddenPeople,
   todoShownPeople,
   todoTaskShown,
+  todoToggleFrom,
   todoToggleHidden,
   type TodoCountTask,
 } from "./todoFilter";
@@ -112,4 +113,18 @@ test("showing names for 0, 1, 2 and 3 names", () => {
   assert.equal(todoShowingNames(["Emily"]), "Emily");
   assert.equal(todoShowingNames(["Emily", "Sam"]), "Emily and Sam");
   assert.equal(todoShowingNames(["Emily", "Sam", "Alex"]), "Emily, Sam and Alex");
+});
+
+test("todoToggleFrom: Everyone with nothing saved starts from nobody hidden", () => {
+  assert.deepEqual(todoToggleFrom(null, null, ["a", "b"], "a"), ["a"]);
+});
+
+test("todoToggleFrom: a face with nothing saved starts from everyone else hidden, so tapping another shows them", () => {
+  assert.deepEqual(todoToggleFrom(null, "a", ["a", "b", "c"], "b"), ["c"]);
+  assert.deepEqual(todoToggleFrom(null, "a", ["a", "b", "c"], "a"), ["b", "c", "a"]);
+});
+
+test("todoToggleFrom: a face with something saved toggles that list, not the starting one", () => {
+  assert.deepEqual(todoToggleFrom(["b"], "a", ["a", "b", "c"], "c"), ["b", "c"]);
+  assert.deepEqual(todoToggleFrom([], "a", ["a", "b", "c"], "b"), ["b"]);
 });

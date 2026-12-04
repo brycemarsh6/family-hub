@@ -4,11 +4,9 @@ import Link from "next/link";
 import { Users, User } from "lucide-react";
 import { FilterSheetFrame } from "./FilterSheetFrame";
 import { HabitFilterChips, type HabitFilterOption } from "./HabitFilterChips";
-import { PeopleFilterSection, type FilterPerson } from "./PeopleFilterSection";
+import { FILTER_GROUP_LABEL, PeopleFilterSection, type FilterPerson } from "./PeopleFilterSection";
 import { ToggleSwitch } from "./ToggleSwitch";
 import { HABITS_VIEW_LABELS, HABIT_FILTER_LABELS } from "@/lib/habitVocabulary";
-
-const GROUP_LABEL = "mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted";
 
 /**
  * The Filter sheet (mission 53, decision 261): Show (Mine / Whole family, links
@@ -59,7 +57,7 @@ export function HabitFilterSheet({
     <FilterSheetFrame title={HABIT_FILTER_LABELS.title} onClose={onClose}>
       {showViews && (
         <section>
-          <h3 className={GROUP_LABEL}>{HABIT_FILTER_LABELS.show}</h3>
+          <h3 className={FILTER_GROUP_LABEL}>{HABIT_FILTER_LABELS.show}</h3>
           <div className="flex gap-2">
             {views.map(({ key, label, href, icon: Icon, on }) => (
               <Link
@@ -83,7 +81,7 @@ export function HabitFilterSheet({
 
       {timeOptions.length > 1 && (
         <section>
-          <h3 className={GROUP_LABEL}>{HABIT_FILTER_LABELS.timeOfDay}</h3>
+          <h3 className={FILTER_GROUP_LABEL}>{HABIT_FILTER_LABELS.timeOfDay}</h3>
           <HabitFilterChips options={timeOptions} value={timeValue} onChange={onTime} className="" />
         </section>
       )}

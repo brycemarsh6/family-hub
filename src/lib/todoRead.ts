@@ -18,15 +18,13 @@ export type TodoScreen = {
   groups: { key: TodoGroupKey; tasks: CalendarTaskView[] }[];
   done: CalendarTaskView[];
   people: CalendarPersonView[];
-  /** Who the People filter lists: the household (active, no Tablet login), in household order. */
-  filterPeople: HouseholdPerson[];
 };
 
 /** Everything `/lists/todo` draws, in one round of reads. */
 export async function loadTodoForViewer(viewer: { userId: string }): Promise<TodoScreen> {
   const now = new Date();
   const today = calendarDateInZone(now, HOUSEHOLD_TIME_ZONE);
-  const [tasks, roster, filterPeople] = await Promise.all([
+  const [tasks, roster] = await Promise.all([
     getTodoTasks(todoDoneSince(now), viewer.userId),
     // The Calendar's roster: active people plus anyone on a task, so an avatar resolves after a deactivation.
     db.user.findMany({
@@ -34,7 +32,6 @@ export async function loadTodoForViewer(viewer: { userId: string }): Promise<Tod
       select: { id: true, displayName: true, avatarColor: true, deactivatedAt: true },
       orderBy: { createdAt: "asc" },
     }),
-    loadHouseholdPeople(),
   ]);
   return {
     today,
@@ -46,7 +43,6 @@ export async function loadTodoForViewer(viewer: { userId: string }): Promise<Tod
       avatarColor: person.avatarColor,
       deactivated: person.deactivatedAt !== null,
     })),
-    filterPeople,
   };
 }
 
@@ -61,20 +57,21 @@ export type TodoCardsData = {
 /**
  * The Lists home cards' data: only the days and people ids of open tasks are
  * read (no `CalendarTaskView`), so the card can count under the viewer's
- * People filter on the client with the same rule as the page.
+ * People filter on the client with the same rule as the page. A caller that
+ * already read the household (the To-do page) passes it, so it is read once.
  */
-export async function loadTodoCounts(viewer: { userId: string }): Promise<TodoCardsData> {
-  const [tasks, household] = await Promise.all([
+export async function loadTodoCounts(viewer: { userId: string }, household?: HouseholdPerson[]): Promise<TodoCardsData> {
+  const [tasks, people] = await Promise.all([
     db.task.findMany({
       where: { completedAt: null },
       select: { dueDate: true, deadline: true, completedAt: true, people: { select: { userId: true } } },
     }),
-    loadHouseholdPeople(),
+    household ?? loadHouseholdPeople(),
   ]);
   return {
     viewerId: viewer.userId,
     today: calendarDateInZone(new Date(), HOUSEHOLD_TIME_ZONE),
     tasks,
-    personIds: household.map((person) => person.id),
+    personIds: people.map((person) => person.id),
   };
 }

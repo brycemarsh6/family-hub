@@ -161,8 +161,12 @@ there is no second table and no second write path.
   `src/lib/useTodoFilter.ts`; the page and the cards both call it, so the
   numbers match.
 - **The people it lists** are the household (`loadHouseholdPeople`: active,
-  no Tablet login, household order), read as `filterPeople` by
-  `loadTodoForViewer` and as ids by `loadTodoCounts`.
+  no Tablet login, household order). The To-do page reads it once and gives
+  it to `TodoView` and to `loadTodoCounts(viewer, household)`; the Lists
+  pages call `loadTodoCounts(viewer)`, which reads it itself. The dashboard
+  path (`loadTodoForViewer`) reads none. The toggle's starting list (a
+  face's "everyone else hidden") is `todoToggleFrom` in `todoFilter.ts`, not
+  the hook.
 - **Memory:** browser storage only, key `marshee:todo-filter:...` built by
   `peopleFilterKey` (`peopleFilterStore.ts`). Per login on a phone; per face
   on the Tablet. A face with nothing saved starts as just that person;

@@ -5,8 +5,7 @@
 // The page and the Lists cards both call it, so their numbers agree.
 
 import { useCallback, useMemo } from "react";
-import { startingCalendarFilter } from "./calendarFilter";
-import { todoFilterCount, todoHiddenPeople, todoToggleHidden } from "./lists/todoFilter";
+import { todoFilterCount, todoHiddenPeople, todoToggleFrom } from "./lists/todoFilter";
 import { usePeopleFilter } from "./peopleFilterStore";
 
 export function useTodoFilter(
@@ -23,8 +22,7 @@ export function useTodoFilter(
   );
   const toggle = useCallback(
     (id: string) => {
-      const current = saved ?? startingCalendarFilter(idsKey === "" ? [] : idsKey.split("|"), viewingId).hiddenPeople;
-      setSaved(todoToggleHidden(current, id));
+      setSaved(todoToggleFrom(saved, viewingId, idsKey === "" ? [] : idsKey.split("|"), id));
     },
     [saved, setSaved, idsKey, viewingId],
   );

@@ -3,6 +3,7 @@ import { ListsSplit } from "@/components/ListsSplit";
 import { TodoView } from "@/components/TodoView";
 import { MANAGER_ROLES } from "@/lib/constants";
 import { requireVerifiedUser } from "@/lib/dal";
+import { loadHouseholdPeople } from "@/lib/householdPeople";
 import { canUsePrivate } from "@/lib/lists/access";
 import { loadListsForViewer } from "@/lib/listsRead";
 import { LISTS_PAGE_TITLE } from "@/lib/listVocabulary";
@@ -23,11 +24,13 @@ export default async function TodoPage() {
   const canManage = MANAGER_ROLES.includes(user.role);
   const isTablet = tabletMayCompleteAnyTask(user.role);
   const viewer = { userId: user.userId, role: user.role };
-  const [todo, lists, todoCounts] = await Promise.all([
+  // The household is read once and handed to the cards' counts and the filter sheet.
+  const [todo, lists, filterPeople] = await Promise.all([
     loadTodoForViewer(viewer),
     loadListsForViewer(viewer),
-    loadTodoCounts(viewer),
+    loadHouseholdPeople(),
   ]);
+  const todoCounts = await loadTodoCounts(viewer, filterPeople);
 
   return (
     <ListsSplit
@@ -45,7 +48,7 @@ export default async function TodoPage() {
           groups={todo.groups}
           done={todo.done}
           people={todo.people}
-          filterPeople={todo.filterPeople}
+          filterPeople={filterPeople}
           currentUserId={user.userId}
           canManage={canManage}
           isTablet={isTablet}

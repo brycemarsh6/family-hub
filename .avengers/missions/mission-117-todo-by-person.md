@@ -269,10 +269,74 @@ No new test folder: new tests go in `src/lib/` and `src/lib/lists/`, both alread
 - **Done criteria:** Fury checks the page in the preview at phone width and
   iPad landscape as a parent login on the dev database.
 
+### F1: pass 1 fixes (Vision, Captain, Strange)
+- **Status:** DONE
+- **Report:** Stark DONE. tsc 0; eslint 0 errors (1 old warning); Denver 3042 pass; UTC 3032 pass + 10 skipped; build 0. `includes` gone from todoFilter.ts; one `loadHouseholdPeople()` per `/lists/todo` (the page reads it in its `Promise.all`, then awaits `loadTodoCounts(viewer, household)`, one small extra round trip); none on the dashboard path. 3 new `todoToggleFrom` tests. Left as noted: PeopleFilterSection's chip on/off check (moved Habits code). Fury's preview at 375: "Showing Emily, Ledger, Eleanor and Lucy" on two lines, Show everyone below at the right.
+- **Objective:** clear the two BLOCKERS and take the cheap notes in one batch.
+- **Boundaries:**
+  - may touch: `src/lib/lists/todoFilter.ts`, `src/lib/lists/todoFilter.test.ts`,
+    `src/lib/useTodoFilter.ts`, `src/lib/todoRead.ts`,
+    `src/app/(app)/lists/todo/page.tsx`, `src/components/TodoView.tsx`,
+    `src/components/PeopleFilterSection.tsx`, `src/components/HabitFilterSheet.tsx`
+    (only to import the shared group label), `docs/structure/lists.md`,
+    `docs/structure/habits.md` (the Habits filter bullet only),
+    `STRUCTURE.md` (the companion trend list line only).
+  - must not touch: everything else, above all `calendarFilter.ts`,
+    `peopleFilterStore.ts`, the dashboard files, `prisma/`, `package.json`.
+- **What to build:**
+  1. (BLOCKER, Vision + Captain) `todoFilter.ts`: one private
+     `asFilter(hidden): CalendarFilter` (`{ hiddenPeople: [...hidden], hiddenCalendars: [] }`)
+     used by `todoTaskShown`, `todoToggleHidden` and `todoShownPeople`;
+     `todoShownPeople` filters with `isPersonShown(asFilter(hidden), person.id)`.
+     No `.includes` left in the file.
+  2. (Captain) the toggle's starting list moves out of the hook: a pure
+     `todoToggleFrom(saved: readonly string[] | null, viewingId, personIds, id): string[]`
+     in `todoFilter.ts` (= `todoToggleHidden(saved ?? startingCalendarFilter(personIds, viewingId).hiddenPeople, id)`),
+     tested (Everyone nothing saved; a face nothing saved, tapping another
+     person shows them; a face with something saved). `useTodoFilter`
+     only wires.
+  3. (Captain) one household read: take `filterPeople` out of `TodoScreen`
+     and `loadTodoForViewer` (the dashboard then reads nothing extra).
+     `loadTodoCounts(viewer, household?: HouseholdPerson[])` uses the list it
+     is given, else reads it. The To-do page reads `loadHouseholdPeople()`
+     once in its `Promise.all`... and passes it to both: since
+     `loadTodoCounts` runs in the same `Promise.all`, give the page a
+     two-step shape only if needed; simplest is the page awaits
+     `loadHouseholdPeople()` in the `Promise.all` with `loadTodoForViewer`
+     and `loadListsForViewer`, then calls `loadTodoCounts(viewer, household)`
+     (one extra small round trip is fine) OR keep it parallel by passing
+     nothing and accept two reads; choose the version with ONE household
+     read on `/lists/todo` and say which.
+  4. (Strange BLOCKER) `TodoView.tsx` Showing row: outer div
+     `flex flex-wrap items-center gap-x-3 gap-y-1`; the `<p>`
+     `min-w-[8rem] flex-1`; the Show everyone button gains `ml-auto`.
+  5. (Strange note) render the avatar `<span>` only when someone is shown.
+  6. (Captain note) export the People group heading class from
+     `PeopleFilterSection.tsx` (for example `FILTER_GROUP_LABEL`) and have
+     `HabitFilterSheet.tsx` import it instead of its own `GROUP_LABEL`
+     (same string, same look).
+  7. Docs: `lists.md` (where the household list is read; `todoToggleFrom`);
+     `habits.md`'s filter bullet made true, descriptive only: the Filter
+     pill is `FilterButton.tsx`, the sheet frame `FilterSheetFrame.tsx`, the
+     People chips `PeopleFilterSection.tsx`, shared by Habits and To-do
+     (mission 117; Calendar keeps its own circle and sheet);
+     `HabitFilterSheet.tsx` is Habits' sheet and draws each chip's on/off
+     state through `PeopleFilterSection`. Add no new "only" or BLOCKER
+     rule (that needs Bryce). STRUCTURE.md trend list: append
+     "2026-12-04 (mission-117) `lists.md` N (was 177)" with the real count.
+- **Verification:** the Gauntlet; `grep -n "includes" src/lib/lists/todoFilter.ts` empty;
+  `grep -n "loadHouseholdPeople" src/lib/todoRead.ts "src/app/(app)/lists/todo/page.tsx"`;
+  `wc -l` on touched files.
+- **Evidence required:** outputs with counts; the greps; `git diff --stat`.
+- **Done criteria:** Fury re-runs and checks the Showing row at 375 in the preview; Vision, Captain and Strange pass 2.
+
 ## Gate ledger
 
 | Pass | Gate | Verdict | Blockers | Notes |
 |---|---|---|---|---|
+| 1 | Vision | BLOCKED | 1 | Gauntlet re-run green (tsc 0; eslint 0 errors, 1 old warning; Denver 3039; UTC 3029 + 10 skipped; build 0). Boundaries clean, renames are renames, Habits keys byte-identical, hydration safe, dashboard tile unchanged, 10 scratch mutations all caught. BLOCKER: `todoShownPeople` (todoFilter.ts:67) inlines the shown check instead of `isPersonShown` (calendar-filter.md: a second copy is a BLOCKER). Notes: PeopleFilterSection's chip check is the same inline test (moved from Habits); the dashboard's `loadTodoForViewer` call makes one ignored household read; `/lists/todo` reads the household twice; `useTodoFilter` has no unit test and the face path was not run in a browser; Everyone with a saved filter paints whole then narrows (as Habits); the `taskPasses` cast. |
+| 1 | Captain | BLOCKED | 1 | Same BLOCKER as Vision (`todoShownPeople` inline check; STRUCTURE.md:317). Placement, sizes, dependency direction, naming, Habits markup all fine. Notes: move the household read out of `loadTodoForViewer` into the To-do page and reuse it for the counts (one read, none on the dashboard); `habits.md` 285-288 now half true about the filter pieces; record `lists.md` in the companion trend list; the `taskPasses` cast (follow-up); the toggle's starting list is a rule in a hook (move to pure); `GROUP_LABEL` style now in two files; `loadTodoCounts` / `todoCounts` names now carry more than counts (next touch); type imports from server-only `todoRead.ts` are allowed; three join-names copies (log a follow-up); shared filter words still in `habitVocabulary.ts`; `TodoView.tsx` 287 (split the Showing row if it grows). |
+| 1 | Strange | BLOCKED | 1 | Matches the mock and Q1/Q2 at 375 and 1180, light and dark; Habits unchanged; 44px targets, rem text; counts and Showing names true; To-do and Habits keys separate. BLOCKER: at 375 the Showing names get an 84px column ("Emily, / Ledger, / Eleanor and / Lucy" on 5 lines); the mock's row wraps the button below instead. Notes: "Showing nobody" has an empty avatar span plus a gap; the ✅ on the filtered empty state reads as "all done" (Bryce's call); server paints the whole list and counts before hydration (as Habits); the Lists page on a phone does not say its cards are narrowed (call 5 holds); faces judged from code, fine; AvatarBadge sizes in px (older). |
 
 Budget: 3 passes per gate, then stop and surface.
 
@@ -280,3 +344,5 @@ Budget: 3 passes per gate, then stop and surface.
 
 - 2026-12-04: mission written, C1 contracted, Q1 and Q2 sent to the planning chat. Next: dispatch Stark on C1.
 - 2026-12-04: Bryce answered Q1 and Q2 ("Yes to both"). C1 DONE (Stark), Fury re-ran tsc and both tests, committed. Next: Stark on C2.
+- 2026-12-04: C2 DONE and committed; Fury's preview check passed. Gates pass 1: Vision, Captain BLOCKED (same inline shown check), Strange BLOCKED (Showing row at 375). F1 contracted. Next: Stark on F1, then pass 2.
+- 2026-12-04: F1 DONE, Fury checked the Showing row at 375, committed. Next: gates pass 2.

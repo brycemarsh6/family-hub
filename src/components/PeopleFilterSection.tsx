@@ -1,6 +1,9 @@
 import { AvatarBadge } from "./AvatarBadge";
 import { HABIT_FILTER_LABELS } from "@/lib/habitVocabulary";
 
+/** The small uppercase heading over a group in a Filter sheet (Habits and To-do). */
+export const FILTER_GROUP_LABEL = "mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted";
+
 export type FilterPerson = { id: string; displayName: string; avatarColor: string };
 
 /**
@@ -18,7 +21,7 @@ export function PeopleFilterSection({
 }) {
   return (
     <section>
-      <h3 className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-muted">{HABIT_FILTER_LABELS.people}</h3>
+      <h3 className={FILTER_GROUP_LABEL}>{HABIT_FILTER_LABELS.people}</h3>
       <div className="flex flex-wrap gap-2">
         {people.map((person) => {
           const shown = !hiddenPeople.includes(person.id);

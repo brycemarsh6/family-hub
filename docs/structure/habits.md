@@ -283,9 +283,12 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   (decision 261), `stillHiddenPeople` and `shownColumns`. Lists receive
   `keep(row)` only; a component that matches rows or columns against the
   Filter, people included, is a BLOCKER, and `HabitFilterSheet.tsx` only
-  draws each chip's on/off state. `HabitsBar.tsx` is the only Habits bar,
-  drawn through `bar(subtitle)`; `HabitFilterSheet.tsx` is the only
-  filter sheet and the only Mine / Whole family switch; the bar icon is
+  draws each chip's on/off state through `PeopleFilterSection`. `HabitsBar.tsx` is the only Habits bar,
+  drawn through `bar(subtitle)`; its Filter pill is `FilterButton.tsx`, the
+  sheet frame is `FilterSheetFrame.tsx` and the People chips are
+  `PeopleFilterSection.tsx`, shared by Habits and To-do (mission 117;
+  Calendar keeps its own circle and sheet). `HabitFilterSheet.tsx` is Habits'
+  sheet and the only Mine / Whole family switch; the bar icon is
   the only Report entry.
   `TIME_ICONS`, exported from `HabitFilterChips.tsx`, is the only
   time-of-day icon map. Both Report files are pure: no `db`, and callers pass

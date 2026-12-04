@@ -3,6 +3,8 @@
 // everywhere" and "shows if any one person is shown" rules have one copy.
 
 import {
+  type CalendarFilter,
+  isPersonShown,
   liveFilter,
   startingCalendarFilter,
   taskPasses,
@@ -10,6 +12,11 @@ import {
 } from "../calendarFilter";
 import type { CalendarTaskView } from "../types";
 import { todoCounts } from "./todoGroups";
+
+/** The hidden people as a Calendar filter (To-do has no calendars to hide). */
+function asFilter(hidden: readonly string[]): CalendarFilter {
+  return { hiddenPeople: [...hidden], hiddenCalendars: [] };
+}
 
 type WithPeople = { people: { userId: string }[] };
 
@@ -32,14 +39,14 @@ export function todoHiddenPeople(
   const filter =
     saved === null
       ? startingCalendarFilter(personIds, viewingId)
-      : { hiddenPeople: [...saved], hiddenCalendars: [] };
+      : asFilter(saved);
   return liveFilter(filter, [...personIds], []).hiddenPeople;
 }
 
 /** A task with nobody on it always shows; one with several shows if any is shown. */
 export function todoTaskShown(task: WithPeople, hidden: readonly string[]): boolean {
   // taskPasses only reads each person's userId, so the narrower shape is safe.
-  return taskPasses(task as Pick<CalendarTaskView, "people">, { hiddenPeople: [...hidden], hiddenCalendars: [] });
+  return taskPasses(task as Pick<CalendarTaskView, "people">, asFilter(hidden));
 }
 
 /** The groups with hidden tasks removed and emptied groups dropped; the same array when nothing is hidden. */
@@ -66,12 +73,25 @@ export function todoFilterCount(hidden: readonly string[]): 0 | 1 {
 
 /** The people who are shown, in the order given. */
 export function todoShownPeople<P extends { id: string }>(people: readonly P[], hidden: readonly string[]): P[] {
-  return people.filter((person) => !hidden.includes(person.id));
+  return people.filter((person) => isPersonShown(asFilter(hidden), person.id));
 }
 
 /** Tap a chip: hide the person if shown, show them if hidden. */
 export function todoToggleHidden(current: readonly string[], id: string): string[] {
-  return toggleHiddenPerson({ hiddenPeople: [...current], hiddenCalendars: [] }, id).hiddenPeople;
+  return toggleHiddenPerson(asFilter(current), id).hiddenPeople;
+}
+
+/**
+ * Tap a chip when `saved` may be empty: with nothing saved the toggle starts
+ * from the list in force (the face's starting rule), as Build 5 does.
+ */
+export function todoToggleFrom(
+  saved: readonly string[] | null,
+  viewingId: string | null,
+  personIds: readonly string[],
+  id: string,
+): string[] {
+  return todoToggleHidden(saved ?? startingCalendarFilter(personIds, viewingId).hiddenPeople, id);
 }
 
 /** The two card numbers, counted over only the tasks the filter shows. */
