@@ -6,6 +6,17 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Filters per face (Who's viewing build 5, mission 116)**, about
+  4 minutes, on the wall tablet. On Everyone, open Calendar and Habits &
+  Chores: the filters look exactly as before the update. Tap Emily's face,
+  then open Calendar: only Emily's things show (plus family events with
+  nobody tagged), and the Filter circle is solid with a count. Habits &
+  Chores shows only Emily's column and "Filter · 1". Open the Filter on
+  Habits and tick Bryce back on. Go to the dashboard and back to Habits:
+  Emily's view still shows Emily and Bryce. Tap Everyone: Everyone's filter
+  is unchanged. (A full page reload on a widened face may flash narrow, then
+  wide, for a moment; that is known.) Agents never use the Tablet's
+  password, so this was proven by unit tests only.
 - **Who's viewing wording (mission 115)**, about 2 minutes, on the wall
   tablet. Turn the tablet's Wi-Fi off, tap Emily's face: it lights, then
   goes back to the face that was lit, and a yellow line at the bottom says

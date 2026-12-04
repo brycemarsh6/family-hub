@@ -240,7 +240,7 @@ Replace this section, don't append. It lists only work that is **not merged
 yet** or is next. Everything merged is in its mission file.
 
 - **Dashboard widgets W4** (Kitchen widgets) is next: `.avengers/plans/dashboard-widgets-v2.md`; W3's notes for it are in the mission-108 file.
-- **Tablet "Who's viewing"** (Customize on the tablet, faces, per-viewer filters) is next, six builds: `.avengers/plans/tablet-whos-viewing-v1.md`.
+- **Tablet "Who's viewing"**: Builds 1 to 5 merged; Build 6 (To-do by person, mock first) is next: `.avengers/plans/tablet-whos-viewing-v1.md`.
   It replaces mission 39's PR B; its C6 to C8 stay in `.avengers/missions/mission-39-tablet-login.md`.
 - **Family copies** (a private copy of Marshee per relative): built (`.avengers/plans/family-copies-v1.md`); the dress rehearsal and the **Owner console** (PRs A to D, `.avengers/plans/owner-console-v1.md`) come before any invite. Owner-only features (Winnie, voice, Alexa, briefing) check `isOwnerCopy()` in `src/lib/copyConfig.ts` (on only with `MARSHEE_OWNER_COPY=1`, Bryce's Vercel Production); a new one must too. Every Anthropic call goes through `meteredCreate` in `src/lib/aiMeter.ts` (a relative's copy is capped by `AI_ALLOWANCE_CENTS`; rules in STRUCTURE.md "The AI meter").
 - **Winnie next:** calendar and tasks, then her replacing the app's Claude features (parked).
