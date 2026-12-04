@@ -1,7 +1,7 @@
 # Mission 116: Filters remembered per viewer (Who's viewing, Build 5)
 
 **Project:** family-hub (Marshee)
-**Status:** GATES PASSED (Vision PASS pass 1, Strange PASS pass 1); shipping
+**Status:** DELIVERED
 **Started:** 2026-12-03 · **Updated:** 2026-12-03
 **Plan:** `.avengers/plans/tablet-whos-viewing-v1.md` ("Build 5", and "Calls Fury made" items 1 and 3)
 **Follows:** `.avengers/missions/mission-114-tablet-faces.md` (the lens), `mission-115-tablet-faces-wording.md`
@@ -157,7 +157,34 @@ Budget: 3 passes per gate, then stop and surface.
 - 2026-12-03: mission written, C1 contracted. Next: dispatch Stark on C1.
 - 2026-12-03: C1 DONE (Stark), committed. Next: Vision and Strange pass 1 (run side by side; neither edits).
 - 2026-12-03: Vision PASS, Strange PASS (pass 1 each). Fury refreshed STRUCTURE.md's CalendarViews count. Preview at iPad landscape as the Tablet not possible (agents never use the Tablet's real password, same as Build 4): the tablet check goes to Bryce in `.avengers/status.md`. Next: push, PR, Gauntlet, merge.
+- 2026-12-04: PR 201 merged (auto-merge on green, at the planning chat's request, per the standing merge rule). Production deploy building; Delivery written on `claude/mission-116-delivery`.
 
 ## Delivery
 
-(pending)
+- **Shipped:** PR 201 (https://github.com/brycemarsh6/family-hub/pull/201),
+  merged 2026-12-04 02:20 UTC as merge commit 09c1933c. Gauntlet check
+  passed (3m16s). Production deploy `dpl_6Zog7v1fPkUASZgtBoY8uTB5EkB6`:
+  see the handoff log for READY.
+- **Gates:** Vision PASS (pass 1), Strange PASS (pass 1, from code). Captain
+  not assembled.
+- **Shipped check:** `git log origin/main..HEAD` on the mission branch was
+  empty after the merge; this Delivery record ships in its own small PR.
+- **Bryce's tablet test:** at the top of `.avengers/status.md`, "Filters per
+  face (Who's viewing build 5, mission 116)". Not run by an agent: the
+  Tablet login's password is real, so the iPad-landscape preview check in
+  the Brief could not be done here.
+- **Deliberate leftovers (gate notes, none blocking):**
+  1. A full reload on a widened face paints "just that person", then the
+     saved filter (Everyone has the same kind of jump since missions 78 and
+     111). A cookie the server can read would cure it; a later structure call.
+  2. Calendar's chip counts people hidden while Habits counts one group
+     ("Filter · 1"); both true, now side by side every day.
+  3. Once a face saves a filter, a person added later shows under that face
+     (same as Everyone).
+  4. Calendar habit days under a face still follow the Tablet's own tick
+     (out of scope; the Calendar page reads as the Tablet).
+  5. The old "No one to show yet." line in `HabitFamilyView.tsx` and
+     `HabitFamilyWide.tsx` would be untrue if every column were filtered out
+     (cannot happen today: every face has a column).
+  6. The `saved ?? starting` wiring in the two components has no unit test
+     (the pure helpers do).
