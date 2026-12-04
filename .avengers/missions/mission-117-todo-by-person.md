@@ -1,7 +1,7 @@
 # Mission 117: To-do by person (Who's viewing, Build 6)
 
 **Project:** family-hub (Marshee)
-**Status:** IN PROGRESS
+**Status:** GATES PASSED, PR next
 **Started:** 2026-12-04 · **Updated:** 2026-12-04
 **Plan:** `.avengers/plans/tablet-whos-viewing-v1.md` ("Build 6", the last build)
 **Follows:** `.avengers/missions/mission-116-tablet-viewer-filters.md` (filters per face)
@@ -338,6 +338,9 @@ No new test folder: new tests go in `src/lib/` and `src/lib/lists/`, both alread
 | 1 | Captain | BLOCKED | 1 | Same BLOCKER as Vision (`todoShownPeople` inline check; STRUCTURE.md:317). Placement, sizes, dependency direction, naming, Habits markup all fine. Notes: move the household read out of `loadTodoForViewer` into the To-do page and reuse it for the counts (one read, none on the dashboard); `habits.md` 285-288 now half true about the filter pieces; record `lists.md` in the companion trend list; the `taskPasses` cast (follow-up); the toggle's starting list is a rule in a hook (move to pure); `GROUP_LABEL` style now in two files; `loadTodoCounts` / `todoCounts` names now carry more than counts (next touch); type imports from server-only `todoRead.ts` are allowed; three join-names copies (log a follow-up); shared filter words still in `habitVocabulary.ts`; `TodoView.tsx` 287 (split the Showing row if it grows). |
 | 1 | Strange | BLOCKED | 1 | Matches the mock and Q1/Q2 at 375 and 1180, light and dark; Habits unchanged; 44px targets, rem text; counts and Showing names true; To-do and Habits keys separate. BLOCKER: at 375 the Showing names get an 84px column ("Emily, / Ledger, / Eleanor and / Lucy" on 5 lines); the mock's row wraps the button below instead. Notes: "Showing nobody" has an empty avatar span plus a gap; the ✅ on the filtered empty state reads as "all done" (Bryce's call); server paints the whole list and counts before hydration (as Habits); the Lists page on a phone does not say its cards are narrowed (call 5 holds); faces judged from code, fine; AvatarBadge sizes in px (older). |
 
+| 2 | Vision | PASS | 0 | Gauntlet re-run green (tsc 0; eslint 0 errors, 1 old warning; Denver 3042; UTC 3032 + 10 skipped; build 0). Blocker cleared; F1 inside its boundaries; one household read on `/lists/todo`, none on the dashboard; `todoToggleFrom` matches the old hook. Notes: the counts' query now runs after the first `Promise.all` (the allowed extra round trip); PeopleFilterSection's chip check carried over. |
+| 2 | Captain | PASS | 0 | Blocker cleared (`isPersonShown` through one `asFilter`); every doc and STRUCTURE.md line checked true against the code. Notes: record `habits.md` 332 (was 329) in the trend list (Fury added it); Calendar's sheet keeps its own identical `GROUP_LABEL` (next Calendar touch); PeopleFilterSection's chip check (moved Habits code); earlier follow-ups unchanged. |
+| 2 | Strange | PASS | 0 | Blocker cleared: at 375 the names get 225px (was 84); 1 name stays on one row with the button; nobody has no avatar gap; 1180 always one row; light and dark checked; Habits sheet headings computed identical. Notes: with 2 names at 375 the button still wraps below (correct, matches the mock's pattern; a tighter fit is Bryce's call); a leftover Habits filter on the dev browser shows the two keys stay separate. |
 Budget: 3 passes per gate, then stop and surface.
 
 ## Handoff log
@@ -346,3 +349,4 @@ Budget: 3 passes per gate, then stop and surface.
 - 2026-12-04: Bryce answered Q1 and Q2 ("Yes to both"). C1 DONE (Stark), Fury re-ran tsc and both tests, committed. Next: Stark on C2.
 - 2026-12-04: C2 DONE and committed; Fury's preview check passed. Gates pass 1: Vision, Captain BLOCKED (same inline shown check), Strange BLOCKED (Showing row at 375). F1 contracted. Next: Stark on F1, then pass 2.
 - 2026-12-04: F1 DONE, Fury checked the Showing row at 375, committed. Next: gates pass 2.
+- 2026-12-04: pass 2: Vision, Captain, Strange PASS. Fury added `habits.md` 332 to the STRUCTURE.md trend line (Captain's note). Test tasks removed with `db:clean-tasks`. Next: push, PR, auto-merge.
