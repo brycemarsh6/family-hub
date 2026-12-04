@@ -17,6 +17,7 @@ import { moveCalendarSeries } from "@/app/actions/calendarSeries";
 import { uncompleteTask } from "@/app/actions/tasks";
 import { useEventMoves } from "@/lib/useEventMoves";
 import { CalendarFilterSheet } from "./CalendarFilterSheet";
+import { useTabletViewing } from "./TabletViewingProvider";
 import { useCalendarFilterView } from "@/lib/useCalendarFilterView";
 import { useUndoBar } from "@/lib/useUndoBar";
 import { useTaskDone } from "@/lib/useTaskDone";
@@ -175,7 +176,8 @@ export function CalendarViews({
   const { events: allEvents, drop, repeatSheet } = useEventMoves(serverEvents, moveCalendarEvent, moveCalendarSeries, showMoveBar, closeBar);
   const chromeOffsetPx = useHamburgerRowHeight();
   // Mission 78: every view below draws these filtered lists (rules: calendarFilter.ts).
-  const filterView = useCalendarFilterView({ viewerId, people, filterCalendars, events: allEvents, tasks: allTasks, habitDays: serverHabitDays });
+  const viewingId = useTabletViewing()?.viewingId ?? null;
+  const filterView = useCalendarFilterView({ viewerId, viewingId, people, filterCalendars, events: allEvents, tasks: allTasks, habitDays: serverHabitDays });
   const { events, tasks, habitDays } = filterView;
 
   // Mission 69: each tap of Today bumps this, so the timeline scrolls to now

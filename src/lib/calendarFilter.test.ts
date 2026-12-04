@@ -16,6 +16,7 @@ import {
   isPersonShown,
   liveFilter,
   parseStoredFilter,
+  startingCalendarFilter,
   taskPasses,
   toggleHiddenCalendar,
   toggleHiddenPerson,
@@ -246,4 +247,12 @@ test("filterScheduleMonths: a month left with no days drops out", () => {
 test("filterScheduleMonths: an empty filter returns the same array", () => {
   const months = [month([dayRow(20, { events: [annEvent] })])];
   assert.equal(filterScheduleMonths(months, EMPTY_CALENDAR_FILTER, null, TODAY), months);
+});
+
+test("startingCalendarFilter with no face is the empty filter", () => {
+  assert.equal(startingCalendarFilter(["a", "b"], null), EMPTY_CALENDAR_FILTER);
+});
+
+test("startingCalendarFilter under a face hides everyone else and no calendars", () => {
+  assert.deepEqual(startingCalendarFilter(["a", "emily", "b"], "emily"), { hiddenPeople: ["a", "b"], hiddenCalendars: [] });
 });

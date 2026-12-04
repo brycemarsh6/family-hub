@@ -1,7 +1,7 @@
 "use client";
 
 // The Habits & Chores People filter, remembered per login per device (mission
-// 111): a UI convenience, not data about the family, so localStorage with no
+// 111), and per face on the Tablet (mission 116): a UI convenience, not data about the family, so localStorage with no
 // round trip. Same shape as calendarFilterStore.ts (read its comments for the
 // why), plus a try/catch around every storage call: a browser that blocks
 // storage must never break a tap.
@@ -11,9 +11,10 @@ import { useCallback, useSyncExternalStore } from "react";
 const FILTER_CHANGED = "marshee:habits-filter-changed";
 const NOTHING_HIDDEN: string[] = [];
 
-/** The ONLY place the storage key is built. */
-export function habitsFilterKey(viewerId: string | null): string {
-  return `marshee:habits-filter:${viewerId ?? "device"}`;
+/** The ONLY place the storage key is built. Everyone (no face) keeps its original key. */
+export function habitsFilterKey(viewerId: string | null, viewingId: string | null): string {
+  const base = `marshee:habits-filter:${viewerId ?? "device"}`;
+  return viewingId === null ? base : `${base}:viewing:${viewingId}`;
 }
 
 /** Whatever localStorage holds, turned into the hidden ids; anything malformed is none. Never throws. */
@@ -30,32 +31,56 @@ export function parseStoredHiddenPeople(raw: string | null): string[] {
   }
 }
 
+/**
+ * What storage holds, as hidden ids. Under a face, nothing saved is null (so
+ * the caller applies the starting rule); under Everyone it is nobody hidden.
+ */
+export function readStoredHiddenPeople(raw: string | null, viewingId: string | null): string[] | null {
+  if (viewingId !== null && raw === null) return null;
+  return parseStoredHiddenPeople(raw);
+}
+
+/**
+ * What to save, or null to remove the key. Only Everyone removes the key for an
+ * empty list; under a face "nobody hidden" is written, so a face widened to
+ * everyone stays widened.
+ */
+export function hiddenPeopleToStore(hidden: string[], viewingId: string | null): string | null {
+  if (viewingId === null && hidden.length === 0) return null;
+  return JSON.stringify({ hiddenPeople: hidden });
+}
+
 // getSnapshot must return the SAME array while nothing changed, or React
 // loops; parsing makes a new array each call, so cache by the raw string, per key.
-const cache = new Map<string, { raw: string | null; hidden: string[] }>();
+const cache = new Map<string, { raw: string | null; hidden: string[] | null }>();
 
-function readHidden(viewerId: string | null): string[] {
-  if (typeof window === "undefined") return NOTHING_HIDDEN;
-  const key = habitsFilterKey(viewerId);
+function nothingSaved(viewingId: string | null): string[] | null {
+  return viewingId === null ? NOTHING_HIDDEN : null;
+}
+
+function readHidden(viewerId: string | null, viewingId: string | null): string[] | null {
+  if (typeof window === "undefined") return nothingSaved(viewingId);
+  const key = habitsFilterKey(viewerId, viewingId);
   let raw: string | null = null;
   try {
     raw = window.localStorage.getItem(key);
   } catch {
-    return NOTHING_HIDDEN;
+    return nothingSaved(viewingId);
   }
   const cached = cache.get(key);
   if (cached && cached.raw === raw) return cached.hidden;
-  const hidden = parseStoredHiddenPeople(raw);
+  const hidden = readStoredHiddenPeople(raw, viewingId);
   cache.set(key, { raw, hidden });
   return hidden;
 }
 
-function writeHidden(viewerId: string | null, hidden: string[]): void {
+function writeHidden(viewerId: string | null, viewingId: string | null, hidden: string[]): void {
   if (typeof window === "undefined") return;
-  const key = habitsFilterKey(viewerId);
+  const key = habitsFilterKey(viewerId, viewingId);
+  const text = hiddenPeopleToStore(hidden, viewingId);
   try {
-    if (hidden.length === 0) window.localStorage.removeItem(key);
-    else window.localStorage.setItem(key, JSON.stringify({ hiddenPeople: hidden }));
+    if (text === null) window.localStorage.removeItem(key);
+    else window.localStorage.setItem(key, text);
   } catch {
     return;
   }
@@ -67,13 +92,20 @@ function subscribe(callback: () => void) {
   return () => window.removeEventListener(FILTER_CHANGED, callback);
 }
 
-/** The hidden people for this login on this device, and its setter. The server render is nobody hidden. */
-export function useHabitsHiddenPeople(viewerId: string | null): [string[], (next: string[]) => void] {
+/**
+ * The hidden people for this login (and face) on this device, and its setter.
+ * Null means nothing is saved for this face yet. The server render is null
+ * under a face and nobody hidden otherwise.
+ */
+export function useHabitsHiddenPeople(
+  viewerId: string | null,
+  viewingId: string | null,
+): [string[] | null, (next: string[]) => void] {
   const hidden = useSyncExternalStore(
     subscribe,
-    () => readHidden(viewerId),
-    () => NOTHING_HIDDEN,
+    () => readHidden(viewerId, viewingId),
+    () => nothingSaved(viewingId),
   );
-  const setHidden = useCallback((next: string[]) => writeHidden(viewerId, next), [viewerId]);
+  const setHidden = useCallback((next: string[]) => writeHidden(viewerId, viewingId, next), [viewerId, viewingId]);
   return [hidden, setHidden];
 }

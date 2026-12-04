@@ -29,6 +29,23 @@ columns are drawn.
 "Time of day" and "Together only" still reset on each visit (Bryce's call).
 The Report page's own filters are separate.
 
+## Per face (Build 5, mission 116)
+
+On the Tablet, each "who's viewing" face has its own remembered People filter.
+
+- **Keys:** Everyone keeps `marshee:habits-filter:<loginId>` exactly as before
+  (every other login only ever has this key). A face adds
+  `:viewing:<personId>`. Only `habitsFilterKey` builds a key.
+- **Starting rule:** a face with nothing saved starts as "just that person"
+  (every other person on the page hidden), from `lensStartingHidden` in
+  `tabletLens.ts`. A face whose person has no column starts with the page empty.
+- **Nothing hidden is written under a face**, so a face widened to everyone
+  stays widened. Under Everyone, an empty list still removes the key.
+- **The toggle** starts from the effective list (saved, or the starting rule
+  under a face), so the first tap under a fresh face writes "starting list
+  minus or plus one person".
+- The face comes from `useTabletViewing()` in `HabitsDayView.tsx`.
+
 ## Where things live
 
 | Piece | File |

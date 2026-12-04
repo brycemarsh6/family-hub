@@ -82,3 +82,12 @@ export function dashboardReaders(user: { userId: string; role: Role; isDevice: b
     logFor: lens.id,
   };
 }
+
+/**
+ * The ONE "just that person" rule for a face's filters (mission 116, plan call
+ * 1): with nothing saved for a face, everyone on the page but that face is
+ * hidden. Order kept, no duplicates; a viewer not in the list hides everyone.
+ */
+export function lensStartingHidden(personIds: readonly string[], viewingId: string): string[] {
+  return [...new Set(personIds)].filter((id) => id !== viewingId);
+}

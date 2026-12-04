@@ -28,6 +28,24 @@ nothing saved: it only decides what the views draw.
   chip, label "Filtered") is the only sign a filter is on: no strip or banner.
 - **Search and the dashboard Calendar tile ignore the filter** (Bryce's call).
 
+## Per face (Build 5, mission 116)
+
+On the Tablet, each "who's viewing" face has its own remembered filter.
+
+- **Keys:** Everyone keeps `marshee:calendar-filter:<loginId>` exactly as before
+  (every other login only ever has this key). A face adds
+  `:viewing:<personId>`. Only `calendarFilterKey` builds a key.
+- **Starting rule:** a face with nothing saved starts as "just that person"
+  (every other person hidden, no calendars hidden). The one rule is
+  `lensStartingHidden` in `tabletLens.ts`; `startingCalendarFilter` in
+  `calendarFilter.ts` builds the filter from it.
+- **Nothing hidden is written under a face**, so a face widened to everyone
+  stays widened. Under Everyone, an empty filter still removes the key.
+- **Server render under a face** is "nothing saved", so the first paint is
+  already "just that person".
+- The face comes from `useTabletViewing()` in `CalendarViews.tsx` and is
+  passed down (`src/lib` never imports `components/`).
+
 ## Where things live
 
 | Piece | File |

@@ -8,6 +8,7 @@
 import { isSameDay } from "./mealPlanDates";
 import type { CalendarEventView, CalendarHabitDayView, CalendarTaskView } from "./types";
 import type { ScheduleRenderMonthWithHabits } from "./scheduleHabitDays";
+import { lensStartingHidden } from "./tabletLens";
 
 /** The key for events made in Marshee (LinkedCalendar ids are cuids, so no clash). */
 export const MARSHEE_CALENDAR_KEY = "marshee";
@@ -20,6 +21,15 @@ export type CalendarFilter = {
 };
 
 export const EMPTY_CALENDAR_FILTER: CalendarFilter = { hiddenPeople: [], hiddenCalendars: [] };
+
+/**
+ * What a face starts with when nothing is saved for it (mission 116): just
+ * that person, so everyone else is hidden. No face means no starting rule.
+ */
+export function startingCalendarFilter(personIds: readonly string[], viewingId: string | null): CalendarFilter {
+  if (viewingId === null) return EMPTY_CALENDAR_FILTER;
+  return { hiddenPeople: lensStartingHidden(personIds, viewingId), hiddenCalendars: [] };
+}
 
 /**
  * Every calendar an event lives on: where it came from (the Google calendar it

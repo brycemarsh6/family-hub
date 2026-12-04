@@ -12,7 +12,9 @@ import { manageHref, personParam } from "@/lib/habitsManage";
 import type { TodayPage } from "@/lib/habitsRead";
 import type { HabitRowView } from "@/lib/habitsToday";
 import type { LateStars } from "@/lib/rewardVocabulary";
+import { useTabletViewing } from "./TabletViewingProvider";
 import { useHabitsHiddenPeople } from "@/lib/habitsFilterStore";
+import { lensStartingHidden } from "@/lib/tabletLens";
 import { REPORT_FILTER_ALL, activeReportFilter, matchesHabitsFilter, narrowedFilterCount, reportFilterOptions, shownColumns, stillHiddenPeople } from "@/lib/habitsReportScope";
 
 /**
@@ -61,8 +63,9 @@ export function HabitsDayView({
 }) {
   const [timeKey, setTimeKey] = useState(REPORT_FILTER_ALL);
   const [togetherOnly, setTogetherOnly] = useState(false);
-  // Remembered per login per device (mission 111); the other two filters reset each visit.
-  const [hiddenPeople, setHiddenPeople] = useHabitsHiddenPeople(viewerId);
+  // Remembered per login per device (mission 111), and per Tablet face (mission 116); the other two filters reset each visit.
+  const viewingId = useTabletViewing()?.viewingId ?? null;
+  const [savedHidden, setHiddenPeople] = useHabitsHiddenPeople(viewerId, viewingId);
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const isToday = day === todayKey;
@@ -72,6 +75,8 @@ export function HabitsDayView({
   const timeOptions = withTimeIcons(reportFilterOptions(rows, { kinds: false, areas: false }));
   const time = activeReportFilter(timeOptions, timeKey);
   const people = family ? family.columns.map(({ id, displayName, avatarColor }) => ({ id, displayName, avatarColor })) : [];
+  // Nothing saved under a face starts as "just that person"; the toggle below starts from this list too.
+  const hiddenPeople = savedHidden ?? (viewingId === null ? [] : lensStartingHidden(people.map((person) => person.id), viewingId));
   const hidden = stillHiddenPeople(hiddenPeople, people);
 
   // Whole family with exactly one person left by the Filter: Manage opens on them (mission 89).

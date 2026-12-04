@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ROLES } from "./constants";
-import { dashboardReaders, lensFromCookie, TABLET_VIEWING_COOKIE, TABLET_VIEWING_MAX_AGE_SECONDS } from "./tabletLens";
+import { dashboardReaders, lensFromCookie, lensStartingHidden, TABLET_VIEWING_COOKIE, TABLET_VIEWING_MAX_AGE_SECONDS } from "./tabletLens";
 import type { HouseholdPerson } from "./householdPeople";
 import { canSeeHabit } from "./habits/access";
 import type { HabitAccess, HabitActor } from "./habits/types";
@@ -77,4 +77,14 @@ test("lens: a private habit shows for its participant, not through the lens buil
   const lens = dashboardReaders({ userId: "tablet", role: "device", isDevice: true }, { id: "emily", displayName: "Emily", avatarColor: "blue" }).habits!;
   assert.equal(canSeeHabit(lens, privateHabit), false);
   assert.equal(canSeeHabit(lens, { isPrivate: false, participantIds: ["emily"] }), true);
+});
+
+test("lensStartingHidden keeps only the viewer shown, order kept", () => {
+  assert.deepEqual(lensStartingHidden(["a", "emily", "b"], "emily"), ["a", "b"]);
+  assert.deepEqual(lensStartingHidden(["emily"], "emily"), []);
+});
+
+test("lensStartingHidden hides everyone when the viewer is not in the list, and drops duplicates", () => {
+  assert.deepEqual(lensStartingHidden(["a", "b", "a"], "emily"), ["a", "b"]);
+  assert.deepEqual(lensStartingHidden([], "emily"), []);
 });
