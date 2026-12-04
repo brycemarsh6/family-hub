@@ -1,7 +1,7 @@
 # Mission 117: To-do by person (Who's viewing, Build 6)
 
 **Project:** family-hub (Marshee)
-**Status:** GATES PASSED, PR next
+**Status:** DELIVERED
 **Started:** 2026-12-04 · **Updated:** 2026-12-04
 **Plan:** `.avengers/plans/tablet-whos-viewing-v1.md` ("Build 6", the last build)
 **Follows:** `.avengers/missions/mission-116-tablet-viewer-filters.md` (filters per face)
@@ -98,6 +98,11 @@ No new test folder: new tests go in `src/lib/` and `src/lib/lists/`, both alread
 - **Bryce's decisions (2026-12-04, "Yes to both", relayed by the planning chat):**
   Q1 both Lists cards follow the filter ("To-do" and "Today and overdue").
   Q2 the sheet matches Habits exactly: × to close, no note under the chips.
+- **Q3 (Strange's pass 1 note, asked after PR 204 opened):** the filtered
+  empty state's ✅ reads as "all done". **Bryce (2026-12-04, "Yes, swap it",
+  relayed by the planning chat):** show 🔍 only when the filter hides every
+  open task; words unchanged; the plain empty state keeps ✅. Shipped as
+  follow-up PR 205.
 
 ## Contracts
 
@@ -350,3 +355,43 @@ Budget: 3 passes per gate, then stop and surface.
 - 2026-12-04: C2 DONE and committed; Fury's preview check passed. Gates pass 1: Vision, Captain BLOCKED (same inline shown check), Strange BLOCKED (Showing row at 375). F1 contracted. Next: Stark on F1, then pass 2.
 - 2026-12-04: F1 DONE, Fury checked the Showing row at 375, committed. Next: gates pass 2.
 - 2026-12-04: pass 2: Vision, Captain, Strange PASS. Fury added `habits.md` 332 to the STRUCTURE.md trend line (Captain's note). Test tasks removed with `db:clean-tasks`. Next: push, PR, auto-merge.
+- 2026-12-04: PR 204 merged (auto-merge on green). Production deploy READY. Bryce answered Q3; follow-up PR 205 (🔍) with a Vision check (PASS), auto-merge on. Delivery written on `claude/mission-117-delivery`.
+
+## Delivery
+
+- **Shipped:** PR 204 (https://github.com/brycemarsh6/family-hub/pull/204),
+  merged 2026-12-04 21:01 UTC as merge commit d4368e48. Production deploy
+  `dpl_4GC5o7RgvJKq4n4xZc3qBre9sD2h` (family-hub, commit d4368e48) is READY.
+  The `marshee-rehearsal` project's build of the same commit shows CANCELED
+  (that project is the dress-rehearsal copy, not the family's app).
+- **Follow-up:** PR 205 (https://github.com/brycemarsh6/family-hub/pull/205),
+  the 🔍 on the filtered empty state (Bryce's Q3), one file, Vision PASS
+  (tsc, eslint, `npm test` 3042; the three empty cases traced), Fury saw
+  both empty states in the preview. Auto-merge on.
+- **Gates (PR 204):** Vision PASS, Captain PASS, Strange PASS, each on pass 2
+  after one fix batch (F1).
+- **Shipped check:** `git log origin/main..HEAD` on the mission branch was
+  empty after the merge; this Delivery record ships in its own small PR.
+- **Test data:** `db:seed-tasks` added 5 "ZZZ Test" tasks twice for preview
+  checks; `db:clean-tasks` removed them both times ("No User rows touched").
+- **Bryce's checks:** at the top of `.avengers/status.md`, "To-do by person
+  (Who's viewing build 6, mission 117)". The Tablet face part was not run
+  by an agent (the Tablet's password is real); the phone part was checked
+  in the preview as a parent at 375 and 1180x820.
+- **Plan:** `.avengers/plans/tablet-whos-viewing-v1.md` now reads finished;
+  CLAUDE.md's current status line says so.
+- **Deliberate leftovers (gate notes, none blocking; also in status.md):**
+  1. Three copies of the name joiner; Lists borrows `weeklyPlanJoinNames`.
+  2. `PeopleFilterSection.tsx`'s chip on/off check is moved Habits code, not
+     `isPersonShown`.
+  3. `todoFilter.ts` casts for `taskPasses`, which is typed wider than it reads.
+  4. `loadTodoCounts` and the `todoCounts` prop now carry more than counts.
+  5. Calendar's sheet keeps its own copy of the group heading class.
+  6. Shared filter words still in `habitVocabulary.ts` (past the soft cap).
+  7. A saved Everyone filter paints whole, then narrows (as Habits).
+  8. On `/lists/todo` the counts' query now runs after the first
+     `Promise.all` (one small round trip, for one household read).
+  9. At 375 with two or more names, Show everyone wraps below (matches the
+     mock's pattern).
+  10. The Lists page on a phone does not say its cards are filtered (call 5
+      holds: tapping a card shows that many tasks).

@@ -1,6 +1,7 @@
 # Tablet "Who's viewing" plan (v1)
 
-**Status (2026-12-01): approved by Bryce, not started.** Six builds, one chat
+**Status (2026-12-04): finished.** All six builds merged (missions 111 to
+117; Build 4 also has mission 115). Approved 2026-12-01. Six builds, one chat
 per PR. This file is the plan; each build's chat writes its own mission file
 in `.avengers/missions/` and records its delivery there.
 
