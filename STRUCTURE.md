@@ -315,7 +315,7 @@ amendment id.
   `todoRead.ts`. Not a BLOCKER until it exists; a fourth inline copy after
   that is.
 - **The Calendar filter** (mission-78): the predicates are `src/lib/calendarFilter.ts` and nowhere else (rules in `docs/structure/calendar-filter.md`); a second copy is a BLOCKER.
-- **The Habits filter's remembered People** (mission-111): the storage key is built only by `habitsFilterKey` in `src/lib/habitsFilterStore.ts` (rules in `docs/structure/habits-filter.md`).
+- **The People filters' remembered hidden people** (Habits mission 111, To-do mission 117): the key is built only by `peopleFilterKey` in `src/lib/peopleFilterStore.ts` (rules in `docs/structure/habits-filter.md` and `docs/structure/lists.md`).
 - **The Calendar search** (mission-75): the rules (words, prefix match,
   series collapse, upcoming and past, caps) are pure in
   `src/lib/calendarSearch.ts`; the only action is `searchCalendar` in

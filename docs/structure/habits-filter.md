@@ -10,8 +10,8 @@ columns are drawn.
 - **What is stored:** the HIDDEN user ids, as `{"hiddenPeople": ["id", ...]}`.
   Nothing hidden removes the key. A person who appears later starts out shown.
 - **Where:** the browser's localStorage, per login and per device
-  (`src/lib/habitsFilterStore.ts`). No database column.
-- **The key:** `habitsFilterKey` builds `marshee:habits-filter:<viewerId>` (or
+  (`src/lib/peopleFilterStore.ts`, shared with To-do, mission 117). No database column.
+- **The key:** `peopleFilterKey("habits", ...)` builds `marshee:habits-filter:<viewerId>` (or
   `device` with no login). It is the ONLY place the key string is written; any
   new code that needs the key calls it.
 - **The live rule:** a stored id that is not on today's page (a person who was
@@ -35,7 +35,8 @@ On the Tablet, each "who's viewing" face has its own remembered People filter.
 
 - **Keys:** Everyone keeps `marshee:habits-filter:<loginId>` exactly as before
   (every other login only ever has this key). A face adds
-  `:viewing:<personId>`. Only `habitsFilterKey` builds a key.
+  `:viewing:<personId>`. Only `peopleFilterKey` builds a key (To-do uses
+  `marshee:todo-filter:...` from the same builder).
 - **Starting rule:** a face with nothing saved starts as "just that person"
   (every other person on the page hidden), from `lensStartingHidden` in
   `tabletLens.ts`. A face whose person has no column starts with the page empty.
@@ -50,7 +51,7 @@ On the Tablet, each "who's viewing" face has its own remembered People filter.
 
 | Piece | File |
 |---|---|
-| Key, parse, store and hook | `src/lib/habitsFilterStore.ts` |
-| Tests | `src/lib/habitsFilterStore.test.ts` |
+| Key, parse, store and hook | `src/lib/peopleFilterStore.ts` |
+| Tests | `src/lib/peopleFilterStore.test.ts` |
 | Which stored ids still count | `stillHiddenPeople` in `src/lib/habitsReportScope.ts` |
 | Wiring (hook, toggle) | `src/components/HabitsDayView.tsx` |
