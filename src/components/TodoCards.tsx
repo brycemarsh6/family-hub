@@ -1,9 +1,15 @@
+"use client";
+
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { Check, Clock, type LucideIcon } from "lucide-react";
 import { ListColorCircle } from "./ListIcon";
+import { useTabletViewing } from "./TabletViewingProvider";
 import { listColorVar, type ListColor } from "@/lib/lists/listLook";
+import { filteredTodoCounts } from "@/lib/lists/todoFilter";
 import { TODAY_AND_OVERDUE, TODO_TITLE, todoCardLabel } from "@/lib/listVocabulary";
+import type { TodoCardsData } from "@/lib/todoRead";
+import { useTodoFilter } from "@/lib/useTodoFilter";
 
 function TodoCard({
   label,
@@ -45,8 +51,14 @@ function TodoCard({
   );
 }
 
-/** The two cards above "My lists": every open task, and the ones due today or late. Counts are plain numbers. */
-export function TodoCards({ open, todayAndOverdue, active }: { open: number; todayAndOverdue: number; active: boolean }) {
+/**
+ * The two cards above "My lists": every open task, and the ones due today or late. Both numbers
+ * follow the viewer's To-do People filter (mission 117), counted here with the page's own rule.
+ */
+export function TodoCards({ data, active }: { data: TodoCardsData; active: boolean }) {
+  const viewingId = useTabletViewing()?.viewingId ?? null;
+  const { hidden } = useTodoFilter(data.viewerId, viewingId, data.personIds);
+  const { open, todayAndOverdue } = filteredTodoCounts(data.tasks, data.today, hidden);
   return (
     <ul className="grid grid-cols-2 gap-3">
       <TodoCard label={TODO_TITLE} count={open} Icon={Check} color="sage" active={active} />

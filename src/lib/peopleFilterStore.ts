@@ -1,19 +1,22 @@
 "use client";
 
-// The Habits & Chores People filter, remembered per login per device (mission
-// 111), and per face on the Tablet (mission 116): a UI convenience, not data about the family, so localStorage with no
-// round trip. Same shape as calendarFilterStore.ts (read its comments for the
+// The People filters, remembered per login per device and per face on the
+// Tablet. It serves Habits & Chores (mission 111, faces in 116) and To-do
+// (mission 117). A UI convenience, not data about the family, so localStorage
+// with no round trip. Same shape as calendarFilterStore.ts (read its comments for the
 // why), plus a try/catch around every storage call: a browser that blocks
 // storage must never break a tap.
 
 import { useCallback, useSyncExternalStore } from "react";
 
-const FILTER_CHANGED = "marshee:habits-filter-changed";
+const FILTER_CHANGED = "marshee:people-filter-changed";
 const NOTHING_HIDDEN: string[] = [];
 
+export type PeopleFilterArea = "habits" | "todo";
+
 /** The ONLY place the storage key is built. Everyone (no face) keeps its original key. */
-export function habitsFilterKey(viewerId: string | null, viewingId: string | null): string {
-  const base = `marshee:habits-filter:${viewerId ?? "device"}`;
+export function peopleFilterKey(area: PeopleFilterArea, viewerId: string | null, viewingId: string | null): string {
+  const base = `marshee:${area}-filter:${viewerId ?? "device"}`;
   return viewingId === null ? base : `${base}:viewing:${viewingId}`;
 }
 
@@ -58,9 +61,9 @@ function nothingSaved(viewingId: string | null): string[] | null {
   return viewingId === null ? NOTHING_HIDDEN : null;
 }
 
-function readHidden(viewerId: string | null, viewingId: string | null): string[] | null {
+function readHidden(area: PeopleFilterArea, viewerId: string | null, viewingId: string | null): string[] | null {
   if (typeof window === "undefined") return nothingSaved(viewingId);
-  const key = habitsFilterKey(viewerId, viewingId);
+  const key = peopleFilterKey(area, viewerId, viewingId);
   let raw: string | null = null;
   try {
     raw = window.localStorage.getItem(key);
@@ -74,9 +77,9 @@ function readHidden(viewerId: string | null, viewingId: string | null): string[]
   return hidden;
 }
 
-function writeHidden(viewerId: string | null, viewingId: string | null, hidden: string[]): void {
+function writeHidden(area: PeopleFilterArea, viewerId: string | null, viewingId: string | null, hidden: string[]): void {
   if (typeof window === "undefined") return;
-  const key = habitsFilterKey(viewerId, viewingId);
+  const key = peopleFilterKey(area, viewerId, viewingId);
   const text = hiddenPeopleToStore(hidden, viewingId);
   try {
     if (text === null) window.localStorage.removeItem(key);
@@ -97,15 +100,16 @@ function subscribe(callback: () => void) {
  * Null means nothing is saved for this face yet. The server render is null
  * under a face and nobody hidden otherwise.
  */
-export function useHabitsHiddenPeople(
+export function usePeopleFilter(
+  area: PeopleFilterArea,
   viewerId: string | null,
   viewingId: string | null,
 ): [string[] | null, (next: string[]) => void] {
   const hidden = useSyncExternalStore(
     subscribe,
-    () => readHidden(viewerId, viewingId),
+    () => readHidden(area, viewerId, viewingId),
     () => nothingSaved(viewingId),
   );
-  const setHidden = useCallback((next: string[]) => writeHidden(viewerId, viewingId, next), [viewerId, viewingId]);
+  const setHidden = useCallback((next: string[]) => writeHidden(area, viewerId, viewingId, next), [area, viewerId, viewingId]);
   return [hidden, setHidden];
 }

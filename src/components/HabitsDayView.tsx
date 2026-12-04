@@ -13,7 +13,7 @@ import type { TodayPage } from "@/lib/habitsRead";
 import type { HabitRowView } from "@/lib/habitsToday";
 import type { LateStars } from "@/lib/rewardVocabulary";
 import { useTabletViewing } from "./TabletViewingProvider";
-import { useHabitsHiddenPeople } from "@/lib/habitsFilterStore";
+import { usePeopleFilter } from "@/lib/peopleFilterStore";
 import { lensStartingHidden } from "@/lib/tabletLens";
 import { REPORT_FILTER_ALL, activeReportFilter, matchesHabitsFilter, narrowedFilterCount, reportFilterOptions, shownColumns, stillHiddenPeople } from "@/lib/habitsReportScope";
 
@@ -65,7 +65,7 @@ export function HabitsDayView({
   const [togetherOnly, setTogetherOnly] = useState(false);
   // Remembered per login per device (mission 111), and per Tablet face (mission 116); the other two filters reset each visit.
   const viewingId = useTabletViewing()?.viewingId ?? null;
-  const [savedHidden, setHiddenPeople] = useHabitsHiddenPeople(viewerId, viewingId);
+  const [savedHidden, setHiddenPeople] = usePeopleFilter("habits", viewerId, viewingId);
   const [sheetOpen, setSheetOpen] = useState(false);
 
   const isToday = day === todayKey;

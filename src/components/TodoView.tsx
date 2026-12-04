@@ -2,33 +2,46 @@
 
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { AvatarBadge } from "./AvatarBadge";
 import { BackLink } from "./BackLink";
 import { CalendarTaskSheet } from "./CalendarTaskSheet";
 import { EmptyState } from "./EmptyState";
+import { FilterButton } from "./FilterButton";
+import { FilterSheetFrame } from "./FilterSheetFrame";
 import { ListsPortal } from "./ListsSplit";
+import { PeopleFilterSection } from "./PeopleFilterSection";
 import { RoundCheck } from "./RoundCheck";
+import { useTabletViewing } from "./TabletViewingProvider";
 import { TodoNewTaskSheet } from "./TodoNewTaskSheet";
 import { TodoRow } from "./TodoRow";
 import { UndoBar } from "./UndoBar";
 import { completeTask, uncompleteTask } from "@/app/actions/tasks";
+import { HABIT_FILTER_LABELS } from "@/lib/habitVocabulary";
 import type { CalendarDate } from "@/lib/householdDate";
+import type { HouseholdPerson } from "@/lib/householdPeople";
 import { listColorVar } from "@/lib/lists/listLook";
+import { filterTodoGroups, filterTodoTasks, todoFilterCount, todoShownPeople } from "@/lib/lists/todoFilter";
 import type { TodoGroupKey } from "@/lib/lists/todoGroups";
 import {
   EMPTY_TODO_BODY,
+  EMPTY_TODO_FILTERED_BODY,
   EMPTY_TODO_TITLE,
   HIDE,
   LISTS_PAGE_TITLE,
   NEW_TASK,
   SHOW,
+  SHOWING,
+  SHOW_EVERYONE,
   TODO_GROUP_LABELS,
   TODO_TITLE,
   doneCount,
+  todoShowingNames,
 } from "@/lib/listVocabulary";
 import { mayCompleteTask } from "@/lib/taskUndoRules";
 import type { CalendarPersonView, CalendarTaskView } from "@/lib/types";
 import { useTaskDone } from "@/lib/useTaskDone";
 import { useOptimisticRun } from "@/lib/useOptimisticRun";
+import { useTodoFilter } from "@/lib/useTodoFilter";
 import { useUndoBar } from "@/lib/useUndoBar";
 
 /**
@@ -42,6 +55,7 @@ export function TodoView({
   groups,
   done,
   people,
+  filterPeople,
   currentUserId,
   canManage,
   isTablet,
@@ -50,6 +64,8 @@ export function TodoView({
   groups: { key: TodoGroupKey; tasks: CalendarTaskView[] }[];
   done: CalendarTaskView[];
   people: CalendarPersonView[];
+  /** Who the People filter lists (the household). */
+  filterPeople: HouseholdPerson[];
   currentUserId: string;
   canManage: boolean;
   isTablet: boolean;
@@ -65,9 +81,22 @@ export function TodoView({
   const [showDone, setShowDone] = useState(false);
   const [selectedTask, setSelectedTask] = useState<CalendarTaskView | null>(null);
   const [newOpen, setNewOpen] = useState(false);
+  const [filterOpen, setFilterOpen] = useState(false);
   const refresh = () => router.refresh();
 
-  const openCount = groups.reduce((sum, group) => sum + group.tasks.length, 0);
+  // The People filter (mission 117): per login, and per face on the Tablet. The rule is lists/todoFilter.ts.
+  const viewingId = useTabletViewing()?.viewingId ?? null;
+  const { hidden, toggle, showEveryone } = useTodoFilter(
+    currentUserId,
+    viewingId,
+    filterPeople.map((person) => person.id),
+  );
+  const shownGroups = useMemo(() => filterTodoGroups(groups, hidden), [groups, hidden]);
+  const shownDone = useMemo(() => filterTodoTasks(done, hidden), [done, hidden]);
+  const shownPeople = todoShownPeople(filterPeople, hidden);
+
+  const openCount = shownGroups.reduce((sum, group) => sum + group.tasks.length, 0);
+  const hasOpenTasks = groups.some((group) => group.tasks.length > 0);
   const activePeople = people.filter((person) => !person.deactivated);
 
   function fail(message: string) {
@@ -124,20 +153,47 @@ export function TodoView({
       </div>
 
       {/* The page's h1 on one screen, an h2 under "Lists" when both panes show (display:none keeps the other out of the outline). */}
-      <h1
-        className="mb-3 flex items-center gap-2 text-3xl font-bold tracking-tight @min-[52rem]:hidden"
-        style={{ color: listColorVar("sage") }}
-      >
-        {TODO_TITLE}
-      </h1>
-      <h2
-        className="mb-3 hidden items-center gap-2 text-3xl font-bold tracking-tight @min-[52rem]:flex"
-        style={{ color: listColorVar("sage") }}
-      >
-        {TODO_TITLE}
-      </h2>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h1
+          className="flex items-center gap-2 text-3xl font-bold tracking-tight @min-[52rem]:hidden"
+          style={{ color: listColorVar("sage") }}
+        >
+          {TODO_TITLE}
+        </h1>
+        <h2
+          className="hidden items-center gap-2 text-3xl font-bold tracking-tight @min-[52rem]:flex"
+          style={{ color: listColorVar("sage") }}
+        >
+          {TODO_TITLE}
+        </h2>
+        {filterPeople.length > 0 && <FilterButton count={todoFilterCount(hidden)} onClick={() => setFilterOpen(true)} />}
+      </div>
 
-      {groups.map((group) => (
+      {hidden.length > 0 && (
+        <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl border border-line bg-surface py-1 pl-3 pr-1">
+          {shownPeople.length > 0 && (
+            <span className="flex shrink-0 items-center" aria-hidden="true">
+              {shownPeople.slice(0, 4).map((person, index) => (
+                <AvatarBadge
+                  key={person.id}
+                  displayName={person.displayName}
+                  avatarColor={person.avatarColor}
+                  size={28}
+                  className={`ring-2 ring-surface ${index > 0 ? "-ml-2" : ""}`}
+                />
+              ))}
+            </span>
+          )}
+          <p className="min-w-[8rem] flex-1 text-sm text-muted">
+            {SHOWING} <span className="font-semibold text-fg">{todoShowingNames(shownPeople.map((person) => person.displayName))}</span>
+          </p>
+          <button type="button" onClick={showEveryone} className="ml-auto min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold text-accent active:opacity-70">
+            {SHOW_EVERYONE}
+          </button>
+        </div>
+      )}
+
+      {shownGroups.map((group) => (
         <section key={group.key} className="mb-4">
           <h3
             className={`mb-2 px-1 text-xs font-semibold uppercase tracking-wide ${
@@ -154,7 +210,7 @@ export function TodoView({
 
       {openCount === 0 && (
         <div className="mb-4">
-          <EmptyState emoji="✅" title={EMPTY_TODO_TITLE} hint={EMPTY_TODO_BODY} />
+          <EmptyState emoji="✅" title={EMPTY_TODO_TITLE} hint={hasOpenTasks ? EMPTY_TODO_FILTERED_BODY : EMPTY_TODO_BODY} />
         </div>
       )}
 
@@ -175,9 +231,9 @@ export function TodoView({
         </ul>
       )}
 
-      {done.length > 0 && (
+      {shownDone.length > 0 && (
         <div className="mt-4 flex items-center justify-between px-1">
-          <span className="text-sm text-muted">{doneCount(done.length)}</span>
+          <span className="text-sm text-muted">{doneCount(shownDone.length)}</span>
           <button
             type="button"
             onClick={() => setShowDone((current) => !current)}
@@ -189,13 +245,13 @@ export function TodoView({
         </div>
       )}
 
-      {showDone && done.length > 0 && (
+      {showDone && shownDone.length > 0 && (
         <ul className="mt-2 divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
-          {done.map(renderRow)}
+          {shownDone.map(renderRow)}
         </ul>
       )}
 
-      {(selectedTask || newOpen || bar) && (
+      {(selectedTask || newOpen || filterOpen || bar) && (
         <ListsPortal>
           {selectedTask && (
             <CalendarTaskSheet
@@ -219,6 +275,11 @@ export function TodoView({
               }}
               onClose={() => setNewOpen(false)}
             />
+          )}
+          {filterOpen && (
+            <FilterSheetFrame title={HABIT_FILTER_LABELS.title} onClose={() => setFilterOpen(false)}>
+              <PeopleFilterSection people={filterPeople} hiddenPeople={hidden} onTogglePerson={toggle} />
+            </FilterSheetFrame>
           )}
           {bar && <UndoBar key={bar.id} {...bar} onClose={closeBar} />}
         </ListsPortal>

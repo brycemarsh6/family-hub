@@ -12,6 +12,7 @@ import {
 } from "./lists/listRules";
 import type { ListColor, ListIcon } from "./lists/listLook";
 import { TASK_ANYTIME_LABEL } from "./taskVocabulary";
+import { weeklyPlanJoinNames } from "./weeklyPlanSessionVocabulary";
 
 export const LISTS_PAGE_TITLE = "Lists";
 export const LISTS_SECTION_TITLE = "My lists";
@@ -150,3 +151,14 @@ export const LISTS_WIDGET_WORDS = {
   listEmpty: "Nothing left",
   todoEmpty: EMPTY_TODO_TITLE,
 } as const;
+
+// Added in mission 117 (To-do by person): the line under the title when the People filter is narrowed.
+export const SHOWING = "Showing";
+export const SHOW_EVERYONE = "Show everyone";
+export const SHOWING_NOBODY = "nobody";
+export const EMPTY_TODO_FILTERED_BODY = "Nothing for the people you picked.";
+
+/** "Emily", "Emily and Sam", "Emily, Sam and Alex", or "nobody" when none. */
+export function todoShowingNames(names: readonly string[]): string {
+  return names.length === 0 ? SHOWING_NOBODY : weeklyPlanJoinNames(names);
+}

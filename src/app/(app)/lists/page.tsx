@@ -14,7 +14,7 @@ export default async function ListsPage() {
   const user = await requireVerifiedUser();
   const viewer = { userId: user.userId, role: user.role };
   // The read filters by viewer itself: a private list that is not theirs never leaves the server.
-  const [lists, todoCounts] = await Promise.all([loadListsForViewer(viewer), loadTodoCounts()]);
+  const [lists, todoCounts] = await Promise.all([loadListsForViewer(viewer), loadTodoCounts(viewer)]);
   // On a wide screen the first list (the reader's order) is open on the right, with the URL still /lists.
   const first = lists[0] ? await loadListForViewer(viewer, lists[0].id) : null;
 

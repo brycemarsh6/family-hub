@@ -1,23 +1,23 @@
-// Tests for the Habits filter's remembered People (mission 111). Pure functions only.
+// Tests for the People filters' remembered people (missions 111 and 117). Pure functions only.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { habitsFilterKey, hiddenPeopleToStore, parseStoredHiddenPeople, readStoredHiddenPeople } from "./habitsFilterStore";
+import { peopleFilterKey, hiddenPeopleToStore, parseStoredHiddenPeople, readStoredHiddenPeople } from "./peopleFilterStore";
 
 test("the key is per login, and 'device' when there is no login", () => {
-  assert.equal(habitsFilterKey("user-1", null), "marshee:habits-filter:user-1");
-  assert.equal(habitsFilterKey(null, null), "marshee:habits-filter:device");
+  assert.equal(peopleFilterKey("habits", "user-1", null), "marshee:habits-filter:user-1");
+  assert.equal(peopleFilterKey("habits", null, null), "marshee:habits-filter:device");
 });
 
 test("Everyone's key strings are byte-identical to before faces existed", () => {
-  assert.equal(habitsFilterKey("abc123", null), "marshee:habits-filter:abc123");
-  assert.equal(habitsFilterKey(null, null), "marshee:habits-filter:device");
+  assert.equal(peopleFilterKey("habits", "abc123", null), "marshee:habits-filter:abc123");
+  assert.equal(peopleFilterKey("habits", null, null), "marshee:habits-filter:device");
 });
 
 test("a face adds its own key, different per face and from Everyone", () => {
-  const everyone = habitsFilterKey("tablet", null);
-  const emily = habitsFilterKey("tablet", "emily");
-  const sam = habitsFilterKey("tablet", "sam");
+  const everyone = peopleFilterKey("habits", "tablet", null);
+  const emily = peopleFilterKey("habits", "tablet", "emily");
+  const sam = peopleFilterKey("habits", "tablet", "sam");
   assert.equal(emily, "marshee:habits-filter:tablet:viewing:emily");
   assert.notEqual(emily, sam);
   assert.notEqual(emily, everyone);
@@ -68,4 +68,18 @@ test("one non-text entry spoils the whole list", () => {
 
 test("duplicates are dropped, order kept", () => {
   assert.deepEqual(parseStoredHiddenPeople('{"hiddenPeople":["a","b","a"]}'), ["a", "b"]);
+});
+
+test("To-do's keys are its own, different from Habits'", () => {
+  assert.equal(peopleFilterKey("todo", "u1", null), "marshee:todo-filter:u1");
+  assert.equal(peopleFilterKey("todo", "u1", "p1"), "marshee:todo-filter:u1:viewing:p1");
+  assert.equal(peopleFilterKey("todo", null, null), "marshee:todo-filter:device");
+  assert.notEqual(peopleFilterKey("todo", "u1", null), peopleFilterKey("habits", "u1", null));
+  assert.notEqual(peopleFilterKey("todo", "u1", "p1"), peopleFilterKey("habits", "u1", "p1"));
+});
+
+test("Habits keys are byte-identical to before the rename", () => {
+  assert.equal(peopleFilterKey("habits", "u1", null), "marshee:habits-filter:u1");
+  assert.equal(peopleFilterKey("habits", "u1", "p1"), "marshee:habits-filter:u1:viewing:p1");
+  assert.equal(peopleFilterKey("habits", null, null), "marshee:habits-filter:device");
 });

@@ -306,8 +306,8 @@ amendment id.
   `fetchTasks` in `actions/tasks.ts` and `loadCalendarWidget`; each keeps
   its own bounds rule and the module takes bounds as given. A second
   `db.task.findMany` that builds a `CalendarTaskView` is a BLOCKER
-  (`briefingRead.ts`'s narrow task query and `todoRead.ts`'s `loadTodoCounts`
-  build no view, so they are not one). **Pending (Quick Lists L3, adopt when
+  (`briefingRead.ts`'s narrow task query and `todoRead.ts`'s `loadTodoCounts`,
+  which reads days and people ids, build no view, so they are not one). **Pending (Quick Lists L3, adopt when
   any site is next touched):** the Calendar roster ("active people plus
   anyone on a task", as `CalendarPersonView`) moves to one `server-only`
   reader, `loadTaskRoster()` here (the range variant takes the window). The
@@ -315,7 +315,7 @@ amendment id.
   `todoRead.ts`. Not a BLOCKER until it exists; a fourth inline copy after
   that is.
 - **The Calendar filter** (mission-78): the predicates are `src/lib/calendarFilter.ts` and nowhere else (rules in `docs/structure/calendar-filter.md`); a second copy is a BLOCKER.
-- **The Habits filter's remembered People** (mission-111): the storage key is built only by `habitsFilterKey` in `src/lib/habitsFilterStore.ts` (rules in `docs/structure/habits-filter.md`).
+- **The People filters' remembered hidden people** (Habits mission 111, To-do mission 117): the key is built only by `peopleFilterKey` in `src/lib/peopleFilterStore.ts` (rules in `docs/structure/habits-filter.md` and `docs/structure/lists.md`).
 - **The Calendar search** (mission-75): the rules (words, prefix match,
   series collapse, upcoming and past, caps) are pure in
   `src/lib/calendarSearch.ts`; the only action is `searchCalendar` in
@@ -1086,7 +1086,7 @@ amendment id.
   `calendar.md` 87, `plans-goals.md` 68; 2026-11-24 (mission-79)
   `rewards.md` 113 (new), `habits.md` 309; 2026-11-25 (mission-81)
   `rewards.md` 193 (was 113; R2 and R3 together), `layout.md` 332, `habits.md` 309; 2026-11-25 (mission-83) `rewards.md` 240 (was 193), `habits.md` 312, `layout.md` 334;
-  2026-11-25 (mission-82, after syncing with R5) `rewards.md` 296 (was 240); 2026-11-26 (mission-85) `rewards.md` 300 (was 312 after mission-84; Winnie's rules moved to the new `rewards-winnie.md`), `rewards-winnie.md` 78 (new); 2026-11-26 (mission-90) `feedback.md` 57 (new); 2026-11-26 (mission-94) `family-copies.md` 50 (new), `dashboard.md` 91 (was 89); 2026-11-29 (mission-95) `weekly-planning.md` 64 (new); 2026-11-29 (mission-96) `weekly-planning.md` 125 (was 64); 2026-11-29 (mission-97, after syncing with mission-98) `weekly-planning.md` 213 (was 125); 2026-11-29 (mission-100, after syncing with mission-101) `weekly-planning.md` 350 (was 213); 2026-11-29 (mission-102, after syncing with missions 100 and 101) `weekly-planning.md` 310 (was 350 on main, 401 after the merge; "Making and changing" moved out), `weekly-planning-make.md` 105 (new); 2026-11-30 (mission-quick-lists-l1-lists) `lists.md` 87 (new), `layout.md` 339; 2026-11-30 (mission-quick-lists-l3-todo) `lists.md` 133 (was 87); 2026-11-30 (mission-108, after syncing with L3) `dashboard.md` 90 (was 91), `habits.md` 329 (was 332); 2026-11-30 (mission-109) `lists.md` 176 (was 133), `dashboard.md` 114 (was 90); 2026-12-01 (mission-112) `dashboard.md` 132 (was 114); 2026-12-01 (mission-113) `dashboard.md` 134 (was 132), `slideshow.md` 102 (was 101); 2026-12-02 (mission-114) `dashboard.md` 186 (was 134), `layout.md` 356 (was 339). (Added
+  2026-11-25 (mission-82, after syncing with R5) `rewards.md` 296 (was 240); 2026-11-26 (mission-85) `rewards.md` 300 (was 312 after mission-84; Winnie's rules moved to the new `rewards-winnie.md`), `rewards-winnie.md` 78 (new); 2026-11-26 (mission-90) `feedback.md` 57 (new); 2026-11-26 (mission-94) `family-copies.md` 50 (new), `dashboard.md` 91 (was 89); 2026-11-29 (mission-95) `weekly-planning.md` 64 (new); 2026-11-29 (mission-96) `weekly-planning.md` 125 (was 64); 2026-11-29 (mission-97, after syncing with mission-98) `weekly-planning.md` 213 (was 125); 2026-11-29 (mission-100, after syncing with mission-101) `weekly-planning.md` 350 (was 213); 2026-11-29 (mission-102, after syncing with missions 100 and 101) `weekly-planning.md` 310 (was 350 on main, 401 after the merge; "Making and changing" moved out), `weekly-planning-make.md` 105 (new); 2026-11-30 (mission-quick-lists-l1-lists) `lists.md` 87 (new), `layout.md` 339; 2026-11-30 (mission-quick-lists-l3-todo) `lists.md` 133 (was 87); 2026-11-30 (mission-108, after syncing with L3) `dashboard.md` 90 (was 91), `habits.md` 329 (was 332); 2026-11-30 (mission-109) `lists.md` 176 (was 133), `dashboard.md` 114 (was 90); 2026-12-01 (mission-112) `dashboard.md` 132 (was 114); 2026-12-01 (mission-113) `dashboard.md` 134 (was 132), `slideshow.md` 102 (was 101); 2026-12-02 (mission-114) `dashboard.md` 186 (was 134), `layout.md` 356 (was 339). 2026-12-04 (mission-117) `lists.md` 211 (was 177), `habits.md` 332 (was 329). (Added
   2026-11-04, mission-27, on Captain's ruling; Bryce approved. Reworded
   2026-11-08, mission-54, Bryce approved. Widened 2026-11-09, mission-59,
   Bryce approved. Widened again 2026-11-09, Captain's mission-59 NOTEs,

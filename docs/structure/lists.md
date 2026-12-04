@@ -131,14 +131,48 @@ there is no second table and no second write path.
 - **One select:** `getTodoTasks` in `src/lib/calendarTaskQuery.ts` (open
   tasks plus those done since the window, through `CALENDAR_TASK_SELECT` and
   `toCalendarTaskView`). `src/lib/todoRead.ts` is the reader;
-  `loadTodoCounts` uses one narrow select of open tasks' days for the cards.
+  `loadTodoCounts` uses one narrow select of open tasks' days and people ids
+  for the cards.
   A second select that builds a `CalendarTaskView` is a BLOCKER;
   `loadTodoCounts`' narrow select builds none, like `briefingRead.ts`'s.
 - **Screens:** `TodoView`, `TodoRow` and `TodoNewTaskSheet` for the pane;
   `TodoCards` for the two cards above "My lists" (To-do and Today and
-  overdue, both linking to `/lists/todo`). `ListsHome` takes the counts as
-  plain numbers from each of the three pages and marks the To-do card open
-  on `/lists/todo` (soft tint on a wide screen only, as `QuickListRow`).
+  overdue, both linking to `/lists/todo`). `ListsHome` takes the cards' data
+  (`TodoCardsData`: days, people ids, today, household ids) from each of the
+  three pages and marks the To-do card open on `/lists/todo` (soft tint on a
+  wide screen only, as `QuickListRow`). `TodoCards` counts on the client.
+
+### People filter (mission 117)
+
+`/lists/todo` has the People filter Habits has. Bryce's six calls:
+1. A Filter button beside the title opens Habits' People sheet (the shared
+   `FilterButton`, `FilterSheetFrame`, `PeopleFilterSection`; × to close, no
+   note). Filled and "Filter · 1" when narrowed.
+2. When narrowed, a line under the title: small avatars, "Showing Emily",
+   and "Show everyone" (one tap). Words in `listVocabulary.ts`.
+3. A task with nobody on it shows under every filter.
+4. A task with several people shows if any one is shown.
+5. Counts follow the filter: the "N done" footer and both Lists cards (To-do
+   and Today and overdue).
+6. Calendar's filter button is unchanged.
+
+- **Rule:** `src/lib/lists/todoFilter.ts`, built on `calendarFilter.ts`
+  (no second copy of the any-person or nobody rule). **Hook:**
+  `src/lib/useTodoFilter.ts`; the page and the cards both call it, so the
+  numbers match.
+- **The people it lists** are the household (`loadHouseholdPeople`: active,
+  no Tablet login, household order). The To-do page reads it once and gives
+  it to `TodoView` and to `loadTodoCounts(viewer, household)`; the Lists
+  pages call `loadTodoCounts(viewer)`, which reads it itself. The dashboard
+  path (`loadTodoForViewer`) reads none. The toggle's starting list (a
+  face's "everyone else hidden") is `todoToggleFrom` in `todoFilter.ts`, not
+  the hook.
+- **Memory:** browser storage only, key `marshee:todo-filter:...` built by
+  `peopleFilterKey` (`peopleFilterStore.ts`). Per login on a phone; per face
+  on the Tablet. A face with nothing saved starts as just that person;
+  Everyone starts with nobody hidden.
+- A list the filter empties (but that has open tasks) says "Nothing to do" /
+  "Nothing for the people you picked."
 
 ## The dashboard tile (L4)
 

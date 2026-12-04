@@ -19,7 +19,7 @@ export default async function ListPage({ params }: { params: Promise<{ id: strin
   const [list, lists, todoCounts] = await Promise.all([
     loadListForViewer(viewer, id),
     loadListsForViewer(viewer),
-    loadTodoCounts(),
+    loadTodoCounts(viewer),
   ]);
   if (!list) notFound();
 
