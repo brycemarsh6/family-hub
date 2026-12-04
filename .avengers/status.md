@@ -6,6 +6,18 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **To-do by person (Who's viewing build 6, mission 117)**, about
+  4 minutes, on your iPhone, then the wall tablet. On your iPhone: Lists,
+  To-do. Tap Filter beside the title and untick everyone but Emily: the
+  button reads "Filter · 1", a line under the title says "Showing Emily"
+  with "Show everyone", and only tasks with Emily on them (or nobody on
+  them) show. Go back to Lists: both cards count only those tasks. Open
+  To-do again: still filtered. Tap Show everyone. On the tablet, tap
+  Emily's face, then open Lists, To-do: it starts as just Emily (plus
+  tasks with nobody on them), and the cards match. Tick Bryce back on,
+  leave and come back: Emily's view still shows Emily and Bryce. Tap
+  Everyone: the full list, unfiltered. Agents never use the Tablet's
+  password, so the face part was proven by unit tests and code review only.
 - **Filters per face (Who's viewing build 5, mission 116)**, about
   4 minutes, on the wall tablet. On Everyone, open Calendar and Habits &
   Chores: the filters look exactly as before the update. Tap Emily's face,
@@ -790,6 +802,19 @@ it is done. The pre-cleanup text is in
   Giving a kid a password is a separate decision.
 
 **Open, not scheduled:**
+- **To-do by person follow-ups (mission 117 gate NOTEs)**, all small:
+  merge the three "Emily, Sam and Alex" name joiners (`briefing.ts`,
+  `calendarDeleteRules.ts`, `weeklyPlanSessionVocabulary.ts`) into one
+  neutral `src/lib/joinNames.ts` (Lists now borrows Weekly Planning's);
+  `PeopleFilterSection.tsx` draws each chip with its own
+  `!hiddenPeople.includes` (could take `isPersonShown`); `taskPasses` in
+  `calendarFilter.ts` could take `{ people: { userId }[] }` so
+  `todoFilter.ts` drops its cast; `loadTodoCounts` and the `todoCounts`
+  prop now carry more than counts (rename to `loadTodoCardsData`);
+  `CalendarFilterSheet.tsx` keeps its own copy of the group heading class
+  (`FILTER_GROUP_LABEL`); the shared filter words still live in
+  `habitVocabulary.ts`. A saved Everyone filter paints the whole list for
+  a moment before narrowing, as Habits does (a cookie would cure both).
 - **Feedback forwarding (mission 90, family copies PR 9).** Setup steps are
   in `docs/new-family-copy.md` (mission 95). If forwarding fails (your copy
   down, or the 10 per family / 30 total per hour cap), the family still sees
