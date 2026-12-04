@@ -21,6 +21,7 @@ import {
   subscribeListUndo,
   takeListDelete,
 } from "@/lib/listUndo";
+import type { TodoCardsData } from "@/lib/todoRead";
 import { useOptimisticRun } from "@/lib/useOptimisticRun";
 import { useUndoBar } from "@/lib/useUndoBar";
 import {
@@ -63,8 +64,8 @@ export function ListsHome({
   activeId?: string;
   /** The list whose own page this is (/lists/[id] only): aria-current, and deleting it leaves the page. */
   currentId?: string;
-  /** The two numbers on the To-do cards (plain numbers; the page reads them with loadTodoCounts). */
-  todoCounts: { open: number; todayAndOverdue: number };
+  /** What the To-do cards count from (the page reads it with loadTodoCounts; the cards apply the viewer's People filter). */
+  todoCounts: TodoCardsData;
   /** True on /lists/todo: the To-do card is marked open. */
   todoActive?: boolean;
 }) {
@@ -138,7 +139,7 @@ export function ListsHome({
 
   return (
     <div className="flex flex-col gap-4">
-      <TodoCards open={todoCounts.open} todayAndOverdue={todoCounts.todayAndOverdue} active={todoActive} />
+      <TodoCards data={todoCounts} active={todoActive} />
 
       {optimisticLists.length === 0 ? (
         <EmptyState emoji="📝" title={EMPTY_LISTS_TITLE} hint={EMPTY_LISTS_BODY} />

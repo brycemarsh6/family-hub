@@ -194,7 +194,9 @@ No new test folder: new tests go in `src/lib/` and `src/lib/lists/`, both alread
   keys byte-identical; no filter predicate outside `calendarFilter.ts`.
 
 ### C2: the To-do page, the cards and the shared Habits pieces
-- **Status:** CONTRACTED
+- **Status:** DONE
+- **Report:** Stark DONE. tsc 0; eslint 0 errors (1 old warning); Denver 3039 pass; UTC 3029 pass + 10 skipped; build 0. Habits markup moved verbatim (checked by diff, not rendered). Notes: `TodoCards` and `ListsHome` type-import `TodoCardsData` from the server-only `todoRead.ts` (erased); `loadTodoForViewer` is also called by `dashboardLoaders.ts`, which now makes one extra household read it ignores.
+- **Fury's preview check (dev branch, parent login, `db:seed-tasks` data):** phone 375 wide: Filter opens Habits' sheet (× , no note); hiding all but Emily shows "Filter · 1", "Showing Emily · Show everyone", her two tasks (one shared with Ledger), "1 done" (a Bryce and Emily task); `/lists` cards read 2 and 1, matching; leaving and coming back keeps the filter (`marshee:todo-filter:<id>` written, the habits key untouched); hiding everyone gives "Showing nobody" and "Nothing for the people you picked." with no done line; Show everyone restores everything and removes the key. iPad landscape 1180x820: the cards beside the list follow each tap; four overlapping avatars, "Showing Emily, Ledger, Eleanor and Lucy". Not covered by the seed: a task with nobody on it (unit tested).
 - **Objective:** `/lists/todo` shows the Filter button, the Showing line and
   the filtered list as the mock does; the Lists cards count what the filter shows.
 - **Boundaries:**

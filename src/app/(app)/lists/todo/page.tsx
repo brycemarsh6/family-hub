@@ -26,7 +26,7 @@ export default async function TodoPage() {
   const [todo, lists, todoCounts] = await Promise.all([
     loadTodoForViewer(viewer),
     loadListsForViewer(viewer),
-    loadTodoCounts(),
+    loadTodoCounts(viewer),
   ]);
 
   return (
@@ -45,6 +45,7 @@ export default async function TodoPage() {
           groups={todo.groups}
           done={todo.done}
           people={todo.people}
+          filterPeople={todo.filterPeople}
           currentUserId={user.userId}
           canManage={canManage}
           isTablet={isTablet}

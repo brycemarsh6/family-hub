@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { BarChart3, ChevronLeft, ChevronRight, ListFilter, SlidersHorizontal } from "lucide-react";
-import { HABITS_BAR_LABELS, PAST_DAY_VIEW_ONLY, filterButtonLabel } from "@/lib/habitVocabulary";
+import { BarChart3, ChevronLeft, ChevronRight, SlidersHorizontal } from "lucide-react";
+import { FilterButton } from "./FilterButton";
+import { HABITS_BAR_LABELS, PAST_DAY_VIEW_ONLY } from "@/lib/habitVocabulary";
 
 const ICON_BUTTON = "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surface";
 const DISABLED = "pointer-events-none opacity-40";
@@ -48,16 +49,7 @@ export function HabitsBar({
           <p className="flex flex-wrap items-center text-sm text-muted">{subtitle}</p>
         </div>
         <div className="flex flex-wrap items-center gap-1.5">
-          <button
-            type="button"
-            onClick={onFilter}
-            className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 text-sm font-semibold ${
-              filterCount > 0 ? "border-accent bg-accent text-accent-fg" : "border-line bg-surface"
-            }`}
-          >
-            <ListFilter aria-hidden="true" size={18} />
-            {filterButtonLabel(filterCount)}
-          </button>
+          <FilterButton count={filterCount} onClick={onFilter} />
           <div className="flex items-center">
             <Link
               href={prevHref ?? todayHref}

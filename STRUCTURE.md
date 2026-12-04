@@ -306,8 +306,8 @@ amendment id.
   `fetchTasks` in `actions/tasks.ts` and `loadCalendarWidget`; each keeps
   its own bounds rule and the module takes bounds as given. A second
   `db.task.findMany` that builds a `CalendarTaskView` is a BLOCKER
-  (`briefingRead.ts`'s narrow task query and `todoRead.ts`'s `loadTodoCounts`
-  build no view, so they are not one). **Pending (Quick Lists L3, adopt when
+  (`briefingRead.ts`'s narrow task query and `todoRead.ts`'s `loadTodoCounts`,
+  which reads days and people ids, build no view, so they are not one). **Pending (Quick Lists L3, adopt when
   any site is next touched):** the Calendar roster ("active people plus
   anyone on a task", as `CalendarPersonView`) moves to one `server-only`
   reader, `loadTaskRoster()` here (the range variant takes the window). The
