@@ -210,7 +210,12 @@ export function TodoView({
 
       {openCount === 0 && (
         <div className="mb-4">
-          <EmptyState emoji="✅" title={EMPTY_TODO_TITLE} hint={hasOpenTasks ? EMPTY_TODO_FILTERED_BODY : EMPTY_TODO_BODY} />
+          {/* The filter hid every task: a magnifier, not a check, so it never reads as "all done" (Bryce, 2026-12-04). */}
+          <EmptyState
+            emoji={hasOpenTasks ? "🔍" : "✅"}
+            title={EMPTY_TODO_TITLE}
+            hint={hasOpenTasks ? EMPTY_TODO_FILTERED_BODY : EMPTY_TODO_BODY}
+          />
         </div>
       )}
 
