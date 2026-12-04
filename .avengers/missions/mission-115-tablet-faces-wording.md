@@ -1,7 +1,7 @@
 # Mission 115: Who's viewing wording follow-up (after Build 4)
 
 **Project:** family-hub (Marshee)
-**Status:** GATES PASSED (Vision PASS pass 2, Strange PASS pass 2); shipping
+**Status:** DELIVERED (PR 199 merged 2026-12-03, production READY)
 **Started:** 2026-12-03 · **Updated:** 2026-12-03
 **Plan:** `.avengers/plans/tablet-whos-viewing-v1.md` (a follow-up to Build 4, not a build of its own)
 **Follows:** `.avengers/missions/mission-114-tablet-faces.md` (its gate log notes: "failed face tap has no words", "after a stale-view refresh the line still says Close Customize and try again", "the faces setting shows SAVE_FAILED")
@@ -188,8 +188,60 @@ From AGENTS.md, absolute for every agent:
 | 2 (F1) | Vision | PASS | 0 | Gauntlet re-run green (tsc 0, eslint 0 errors, Denver 3005, UTC 2995 + 10 skipped, build 0). Boundaries clean. `addBarIsShowing()` true on Shopping and Inventory, false elsewhere and after leaving (AddItemBar's cleanup); `document` read only after the awaited action, never in render or on the server; AddItemBar import is harmless (small bundle cost). Docs true. Notes: the position is decided once, so a page change inside the 5 seconds can leave it wrong; on Shopping the provider's bar and GroceryList's bar now share one spot; UndoBar.tsx's comment names only Shopping; no unit test for the DOM read. |
 | 2 (F1) | Strange | PASS | 0 | Pass 1 BLOCKER fixed. Headless Chrome with the fresh build CSS and AddItemBar's own height code: all 20 Shopping and Inventory scenes (1180x820 and 820x1180, light and dark, collapsed 66px and expanded 123px, rail and sidebar) sit 18px above the add bar, edges aligned 0px, never covering the input or Add. Dashboard unchanged. Notes: a failed tap then opening Shopping within 5 seconds leaves the bar over the add bar's right end (clears itself; later fix in UndoBar or close the bar on a page change); two bars in one spot on Shopping; contrast as pass 1. |
 
+## Delivery
+
+- **PR:** https://github.com/brycemarsh6/family-hub/pull/199, merged
+  2026-12-03 23:25 UTC by auto-merge after the Gauntlet went green. Merge
+  commit `3f632779`. The branch was rebased onto `origin/main` `4a74e0fe`
+  (PR 198, mission 114's Delivery record) before the push. Branch commits:
+  `c33e847c` (C1), `bb5afbab` (F1), `dcd62d4f` (gate log).
+- **Production:** Vercel deployment `dpl_7r52CtcWpGzvabB4cupVZshQiNM4` for
+  `3f632779` is READY, target production, aliased to the family's domain.
+  No migration (the merge touches no `prisma/` file).
+- **Shipped check:** `git log origin/main..HEAD` on the build branch was
+  empty after the merge.
+- **What the family has now:**
+  1. A failed face tap on the Tablet shows a warn line for 5 seconds,
+     "Couldn't switch to Emily. Try again.", with the name taken from the
+     tapped face (`faceSwitchFailed` in `src/lib/tabletFaces.ts`). On
+     Shopping and Inventory it sits above the pinned add bar.
+  2. Customize after the tablet switched view says "Couldn't save that. Try
+     again." (`TABLET_FACES_WORDS.staleViewSave`); `staleView: true` and
+     the refresh behave as before.
+  3. The faces setting with no internet already showed `SAVE_FAILED`
+     (it saves through `useOptimisticRun`). Confirmed, no change.
+- **Gates:** Vision PASS (pass 1 and pass 2), Strange PASS (pass 2, after
+  one BLOCKER, the bar covering the pinned add bar, fixed in F1).
+- **Bryce's tablet test:** at the top of `.avengers/status.md`, "Who's
+  viewing wording (mission 115)". Not run by an agent: the Tablet login's
+  password is real.
+- **Wording notes for Bryce** (relayed to the planning chat; no change
+  unless he asks):
+  - After a stale-view refusal the new line no longer says why the
+    Customize list changed; the sheet's title shows the new view.
+  - "Try again" also shows when the server refused a just-unticked face;
+    the refresh then removes that face.
+- **Left on purpose (for a later touch):**
+  - The bar's position is decided once, so opening Shopping or Inventory
+    within its 5 seconds can leave it over the add bar's right end (it
+    clears itself). Fix in UndoBar, or close the bar on a page change.
+  - On Shopping the provider's bar and GroceryList's Undo bar share one
+    spot if both show within 5 seconds.
+  - `UndoBar.tsx`'s comment names only Shopping as a pinned-bar page.
+  - A lost reply can say "Couldn't switch" while the refresh shows the
+    switch (the same as every `SAVE_FAILED`).
+  - A failed screensaver reset raises a bar nobody sees under the
+    screensaver.
+  - No unit test for `addBarIsShowing()` (a DOM read; Node tests have no
+    DOM).
+
 ## Log
 
 - 2026-12-03: branch at origin/main f0b6320d. Fury read mission 114's
   leftovers, the provider, the layout action, useOptimisticRun, UndoBar and
   DESIGN.md's bar and error rules. C1 written.
+- 2026-12-03: C1 built; Vision pass 1 PASS, Strange pass 1 BLOCKED (bar on
+  the pinned add bar). F1 built; Vision pass 2 PASS, Strange pass 2 PASS.
+  Rebased onto `4a74e0fe`, pushed, PR 199 opened with auto-merge.
+- 2026-12-03: PR 199 merged (`3f632779`); production
+  `dpl_7r52CtcWpGzvabB4cupVZshQiNM4` READY. Delivery written.
