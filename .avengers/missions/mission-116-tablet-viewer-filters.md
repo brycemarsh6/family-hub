@@ -158,13 +158,14 @@ Budget: 3 passes per gate, then stop and surface.
 - 2026-12-03: C1 DONE (Stark), committed. Next: Vision and Strange pass 1 (run side by side; neither edits).
 - 2026-12-03: Vision PASS, Strange PASS (pass 1 each). Fury refreshed STRUCTURE.md's CalendarViews count. Preview at iPad landscape as the Tablet not possible (agents never use the Tablet's real password, same as Build 4): the tablet check goes to Bryce in `.avengers/status.md`. Next: push, PR, Gauntlet, merge.
 - 2026-12-04: PR 201 merged (auto-merge on green, at the planning chat's request, per the standing merge rule). Production deploy building; Delivery written on `claude/mission-116-delivery`.
+- 2026-12-04: production deploy for 09c1933c READY (Vercel). Delivery PR 202 set to auto-merge.
 
 ## Delivery
 
 - **Shipped:** PR 201 (https://github.com/brycemarsh6/family-hub/pull/201),
   merged 2026-12-04 02:20 UTC as merge commit 09c1933c. Gauntlet check
-  passed (3m16s). Production deploy `dpl_6Zog7v1fPkUASZgtBoY8uTB5EkB6`:
-  see the handoff log for READY.
+  passed (3m16s). Production deploy `dpl_6Zog7v1fPkUASZgtBoY8uTB5EkB6`
+  (commit 09c1933c) is READY.
 - **Gates:** Vision PASS (pass 1), Strange PASS (pass 1, from code). Captain
   not assembled.
 - **Shipped check:** `git log origin/main..HEAD` on the mission branch was
