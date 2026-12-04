@@ -12,6 +12,7 @@ import {
   filterRows,
   hiddenCount,
   liveFilter,
+  startingCalendarFilter,
   toggleHiddenCalendar,
   toggleHiddenPerson,
 } from "@/lib/calendarFilter";
@@ -26,6 +27,7 @@ import type {
 
 export function useCalendarFilterView({
   viewerId,
+  viewingId,
   people,
   filterCalendars,
   events,
@@ -33,13 +35,15 @@ export function useCalendarFilterView({
   habitDays,
 }: {
   viewerId: string | null;
+  /** The Tablet face being viewed, or null (Everyone and every other login). */
+  viewingId: string | null;
   people: CalendarPersonView[];
   filterCalendars: CalendarFilterAccountView[];
   events: CalendarEventView[];
   tasks: CalendarTaskView[];
   habitDays: CalendarHabitDayView[];
 }) {
-  const [stored, setFilter] = useCalendarFilter(viewerId);
+  const [saved, setFilter] = useCalendarFilter(viewerId, viewingId);
   const [open, setOpen] = useState(false);
 
   const activePeople = useMemo(() => people.filter((person) => !person.deactivated), [people]);
@@ -48,6 +52,8 @@ export function useCalendarFilterView({
     () => [MARSHEE_CALENDAR_KEY, ...filterCalendars.flatMap((account) => account.calendars.map((calendar) => calendar.id))],
     [filterCalendars],
   );
+  // A face with nothing saved starts as "just that person" (mission 116).
+  const stored = useMemo(() => saved ?? startingCalendarFilter(personIds, viewingId), [saved, personIds, viewingId]);
   // The stored filter may name people or calendars the sheet can no longer list;
   // those must hide nothing, so everything below reads the live filter.
   const filter = useMemo(() => liveFilter(stored, personIds, calendarKeys), [stored, personIds, calendarKeys]);
