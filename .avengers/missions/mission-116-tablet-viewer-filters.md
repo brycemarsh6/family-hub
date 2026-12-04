@@ -1,7 +1,7 @@
 # Mission 116: Filters remembered per viewer (Who's viewing, Build 5)
 
 **Project:** family-hub (Marshee)
-**Status:** AT-THE-GATES
+**Status:** GATES PASSED (Vision PASS pass 1, Strange PASS pass 1); shipping
 **Started:** 2026-12-03 · **Updated:** 2026-12-03
 **Plan:** `.avengers/plans/tablet-whos-viewing-v1.md` ("Build 5", and "Calls Fury made" items 1 and 3)
 **Follows:** `.avengers/missions/mission-114-tablet-faces.md` (the lens), `mission-115-tablet-faces-wording.md`
@@ -147,6 +147,8 @@ From AGENTS.md, absolute for every agent:
 
 | Pass | Gate | Verdict | Blockers | Notes |
 |---|---|---|---|---|
+| 1 | Vision | PASS | 0 | Re-ran the Gauntlet green (tsc 0; eslint 0 errors, 1 old warning; Denver 3021 pass; UTC 3011 pass + 10 skipped; build 0). Boundaries clean. Everyone keys byte-identical to origin/main. Six scratch mutations each turned a test red. Notes: the mission file rides in C1's commit (Fury's record); a face's first tap freezes the people list, so someone added later shows under that face; the `saved ?? starting` wiring in the two components has no unit test (pure helpers do); STRUCTURE.md's CalendarViews count was stale (Fury fixed it: 533); habitsFilterStore.ts line 4 runs long; the optimistic face switches the filter before the refresh (harmless). |
+| 1 | Strange | PASS | 0 | Judged from the code only: no agent can sign in as the Tablet (real password). Filter circle count, "Filtered" state and "Filter · 1" tell the truth under a face; no first-paint jump for a fresh face (server snapshot is null). Notes: a full reload on a widened face paints narrow, then wide (same kind of jump Everyone already has; a cookie would cure it, later); Calendar counts people hidden while Habits counts 1 group, side by side every day; plan call 5 cannot happen today (every face has a Habits column), and if it ever did the old "No one to show yet." line would be untrue (older than this mission); a person added later shows under a face that saved a filter; Calendar habit days still follow the Tablet's own tick (out of scope). |
 
 Budget: 3 passes per gate, then stop and surface.
 
@@ -154,6 +156,7 @@ Budget: 3 passes per gate, then stop and surface.
 
 - 2026-12-03: mission written, C1 contracted. Next: dispatch Stark on C1.
 - 2026-12-03: C1 DONE (Stark), committed. Next: Vision and Strange pass 1 (run side by side; neither edits).
+- 2026-12-03: Vision PASS, Strange PASS (pass 1 each). Fury refreshed STRUCTURE.md's CalendarViews count. Preview at iPad landscape as the Tablet not possible (agents never use the Tablet's real password, same as Build 4): the tablet check goes to Bryce in `.avengers/status.md`. Next: push, PR, Gauntlet, merge.
 
 ## Delivery
 
