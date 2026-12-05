@@ -822,6 +822,12 @@ model UserPreferences {
   /// all-done confetti for this login. Reduce Motion always wins over it.
   celebrations Boolean @default(true)
 
+  /// "Habits look" (mission 119): one of HABIT_LAYOUTS / HABIT_PICTURE_SIZES in
+  /// src/lib/habits/habitLook.ts, as text. Null = the person's starting look;
+  /// `toHabitLook` repairs anything odd.
+  habitLayout      String?
+  habitPictureSize String?
+
   /// The chore streak (mission 33, decision 33): one count over all of this
   /// person's chores, cached like HabitParticipant's streak and rebuilt by
   /// src/lib/habits/choreWrites.ts. `choreStreakAsOf` is a UTC-midnight day.

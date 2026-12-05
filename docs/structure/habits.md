@@ -14,7 +14,8 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   `habitRows.ts`, `weekOverrides.ts`, `choreStreak.ts`, `hours.ts` (the
   weekly-hours rules, mission-37), `mondayWeekMove.ts` (mission-99's
   Sunday-to-Monday move), `habitPictures.ts` and `pictureFor.ts` (mission-118's
-  picture library and matcher) and `types.ts` are
+  picture library and matcher), `habitLook.ts` (mission-119's look rules, which
+  also import `tabletRules.ts`) and `types.ts` are
   pure: no Prisma client, no `db`, and
   callers pass `today`. `habitWrites.ts`, `participantWrites.ts`, `streakWrites.ts` and
   `planWrites.ts` (all `server-only`) are the only writers of the `Habit`,
@@ -50,7 +51,8 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   `habitVocabulary.ts`, `habitHoursVocabulary.ts`, `rewardVocabulary.ts` and
   `rewards/stars.ts` (mission-79), `householdDate.ts`,
   `constants.ts`, `householdPeople.ts` and `rewardSettingsRead.ts` (the
-  write files only; also mission-79), `db.ts` and the generated
+  write files only; also mission-79), `tabletRules.ts` (pure, constants
+  only; `habitLook.ts`, mission-119), `db.ts` and the generated
   client (types). Its writers take `today` from their caller and never
   compute it. It never imports `goals*.ts`,
   `goalVocabulary.ts` or `visions*.ts`, nor any other top-level `src/lib/`
@@ -127,7 +129,8 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   count (`familyCountText`, used by both layouts). `HabitFamilyView` holds
   the one optimistic state for both layouts; the stacked view is
   `HabitFamilyColumn`, the wide one `HabitFamilyWide` /
-  `HabitFamilyWideColumn`, and `FamilyHabitRow` is the only family row.
+  `HabitFamilyWideColumn`, and `FamilyHabitRow` is the only List-look family row; the Big list and
+  Tiles looks draw through `HabitLookItem` (see "Habits look").
   **Dependency direction:** `habitsFamilyColumns.ts` imports only
   `habitVocabulary.ts` and `habitsFamily.ts`; `habitsFamily.ts` never
   imports it.
@@ -274,8 +277,10 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   `FIT_COLUMN_MIN` 220 and `FIT_COLUMN_GAP` 12, which is `gap-3`; both
   ends name each other) and the only home of a column's empty text
   (`emptyColumnText`). Row tags come from `familyRowTag` through
-  `ColumnItem` / `TimeRowItem`. `HabitRow layout="auto"` and
-  `FamilyHabitRow layout="card"` are the only tall cards. The file
+  `ColumnItem` / `TimeRowItem`. The tall cards
+  (`HabitRow layout="auto"`, `FamilyHabitRow layout="card"`) were removed in
+  mission-119; each person's Habits look decides a row's shape (see "Habits
+  look"). The file
   imports only vocabulary, `habitsFamily.ts` and types from
   `habitsToday.ts`. `HabitsDayView` is the one client owner of the Filter
   state for both views, and `habitsReportScope.ts` holds every Today and
@@ -355,3 +360,42 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   picker's choice tiles are choices, not a habit, and are not a copy).
   (Added mission-118, on Captain's ruling; Bryce has not reviewed this rule
   yet.)
+
+### Habits look (mission-119)
+
+`src/lib/habits/habitLook.ts` is the only home of the "Habits look"
+  vocabulary and rules: `HABIT_LAYOUTS` (List, Big list, Tiles),
+  `HABIT_PICTURE_SIZES` (Small, Medium, Large), the words,
+  `startingHabitLook`, `toHabitLook` and `canChangeHabitLook`. The look belongs
+  to the person whose habits are shown, never to the device holding the
+  screen: Today uses the signed-in person's look (`VerifiedUser.habitLook`), a
+  Whole family column uses that person's (`FamilyPerson.look`). Starting looks
+  with nothing saved: kids Big list + Large, everyone else List + Small;
+  `toHabitLook` repairs each stored half on its own. `canChangeHabitLook` is
+  the one permission rule (an admin, a parent or the Tablet may change anyone's,
+  the Tablet by `tabletMayChangeHabitLooks`; an adult their own; a kid and a
+  device's look never). "Kids change no look" is decided only there; the Habits
+  look page's two checks are shortcuts of it. And
+  `src/app/actions/habitLook.ts` `saveHabitLook` is the one write. A layout or
+  size list typed anywhere else, or a second save path, is a BLOCKER.
+
+  The shared drawing pieces: `HabitPictureSquare` (`HabitPicture.tsx`, the
+  picture in a rounded square at the three sizes), `HabitLookItem.tsx` (one
+  Big list row or Tile, the whole item being the check), `habitLookNote`
+  (`src/lib/habitLookNote.ts`, its one short note; it imports only
+  `habitVocabulary.ts` and types from `habitsToday.ts`), the three picture sizes
+  (3.5, 5.25 and 7 rem), which live in `HabitPicture.tsx`'s `SQUARE_CLASSES`,
+  `habitSkipActions.tsx` (the only builder of a Today row's swipe actions,
+  List and Big list; none for hours rows), `CheckCircle` in `LogButton.tsx`
+  (the one 24px circle drawing) and the four grid constants in `gridClasses.ts`
+  (`HABITS_DAY_GRID_BIG_CLASSES`, `HABIT_TILES_CLASSES`,
+  `HABIT_TILES_TODAY_CLASSES`, `HABIT_BIG_LIST_CLASSES`). The List look keeps
+  `HabitRow` / `FamilyHabitRow`, drawn with the picture square.
+  Below a 20rem Whole family column, Big list draws one tile per row (Bryce's
+  option A): only the iPad column root (the outer `section` in
+  `HabitFamilyWideColumn`) is the named container `@container/look`. The phone
+  card (`HabitFamilyColumn`) has none, because a container query measures
+  inside its padding (a 375px phone card measures 313px), so Today and phones
+  never switch; a 330px strip column stays rows.
+  `FamilyHabitRow` keeps its own one-line meta because it shows the hours bar
+  itself, which is why it does not call `habitLookNote`.

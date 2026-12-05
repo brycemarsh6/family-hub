@@ -4,6 +4,7 @@
 // a test says otherwise; days are plain calendar dates, so the results are the
 // same in every time zone.
 
+import { startingHabitLook } from "./habits/habitLook";
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { CalendarDate } from "./householdDate";
@@ -24,9 +25,9 @@ const amy: HabitActor = { userId: "amy", role: "parent" };
 const ben: HabitActor = { userId: "ben", role: "kid" };
 const tablet: HabitActor = { userId: "tablet", role: "device" };
 const people = [
-  { id: "amy", displayName: "Amy Smith", avatarColor: "blue" },
-  { id: "ben", displayName: "Ben", avatarColor: "red" },
-  { id: "cat", displayName: "Cat", avatarColor: "green" },
+  { id: "amy", displayName: "Amy Smith", avatarColor: "blue", look: startingHabitLook("parent") },
+  { id: "ben", displayName: "Ben", avatarColor: "red", look: startingHabitLook("parent") },
+  { id: "cat", displayName: "Cat", avatarColor: "green", look: startingHabitLook("parent") },
 ];
 
 function chore(id: string, weekdays: string, extra: Partial<TodayHabitInput> & { who?: string[] } = {}): TodayHabitInput {

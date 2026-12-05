@@ -87,3 +87,12 @@ export function tabletMayChooseViewer(role: Role): boolean {
 export function tabletMayChangeFaces(role: Role): boolean {
   return role === "device";
 }
+
+/**
+ * The tablet may change anyone's Habits look (Bryce, plan question 3,
+ * 2026-12-04; mission 119). Parents and admins may too, by the manager rule;
+ * this adds only `device`. Easy to tighten here.
+ */
+export function tabletMayChangeHabitLooks(role: Role): boolean {
+  return role === "device";
+}

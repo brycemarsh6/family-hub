@@ -379,8 +379,10 @@ Inter / Cormorant Garamond). Two rules govern how it enters the codebase:
   text, and never for anything but stars (Rewards stars and recipe
   ratings). A star is never `--warn`: amber means a warning.
 - **`--star-soft` is an earned reward's background** (mission-81/C3): a pale
-  Butter (light `#fbf0d0`, dark `#382e12`) inside a 2px `--star` ring and used
-  for nothing else. The card's text is `--fg`: 6.93:1 light, 11.83:1 dark
+  Butter (light `#fbf0d0`, dark `#382e12`) inside a 2px `--star` ring. Its
+  one other job is the big star chip on a Habits look item, which has no
+  ring (mission 119, Bryce's approved mock 2026-12-04). Nothing else may
+  use it. The card's text is `--fg`: 6.93:1 light, 11.83:1 dark
   (measured). The `--star` ring is 3.55:1 on it in light, 9.11:1 in dark.
   Never put `--muted` text on it (4.5:1 is not guaranteed there).
 - **The six list colors are an identity palette, not job tokens**
@@ -530,12 +532,17 @@ A new one-off that duplicates one of these jobs is a design violation:
 - `SortableList`: the one drag-to-reorder list (dnd-kit; a grip handle only,
   so finger scrolling anywhere else on a row still scrolls). A new reorderable
   list wraps its rows in it rather than wiring dnd-kit again
-- `HabitRow`: one line of the Habits & Chores Today list (30px check circle in a 44px tap, title,
+- `HabitRow`: one line of the Habits & Chores Today list (24px check circle in a 48px tap (Bryce 2026-12-04, mission 119), title,
   tags, swipe left for Skip today). `HabitForm` is the one New and Edit form for
   a habit or chore, built from `ParticipantPicker`, `HabitIconPicker` and
   `HabitScheduleField` and the small fields in `HabitFormFields` (`Field`,
   `Segmented`, `TimeOfDayField`, `LifeAreaField`); a new habit field goes in
   it, never in a second form
+- `HabitLookItem`: one habit in the Big list or Tiles look (mission 119): the whole row or tile is the
+  check, with the picture square, the name, a big star chip, one short note and the streak; no tags
+  or who/when line. Done is `--accent-soft` with an `--accent` ring and a dimmed picture. Each
+  person's look (Settings, Habits look) decides List, Big list or Tiles for their own rows, on
+  Today and in their Whole family column.
 - `HabitsBar` / `HabitFilterSheet`: the one thin bar at the top of Habits &
   Chores, on both views and every screen (decisions 255, 258; mission-53):
   the day as the page title with a subtitle ("2 of 7 done", the chore
@@ -553,17 +560,28 @@ A new one-off that duplicates one of these jobs is a design violation:
   columns, one neutral `bg-surface-2` tint with `bg-surface` cards and the
   time icons telling them apart (decision 256); 1 column on a phone, 2 on
   an upright iPad, 4 landscape. An empty column stays and says "Nothing
-  this morning." and so on (decision 262).
+  this morning." and so on (decision 262). The rows follow the signed-in
+  person's Habits look (mission 119): List is one line per habit with the
+  picture square on the left (`HabitRow` "list", no tall card); Big list
+  and Tiles (`HabitLookItem`) use at most two time columns, Big list keeps
+  the skip swipe, Tiles have none and sit two across, three from a 60rem
+  container. The "Swipe a row left" hint shows only for List and Big list.
 - `HabitFamilyView` / `HabitFamilyColumn`: the Whole family view. On a
   phone it is a stack of person cards; from a 45rem container it is one
   tinted column per person, all fitting one screen when they can (220px
   each) and a 330px swipe strip when they cannot. Rows in both are grouped
   by time of day like Mine, with "Chore" and "Together" tags; a Together
   habit shows once in each of its people's cards, never in a separate
-  strip. `HabitFamilyColumn` is one card (avatar,
+  strip. Each person's rows follow that person's Habits look (mission
+  119), the Together rows in their card included: List is
+  `FamilyHabitRow` with the picture square, Big list and Tiles are
+  `HabitLookItem` (tiles two across; below a 20rem column Big list draws one
+  tile per row, Bryce's option A, in a named `look` container on the iPad column only, so Today and phones never
+  switch), a tap anywhere checks it off and
+  names whose it is. `HabitFamilyColumn` is one card (avatar,
   name, "x of y done" with skipped rows in neither number) and holds
   `FamilyHabitRow`, the compact line: icon and title linking
-  to the stats page, streak label, 30px check circle in a 44px tap. A row the viewer may not tick for
+  to the stats page, streak label, 24px check circle in a 48px tap (Bryce 2026-12-04, mission 119). A row the viewer may not tick for
   shows its state in a plain marker that is not a button; a Together row's
   check does not name one person. The chore streak is a
   `--streak` flame and "N days" in Mine's subtitle and next to each
@@ -789,7 +807,7 @@ A new one-off that duplicates one of these jobs is a design violation:
 - `ProgressBar`: the way to show a fraction (the one exception is `HabitRing`); `size="thick"` (h-3) is only for the Weekly Planning session's area sections (a sectioned progress row), everything else uses the default thin bar
 - `HabitRing`: the Habits widget's ring (decisions 284 to 286), the one other fraction drawing. Sage fill by this period's progress on the same `surface-2` track as `ProgressBar`; the habit's icon in the middle, or a check once full; the name and streak under it. The whole ring is one button of at least 56px that checks the habit off (an hours ring opens its log). Every other fraction is a `ProgressBar`.
 - `ToggleSwitch`: the only on/off switch (`DashboardItemPicker`, `HabitForm`, `GoalForm` and `HabitsChoresSettings` use it)
-- `LogButton` — the round log/undo control for habits (a 30px circle in a 44px tap target, Bryce 2026-11-24); `CheckMarker` is its read-only twin
+- `LogButton` — the round log/undo control for habits (a 24px circle in a 48px tap target, Bryce 2026-12-04, mission 119); `CheckMarker` is its read-only twin
 - `RoundCheck`: the one round check for list items and tasks (Quick Lists
   L4, mission-109). A 1.5rem circle drawn inside a 48px tap target that the
   caller owns (the button, its label and `aria-pressed`). Open is a

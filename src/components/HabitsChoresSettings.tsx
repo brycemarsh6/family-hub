@@ -2,6 +2,7 @@
 
 import { useOptimistic, useState, useTransition } from "react";
 import { Flame, RefreshCw, Sparkles } from "lucide-react";
+import { HabitLookRow } from "@/components/HabitLookRow";
 import { ToggleSwitch } from "@/components/ToggleSwitch";
 import { saveCelebrations, saveShowStreaks } from "@/app/actions/preferences";
 import { recomputeAllStreaks } from "@/app/actions/habits";
@@ -17,10 +18,13 @@ export function HabitsChoresSettings({
   showStreaks,
   celebrations,
   isAdmin,
+  showLook,
 }: {
   showStreaks: boolean;
   celebrations: boolean;
   isAdmin: boolean;
+  /** The "Habits look" row (everyone but a kid, who may change no look). */
+  showLook: boolean;
 }) {
   const [optimisticShow, setOptimisticShow] = useOptimistic(showStreaks);
   const [optimisticCelebrations, setOptimisticCelebrations] = useOptimistic(celebrations);
@@ -78,6 +82,8 @@ export function HabitsChoresSettings({
   return (
     <section className="mt-6">
       <h2 className="text-lg font-semibold">Habits &amp; Chores</h2>
+
+      {showLook && <HabitLookRow />}
 
       <div className="mt-3 flex min-h-14 w-full items-center justify-between gap-3 rounded-xl border border-line bg-surface px-4 text-base font-medium">
         <span className="flex items-center gap-3">

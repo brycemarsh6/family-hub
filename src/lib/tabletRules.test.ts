@@ -8,6 +8,7 @@ import { ROLES } from "./constants";
 import {
   tabletMayAddWishes,
   tabletMayChangeFaces,
+  tabletMayChangeHabitLooks,
   tabletMayChangePermissions,
   tabletMayChooseViewer,
   tabletMayChangeWallTablet,
@@ -77,4 +78,12 @@ test("tabletMayChooseViewer and tabletMayChangeFaces: device is the only role th
       ["device"],
     );
   }
+});
+
+test("tabletMayChangeHabitLooks: device is the only role that passes", () => {
+  assert.equal(tabletMayChangeHabitLooks("device"), true);
+  assert.deepEqual(
+    ROLES.filter((role) => tabletMayChangeHabitLooks(role)),
+    ["device"],
+  );
 });
