@@ -1,7 +1,7 @@
 # Mission 118: Habit pictures PR 1, "Pictures show up"
 
 **Project:** family-hub (Marshee)
-**Status:** BUILDING (C1, C1b, C2, C3 built and committed; migration applied to the dev branch; C4 next)
+**Status:** AT-THE-GATES (C1 to C4 committed; migration applied to the dev branch)
 **Started:** 2026-12-04 · **Updated:** 2026-12-04
 **Plan:** `.avengers/plans/habit-pictures-v1.md` (rung 1 of 5). Mock:
 https://claude.ai/artifact/3LQkAUtCdJRmHa8Hr5vGxz
