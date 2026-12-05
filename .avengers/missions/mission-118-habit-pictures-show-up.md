@@ -1,7 +1,7 @@
 # Mission 118: Habit pictures PR 1, "Pictures show up"
 
 **Project:** family-hub (Marshee)
-**Status:** BUILDING (C1 built; C1b and C2 next)
+**Status:** BUILDING (C1, C1b, C2, C3 built and committed; migration applied to the dev branch; C4 next)
 **Started:** 2026-12-04 · **Updated:** 2026-12-04
 **Plan:** `.avengers/plans/habit-pictures-v1.md` (rung 1 of 5). Mock:
 https://claude.ai/artifact/3LQkAUtCdJRmHa8Hr5vGxz
@@ -395,10 +395,13 @@ the caps).
     `picture?: string | null`), `src/components/HabitDayCard.tsx`,
     `src/components/HabitManager.tsx`, `src/components/HabitWeekTile.tsx`,
     `src/components/HoursHabitRow.tsx`; `DESIGN.md` (the "Outline icons
-    only" bullet only).
+    only" bullet only); `src/lib/choreChart.ts` (the `ChartChore` type
+    line only: make `picture` required, `string | null`; C3 left it
+    optional because `ChoreChart.tsx` builds an optimistic `ChartChore`
+    literal, which C4 gives `picture: null`, so the name match draws it).
   - must not touch: `src/components/HabitIcon.tsx` (wrapped, unchanged),
     `src/components/HabitIconPicker.tsx` and `src/components/HabitForm.tsx`
-    (the picker is PR 2), everything under `src/lib/`, `prisma/`,
+    (the picker is PR 2), everything else under `src/lib/`, `prisma/`,
     `package.json`, `src/app/globals.css`, any database.
 - **What to build:**
   - `HabitPicture({ picture, title, icon, kind, size = 22 })`: `const id =
