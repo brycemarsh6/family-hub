@@ -1,13 +1,14 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useCallback, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { Field, LifeAreaField, Segmented } from "./HabitFormFields";
+import { LifeAreaField, Segmented } from "./HabitFormFields";
 import { HabitEditActions } from "./HabitEditActions";
 import { HabitGoalField } from "./HabitGoalField";
 import { HABIT_GOAL_WORDS } from "@/lib/habitGoalFiling";
 import { HabitFormWhenWho } from "./HabitFormWhenWho";
-import { HabitIconPicker } from "./HabitIconPicker";
+import { HabitPictureField } from "./HabitPictureField";
+import { HabitPicturePicker } from "./HabitPicturePicker";
 import { HabitStarsField } from "./HabitStarsField";
 import { TrackField } from "./HabitHoursFields";
 import { IdeaChips } from "./IdeaChips";
@@ -27,6 +28,11 @@ import {
 } from "@/lib/habitIdeas";
 import { sharedNeedsMorePeople } from "@/lib/habitsToday";
 
+/** Idea title to its picture id, for the chips. */
+function ideaPictures(ideas: readonly { title: string; picture: string }[]): Record<string, string> {
+  return Object.fromEntries(ideas.map((idea) => [idea.title, idea.picture]));
+}
+
 const BUTTON_PRIMARY =
   "flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-accent px-4 text-sm font-semibold text-accent-fg disabled:opacity-40";
 
@@ -34,14 +40,14 @@ const BUTTON_PRIMARY =
  * The New and Edit form for a habit or chore (one component, so the two pages
  * cannot drift). `initial` is the habit being edited; without it the form is
  * blank. The order is the same on both (decisions 176, 178): kind, name, chore
- * ideas (New only), life area, habit ideas (New only), icon, stars (parents and
+ * ideas (New only), life area, habit ideas (New only), picture, stars (parents and
  * admins, not for hours habits), then the rest.
  * Saving goes through the habit actions and then returns to /habits/manage;
  * Archive and Delete live in HabitEditActions, under Save when editing.
  *
  * Layout: the fields are one DOM in two column divs. On a phone the columns
  * stack in the order above; from a 48rem container they sit side by side, the
- * left "What" (kind to icon) and the right "When and who" (the rest, then
+ * left "What" (kind to picture) and the right "When and who" (the rest, then
  * Save). The form itself is the `@container` because it holds no sheet, so
  * the container rule (STRUCTURE.md rule 1) is kept.
  */
@@ -94,6 +100,10 @@ export function HabitForm({
 
   const f = useHabitFormState({ people, viewerId, thisWeekStart, initial, canSetStars, forPersonId, defaultLifeArea, privateHidden, startTogetherWith });
   const { kind, hours } = f;
+  // The Picture picker: a sheet on a page; inside a sheet (`onSaved`) it takes the form's view in place (one modal at a time).
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const changeRef = useRef<HTMLButtonElement>(null);
+  const closePicker = useCallback(() => setPickerOpen(false), []);
   // A private habit never goes under a goal others can see (the plan item carries its title), so the row is gone while Private is on.
   const showGoalRow = goals.length > 0 && !f.savesPrivate;
 
@@ -125,12 +135,29 @@ export function HabitForm({
     run(() => (initial ? updateHabit(initial.id, f.toInput()) : createHabit(f.toInput())));
   }
 
+  const picker = pickerOpen && (
+    <HabitPicturePicker
+      title={f.title}
+      icon={f.icon}
+      kind={kind}
+      value={f.picture}
+      onChange={f.setPicture}
+      onClose={closePicker}
+      inline={Boolean(onSaved)}
+      returnFocusRef={changeRef}
+    />
+  );
+  const takenOver = pickerOpen && Boolean(onSaved);
+
   return (
+    <>
+    {picker}
     <form
       onSubmit={(event) => {
         event.preventDefault();
         save();
       }}
+      hidden={takenOver}
       className="@container"
     >
       <div className={FORM_GRID_CLASSES}>
@@ -162,7 +189,7 @@ export function HabitForm({
           {showGoalRow && <HabitGoalField goals={goals} value={goalId} onChange={setGoalId} />}
 
           {!initial && kind === "chore" && (
-            <IdeaChips label={CHORE_IDEAS_LABEL} ideas={CHORE_IDEAS.map((idea) => idea.title)} onPick={f.pickIdea} />
+            <IdeaChips label={CHORE_IDEAS_LABEL} ideas={CHORE_IDEAS.map((idea) => idea.title)} onPick={f.pickIdea} pictures={ideaPictures(CHORE_IDEAS)} />
           )}
 
           <LifeAreaField
@@ -176,12 +203,18 @@ export function HabitForm({
               label={habitIdeasLabel(f.ideaArea)}
               ideas={HABIT_IDEAS[f.ideaArea].map((idea) => idea.title)}
               onPick={f.pickIdea}
+              pictures={ideaPictures(HABIT_IDEAS[f.ideaArea])}
             />
           )}
 
-          <Field label="Icon">
-            <HabitIconPicker value={f.icon} kind={kind} onChange={f.setIcon} />
-          </Field>
+          <HabitPictureField
+            ref={changeRef}
+            title={f.title}
+            icon={f.icon}
+            kind={kind}
+            picture={f.picture}
+            onChange={() => setPickerOpen(true)}
+          />
 
           {canSetStars && !hours && <HabitStarsField value={f.stars} onChange={f.setStars} />}
         </div>
@@ -204,5 +237,6 @@ export function HabitForm({
         </div>
       </div>
     </form>
+    </>
   );
 }

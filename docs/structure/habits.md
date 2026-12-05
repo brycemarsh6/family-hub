@@ -331,8 +331,10 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   `habitsReportScope.ts` 275, `HabitForm.tsx` 350 (296 code),
   `habitsRead.ts` 406 (303 code; the next habits mission should plan its split), `habitsFamily.ts` 360 (its stats-page data is
   the split seam), and the tests `habitsStats.test.ts` 426,
-  `habitsReport.test.ts` 373, `habitsToday.test.ts` 383 (hours tests live in
-  `habitsTodayHours.test.ts`), `goalsProgress.test.ts` 367 and
+  `habitsReport.test.ts` 373, `habitsToday.test.ts` 184 (mission 120 split it by concern into
+  `habitsTodayVacation.test.ts` 111, `habitsTodayPlanned.test.ts` 79 and
+  `habitsTodayPast.test.ts` 47 over `habitsTodayFixtures.ts` 48; hours tests
+  live in `habitsTodayHours.test.ts`), `goalsProgress.test.ts` 367 and
   `habitsHours.test.ts` 298; the next habit rule or test goes in a new
   file by concern (a `habitReportVocabulary.ts` and a sibling stats-calendar
   test are the natural seams).

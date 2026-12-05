@@ -22,6 +22,7 @@ import {
   type TimeOfDay,
 } from "@/lib/habitVocabulary";
 import { findHabitIdea } from "@/lib/habitIdeas";
+import { matchPicture } from "@/lib/habits/pictureFor";
 import type { HabitManagerItem } from "@/lib/habitsRead";
 import { soloPersonId } from "@/lib/habitsToday";
 import { formatCalendarDate } from "@/lib/householdDate";
@@ -61,6 +62,8 @@ export function useHabitFormState({
   const [kind, setKind] = useState<HabitKind>(initial?.kind ?? "habit");
   const [title, setTitle] = useState(initial?.title ?? "");
   const [icon, setIcon] = useState<string | null>(initial?.icon ?? null);
+  // null follows the name, an id is picked, "none" keeps the outline icon.
+  const [picture, setPicture] = useState<string | null>(initial?.picture ?? null);
   const [mode, setMode] = useState<HabitMode>(initial?.mode ?? "build");
   // "Just me" means the item's own one person: a parent editing a kid's chore keeps it the kid's.
   const soloId = soloPersonId(initial?.participantIds ?? (forPersonId ? [forPersonId] : undefined), viewerId);
@@ -122,6 +125,7 @@ export function useHabitFormState({
     if (!idea) return;
     setTitle(idea.title);
     setIcon(idea.icon);
+    setPicture(idea.picture === matchPicture(idea.title) ? null : idea.picture);
     setMode(idea.mode);
     setTimeOfDay(idea.timeOfDay);
     setSchedule({ ...schedule, schedule: idea.schedule, days: [...idea.days], times: idea.times ?? schedule.times });
@@ -135,6 +139,7 @@ export function useHabitFormState({
       kind,
       mode: hours ? "build" : mode,
       icon,
+      picture,
       lifeArea,
       timeOfDay,
       schedule: s,
@@ -154,7 +159,7 @@ export function useHabitFormState({
   }
 
   return {
-    kind, title, setTitle, icon, setIcon, mode, setMode, who, whoChoices, selectedIds, setSelectedIds,
+    kind, title, setTitle, icon, setIcon, picture, setPicture, mode, setMode, who, whoChoices, selectedIds, setSelectedIds,
     everyone, setEveryone, timeOfDay, setTimeOfDay, lifeArea, setLifeArea, carryOver, setCarryOver,
     isPrivate, setIsPrivate, stars, setStars, track, weeklyHours, setWeeklyHours, paceDays, setPaceDays,
     schedule, setSchedule, ideaArea, peopleCount, hours, canCarry, canBePrivate, savesPrivate,

@@ -534,7 +534,8 @@ A new one-off that duplicates one of these jobs is a design violation:
   list wraps its rows in it rather than wiring dnd-kit again
 - `HabitRow`: one line of the Habits & Chores Today list (24px check circle in a 48px tap (Bryce 2026-12-04, mission 119), title,
   tags, swipe left for Skip today). `HabitForm` is the one New and Edit form for
-  a habit or chore, built from `ParticipantPicker`, `HabitIconPicker` and
+  a habit or chore, built from `ParticipantPicker`, `HabitPictureField` (its Change opens
+  `HabitPicturePicker`) and
   `HabitScheduleField` and the small fields in `HabitFormFields` (`Field`,
   `Segmented`, `TimeOfDayField`, `LifeAreaField`); a new habit field goes in
   it, never in a second form
