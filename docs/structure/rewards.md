@@ -271,7 +271,8 @@ BLOCKER (`RewardSheet`'s cost stepper walks `COST_STEPS` through
 follow the flat `src/components/` rule.
 
 **The star flight (mission 80).** `src/lib/starFlights.ts`
-(`starPayments`, and `takeBackPayments` for a failed check's cancel) is
+(`starPayments`, `takeBackPayments` for a failed check's cancel,
+`checkedPeople`, `uncheckedPeople`, `celebrationPlan` and `centredPeople`) is
 the only "who gains what from this tap" answer: it is
 `starDiff` over the row before and after `applyHabitChange`, so a tap's
 flight and the bank's optimistic number come from the one pay rule. It
@@ -279,7 +280,9 @@ sits at the top of `src/lib/` because it imports `habitChanges.ts`, which
 `src/lib/rewards/` may not. `StarFlightLayer.tsx` is the only animator: a
 provider mounted once in the `(app)` layout, with one tap-proof layer.
 Taps reach it only through `useStarFlight().fly(button,
-starPayments(...), checkedPeople(...))`, called before `run(...)`;
+starPayments(...), checkedPeople(...), uncheckedPeople(...))`, called
+before `run(...)`; a failed check calls `fly(null,
+takeBackPayments(...), [], checked)` so its card comes down;
 `StarBank`'s bump runs only when `useStarBump` changes, and
 `BigCelebration` is mounted only by `StarFlightLayer`. A component animating
 stars itself is a BLOCKER.
@@ -300,7 +303,8 @@ the `(app)` layout reads every household person's look once
 `celebrations`, saved by `saveTabletCelebrations` (every active device
 login) and read for its settings page only by `loadTabletCelebrations`.
 `StarFlightLayer` is the only client entry for the sizes: taps call
-`fly(button, starPayments(...), checkedPeople(...))`; who flies and who
+`fly(button, starPayments(...), checkedPeople(...), uncheckedPeople(...))`
+(the fourth argument takes an unchecked person's card down); who flies and who
 gets Big is `celebrationPlan` and the one centred card's people
 `centredPeople`, both pure in `src/lib/starFlights.ts`;
 `BigCelebration.tsx` is the only Big drawing; `StarBank` reads its count-up
