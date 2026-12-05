@@ -1,7 +1,7 @@
 # Mission 122: Celebration sizes (habit pictures PR 4)
 
 **Project:** family-hub (Marshee)
-**Status:** AT-THE-GATES
+**Status:** DELIVERING
 **Started:** 2026-12-05 · **Updated:** 2026-12-05
 **Branch:** `claude/celebration-sizes-pr4` (from `main` at 195fca7c)
 
@@ -441,3 +441,29 @@ commit (DESIGN.md, STRUCTURE.md, rewards.md, habits.md).
 | 1 (F1 + docs) | Strange | BLOCKED | 2 | Run on a temporary no-login harness (fake people, never committed). Reviewed phone 390x844, iPad 820x1180 and 1180x820, light and dark, Reduce Motion (matchMedia patched), XXL text (attribute set by hand); Settings rows and help lines match the mock. BLOCKERs: (1) the centred card's gradient is clear where the "Great job" words sit, so they print over page text in the same colour (DESIGN.md 4.5:1); (2) "+N" is text in `--star`, which the `--star` rule forbids (light about 3.06:1); the mock shows it gold, so Bryce's call (asked). Notes: big star grows 2.25x at XXL (zoom on lucide svg); column cards clip their content when the column is mostly scrolled off; two names wrap leaving one word (text-balance); bank bump, tablet master Off and real Whole family columns not seen (Bryce's phone check). |
 | 2 (F2) | Strange | BLOCKED | 1 | Bryce chose "+N" in `--fg` (via the planning chat: "lets go with your rec"); F2 949be1f6. Words now 5.57:1 or better over `--fg` text in both themes; `text-balance` evens the lines; the star grows exactly 1.5x at XXL (144 to 216 px); Reduce Motion and column cards fine. BLOCKER: "+N" has no backing, so over `--fg` page text it measures 1.76:1 light and 1.55:1 dark (fine over a plain page). Fix F3: nearly solid centre glow in `.big-cel`. Notes: bank bump, tablet master Off, real Whole family columns and the saved Text size go on Bryce's device check. |
 | 3 (F3) | Strange | PASS | 0 | F3 19402677. Every text case clears 4.5:1: "+N" 5.61 or better light and 9.42 or better dark over `--fg` text; words 5.57 or better. Glow still reads as a glow. Note (accepted by Fury, for Bryce's review): in light theme the decorative big star's fill is 2.78:1 against the glow centre, under the `--star` 3:1 graphic floor; it is aria-hidden, 144 px or larger, outlined by its drop shadow, and was worse before F3; the one-word fix (`--star` 22% to 10% in `.big-cel`) is left for a follow-up since it is unmeasured. The temporary harness and its proxy.ts line were removed after this pass and never committed. |
+
+## Delivery
+
+- Gates: Vision PASS (pass 2, plus a final look at 461b7570 after the main
+  merge), Captain PASS (pass 2), Strange PASS (pass 3, after F2 and F3).
+- Bryce's choice mid-gate (via the planning chat, quoted "lets go with your
+  rec"): "+N" in `--fg`, no gold text, no rule exception.
+- Design-gate harness: a temporary page at `src/app/(app)/zz-strange-harness`
+  and one `src/proxy.ts` PUBLIC_ROUTES line, both local and uncommitted,
+  removed before the final look; `git diff origin/main` lists no proxy,
+  auth or login file and `git log origin/main..HEAD -- src/proxy.ts` is empty.
+  The dev server's `.next/dev` types named the harness afterwards; Fury
+  deleted `.next/dev` (gitignored) and tsc is 0.
+- Gauntlet at the final look: tsc 0 (clean export), eslint 0 errors,
+  Denver 3114, UTC 3104 + 10 skipped, prisma valid, build exit 0.
+- Left open (notes): the light-theme big star is 2.78:1 against its glow
+  (decorative; one-word fix `--star` 22% to 10% in `.big-cel`, unmeasured);
+  column cards clip when a column is mostly scrolled off; take-back keyed by
+  person not tap; literal `z-[70]`; `StarFlightLayer.tsx` length (a
+  `useBigOverlays` hook) and a `flippedPeople` helper next time.
+- Not seen on screen by a gate (Bryce's device check in status.md): the
+  StarBank bump, the tablet's master Off, real Whole family columns, the
+  saved Text size.
+- For Bryce's review: STRUCTURE.md's reworded reduce-motion line (HabitConfetti's
+  own read stays on purpose).
+- PR, merge and deploy: see below once done.

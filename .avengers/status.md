@@ -6,6 +6,22 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Celebration sizes (habit pictures PR 4, mission 122)**, about 5 minutes,
+  on your iPhone, then the wall tablet, once Vercel has deployed it. On your
+  iPhone: Settings, Habits look. Tap Ledger: Celebration when done says Big;
+  you say Small. The line under it changes as you tap (Big: "Confetti, a big
+  star and the stars earned, then the stars fly to the star bank."). Settings,
+  Habits & Chores: the old Celebrations switch is gone. Check one of Ledger's
+  chores on your phone: confetti, a big gold star, "+N" in plain black or
+  white text and "Great job, Ledger!" in the middle, gone in 2 seconds, and
+  his star bank bumps when the stars land. Check one of yours: just the
+  flying stars. Untick Ledger's chore during the card: the card goes at
+  once. On the tablet, Whole family: check Ledger's chore and the card sits
+  over his column only. Then Settings, Wall tablet, turn "Celebrations on
+  this tablet" off: checks show only the green check; turn it back on.
+  If you like, try the biggest Text size on the iPad: the star and words
+  grow together. On a light screen the big star is a little faint against
+  its glow; tell Claude if it bothers you (a one-word fix).
 - **Pick a picture (habit pictures PR 2, mission 120)**, about 4 minutes,
   on your iPhone, once Vercel has deployed it. Habits & Chores, Manage,
   add a habit. Type "Brush teeth": the Picture row shows the toothbrush and
