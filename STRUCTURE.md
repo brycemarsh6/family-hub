@@ -431,7 +431,7 @@ amendment id.
   ships. (Added 2026-11-04, mission-28; Bryce approved the plan.)
 - `src/lib/habitIdeas.ts`: the only home of Habits & Chores idea wording:
   `HABIT_IDEAS` (per life area) and `CHORE_IDEAS`, each a whole idea (title,
-  icon, schedule, days, times, time of day, mode), with `habitIdeasLabel`,
+  picture, icon, schedule, days, times, time of day, mode), with `habitIdeasLabel`,
   `CHORE_IDEAS_LABEL`, `LIFE_AREA_HINT`, `LIFE_AREA_HINT_PICK` and
   `findHabitIdea`. It mirrors `.avengers/plans/habits-ideas.md` word for
   word; `habitIdeas.test.ts` reads that md file, so **the md is load-bearing
@@ -440,8 +440,10 @@ amendment id.
   idea typed anywhere else is a BLOCKER. It sits at the top level of
   `src/lib/`, not in `src/lib/habits/`, because it takes `lifeAreaInfo` from
   `goalVocabulary.ts`, which the engine may not import. **Dependency
-  direction:** it imports only `goalVocabulary.ts` and types from
-  `habitVocabulary.ts`, and nothing in `src/lib/habits/` imports it. Every
+  direction:** it imports only `goalVocabulary.ts`, types from
+  `habitVocabulary.ts` and the `HabitPictureId` type from
+  `habits/habitPictures.ts` (data only, imports nothing), and nothing in
+  `src/lib/habits/` imports it. Every idea carries an explicit `picture`. Every
   line of wording is approved before it ships. (Added mission-36.)
 - `src/lib/goalsProgress.ts`: windows, counts, progress, pace, `formatMeasure`,
   `parseTypedNumber`; split from `goals.ts` at the test seam. (Added
@@ -1148,7 +1150,7 @@ amendment id.
   261 / 227 code (both tile panels; next split: the To-do panel into its own
   file).
   `actions/weeklyPlan.ts` 274 total (mission-100 after syncing with mission-101: the link actions moved to `actions/weeklyPlanLinks.ts`, 119, which shares mission-101's `weeklyPlanGuard`; was 355). `WeeklyPlanSession.tsx` 302 (mission-102 after syncing with missions 100 and 101: the Review and Plan boxes' state and saves moved to `src/lib/useWeeklyPlanNotes.ts`, 95; was 354 after the merge, 342 on main), `weekly-planning.md` 310 (mission-102: "Making and changing" moved to the new `weekly-planning-make.md`, 105; was 401 after the merge).
-  Forms trend (mission-54, A-L6-13): `GoalForm.tsx` 290 total (mission-100: the Track a number block moved to `GoalFormNumber.tsx`, 93; was 349 / about 308 code), `HabitForm.tsx` 186 (mission-100: its state and `toInput` moved to `useHabitFormState.ts`, 157, and When and who to `HabitFormWhenWho.tsx`, 97; was 350 / 296 code), `PlanItemSheet.tsx` 275 (mission-100, was 262), `FeedbackList.tsx`
+  Forms trend (mission-54, A-L6-13): `GoalForm.tsx` 290 total (mission-100: the Track a number block moved to `GoalFormNumber.tsx`, 93; was 349 / about 308 code), `HabitForm.tsx` 242 (mission-120: the picture picker's open state and in-sheet takeover; mission-100: its state and `toInput` moved to `useHabitFormState.ts`, 171, and When and who to `HabitFormWhenWho.tsx`, 97; was 350 / 296 code), `PlanItemSheet.tsx` 275 (mission-100, was 262), `FeedbackList.tsx`
   119 (holds both layouts; no action).
 - **Hard cap: 650 lines** — crossing it needs a written justification in the
   file header, or it's a BLOCKER. `src/generated/` is exempt, and so is

@@ -6,6 +6,22 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Pick a picture (habit pictures PR 2, mission 120)**, about 4 minutes,
+  on your iPhone, once Vercel has deployed it. Habits & Chores, Manage,
+  add a habit. Type "Brush teeth": the Picture row shows the toothbrush and
+  says it matched the name. Tap Change: the picker opens with Brush teeth
+  (Suggested) and No picture at the top, then 16 groups. Search "dish":
+  the picker stays put while you type. Pick Wash dishes, tap Done: the row
+  says "You picked this". Open Change again and tap No picture: the row
+  keeps the outline icon. Pick Health as the life area: each idea chip
+  shows its picture. Check a few names: "Skip breakfast" and "Stop
+  snacking" show the outline icon, "Load the dishes" shows the dishwasher,
+  "Run" shows the runner, "Run the vacuum" shows the vacuum. Judge these:
+  a lone "Run" with no other match also shows the runner ("Run the
+  washer", "Run the sprinklers", "Costco run"); fix any one with Change,
+  or ask for a few chore words to be added. Then in Plans, Weekly
+  Planning, add a habit from a step: Change opens the picker inside the
+  same sheet, and Done (or Escape) goes back to the form.
 - **Habits look (habit pictures PR 3, mission 119)**, about 6 minutes, on
   your iPhone, then the wall tablet, once Vercel has deployed it. On your
   iPhone: Settings, Habits look. Tap Ledger: he starts on Big list with
@@ -840,15 +856,18 @@ it is done. The pre-cleanup text is in
      (399 lines); STRUCTURE.md slimming; rename `habitSkipActions.tsx` to
      PascalCase; the Tablet block heading literal on the Settings page; the
      two hand-drawn flame copies in the family columns lack nowrap.
-- **Habit pictures follow-ups (mission 118 gate NOTEs).** (The five pale
-  pictures were redrawn by Bryce's Grok bot and swapped in by mission 119.)
-  (1) For PR 2's picker, Bryce's calls: the 16 group
-  names in `habitPictures.ts` are provisional; quit-style names ("Skip
-  breakfast", "Sleeping in") match a do-it picture; a lone "Run" or "Run
-  5k" keeps its icon; "Load the dishes" goes to wash-dishes. (2) Code:
-  `habitsToday.test.ts` (368 code lines) splits by concern in the next
-  habits mission; `pictureFor` could start from `toHabitPicture`;
-  `HABIT_PICTURE_GROUPS` needs PR 2's caller or mission number.
+- **Habit pictures follow-ups (missions 118 and 120 gate NOTEs).** (1)
+  Bryce's call, asked 2026-12-05, not yet answered: A, show the No
+  picture tile under the empty-search message (it says "or pick No
+  picture" while that tile is hidden); B, a "Current" tile at the top of
+  the picker for a picture picked from deep in the list. Recommended yes
+  to both. (2) The matcher ignores Kind = Quit ("Sleeping in" as a Quit
+  habit shows sleep-8-hours). (3) Code, small: `pictureToSave` could
+  return a narrower type; `HabitPictureField`'s why line reads the raw
+  stored value, so a removed library id would say "You picked this";
+  search icon gap at Largest is 7px (`pl-12` would make it 12); the
+  picker's `scrollIntoView` on the page sheet is unchecked on iOS Safari;
+  the Ministering idea chip picture is faint in light mode.
 - **To-do by person follow-ups (mission 117 gate NOTEs)**, all small:
   merge the three "Emily, Sam and Alex" name joiners (`briefing.ts`,
   `calendarDeleteRules.ts`, `weeklyPlanSessionVocabulary.ts`) into one
