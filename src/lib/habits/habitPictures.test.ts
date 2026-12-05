@@ -15,6 +15,7 @@ import {
   isHabitPicture,
 } from "./habitPictures";
 import { matchPicture, pictureFor } from "./pictureFor";
+import { CHORE_IDEAS, HABIT_IDEAS } from "../habitIdeas";
 
 const FOLDER = join(process.cwd(), "public", "habit-pictures");
 
@@ -142,5 +143,36 @@ test("pictureFor: saved id, none, unknown id, null", () => {
 test("every picture is the best match for its own label", () => {
   for (const p of HABIT_PICTURES) {
     assert.equal(matchPicture(p.label), p.id, `label "${p.label}"`);
+  }
+});
+
+test("habit ideas and kid words", () => {
+  const cases: [string, string | null][] = [
+    ["In bed by 10", "bedtime"],
+    ["Bed by 8", "bedtime"],
+    ["Read", "read-a-book"],
+    ["Reading", "read-a-book"],
+    ["Read scriptures", "study-scriptures"],
+    ["Call a parent or sibling", "call-a-friend"],
+    ["Call mom", "call-a-friend"],
+    ["Call dad", "call-a-friend"],
+    ["Home for dinner", "family-dinner"],
+    ["Go on a family hike", "go-for-a-walk"],
+    ["Hike", "go-for-a-walk"],
+    ["Try a new recipe", "cook-dinner"],
+    ["Kitchen reset before bed", "wipe-counters"],
+    ["No impulse buys", "no-spend-day"],
+    ["Plan the work week", "weekly-review"],
+    ["Work on a skill for 30 minutes", "learn-something"],
+    ["Dinner", null],
+    ["Chores", null],
+    ["Help mom", null],
+    ["Kitchen dance party", null],
+  ];
+  for (const [title, id] of cases) assert.equal(matchPicture(title), id, title);
+  const ideas = [...Object.values(HABIT_IDEAS).flat(), ...CHORE_IDEAS];
+  for (const idea of ideas) {
+    if (idea.title === "Kitchen dance party") continue;
+    assert.notEqual(matchPicture(idea.title), null, idea.title);
   }
 });
