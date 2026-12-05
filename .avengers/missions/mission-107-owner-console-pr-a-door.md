@@ -3,7 +3,7 @@
 (Numbered at merge: main's highest was 105 and open PR 170 claims 106.)
 
 **Project:** family-hub (Marshee)
-**Status:** DELIVERING (all gates PASS; PR opening)
+**Status:** DELIVERED (PR #179 merged as 63bff23; production Ready)
 **Started:** 2026-11-30 · **Updated:** 2026-11-30
 
 ## Brief
@@ -168,6 +168,11 @@ durable limit can ride on PR C's `OwnerSupportLog` table.
 
 ## Delivery
 
-- **Shipped:** (pending)
-- **Shipped check:** (pending)
-- **Deliberate leftovers:** per-person last sign-in can be null (see Brief); rate limit is per instance.
+- **Shipped:** PR #179 merged as 63bff23 (GitHub auto-merge after the Gauntlet passed, on Bryce's "Check and merge"). Vercel production deployment `dpl_84gLBx9ap85umuTfABHaw7k1oubs` for 63bff23 is READY. Live check on Bryce's copy (owner copy): `GET /api/owner/v1/status` with no key and `/accounts` with a made-up key both answer 404, as designed.
+- **Shipped check:** `git log origin/main..HEAD` on the PR branch after the merge: empty.
+- **Deliberate leftovers:**
+  - One adult's `lastSignInDay` can be null: `LoginAttempt` rows are pruned after 24 hours on any successful sign-in. A durable column belongs in PR B or C.
+  - The rate limit is in memory, 30 a minute per server instance; wrong-key 401s are not counted (they do no database work). A durable limit can use PR C's `OwnerSupportLog`.
+  - `docs/new-family-copy.md` step 13's row count ("one fewer if you left out `AI_ALLOWANCE_CENTS`") is now one short when `OWNER_SUPPORT_KEY` is skipped. Passed to the parent chat for the rehearsal chat, which owns that file.
+  - Captain's proposed clause for `docs/structure/family-copies.md` ("Variables Vercel sets itself (`VERCEL_*`) are not settings and need no row") needs Bryce's yes.
+  - Unknown role strings read as kid through the shared `toRole` (pre-existing, Vision note).
