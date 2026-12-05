@@ -9,6 +9,7 @@ import { HabitsBar } from "./HabitsBar";
 import type { FamilyPage } from "@/lib/habitsFamily";
 import { habitsHref } from "@/lib/habitsDay";
 import { manageHref, personParam } from "@/lib/habitsManage";
+import type { HabitLook } from "@/lib/habits/habitLook";
 import type { TodayPage } from "@/lib/habitsRead";
 import type { HabitRowView } from "@/lib/habitsToday";
 import type { LateStars } from "@/lib/rewardVocabulary";
@@ -38,6 +39,7 @@ export function HabitsDayView({
   viewerId,
   banks,
   lateStars,
+  look,
 }: {
   /** Exactly one of these is set: the Mine page or the Whole family page. */
   mine: TodayPage | null;
@@ -60,6 +62,8 @@ export function HabitsDayView({
   banks: Record<string, number>;
   /** The household's Late checks setting, so a tap on a carried row moves the bank by what the server will pay. */
   lateStars: LateStars;
+  /** The signed-in person's Habits look; Mine draws its rows in it (Whole family reads each column's own). */
+  look: HabitLook;
 }) {
   const [timeKey, setTimeKey] = useState(REPORT_FILTER_ALL);
   const [togetherOnly, setTogetherOnly] = useState(false);
@@ -138,6 +142,7 @@ export function HabitsDayView({
             viewerId={viewerId}
             bank={banks[viewerId] ?? 0}
             lateStars={lateStars}
+            look={look}
             bar={bar}
           />
         )

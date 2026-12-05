@@ -7,12 +7,15 @@ import { ChoreShoutOutCard } from "./ChoreShoutOutCard";
 import { EmptyState } from "./EmptyState";
 import { HabitConfetti } from "./HabitConfetti";
 import { TIME_ICONS } from "./HabitFilterChips";
+import { HabitLookItem } from "./HabitLookItem";
 import { HabitRow } from "./HabitRow";
+import { habitSkipActions } from "./habitSkipActions";
 import { HoursLogSheet } from "./HoursLogSheet";
 import { habitRowTaps } from "./HabitsTile";
 import { NudgeCards } from "./NudgeCard";
 import { PlanDayCard } from "./PlanDayCard";
 import { StarBank } from "./StarBank";
+import { SwipeActions } from "./SwipeActions";
 import { useStarFlight } from "./StarFlightLayer";
 import { applyHabitChange, type HabitChange } from "@/lib/habitChanges";
 import type { TodayNudge, TodayPrompt } from "@/lib/habitsRead";
@@ -20,7 +23,8 @@ import type { HabitRowView } from "@/lib/habitsToday";
 import { doneCountLabel } from "@/lib/habitsFamily";
 import { groupRowsByTime } from "@/lib/habitsFamilyColumns";
 import { allRequiredDoneToday } from "@/lib/habitsToday";
-import { HABITS_DAY_GRID_CLASSES } from "@/lib/gridClasses";
+import { HABITS_DAY_GRID_BIG_CLASSES, HABITS_DAY_GRID_CLASSES, HABIT_BIG_LIST_CLASSES, HABIT_TILES_TODAY_CLASSES } from "@/lib/gridClasses";
+import type { HabitLook } from "@/lib/habits/habitLook";
 import { formatShortCalendarDate, parseDateParam } from "@/lib/householdDate";
 import { useOptimisticRun } from "@/lib/useOptimisticRun";
 import { isExcused } from "@/lib/habits/weekOverrides";
@@ -60,6 +64,7 @@ export function HabitTodayList({
   viewerId,
   bank,
   lateStars,
+  look,
   bar,
 }: {
   rows: HabitRowView[];
@@ -91,6 +96,8 @@ export function HabitTodayList({
   bank: number;
   /** The Late checks setting, so a tap on a carried row moves the bank by what the server will pay. */
   lateStars: LateStars;
+  /** The signed-in person's Habits look (mission 119): List, Big list or Tiles, and the picture size. */
+  look: HabitLook;
   /** Draws the page's bar with this list's subtitle, so its count follows the live rows. */
   bar: (subtitle: ReactNode) => ReactNode;
 }) {
@@ -191,7 +198,7 @@ export function HabitTodayList({
       ) : (
         <div className="@container">
           {shown.length === 0 && <p className="text-sm text-muted @min-[40rem]:hidden">{NOTHING_HERE_TODAY}</p>}
-          <div className={HABITS_DAY_GRID_CLASSES}>
+          <div className={look.layout === "list" ? HABITS_DAY_GRID_CLASSES : HABITS_DAY_GRID_BIG_CLASSES}>
             {columns.map((column) => {
               const empty = column.items.length === 0;
               const Icon = column.key === "anytime" ? Clock : TIME_ICONS[column.key];
@@ -210,15 +217,26 @@ export function HabitTodayList({
                   {empty ? (
                     <p className="text-sm text-muted">{hadRows.has(column.key) ? NOTHING_HERE_TODAY : nothingInColumnLabel(column.key)}</p>
                   ) : (
-                    <ul className="flex flex-col gap-2">
-                      {column.items.map(({ row, tag }) => (
-                        <li key={row.id}>
-                          <HabitRow row={row} showStreaks={showStreaks} readOnly={readOnly} layout="auto" tag={tag} lateStars={lateStars} {...habitRowTaps(row, run, (hoursRow) => {
-                            setError(null);
-                            setLoggingId(hoursRow.id);
-                          }, { fly, lateStars })} />
-                        </li>
-                      ))}
+                    <ul className={look.layout === "tiles" ? HABIT_TILES_TODAY_CLASSES : look.layout === "bigList" ? HABIT_BIG_LIST_CLASSES : "flex flex-col gap-2"}>
+                      {column.items.map(({ row, tag }) => {
+                        const taps = habitRowTaps(row, run, (hoursRow) => {
+                          setError(null);
+                          setLoggingId(hoursRow.id);
+                        }, { fly, lateStars });
+                        if (look.layout === "list") {
+                          return (
+                            <li key={row.id}>
+                              <HabitRow row={row} showStreaks={showStreaks} readOnly={readOnly} layout="list" tag={tag} pictureSize={look.pictureSize} lateStars={lateStars} {...taps} />
+                            </li>
+                          );
+                        }
+                        const item = (
+                          <HabitLookItem row={row} layout={look.layout} pictureSize={look.pictureSize} showStreaks={showStreaks} lateStars={lateStars} canTap={!readOnly} onTap={taps.onToggle} />
+                        );
+                        // Big list keeps the skip swipe; tiles have none (point 6).
+                        const actions = look.layout === "bigList" ? habitSkipActions(row, { readOnly, onSkip: taps.onSkip, onUnskip: taps.onUnskip }) : [];
+                        return <li key={row.id}>{actions.length > 0 ? <SwipeActions actions={actions} radiusClass="rounded-3xl">{item}</SwipeActions> : item}</li>;
+                      })}
                     </ul>
                   )}
                 </section>
@@ -228,7 +246,7 @@ export function HabitTodayList({
         </div>
       )}
 
-      {live.length > 0 && !readOnly && <p className="mt-4 text-center text-sm text-muted">Swipe a row left to skip it for today.</p>}
+      {live.length > 0 && !readOnly && look.layout !== "tiles" && <p className="mt-4 text-center text-sm text-muted">Swipe a row left to skip it for today.</p>}
 
       {logging?.hours && (
         <HoursLogSheet

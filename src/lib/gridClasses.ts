@@ -9,6 +9,18 @@ export const YEAR_GRID_CLASSES = "grid grid-cols-2 gap-3 @min-[40rem]:grid-cols-
 /** Habits & Chores Today's time-of-day columns: 1 across, 2 from a 40rem container, 4 from 60rem (mission 53). */
 export const HABITS_DAY_GRID_CLASSES = "grid grid-cols-1 items-start gap-3 @min-[40rem]:grid-cols-2 @min-[60rem]:grid-cols-4";
 
+/** Today in the Big list or Tiles look: one column, two time columns from a 40rem container, never four (mission 119). */
+export const HABITS_DAY_GRID_BIG_CLASSES = "grid grid-cols-1 items-start gap-3 @min-[40rem]:grid-cols-2";
+
+/** Tiles two across: phones and a Whole family column (mission 119). */
+export const HABIT_TILES_CLASSES = "grid grid-cols-2 gap-2.5";
+
+/** Tiles on iPad Today: two across, three from a 60rem container (mission 119). */
+export const HABIT_TILES_TODAY_CLASSES = "grid grid-cols-2 gap-2.5 @min-[60rem]:grid-cols-3";
+
+/** Big list rows stacked (mission 119). */
+export const HABIT_BIG_LIST_CLASSES = "flex flex-col gap-2.5";
+
 /** Long forms (habit, goal, event, recipe): one column, two from a 48rem container (mission 54). Changes together with TWO_COLUMN_CLASSES. */
 export const FORM_GRID_CLASSES = "grid grid-cols-1 gap-y-4 @min-[48rem]:grid-cols-2 @min-[48rem]:items-start @min-[48rem]:gap-x-8";
 

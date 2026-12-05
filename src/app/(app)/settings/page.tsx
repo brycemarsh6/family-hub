@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CalendarSync, ChevronRight, Images, LogOut, MessageSquare, Smartphone, Store, Tablet, Users } from "lucide-react";
 import { AdminPasswordSheet } from "@/components/AdminPasswordSheet";
 import { AiUsageCard } from "@/components/AiUsageCard";
+import { HabitLookRow } from "@/components/HabitLookRow";
 import { HabitsChoresSettings } from "@/components/HabitsChoresSettings";
 import { RecoveryCodeCard } from "@/components/RecoveryCodeCard";
 import { RewardsSettings } from "@/components/RewardsSettings";
@@ -15,7 +16,7 @@ import { logout } from "@/app/actions/auth";
 import { householdToday } from "@/lib/assistant/today";
 import { SYNCED_CALENDARS_WORDS } from "@/lib/calendarSyncVocabulary";
 import { MANAGER_ROLES } from "@/lib/constants";
-import { tabletMayChangeWallTablet } from "@/lib/tabletRules";
+import { tabletMayChangeHabitLooks, tabletMayChangeWallTablet } from "@/lib/tabletRules";
 import { requireVerifiedUser } from "@/lib/dal";
 import { countNewFeedback } from "@/lib/feedbackRead";
 import { loadVacations } from "@/lib/habitsRead";
@@ -236,13 +237,22 @@ export default async function SettingsPage() {
             {!user.isDevice && (
               <>
                 <div className="order-5">
-                  <HabitsChoresSettings showStreaks={user.showStreaks} celebrations={user.celebrations} isAdmin={user.role === "admin"} />
+                  <HabitsChoresSettings showStreaks={user.showStreaks} celebrations={user.celebrations} isAdmin={user.role === "admin"} showLook={user.role !== "kid"} />
                 </div>
                 <div className="order-6">
                   <VacationCard vacations={vacations} today={formatCalendarDate(today)} />
                   {canSetRewards && <RewardsSettings lateStars={lateStars} pinStatus={pinStatus} />}
                 </div>
               </>
+            )}
+
+            {tabletMayChangeHabitLooks(user.role) && (
+              <div className="order-5">
+                <section className="mt-6">
+                  <h2 className="text-lg font-semibold">Habits &amp; Chores</h2>
+                  <HabitLookRow />
+                </section>
+              </div>
             )}
 
             {aiCard && (

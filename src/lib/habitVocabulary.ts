@@ -161,6 +161,9 @@ export const NUDGE_STATUS_LABEL = "Not done yet today";
 /** The meta line of a row skipped today (decision 101). */
 export const SKIPPED_TODAY_LABEL = "Skipped today";
 
+/** The meta line and tag of a row carried over from a missed day. */
+export const CARRIED_OVER_LABEL = "Carried over";
+
 /** What the dashed marker says to a screen reader on a chore skipped for the whole week (decision 117). */
 export const SKIPPED_THIS_WEEK_LABEL = "Skipped this week";
 
