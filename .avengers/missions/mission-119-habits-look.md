@@ -847,7 +847,7 @@ From AGENTS.md, absolute for every agent:
 
 ## Delivery
 
-- **Shipped:** PR (number below once opened) from branch
+- **Shipped:** PR 208 (https://github.com/brycemarsh6/family-hub/pull/208) from branch
   `claude/habits-look-pr3`, merged under the standing rule that merges no
   longer wait for Bryce once every gate passes and the Gauntlet is green.
   The merge commit and deploy are reported by the session after the merge.
