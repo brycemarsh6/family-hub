@@ -339,8 +339,8 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   `isHabitPicture`, `toHabitPicture` and `HABIT_NO_PICTURE` (`"none"`,
   stored to keep the outline icon). It has no imports, and its ids match the
   files in `public/habit-pictures/` one for one (`habitPictures.test.ts`
-  checks both directions). `toHabitPicture` is the only test of a stored
-  `Habit.picture` (`habitInput.ts`, `habitColumns` in `habitRows.ts`,
+  checks both directions). `toHabitPicture` is the only rule for writing or reading
+  back a stored `Habit.picture` (`habitInput.ts`, `habitColumns` in `habitRows.ts`,
   `habitInputFromRow` in `schemasHabits.ts`); a picture id list typed
   anywhere else is a BLOCKER. `src/lib/habits/pictureFor.ts` is the only
   habit-name matcher and the only "which picture shows" rule (saved picture,
