@@ -49,6 +49,7 @@ export default async function HabitsPage({ searchParams }: { searchParams: Promi
         viewerId={user.userId}
         banks={banks}
         lateStars={lateStars}
+        look={user.habitLook}
       />
       {canManage && <FloatingAddButton href="/habits/new" label="New habit or chore" />}
     </div>

@@ -1,21 +1,21 @@
 "use client";
 
-import type { ReactNode } from "react";
 import Link from "next/link";
-import { Flame, SkipForward, Undo2 } from "lucide-react";
+import { Flame } from "lucide-react";
 import { AvatarBadge } from "./AvatarBadge";
-import { HabitPicture } from "./HabitPicture";
+import { HabitPicture, HabitPictureSquare } from "./HabitPicture";
 import { HoursHabitRow } from "./HoursHabitRow";
 import { CheckMarker, LogButton } from "./LogButton";
 import { StarChip } from "./StarChip";
-import { SwipeActions, type SwipeAction } from "./SwipeActions";
+import { habitSkipActions } from "./habitSkipActions";
+import { SwipeActions } from "./SwipeActions";
 import { ANYTIME_LABEL, ON_VACATION_LABEL, PLANNED_FOR_TODAY_LABEL, SKIPPED_THIS_WEEK_LABEL, SKIPPED_TODAY_LABEL, TIME_OF_DAY_LABELS, habitWhoLabel } from "@/lib/habitVocabulary";
+import type { HabitPictureSize } from "@/lib/habits/habitLook";
 import { isExcused, isExcusedAllDay } from "@/lib/habits/weekOverrides";
 import type { HabitRowView } from "@/lib/habitsRead";
 import { rowStars } from "@/lib/rewards/stars";
 import type { LateStars } from "@/lib/rewardVocabulary";
-import { dayOfWeek } from "@/lib/householdDate";
-import { FULL_DAY_NAMES, formatDayLabel } from "@/lib/mealPlanDates";
+import { formatDayLabel } from "@/lib/mealPlanDates";
 
 /** The neutral "Quit" tag, shared with Manage (decision 90: amber is only for warnings). */
 export const QUIT_TAG_CLASS = "rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-muted-strong whitespace-nowrap";
@@ -50,6 +50,7 @@ export function HabitRow({
   readOnly = false,
   layout = "row",
   tag = null,
+  pictureSize,
   lateStars,
 }: {
   row: HabitRowView;
@@ -62,23 +63,17 @@ export function HabitRow({
   showStreaks: boolean;
   /** A past day (mission 53): the check is a plain marker, there is no swipe, and an hours row has no log button. */
   readOnly?: boolean;
-  /** "row" (the default, and the dashboard tile's) is today's row. "auto" is a card for Mine's time columns: a tall card from a 60rem container (mission 53 C2). */
-  layout?: "row" | "auto";
-  /** "Chore" (`familyRowTag`): drawn as a small tag under the title. Only the "auto" layout shows it. */
+  /** "row" (the default, and the dashboard tile's) is today's row. "list" is Mine's List look: the same one line at every width, on its own rounded surface (mission 119). */
+  layout?: "row" | "list";
+  /** "Chore" (`familyRowTag`): drawn as a small tag under the title. Only the "list" layout shows it. */
   tag?: string | null;
+  /** The person's Habits look size (mission 119): the picture square replaces the 40px icon tile. Left out, the tile stays (the dashboard's). */
+  pictureSize?: HabitPictureSize;
   /** The household's Late checks setting: a carried row's chip shows what the late tap pays. */
   lateStars: LateStars;
 }) {
-  if (row.hours) return <HoursHabitRow row={row} hours={row.hours} onLog={onToggle} showStreaks={showStreaks} readOnly={readOnly} layout={layout} />;
-  const card = layout === "auto";
-  // Class strings stay whole so Tailwind can see them; "row" adds none of them.
-  const bodyCard = card ? " @min-[60rem]:relative @min-[60rem]:min-h-25 @min-[60rem]:flex-col @min-[60rem]:items-stretch" : "";
-  const linkCard = card ? " @min-[60rem]:flex-col @min-[60rem]:justify-center @min-[60rem]:text-center" : "";
-  const tileCard = card ? " @min-[60rem]:h-12 @min-[60rem]:w-12" : "";
-  const textCard = card ? " @min-[60rem]:items-center @min-[60rem]:px-12" : "";
-  // The check sits at the card's bottom right on the tall card; "row" adds no wrapper, so the tile's DOM is unchanged.
-  const checkSlot = (check: ReactNode) => (card ? <div className="shrink-0 @min-[60rem]:absolute @min-[60rem]:bottom-2 @min-[60rem]:right-2">{check}</div> : check);
-  const centerCard = card ? " @min-[60rem]:justify-center" : "";
+  if (row.hours) return <HoursHabitRow row={row} hours={row.hours} onLog={onToggle} showStreaks={showStreaks} readOnly={readOnly} layout={layout} pictureSize={pictureSize} />;
+  const list = layout === "list";
 
   // Excused rows (skipped, undone on vacation, skipped this week) look finished too (decisions 115, 127).
   const finished = row.doneToday || isExcused(row);
@@ -92,52 +87,27 @@ export function HabitRow({
   const starChip = <StarChip stars={rowStars(row.stars, !!row.carriedFrom, lateStars)} />;
   const shownPeople = row.sharing === "together" ? row.participants : othersDone;
 
-  let actions: SwipeAction[] = [];
-  if (readOnly) {
-    // Nothing to swipe on a past day.
-  } else if (row.skippedToday) {
-    actions = [
-      {
-        label: "Undo skip",
-        accessibleLabel: `Undo skip for ${row.title}`,
-        icon: <Undo2 aria-hidden="true" size={18} />,
-        onAction: onUnskip,
-        tone: "neutral",
-      },
-    ];
-  } else if (!row.doneToday && !row.skippedThisWeek) {
-    // A carried row stands for a missed day: its skip is for that day, not today.
-    const when = row.carriedFrom ? FULL_DAY_NAMES[dayOfWeek(row.carriedFrom)] : "today";
-    actions = [
-      {
-        label: `Skip ${when}`,
-        accessibleLabel: `Skip ${row.title} ${row.carriedFrom ? `for ${when}` : "today"}`,
-        icon: <SkipForward aria-hidden="true" size={18} />,
-        onAction: onSkip,
-        tone: "neutral",
-      },
-    ];
-  }
+  const actions = habitSkipActions(row, { readOnly, onSkip, onUnskip });
 
   const body = (
-    <div className={`flex min-h-15 items-center gap-3 px-3 py-1.5${bodyCard}`}>
-      <Link href={`/habits/${row.id}`} draggable={false} className={`flex min-w-0 flex-1 items-center gap-3 self-stretch${linkCard}`}>
-        <div
-          className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${
-            finished ? "bg-surface-2 text-muted" : "bg-accent-soft text-accent"
-          }${tileCard}`}
-        >
-          <HabitPicture picture={row.picture} title={row.title} icon={row.icon} kind={row.kind} muted={finished} />
-        </div>
-        <div className={`flex min-w-0 flex-1 flex-col gap-0.5${textCard}`}>
-          <div className={`flex flex-wrap items-center gap-1.5${centerCard}`}>
+    <div className="flex min-h-15 items-center gap-3 px-3 py-1.5">
+      <Link href={`/habits/${row.id}`} draggable={false} className="flex min-w-0 flex-1 items-center gap-3 self-stretch">
+        {pictureSize ? (
+          <HabitPictureSquare picture={row.picture} title={row.title} icon={row.icon} kind={row.kind} size={pictureSize} muted={finished} />
+        ) : (
+          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${finished ? "bg-surface-2 text-muted" : "bg-accent-soft text-accent"}`}>
+            <HabitPicture picture={row.picture} title={row.title} icon={row.icon} kind={row.kind} muted={finished} />
+          </div>
+        )}
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <div className="flex flex-wrap items-center gap-1.5">
             <span className={`text-base font-semibold ${excusedByCalendar ? "text-muted-strong" : finished ? "text-muted" : ""}`}>{row.title}</span>
             {row.mode === "quit" && <span className={QUIT_TAG_CLASS}>Quit</span>}
             {row.carriedFrom && !row.doneToday && <span className={TAG_CLASS}>Carried over</span>}
             {row.weekTag && <span className={QUIT_TAG_CLASS}>{row.weekTag}</span>}
           </div>
-          {card && tag && <span className={`self-start @min-[60rem]:self-center ${QUIT_TAG_CLASS}`}>{tag}</span>}
-          <div className={`flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted${centerCard}`}>
+          {list && tag && <span className={`self-start ${QUIT_TAG_CLASS}`}>{tag}</span>}
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted">
             {row.carriedFrom && !row.doneToday ? (
               <>
                 <span>From {formatDayLabel(new Date(row.carriedFrom.year, row.carriedFrom.month - 1, row.carriedFrom.day)).split(",")[0]}</span>
@@ -191,16 +161,14 @@ export function HabitRow({
           </div>
         </div>
       </Link>
-      {checkSlot(
-        readOnly && !skippedMark ? (
-          <CheckMarker done={row.doneToday} srText={row.doneToday ? `${row.title} is done` : `${row.title} is not done`} />
-        ) : (
-          <LogButton done={row.doneToday} label={row.title} idle="empty" skipped={skippedMark} skippedLabel={row.skippedToday ? SKIPPED_TODAY_LABEL : SKIPPED_THIS_WEEK_LABEL} onClick={onToggle} />
-        ),
+      {readOnly && !skippedMark ? (
+        <CheckMarker done={row.doneToday} srText={row.doneToday ? `${row.title} is done` : `${row.title} is not done`} />
+      ) : (
+        <LogButton done={row.doneToday} label={row.title} idle="empty" skipped={skippedMark} skippedLabel={row.skippedToday ? SKIPPED_TODAY_LABEL : SKIPPED_THIS_WEEK_LABEL} onClick={onToggle} />
       )}
     </div>
   );
 
   const swipeable = actions.length > 0 ? <SwipeActions actions={actions}>{body}</SwipeActions> : body;
-  return card ? <div className="overflow-hidden rounded-2xl bg-surface">{swipeable}</div> : swipeable;
+  return list ? <div className="overflow-hidden rounded-2xl bg-surface">{swipeable}</div> : swipeable;
 }

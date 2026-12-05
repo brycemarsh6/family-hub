@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { Check, Flame, Plus } from "lucide-react";
-import { HabitPicture } from "./HabitPicture";
+import { HabitPicture, HabitPictureSquare } from "./HabitPicture";
 import { ProgressBar } from "./ProgressBar";
 import { CHECK_CIRCLE_CLASS } from "./LogButton";
 import type { HoursRowView } from "@/lib/habitsHours";
+import type { HabitPictureSize } from "@/lib/habits/habitLook";
 import type { HabitRowView } from "@/lib/habitsRead";
 
 /**
@@ -60,6 +61,7 @@ export function HoursHabitRow({
   showStreaks,
   readOnly = false,
   layout = "row",
+  pictureSize,
 }: {
   row: HabitRowView;
   hours: HoursRowView;
@@ -67,15 +69,21 @@ export function HoursHabitRow({
   showStreaks: boolean;
   /** A past day (mission 53): the bar and the words stay, the log button goes. */
   readOnly?: boolean;
-  /** "auto" is a card in Mine's time columns (same classes, a rounded surface); "row" is the dashboard tile's row. */
-  layout?: "row" | "auto";
+  /** "list" is Mine's List look (the same row on a rounded surface); "row" is the dashboard tile's row. */
+  layout?: "row" | "list";
+  /** The person's Habits look size (mission 119): the picture square replaces the 40px icon tile. */
+  pictureSize?: HabitPictureSize;
 }) {
   const body = (
     <div className="flex min-h-15 items-center gap-3 px-3 py-2">
       <Link href={`/habits/${row.id}`} draggable={false} className="flex min-w-0 flex-1 items-center gap-3 self-stretch">
-        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${hours.met ? "bg-surface-2 text-muted" : "bg-accent-soft text-accent"}`}>
-          <HabitPicture picture={row.picture} title={row.title} icon={row.icon} kind={row.kind} muted={hours.met} />
-        </div>
+        {pictureSize ? (
+          <HabitPictureSquare picture={row.picture} title={row.title} icon={row.icon} kind={row.kind} size={pictureSize} muted={hours.met} />
+        ) : (
+          <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${hours.met ? "bg-surface-2 text-muted" : "bg-accent-soft text-accent"}`}>
+            <HabitPicture picture={row.picture} title={row.title} icon={row.icon} kind={row.kind} muted={hours.met} />
+          </div>
+        )}
         <div className="flex min-w-0 flex-1 flex-col gap-1">
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span className={`text-base font-semibold ${hours.met ? "text-muted" : ""}`}>{row.title}</span>
@@ -94,5 +102,5 @@ export function HoursHabitRow({
       {!readOnly && <HoursLogButton hours={hours} title={row.title} onClick={onLog} />}
     </div>
   );
-  return layout === "auto" ? <div className="overflow-hidden rounded-2xl bg-surface">{body}</div> : body;
+  return layout === "list" ? <div className="overflow-hidden rounded-2xl bg-surface">{body}</div> : body;
 }
