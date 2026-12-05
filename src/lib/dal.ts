@@ -8,6 +8,7 @@ import { toRole, type Role } from "./constants";
 import { toNavMode, type NavMode } from "./navMode";
 import { toStartPage } from "./startPage";
 import { toTextSize, type TextSize } from "./textSize";
+import { toHabitLook, type HabitLook } from "./habits/habitLook";
 
 // The Data Access Layer: the single place the rest of the app asks "is this
 // request allowed?".
@@ -38,6 +39,7 @@ export type VerifiedUser = {
   textSize: TextSize;
   showStreaks: boolean;
   celebrations: boolean;
+  habitLook: HabitLook;
 };
 
 /**
@@ -66,7 +68,7 @@ const loadSessionUser = cache(async (): Promise<VerifiedUser | null> => {
       displayName: true,
       avatarColor: true,
       deactivatedAt: true,
-      preferences: { select: { navMode: true, startPage: true, textSize: true, showStreaks: true, celebrations: true } },
+      preferences: { select: { navMode: true, startPage: true, textSize: true, showStreaks: true, celebrations: true, habitLayout: true, habitPictureSize: true } },
     },
   });
 
@@ -83,6 +85,7 @@ const loadSessionUser = cache(async (): Promise<VerifiedUser | null> => {
     textSize: toTextSize(user.preferences?.textSize),
     showStreaks: user.preferences?.showStreaks ?? true,
     celebrations: user.preferences?.celebrations ?? true,
+    habitLook: toHabitLook(user.preferences, toRole(user.role)),
   };
 });
 

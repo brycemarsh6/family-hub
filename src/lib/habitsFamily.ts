@@ -7,6 +7,7 @@ import type { DayEntry } from "./habits/perfectDays";
 import { compareDays, dayInVacation, dueState as dueStateOf, isOpenKind, isSameDay } from "./habits/schedule";
 import type { HabitActor, HabitLogDay, ScheduleSpec, TimeEntry, Vacation, WeekOverride } from "./habits/types";
 import type { StreakCache } from "./habits/streaks";
+import type { HabitLook } from "./habits/habitLook";
 import { isExcused, type ExcusableRow } from "./habits/weekOverrides";
 import {
   buildTodayRows,
@@ -50,7 +51,13 @@ import {
 // as "YYYY-MM-DD" strings (stats) or plain calendar days (family rows).
 
 /** An active household person, as a family column needs them. */
-export type FamilyPerson = { id: string; displayName: string; avatarColor: string };
+export type FamilyPerson = {
+  id: string;
+  displayName: string;
+  avatarColor: string;
+  /** This person's Habits look, used for their column. */
+  look: HabitLook;
+};
 
 /** A Today row plus what the family view needs to tick it: `logForId` is whose check a tap writes, `canLog` whether the viewer may. */
 export type FamilyRow = HabitRowView & {

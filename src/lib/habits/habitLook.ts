@@ -1,0 +1,78 @@
+// The "Habits look" setting's one vocabulary and its rules: which layouts and
+// picture sizes exist, what they are called, each role's starting look, and who
+// may change whose look. No React or Prisma imports on purpose, so this file is
+// importable from a Server Action and from a client component alike. A look
+// belongs to the person whose habits are shown, never to the device holding the
+// screen.
+
+import type { Role } from "../constants";
+
+export const HABIT_LAYOUTS = ["list", "bigList", "tiles"] as const;
+
+export type HabitLayout = (typeof HABIT_LAYOUTS)[number];
+
+export const HABIT_LAYOUT_LABELS: Record<HabitLayout, string> = {
+  list: "List",
+  bigList: "Big list",
+  tiles: "Tiles",
+};
+
+export const HABIT_PICTURE_SIZES = ["small", "medium", "large"] as const;
+
+export type HabitPictureSize = (typeof HABIT_PICTURE_SIZES)[number];
+
+export const HABIT_PICTURE_SIZE_LABELS: Record<HabitPictureSize, string> = {
+  small: "Small",
+  medium: "Medium",
+  large: "Large",
+};
+
+/** The picture's square side in rem (56, 84 and 112 px at the normal text size), so Text size grows it. */
+export const PICTURE_SIDE_REM: Record<HabitPictureSize, number> = {
+  small: 3.5,
+  medium: 5.25,
+  large: 7,
+};
+
+export type HabitLook = { layout: HabitLayout; pictureSize: HabitPictureSize };
+
+/** The look a person has until they pick one: kids Big list + Large, everyone else List + Small. */
+export function startingHabitLook(role: Role): HabitLook {
+  return role === "kid" ? { layout: "bigList", pictureSize: "large" } : { layout: "list", pictureSize: "small" };
+}
+
+/** Narrows a stored look to a real one. Each half is repaired on its own to the role's starting value. Never throws. */
+export function toHabitLook(
+  stored: { habitLayout?: string | null; habitPictureSize?: string | null } | null | undefined,
+  role: Role,
+): HabitLook {
+  const start = startingHabitLook(role);
+  return {
+    layout: HABIT_LAYOUTS.find((layout) => layout === stored?.habitLayout) ?? start.layout,
+    pictureSize: HABIT_PICTURE_SIZES.find((size) => size === stored?.habitPictureSize) ?? start.pictureSize,
+  };
+}
+
+/**
+ * Who may change a person's look: an admin, a parent or the Tablet may change
+ * anyone's; an adult may change their own; a kid may not change even their own.
+ * A shared device has no look to change. This is the one place to tighten later
+ * (Bryce, plan question 3: "easy to tighten later").
+ */
+export function canChangeHabitLook(actor: { userId: string; role: Role }, target: { id: string; role: Role }): boolean {
+  if (target.role === "device") return false;
+  if (actor.role === "admin" || actor.role === "parent" || actor.role === "device") return true;
+  return actor.userId === target.id && actor.role !== "kid";
+}
+
+export const HABIT_LOOK_WORDS = {
+  title: "Habits look",
+  help: "Each person picks their own look. It shows on their own page and in their column on Whole family.",
+  person: "Person",
+  layout: "Layout",
+  pictureSize: "Picture size",
+  preview: "Preview",
+  rowHelp: "Layout and picture size for each person",
+  refused: "You can't change this person's look.",
+  failed: "Couldn't save. Try again.",
+} as const;

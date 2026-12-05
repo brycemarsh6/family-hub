@@ -355,3 +355,19 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   picker's choice tiles are choices, not a habit, and are not a copy).
   (Added mission-118, on Captain's ruling; Bryce has not reviewed this rule
   yet.)
+
+### Habits look (mission-119)
+
+`src/lib/habits/habitLook.ts` is the only home of the "Habits look"
+  vocabulary and rules: `HABIT_LAYOUTS` (List, Big list, Tiles),
+  `HABIT_PICTURE_SIZES` (Small, Medium, Large), `PICTURE_SIDE_REM`, the words,
+  `startingHabitLook`, `toHabitLook` and `canChangeHabitLook`. The look belongs
+  to the person whose habits are shown, never to the device holding the
+  screen: Today uses the signed-in person's look (`VerifiedUser.habitLook`), a
+  Whole family column uses that person's (`FamilyPerson.look`). Starting looks
+  with nothing saved: kids Big list + Large, everyone else List + Small;
+  `toHabitLook` repairs each stored half on its own. `canChangeHabitLook` is
+  the one permission rule (an admin, a parent or the Tablet may change anyone's;
+  an adult their own; a kid and a device's look never) and
+  `src/app/actions/habitLook.ts` `saveHabitLook` is the one write. A layout or
+  size list typed anywhere else, or a second save path, is a BLOCKER.

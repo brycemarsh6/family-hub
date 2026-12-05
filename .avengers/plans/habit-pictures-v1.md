@@ -1,7 +1,7 @@
 # Habit pictures v1: kid-friendly Habits & Chores
 
-Status: **approved by Bryce 2026-12-04. All six questions answered. Not built yet.**
-Written 2026-12-04. Nothing is built yet.
+Status: **approved by Bryce 2026-12-04. All six questions answered. PR 1 merged (mission 118); PR 3 in progress (mission 119), before PR 2.**
+Written 2026-12-04.
 
 ## Context
 
@@ -101,6 +101,11 @@ circle. DESIGN.md's floor is 48px, so the build uses 48px.
 
 One chat and one PR per rung. Each is useful on its own and safe to stop
 after.
+
+**Order changed (Bryce, planning chat, dated 2026-12-05 there): rung 3,
+Habits look, is built before rung 2, Pick a picture.** Big pictures help
+Ledger now; the picker can wait. The numbers below stay as written so older
+notes still point at the right rung. Rung 3 is mission 119.
 
 1. **Pictures show up.** The 161 files, the library file, `pictureFor` and
    its matcher with tests, the `Habit.picture` column, validation, writes,

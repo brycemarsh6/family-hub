@@ -1,9 +1,10 @@
 import "server-only";
 
 import { db } from "@/lib/db";
-import { AVATAR_COLORS } from "@/lib/constants";
+import { AVATAR_COLORS, toRole } from "@/lib/constants";
 import { addCalendarDays, utcMidnightInstant, startOfMonth, startOfTrackingWeek, type CalendarDate } from "./householdDate";
 import { carrySince, habitStartDay } from "./habits/carryOver";
+import { startingHabitLook, toHabitLook } from "./habits/habitLook";
 import { canEditHabit, othersPrivateHidden } from "./habits/access";
 import { choreCacheFromRow, overrideWindowStart } from "./choreChart";
 import { logDayFromRow, specFromRow, timeEntryFromRow, vacationFromRow } from "./habits/habitRows";
@@ -165,7 +166,7 @@ export async function loadFamilyPage(viewer: HabitActor, today: CalendarDate): P
           select: { habitId: true, userId: true, day: true, status: true },
         }),
     db.vacationPeriod.findMany({ where: { userId: { in: ids } }, select: { userId: true, startDay: true, endDay: true } }),
-    db.user.findMany({ where: { id: { in: ids } }, select: { id: true, avatarColor: true } }),
+    db.user.findMany({ where: { id: { in: ids } }, select: { id: true, role: true, avatarColor: true, preferences: { select: { habitLayout: true, habitPictureSize: true } } } }),
     // This week's hours entries, everyone's, for the columns' bars.
     habitIds.length === 0
       ? []
@@ -179,7 +180,8 @@ export async function loadFamilyPage(viewer: HabitActor, today: CalendarDate): P
   const logsByHabit = new Map<string, HabitLogDay[]>();
   for (const row of logRows) logsByHabit.set(row.habitId, [...(logsByHabit.get(row.habitId) ?? []), logDayFromRow(row)]);
   const colors = new Map(colorRows.map((row) => [row.id, row.avatarColor]));
-  const people = household.map((person) => ({ id: person.id, displayName: person.displayName, avatarColor: colors.get(person.id) ?? AVATAR_COLORS[0].name }));
+  const looks = new Map(colorRows.map((row) => [row.id, toHabitLook(row.preferences, toRole(row.role))]));
+  const people = household.map((person) => ({ id: person.id, displayName: person.displayName, avatarColor: colors.get(person.id) ?? AVATAR_COLORS[0].name, look: looks.get(person.id) ?? startingHabitLook("kid") }));
   return buildFamilyPage(viewer, habits, people, logsByHabit, today, vacationMap(vacationRows), choreCaches, timeByHabit);
 }
 
