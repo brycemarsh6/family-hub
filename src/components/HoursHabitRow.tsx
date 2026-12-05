@@ -9,7 +9,7 @@ import type { HoursRowView } from "@/lib/habitsHours";
 import type { HabitRowView } from "@/lib/habitsRead";
 
 /**
- * The 48px tap (drawing a 30px circle) on an hours row (decision 189): an outlined + until the
+ * The 48px tap (drawing a 24px circle) on an hours row (decision 189): an outlined + until the
  * week's goal is met, then a filled check. Either way it opens the log sheet;
  * it never writes a check. `forName` names whose time it is on a shared screen.
  */
@@ -26,7 +26,7 @@ export function HoursLogButton({ hours, title, forName, onClick }: { hours: Hour
           hours.met ? "bg-accent text-accent-fg" : "border-2 border-accent bg-surface text-accent"
         }`}
       >
-        {hours.met ? <Check aria-hidden="true" size={16} /> : <Plus aria-hidden="true" size={16} />}
+        {hours.met ? <Check aria-hidden="true" size={14} /> : <Plus aria-hidden="true" size={14} />}
       </span>
     </button>
   );

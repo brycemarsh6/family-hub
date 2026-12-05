@@ -90,6 +90,32 @@ From AGENTS.md, absolute for every agent:
   WebP, looked at them, and copied them over `public/habit-pictures/`.
   This closes mission 118's "five pale pictures" art follow-up (cleared in
   `.avengers/status.md`). No library or keyword change.
+- 2026-12-04: Bryce's answer to the 8 mock points, relayed by the planning
+  chat and quoted exactly: "Those 8 Look great" (a yes to all 8 as sent).
+  The 8: (1) sizes Small 56, Medium 84, Large 112, picture fills 86% of its
+  square, same in every layout; (2) Big list and Tiles: a tap anywhere on
+  the row or tile checks it off, the habit page opens only from List rows
+  and Manage; (3) Big list and Tiles show picture, name, big star chip, one
+  short note only when it matters, streak flame if Show streaks; no
+  Chore/Together tags, no who/when line; List keeps today's details; (4)
+  done look: Big list and Tiles green fill + green ring + dimmed picture,
+  List keeps the grey done look with the picture dimmed; (5) iPad Today:
+  List is one line per habit with the picture on the left in four time
+  columns, Big list and Tiles two time columns; (6) Tiles two across on a
+  phone and in a Whole family column, three across on iPad Today; Big list
+  keeps the skip swipe on Today, tiles have none; (7) a "Habits look" row
+  in Settings, Habits & Chores opens the Habits look page; the Tablet's
+  Settings gets just this row; kids with their own login don't see it;
+  (8) every habit check circle drawn 24 wide in a 48 tap, dashboard tile
+  and Plans & Goals included; DESIGN.md changes. Next: C3a (shared
+  pieces), then C2, C3b, C3c in parallel.
+- 2026-12-04: C3a DONE. Stark: tsc 0, eslint 0 errors, Denver 3082 pass,
+  UTC 3072 + 10 skipped, habitLookNote order mutation caught. Fury re-ran
+  tsc and the habits tests (226 pass), read `HabitLookItem.tsx` against
+  points 2 to 4, and set `HoursLogButton`'s two icons to 14 (Stark left them
+  at 16; the contract boxed that file to the tap size). C2, C3b, C3c
+  dispatched in parallel (disjoint files). Fury writes the DESIGN.md
+  Mine/Whole family paragraphs after C3b and C3c.
 
 ## Fury's notes from Banner's brief (2026-12-04)
 
@@ -229,3 +255,335 @@ From AGENTS.md, absolute for every agent:
 - **Report:** DONE. Note for Vision: a person missing from the colour
   lookup falls back to a kid's starting look (unreachable: the lookup is
   built from the same ids).
+
+### C3a - the shared pieces: picture square, smaller check, Big list row and tile
+
+- **Status:** DONE (preflight: one hard failure, DESIGN.md over the code size cap; STRUCTURE.md exempts Markdown)
+- **Objective:** build the pieces every layout shares (the picture square
+  at the three sizes, the 24-in-48 check circle, the Big list row and the
+  tile, the one short note, and the grid classes) without changing any
+  page's layout yet.
+- **Boundaries:**
+  - May touch: `src/components/HabitPicture.tsx`,
+    `src/components/LogButton.tsx`, `src/components/HoursHabitRow.tsx`
+    (the `HoursLogButton` tap box size only), `src/components/StarChip.tsx`
+    (an optional big size only), new `src/components/HabitLookItem.tsx`,
+    `src/lib/gridClasses.ts` (new constants only), `src/lib/habits/habitLook.ts`
+    and `src/lib/habits/habitLook.test.ts` (add `habitLookNote` and its
+    tests), `DESIGN.md` (the lines named below and one new entry),
+    `docs/structure/habits.md` (the "Habits look" section only).
+  - Must not touch: `src/components/HabitRow.tsx`,
+    `src/components/HabitFamilyColumn.tsx`,
+    `src/components/HabitFamilyWideColumn.tsx`,
+    `src/components/HabitTodayList.tsx`, `src/components/HabitsDayView.tsx`,
+    everything under `src/app/`, `prisma/`, `src/lib/habitVocabulary.ts`,
+    `src/lib/habitsRead.ts`, `src/lib/habitsToday.ts`,
+    `src/lib/habitsFamily.ts`, `STRUCTURE.md`, `package.json`.
+- **What to build:**
+  1. **Check circle, everywhere (Bryce's point 8).** In `LogButton.tsx`:
+     `CHECK_CIRCLE_CLASS` draws a 1.5rem circle (was 1.875rem); the tap box
+     of `LogButton`, `CheckMarker` and the skipped marker is `h-12 w-12`
+     (was `h-11 w-11`); the Check, Plus and SkipForward icons are size 14.
+     Update the doc comments ("24px circle in a 48px tap"). In
+     `HoursHabitRow.tsx`, `HoursLogButton`'s tap box becomes `h-12 w-12`
+     too, nothing else there. Every caller picks this up by itself; do not
+     edit callers.
+  2. **`HabitPictureSquare`** in `HabitPicture.tsx` (same file, exported
+     beside `HabitPicture`): props `picture`, `title`, `icon`, `kind`,
+     `size: HabitPictureSize`, `muted?: boolean`, `fill?: boolean`. It
+     draws a rounded (`rounded-2xl`) `bg-accent-soft` square whose side is
+     `PICTURE_SIDE_REM[size]` rem (3.5 / 5.25 / 7; whole Tailwind class
+     strings per size from a `Record`, e.g. `h-14 w-14`, `h-[5.25rem]
+     w-[5.25rem]`, `h-28 w-28`; no string building). With `fill` the square
+     is `w-full max-w-<side> aspect-square` instead, so a narrow tile shrinks
+     it rather than overflowing. Inside: the picture `<img>` at 86% of the
+     square (`h-[86%] w-[86%] object-contain`), dimmed with `opacity-60`
+     when `muted`; when `pictureFor` finds no picture, the outline
+     `HabitIcon` centred in the square in `text-accent` (muted:
+     `text-muted`) at about half the square (size in px: 28 / 40 / 56). It
+     is decorative (`aria-hidden`); the name says what it is. Reuse
+     `HabitPicture`'s `<img>` attributes and its eslint comment.
+  3. **`habitLookNote(row)`** in `src/lib/habits/habitLook.ts` (pure): the
+     one short note for Big list and Tiles (Bryce's point 3). Input: the
+     fields of `HabitRowView` it needs (`doneToday`, `skippedToday`,
+     `onVacation`, `weekTag`, `carriedFrom`, `dueState`, `progress`,
+     `hours`), typed with `Pick` from `@/lib/habitsRead` (type-only import,
+     which keeps the file pure). Order, first that applies: skipped today
+     → `SKIPPED_TODAY_LABEL`; on vacation and not done →
+     `ON_VACATION_LABEL`; `weekTag`; carried and not done → "Carried over";
+     an hours habit → its `hours.doneText`; open with a progress target
+     above 1 and not done → "2 of 4 this week" (`${count} of ${target}
+     ${label}`); else null. This is the same order as `FamilyHabitRow`'s
+     `meta` today plus the hours text; read that, do not edit it. Tests in
+     `habitLook.test.ts`: each branch, the order when two apply (skipped
+     beats vacation; vacation beats carried), and a done row with progress
+     gives null.
+  4. **`HabitLookItem.tsx`** (new, `"use client"`): one habit in the Big
+     list or Tiles layout (approved mock boards "PR 3: On a phone" and "PR
+     3: Picture sizes in each layout"). Props: `row: HabitRowView` (a
+     `FamilyRow` is one too), `layout: "bigList" | "tiles"`, `pictureSize`,
+     `showStreaks`, `lateStars`, `canTap: boolean` (false on a past day or
+     a row the viewer may not tick), `forName?: string` (whose it is on
+     Whole family; leave out for Together rows and on Today), `onTap: (from:
+     HTMLElement) => void`.
+     - **What it shows:** `HabitPictureSquare` (Big list: fixed size at the
+       left; Tiles: `fill`, on top, centred), the title (Big list
+       `text-xl font-bold`, Tiles `text-lg font-bold`, centred, wraps, never
+       truncated), the big star chip, the note from `habitLookNote` in
+       `text-sm text-muted` (vacation/skipped-week rows `text-muted-strong`
+       as `HabitRow` does), the streak flame (`StreakFlame` from
+       `HabitRow.tsx` is exported; import it) when `showStreaks` and
+       `row.streakLabel`, and for an hours habit the `ProgressBar` under the
+       note. No Chore/Together tag, no who/when line, no avatars.
+     - **The check:** a decorative 24px circle (reuse `CHECK_CIRCLE_CLASS`;
+       done: `bg-accent text-accent-fg` with a 14px Check; open: `border-2
+       border-accent bg-surface`; skipped: the dashed SkipForward look) at
+       the right of a Big list row, in the top right corner of a tile.
+       `aria-hidden`, because the whole item is the control.
+     - **The tap (point 2):** when `canTap` and not skipped (`skippedToday`,
+       or `skippedThisWeek && !doneToday`, as `HabitRow` computes it) the
+       whole item is one `<button type="button">` calling
+       `onTap(event.currentTarget)`, `aria-pressed={row.doneToday}`
+       (omitted for an hours habit, which opens the log sheet), with the
+       same accessible name `LogButton` would give: "Mark Run done" / "Undo
+       Run" (+ " for Emily" with `forName`); an hours habit: the name
+       `HoursLogButton` uses (read it). Otherwise the item is a plain
+       `<div>` with an `sr-only` state line like `CheckMarker`'s ("Run is
+       done", "Run is not done", or the skipped label). Min height 48px
+       always; it is a large target by nature.
+     - **Looks (point 4):** card `rounded-3xl bg-surface` with padding as
+       in the mock (Big list `p-2.5 pr-1`, Tiles `px-2 pt-4 pb-3`); done or
+       excused (`row.doneToday || isExcused(row)`): `bg-accent-soft` plus a
+       3px `ring-accent` inset ring (`ring-3 ring-inset ring-accent`) and
+       the picture `muted`. The ring is for done only; an excused, not-done
+       row is `bg-surface-2` with no ring (it is set aside, not finished).
+       A Tiles item is `relative flex flex-col items-center gap-2
+       text-center`; Big list is `flex items-center gap-3 text-left`. Focus
+       ring: the app's usual `focus-visible` outline (copy from
+       `LogButton` or `SwipeActions`).
+     - **Star chip (point 3, "bigger stars"):** add an optional
+       `size?: "normal" | "big"` to `StarChip` (default unchanged). Big:
+       `rounded-full bg-star-soft px-3 py-1 text-xl font-extrabold` with a
+       24px star; same `role="img"` and label.
+     - Keep it under 200 lines; if it grows, put the check drawing in a
+       small local function in the same file.
+  5. **Grid classes** in `gridClasses.ts`, each with a one-line comment,
+     whole strings:
+     - `HABITS_DAY_GRID_BIG_CLASSES = "grid grid-cols-1 items-start gap-3
+       @min-[40rem]:grid-cols-2"` (Today in Big list or Tiles: two time
+       columns at most, point 5).
+     - `HABIT_TILES_CLASSES = "grid grid-cols-2 gap-2.5"` (two across:
+       phones and Whole family columns, point 6).
+     - `HABIT_TILES_TODAY_CLASSES = "grid grid-cols-2 gap-2.5
+       @min-[60rem]:grid-cols-3"` (three across on iPad Today, point 6).
+     - `HABIT_BIG_LIST_CLASSES = "flex flex-col gap-2.5"`.
+  6. **DESIGN.md:** line 533 (`HabitRow`), line 566 (`FamilyHabitRow`) and
+     line 792 (`LogButton`): "30px check circle in a 44px tap" becomes "24px
+     check circle in a 48px tap (Bryce 2026-12-04, mission 119)". Add one
+     entry after the `HabitRow` entry: "`HabitLookItem`: one habit in the
+     Big list or Tiles look (mission 119): the whole row or tile is the
+     check, with the picture square, the name, a big star chip, one short
+     note and the streak; no tags or who/when line. Done is
+     `--accent-soft` with an `--accent` ring and a dimmed picture. Each
+     person's look (Settings, Habits look) decides List, Big list or Tiles
+     for their own rows, on Today and in their Whole family column."
+  7. **docs/structure/habits.md:** in the "Habits look" section, one
+     paragraph naming `HabitPictureSquare`, `HabitLookItem`,
+     `habitLookNote` and the four grid constants, and that the List look
+     keeps `HabitRow` / `FamilyHabitRow` with the picture square.
+- **Danger:** no database commands, no dev server, no seed or reset
+  scripts. Stage nothing, commit nothing: Fury commits.
+- **Verification:** `npx tsc --noEmit` (0 errors); `npx eslint .` (0
+  errors); `node --import tsx --test src/lib/habits/habitLook.test.ts`
+  (all pass); `npm test` (all pass); the `TZ=UTC` direct run from AGENTS.md
+  (all pass); `grep -rn "h-\[1.875rem\]" src` (no hits);
+  `wc -l src/components/HabitLookItem.tsx` (under 200).
+- **Evidence required:** `git diff --stat`; each command's last lines with
+  counts; the full new `HabitLookItem.tsx`; a mutation check: swap the
+  first two branches of `habitLookNote` (vacation before skipped), show the
+  failing test, put it back.
+- **Done criteria:** Fury reads `HabitLookItem.tsx` against points 2 to 4,
+  re-runs tsc and the habits tests, and checks no caller file changed.
+
+### C2 - Settings: the Habits look page and its row
+
+- **Status:** DISPATCHED
+- **Objective:** a "Habits look" page in Settings where a person picks
+  whose look to change, then Layout and Picture size, with a Preview,
+  saved at once (Bryce's point 7; approved mock board "Settings: Habits
+  look (per person)", minus the Celebration row, which is PR 4).
+- **Boundaries:**
+  - May touch: new `src/app/(app)/settings/habits-look/page.tsx`, new
+    `src/app/(app)/settings/habits-look/loading.tsx`, new
+    `src/components/HabitLookSettings.tsx`, new
+    `src/components/HabitLookRow.tsx`, `src/components/HabitsChoresSettings.tsx`,
+    `src/app/(app)/settings/page.tsx` (the order-5 Habits block only),
+    `src/lib/householdPeople.ts` (one new loader only).
+  - Must not touch: everything C3b and C3c own (`HabitRow.tsx`,
+    `HoursHabitRow.tsx`, `HabitTodayList.tsx`, `HabitsDayView.tsx`,
+    `src/app/(app)/habits/`, `HabitFamilyColumn.tsx`,
+    `HabitFamilyWideColumn.tsx`), `src/lib/habits/habitLook.ts`,
+    `src/app/actions/habitLook.ts`, `src/app/actions/preferences.ts`,
+    `prisma/`, `DESIGN.md`, `STRUCTURE.md`, `package.json`.
+- **What to build:**
+  1. `householdPeople.ts`: `loadHouseholdLooks()` returning every
+     household person (same `HOUSEHOLD_PERSON_WHERE` and order) as `{ id,
+     displayName, avatarColor, role: Role, look: HabitLook }`, the look
+     repaired with `toHabitLook(preferences, role)`. One query.
+  2. The page (server, `dynamic = "force-dynamic"`): `requireVerifiedUser`;
+     a kid is sent to `/settings` with `redirect` (a kid may change no
+     look). People = `loadHouseholdLooks()` filtered by
+     `canChangeHabitLook({ userId, role }, person)`. Layout like
+     `settings/stores/page.tsx`: `data-page-width="wide"`,
+     `NARROW_PAGE_CLASSES`, `BackLink href="/settings" label="Settings"`,
+     `h1` `HABIT_LOOK_WORDS.title`, the help line `HABIT_LOOK_WORDS.help`
+     in `text-sm text-muted`. Then `<HabitLookSettings people={...}
+     startId={...} />` with `startId` the viewer when they are in the
+     list, else the first person. `loading.tsx` copies the Stores one
+     (title, then 3 blocks).
+  3. `HabitLookSettings.tsx` (client), top to bottom as in the mock:
+     - **Person** (label in the mock's small uppercase style, `text-xs
+       font-semibold uppercase tracking-wide text-muted`): one chip per
+       person, `AvatarBadge` (size 40) and the name, `min-h-14
+       rounded-full bg-surface-2 pr-4`, the picked one with a `ring-3
+       ring-inset ring-fg`; `role="radiogroup"` / `role="radio"
+       aria-checked` like `TextSizeSetting`. With only one person (an
+       adult changing their own) the Person block is not drawn.
+     - **Layout** and **Picture size**: each a radiogroup of three equal
+       options in a `rounded-2xl bg-surface-2 p-1` track, each option
+       `min-h-12 rounded-xl text-base font-semibold`, the picked one
+       `bg-fg text-bg` (the app's existing segmented look, e.g. the
+       Calendar view row in DESIGN.md), labels from
+       `HABIT_LAYOUT_LABELS` / `HABIT_PICTURE_SIZE_LABELS`.
+     - **Preview**: a sample "Make Bed" (picture id `make-bed`, kind
+       chore) drawn with `HabitPictureSquare` at the picked size: List
+       and Big list a `flex items-center gap-3 rounded-3xl bg-surface p-3`
+       row (title `text-base font-semibold` for List, `text-xl font-bold`
+       for Big list); Tiles a centred column `w-48 self-center` with the
+       square on top and the title `text-lg font-bold`. `aria-hidden`
+       except a heading "Preview".
+     - A tap saves at once: optimistic (the look shows straight away),
+       `saveHabitLook(personId, layout, pictureSize)` in a transition; an
+       `{ error }` or a thrown call puts the last saved look back and shows
+       `HABIT_LOOK_WORDS.failed` (or the error text) in `role="alert"`
+       under the controls. Keep one map of saved looks by person id in
+       state. Under 200 lines.
+  4. `HabitLookRow.tsx`: a `Link` to `/settings/habits-look` in the
+     Habits & Chores row style (`mt-3 flex min-h-14 w-full items-center
+     gap-3 rounded-xl border border-line bg-surface px-4`), a Lucide
+     `LayoutGrid` icon, the title `HABIT_LOOK_WORDS.title` with
+     `HABIT_LOOK_WORDS.rowHelp` under it in `text-sm text-muted`, and a
+     `ChevronRight` at the end.
+  5. `HabitsChoresSettings`: a new prop `showLook: boolean`; when true,
+     `<HabitLookRow />` is the first row under the section heading. The
+     settings page passes `showLook={user.role !== "kid"}`.
+  6. `settings/page.tsx`: for the Tablet (`user.isDevice`), an order-5
+     block holding a `section` with the same `h2` "Habits & Chores" and
+     only `<HabitLookRow />` (point 7: the Tablet may change anyone's
+     look). Nothing else on the Tablet's Settings changes.
+- **Danger:** no database commands, no seed or reset; no dev server (the
+  gates look at it). Stage nothing, commit nothing.
+- **Verification:** `npx tsc --noEmit` (0); `npx eslint .` (0 errors);
+  `npm test` (all pass); `wc -l` of each new file.
+- **Evidence required:** `git diff --stat`; command tails with counts; the
+  full `HabitLookSettings.tsx` and page.
+- **Done criteria:** Fury reads the page against the mock and point 7.
+
+### C3b - Today in the three looks
+
+- **Status:** DISPATCHED
+- **Objective:** Today (`/habits`, Mine) draws the signed-in person's
+  rows in their own look (points 2 to 6).
+- **Boundaries:**
+  - May touch: `src/app/(app)/habits/page.tsx`,
+    `src/components/HabitsDayView.tsx`, `src/components/HabitTodayList.tsx`,
+    `src/components/HabitRow.tsx`, `src/components/HoursHabitRow.tsx`,
+    new `src/components/habitSkipActions.tsx`.
+  - Must not touch: `HabitLookItem.tsx`, `HabitPicture.tsx`,
+    `LogButton.tsx`, `StarChip.tsx`, `src/lib/gridClasses.ts`,
+    `src/lib/habits/habitLook.ts` (C3a's, finished: report a gap, don't
+    patch it), C2's and C3c's files, `HabitsTile.tsx` and every dashboard
+    file, `DESIGN.md` and `docs/` (Fury writes those after C3b and C3c),
+    `prisma/`, `package.json`.
+- **What to build:**
+  1. `habits/page.tsx` passes `look={user.habitLook}` to `HabitsDayView`,
+     which passes it to `HabitTodayList` (prop `look: HabitLook`). Whole
+     family ignores it (C3c reads each column's own look).
+  2. `habitSkipActions.tsx`: move `HabitRow`'s swipe-action building
+     (Undo skip / Skip today / Skip Thursday, with icons and accessible
+     labels) into `habitSkipActions(row, { readOnly, onSkip, onUnskip }):
+     SwipeAction[]`, word for word. `HabitRow` uses it; behaviour is
+     unchanged.
+  3. `HabitRow`: the `"auto"` layout is replaced by `"list"` (only
+     `HabitTodayList` used "auto"; check with grep): a one-line row at
+     every width (no tall 60rem card any more, point 5), wrapped in
+     `overflow-hidden rounded-2xl bg-surface`, showing the `tag` under the
+     title as "auto" did. New optional prop `pictureSize?:
+     HabitPictureSize`: when given, the 40px icon tile is replaced by
+     `HabitPictureSquare` at that size, `muted` when finished (point 4:
+     List keeps the grey done look with the picture dimmed). The default
+     `"row"` without `pictureSize` (dashboard tile) must render exactly as
+     before apart from the check circle C3a changed. `HoursHabitRow` gets
+     the same `"list"` layout and `pictureSize`.
+  4. `HabitTodayList`:
+     - List: today's four time columns (`HABITS_DAY_GRID_CLASSES`), each
+       row `HabitRow layout="list" pictureSize={look.pictureSize}`.
+     - Big list and Tiles: `HABITS_DAY_GRID_BIG_CLASSES` (two time columns
+       at most). Big list: a `HABIT_BIG_LIST_CLASSES` list of
+       `HabitLookItem layout="bigList"`, each wrapped in `SwipeActions`
+       with `habitSkipActions(...)` when there are actions (point 6).
+       Tiles: a `HABIT_TILES_TODAY_CLASSES` grid of `HabitLookItem
+       layout="tiles"`, no swipe. `canTap={!readOnly}`, `onTap` is
+       `habitRowTaps(...).onToggle` (hours rows open the log sheet as
+       today), no `forName`.
+     - The hint "Swipe a row left to skip it for today." shows for List
+       and Big list only.
+     - If the file passes 350 lines, move the inside of one time column
+       into a new `HabitTodayColumn.tsx` (allowed new file).
+- **Danger:** as C2.
+- **Verification:** `npx tsc --noEmit`; `npx eslint .`; `npm test`;
+  `grep -rn '"auto"' src/components/HabitRow.tsx src/components/HoursHabitRow.tsx`
+  (no hits); `wc -l` of the touched files.
+- **Evidence required:** `git diff --stat`; command tails with counts; the
+  new `HabitTodayList` render section in full.
+- **Done criteria:** Fury reads the three branches against points 2 to 6
+  and confirms `HabitsTile.tsx` is unchanged.
+
+### C3c - Whole family in each person's look
+
+- **Status:** DISPATCHED
+- **Objective:** every person's column on Whole family (phone cards and
+  iPad columns) draws their rows in that person's look, Together rows
+  included (point 2 for whole-row taps, point 6 for two tiles across).
+- **Boundaries:**
+  - May touch: `src/components/HabitFamilyColumn.tsx`,
+    `src/components/HabitFamilyWideColumn.tsx`.
+  - Must not touch: everything C2 and C3b own, C3a's files,
+    `HabitFamilyView.tsx`, `HabitFamilyWide.tsx`, `src/lib/`,
+    `DESIGN.md`, `docs/`, `prisma/`, `package.json`.
+- **What to build:**
+  1. `FamilyHabitRow`: drop the `"card"` layout (only the wide column used
+     it; check with grep) and add `pictureSize?: HabitPictureSize`; with
+     it the 20px picture becomes `HabitPictureSquare` at that size, muted
+     when finished. Move the "whose check" lookup into an exported
+     `familyRowWho(row)` in the same file so both columns share it.
+  2. Both columns read `column.look` (a `FamilyColumn` is a
+     `FamilyPerson`, which has `look` since C1):
+     - List: `FamilyHabitRow` with `pictureSize={column.look.pictureSize}`
+       (phone: the existing `divide-y` list; iPad: each row in a
+       `rounded-2xl bg-surface px-3` item, gap-2, on the tinted column).
+     - Big list: `HABIT_BIG_LIST_CLASSES` of `HabitLookItem
+       layout="bigList"`; Tiles: `HABIT_TILES_CLASSES` (two across, both
+       phone card and iPad column) of `HabitLookItem layout="tiles"`. Each
+       with `canTap={row.canLog}`, `forName={isTogether ? undefined :
+       familyRowWho(row)}`, `onTap={(from) => onToggle(row, from)}`,
+       `pictureSize={column.look.pictureSize}`. No swipe (Whole family has
+       none today).
+     - The time headings, counts, empty text and header stay as they are.
+  3. Doc comments on both components say a column uses its person's look.
+- **Danger:** as C2.
+- **Verification:** `npx tsc --noEmit`; `npx eslint .`; `npm test`;
+  `grep -rn 'layout="card"' src` (no hits).
+- **Evidence required:** `git diff --stat`; command tails; both columns'
+  row-drawing sections in full.
+- **Done criteria:** Fury reads both against points 2, 3 and 6.

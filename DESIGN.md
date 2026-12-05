@@ -530,12 +530,17 @@ A new one-off that duplicates one of these jobs is a design violation:
 - `SortableList`: the one drag-to-reorder list (dnd-kit; a grip handle only,
   so finger scrolling anywhere else on a row still scrolls). A new reorderable
   list wraps its rows in it rather than wiring dnd-kit again
-- `HabitRow`: one line of the Habits & Chores Today list (30px check circle in a 44px tap, title,
+- `HabitRow`: one line of the Habits & Chores Today list (24px check circle in a 48px tap (Bryce 2026-12-04, mission 119), title,
   tags, swipe left for Skip today). `HabitForm` is the one New and Edit form for
   a habit or chore, built from `ParticipantPicker`, `HabitIconPicker` and
   `HabitScheduleField` and the small fields in `HabitFormFields` (`Field`,
   `Segmented`, `TimeOfDayField`, `LifeAreaField`); a new habit field goes in
   it, never in a second form
+- `HabitLookItem`: one habit in the Big list or Tiles look (mission 119): the whole row or tile is the
+  check, with the picture square, the name, a big star chip, one short note and the streak; no tags
+  or who/when line. Done is `--accent-soft` with an `--accent` ring and a dimmed picture. Each
+  person's look (Settings, Habits look) decides List, Big list or Tiles for their own rows, on
+  Today and in their Whole family column.
 - `HabitsBar` / `HabitFilterSheet`: the one thin bar at the top of Habits &
   Chores, on both views and every screen (decisions 255, 258; mission-53):
   the day as the page title with a subtitle ("2 of 7 done", the chore
@@ -563,7 +568,7 @@ A new one-off that duplicates one of these jobs is a design violation:
   strip. `HabitFamilyColumn` is one card (avatar,
   name, "x of y done" with skipped rows in neither number) and holds
   `FamilyHabitRow`, the compact line: icon and title linking
-  to the stats page, streak label, 30px check circle in a 44px tap. A row the viewer may not tick for
+  to the stats page, streak label, 24px check circle in a 48px tap (Bryce 2026-12-04, mission 119). A row the viewer may not tick for
   shows its state in a plain marker that is not a button; a Together row's
   check does not name one person. The chore streak is a
   `--streak` flame and "N days" in Mine's subtitle and next to each
@@ -789,7 +794,7 @@ A new one-off that duplicates one of these jobs is a design violation:
 - `ProgressBar`: the way to show a fraction (the one exception is `HabitRing`); `size="thick"` (h-3) is only for the Weekly Planning session's area sections (a sectioned progress row), everything else uses the default thin bar
 - `HabitRing`: the Habits widget's ring (decisions 284 to 286), the one other fraction drawing. Sage fill by this period's progress on the same `surface-2` track as `ProgressBar`; the habit's icon in the middle, or a check once full; the name and streak under it. The whole ring is one button of at least 56px that checks the habit off (an hours ring opens its log). Every other fraction is a `ProgressBar`.
 - `ToggleSwitch`: the only on/off switch (`DashboardItemPicker`, `HabitForm`, `GoalForm` and `HabitsChoresSettings` use it)
-- `LogButton` — the round log/undo control for habits (a 30px circle in a 44px tap target, Bryce 2026-11-24); `CheckMarker` is its read-only twin
+- `LogButton` — the round log/undo control for habits (a 24px circle in a 48px tap target, Bryce 2026-12-04, mission 119); `CheckMarker` is its read-only twin
 - `RoundCheck`: the one round check for list items and tasks (Quick Lists
   L4, mission-109). A 1.5rem circle drawn inside a 48px tap target that the
   caller owns (the button, its label and `aria-pressed`). Open is a

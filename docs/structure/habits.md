@@ -371,3 +371,11 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   an adult their own; a kid and a device's look never) and
   `src/app/actions/habitLook.ts` `saveHabitLook` is the one write. A layout or
   size list typed anywhere else, or a second save path, is a BLOCKER.
+
+  The shared drawing pieces: `HabitPictureSquare` (`HabitPicture.tsx`, the
+  picture in a rounded square at the three sizes), `HabitLookItem.tsx` (one
+  Big list row or Tile, the whole item being the check), `habitLookNote` (its
+  one short note) and the four grid constants in `gridClasses.ts`
+  (`HABITS_DAY_GRID_BIG_CLASSES`, `HABIT_TILES_CLASSES`,
+  `HABIT_TILES_TODAY_CLASSES`, `HABIT_BIG_LIST_CLASSES`). The List look keeps
+  `HabitRow` / `FamilyHabitRow`, drawn with the picture square.
