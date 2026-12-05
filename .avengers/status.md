@@ -6,6 +6,19 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Habits look (habit pictures PR 3, mission 119)**, about 6 minutes, on
+  your iPhone, then the wall tablet, once Vercel has deployed it. On your
+  iPhone: Settings, Habits look. Tap Ledger: he starts on Big list with
+  Large pictures, you start on List with Small. The Preview changes as you
+  tap. Give yourself Tiles for a minute, open Habits & Chores: your Today is
+  two tiles across, each one big tap to check off. Set yourself back to List.
+  The round checks are smaller now (a 24px circle) but still easy to hit.
+  On the tablet, open Whole family: Ledger's column shows his big pictures.
+  With four people on screen, his Big list becomes one tile per row, so long
+  names like "Empty the dishwasher" stay readable. On a phone it never does.
+  Known gap to judge (your point 6): Tiles has no way to undo a skip; switch
+  to List or Big list and swipe. Then the real test: can Ledger check off his
+  own chores from the tablet without help?
 - **Habit pictures show up (habit pictures PR 1, mission 118)**, about
   3 minutes, on your iPhone, then the wall tablet, once Vercel has deployed
   PR 207. Open Habits & Chores: most habits and chores now show a colorful
@@ -15,8 +28,8 @@ it is done. The pre-cleanup text is in
   row. Look at Whole family, Manage, the chore chart and the dashboard
   Habits tile: the same pictures. On the tablet, set Text size to its
   largest in Settings: the pictures grow with the words. Then the real
-  test: can Ledger find "brush teeth" without help? Bigger pictures come in
-  PR 3 (Habits look).
+  test: can Ledger find "brush teeth" without help? Bigger pictures: see
+  the Habits look check above.
 - **To-do by person (Who's viewing build 6, mission 117)**, about
   4 minutes, on your iPhone, then the wall tablet. On your iPhone: Lists,
   To-do. Tap Filter beside the title and untick everyone but Emily: the
@@ -813,6 +826,20 @@ it is done. The pre-cleanup text is in
   Giving a kid a password is a separate decision.
 
 **Open, not scheduled:**
+- **Habits look follow-ups (mission 119 gate NOTEs)**, all small:
+  1. Scale `FIT_COLUMN_MIN` with Text size: at Largest, 220 to 240px
+     Whole family tiles let the streak and star chip spill a few px, and a
+     330 strip column switches to tiles from about 104% Text size. The
+     one-child streak wrapper F3 added in `HabitLookItem` tiles does nothing
+     (Strange); remove it or give `StreakFlame` a wrap mode.
+  2. A pure "which skip actions" helper with a test (the hours-row guard in
+     `habitSkipActions.tsx` has no committed test).
+  3. No Undo skip from Tiles (Bryce's point 6; his phone check decides).
+  4. List titles break mid-word in 220 to 256px columns (`hyphens-auto`).
+  5. Split a `habits-look.md` companion out of `docs/structure/habits.md`
+     (399 lines); STRUCTURE.md slimming; rename `habitSkipActions.tsx` to
+     PascalCase; the Tablet block heading literal on the Settings page; the
+     two hand-drawn flame copies in the family columns lack nowrap.
 - **Habit pictures follow-ups (mission 118 gate NOTEs).** (The five pale
   pictures were redrawn by Bryce's Grok bot and swapped in by mission 119.)
   (1) For PR 2's picker, Bryce's calls: the 16 group

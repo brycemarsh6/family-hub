@@ -234,12 +234,12 @@ Lucide outline icons only, secondary row actions behind a right-to-left swipe
 (destructive last), every page below a drawer destination has a `BackLink`, and
 browser-only reads use `useSyncExternalStore`.
 
-## Current status (updated 2026-12-04)
+## Current status (updated 2026-12-05)
 
 Replace this section, don't append. It lists only work that is **not merged
 yet** or is next. Everything merged is in its mission file.
 
-- **Habit pictures** (`.avengers/plans/habit-pictures-v1.md`): PR 1 shipped (mission 118: `habitPictures.ts`, `pictureFor`, `HabitPicture`); PR 2, Pick a picture, is next.
+- **Habit pictures** (`.avengers/plans/habit-pictures-v1.md`): PR 1 and PR 3 (Habits look, mission 119) shipped; PR 2, Pick a picture, is next.
 - **Dashboard widgets W4** (Kitchen widgets) is next: `.avengers/plans/dashboard-widgets-v2.md`; W3's notes for it are in the mission-108 file.
 - **Tablet "Who's viewing"**: finished, all six builds (`.avengers/plans/tablet-whos-viewing-v1.md`); mission 39's C6 to C8 stay open in `.avengers/missions/mission-39-tablet-login.md`.
 - **Family copies** (a private copy of Marshee per relative): built (`.avengers/plans/family-copies-v1.md`); the dress rehearsal and the **Owner console** (PRs A to D, `.avengers/plans/owner-console-v1.md`) come before any invite. Owner-only features (Winnie, voice, Alexa, briefing) check `isOwnerCopy()` in `src/lib/copyConfig.ts` (on only with `MARSHEE_OWNER_COPY=1`, Bryce's Vercel Production); a new one must too. Every Anthropic call goes through `meteredCreate` in `src/lib/aiMeter.ts` (a relative's copy is capped by `AI_ALLOWANCE_CENTS`; rules in STRUCTURE.md "The AI meter").

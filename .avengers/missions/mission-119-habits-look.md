@@ -1,8 +1,8 @@
 # Mission 119: Habits look (habit pictures PR 3)
 
 **Project:** family-hub (Marshee)
-**Status:** GATING (Bryce OK'd a 4th Vision pass for F3, in this chat, 2026-12-05: "Yes")
-**Started:** 2026-12-04 · **Updated:** 2026-12-04
+**Status:** DELIVERING (all gates PASS; Bryce OK'd a 4th Vision pass for F3, in this chat, 2026-12-05: "Yes")
+**Started:** 2026-12-04 · **Updated:** 2026-12-05
 
 ## Brief
 
@@ -609,6 +609,8 @@ From AGENTS.md, absolute for every agent:
 | 2 (F1) | Strange | BLOCKED | 1 | Four of five pass 1 BLOCKERs fixed (phone card edges, read-only marker, swipe corners, star chip). BLOCKER: Whole family iPad columns at 220 to 278px in Big list and Tiles: titles run under the check or past the edge ("Empty the dishwasher" 16px into the check at 278, Big list Large; "dishwasher" overflows a tile at 220 and 240), because the text column is `items-start`/`items-center` so `break-words` never bites. Part 1 mechanical (`max-w-full` on the title and note); part 2 a design call: Bryce chose **A** ("Let's do A", relayed by the planning chat 2026-12-04): below a 20rem column Big list draws the tile shape, one per row. Notes: List at 220 to 256px breaks words mid-word (optional `hyphens-auto`); at the largest Text size words break in narrow columns (pre-existing; scale `FIT_COLUMN_MIN` later); `SwipeActions` default radius now rounds the slide layer for 13 other callers mid-swipe (accepted); `StreakFlame` needs `whitespace-nowrap`; dashboard, CheckMarker and LogButton unchanged. |
 | 3 (F2) | Vision | BLOCKED | 1 | Re-ran at 13663c0f: tsc 0, eslint 0 errors + 1 old warning, Denver 3083, UTC 3073 + 10 skipped, prisma valid, build exit 0; boundary clean; `look` container named, Today never switches; built CSS order correct. BLOCKER: the 20rem test measures the `ul` inside the card, not the column, so a 375px phone's Whole family card (ul 313px) and every 330px swipe-strip column (ul 302px) draw tiles, against Bryce's "phones and wider columns don't change". Fix: put `@container/look` on the column itself (the `<section>` in `HabitFamilyColumn`, the outer column `div` in `HabitFamilyWideColumn`), and set the `ul` back to `HABIT_BIG_LIST_CLASSES`. Notes: save-order edge unreachable (Next 16 sends Server Actions one at a time); item 4 correct; two hand-drawn flame copies lack nowrap; 20rem follows Text size. |
 | 3 (F2) | Strange | PASS | none | Option A renders as the mock at 220/240/278 in every size; tiles never pass an edge at normal Text size; Today unchanged at 390/820/1180; nowrap and empty line fixed. Notes: same phone 375 and 330 strip finding as Vision; at Largest Text size in 220/240 tiles the now no-wrap streak spills 4 to 13px (optional: wrap `StreakFlame` in `flex max-w-full flex-wrap justify-center` in tiles; better: scale `FIT_COLUMN_MIN` by Text size); narrow-tile check overlaps the picture corner at Largest (accepted shape); List mid-word breaks at 220 to 256 (`hyphens-auto` optional). |
+| 4 (F3) | Vision | PASS | none | Bryce OK'd this extra pass (2026-12-05). Gauntlet re-run at c48150bf: tsc 0, eslint 0 errors + 1 old warning, Denver 3083, UTC 3073 + 10 skipped, prisma valid, build exit 0; boundary clean; `@container/look` only on the iPad column root; phones and Today cannot switch; 330 strip stays rows at default Text size; docs match. Notes: from about 104% Text size a 330 strip column switches (20rem grows with Text size; ties to scaling `FIT_COLUMN_MIN`); F3 wording fixed by Fury. |
+| 4 (F3) | Strange | PASS | none | Spot check: phone card at 375 and 390 stays rows; 330 strip stays rows (12px clear of the check); 220 and 278 Big list one tile per row at normal and Largest; Tiles fine at normal; Today at 390 unchanged. NOTE: the F3 streak wrapper in tiles does nothing (one unbreakable child), so the Largest Text size spill in 220 to 278 tiles remains (4 to 16px); follow-up in status.md. |
 
 ### F1 - pass 1 fixes (Vision 1, Captain 6, Strange 5 BLOCKERs, chosen NOTEs)
 
@@ -839,6 +841,28 @@ From AGENTS.md, absolute for every agent:
   touch everything else.
 - **Verification:** tsc 0, eslint 0 errors, `npm test`, the `TZ=UTC` run,
   `npx next build` exit 0 then `git checkout -- AGENTS.md`; grep shows
-  `@container/look` only on the two column roots.
-- **Fix:** `@container/look` moves from the Big list `ul` to the column (the `<section>` in `HabitFamilyColumn.tsx`, the outer column `div` in `HabitFamilyWideColumn.tsx`); the `ul` goes back to `HABIT_BIG_LIST_CLASSES`; delete or rename `HABIT_BIG_LIST_FAMILY_CLASSES` so the comment is true; in tiles wrap `StreakFlame` in `flex max-w-full flex-wrap justify-center` (Strange note). Fury checked: no unnamed `@min-`/`@max-` container classes live inside either column, so the new container changes nothing else.
+  `@container/look` only on the iPad column root (superseded plan said two roots; see Status).
+- **Fix:** `@container/look` moves from the Big list `ul` to the iPad column root in `HabitFamilyWideColumn.tsx` (the first plan also put it on the phone card's `section`; dropped, see Status); the `ul` goes back to `HABIT_BIG_LIST_CLASSES`; delete or rename `HABIT_BIG_LIST_FAMILY_CLASSES` so the comment is true; in tiles wrap `StreakFlame` in `flex max-w-full flex-wrap justify-center` (Strange note). Fury checked: no unnamed `@min-`/`@max-` container classes live inside either column, so the new container changes nothing else.
 - **Then:** Vision pass 4 (if allowed), Strange spot check at 375 phone and a 330 strip column (should stay rows), Gauntlet, push, PR, merge, deploy check, status.md phone check, Delivery, recordcheck, CLAUDE.md status, offer PR 2.
+
+## Delivery
+
+- **Shipped:** PR (number below once opened) from branch
+  `claude/habits-look-pr3`, merged under the standing rule that merges no
+  longer wait for Bryce once every gate passes and the Gauntlet is green.
+  The merge commit and deploy are reported by the session after the merge.
+- **Gates:** Captain PASS (pass 2); Vision PASS on pass 4 (pass 3 BLOCKED on
+  the container width; Bryce OK'd a 4th pass, 2026-12-05); Strange PASS on
+  pass 3 plus an F3 spot check. Fix batches: F1, F2 (Bryce's option A for
+  narrow columns, "Let's do A"), F3.
+- **Migration:** additive, two `ADD COLUMN ... TEXT` on `UserPreferences`,
+  applied to the dev branch with `prisma migrate deploy` after checking the
+  host; production gets it from Vercel's build hook on merge.
+- **Test data:** none created. Strange's harness pages were unauthenticated,
+  rendered fixtures only, and were deleted each time.
+- **Bryce's checks:** top of `.avengers/status.md`, "Habits look (habit
+  pictures PR 3, mission 119)".
+- **Deliberate leftovers:** "Habits look follow-ups (mission 119 gate
+  NOTEs)" in `.avengers/status.md`. Note: the F3 tiles streak wrapper is a
+  no-op (Strange); F3 did not fix the Largest Text size streak spill.
+- **Next:** PR 2, "Pick a picture", in its own chat and worktree.
