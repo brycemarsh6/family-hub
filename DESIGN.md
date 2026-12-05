@@ -379,9 +379,10 @@ Inter / Cormorant Garamond). Two rules govern how it enters the codebase:
   text, and never for anything but stars (Rewards stars and recipe
   ratings). A star is never `--warn`: amber means a warning.
 - **`--star-soft` is an earned reward's background** (mission-81/C3): a pale
-  Butter (light `#fbf0d0`, dark `#382e12`) inside a 2px `--star` ring and the
-  big star chip on a Habits look item (mission 119, Bryce's approved mock
-  2026-12-04). Nothing else may use it. The card's text is `--fg`: 6.93:1 light, 11.83:1 dark
+  Butter (light `#fbf0d0`, dark `#382e12`) inside a 2px `--star` ring. Its
+  one other job is the big star chip on a Habits look item, which has no
+  ring (mission 119, Bryce's approved mock 2026-12-04). Nothing else may
+  use it. The card's text is `--fg`: 6.93:1 light, 11.83:1 dark
   (measured). The `--star` ring is 3.55:1 on it in light, 9.11:1 in dark.
   Never put `--muted` text on it (4.5:1 is not guaranteed there).
 - **The six list colors are an identity palette, not job tokens**

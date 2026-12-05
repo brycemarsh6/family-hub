@@ -51,7 +51,8 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   `habitVocabulary.ts`, `habitHoursVocabulary.ts`, `rewardVocabulary.ts` and
   `rewards/stars.ts` (mission-79), `householdDate.ts`,
   `constants.ts`, `householdPeople.ts` and `rewardSettingsRead.ts` (the
-  write files only; also mission-79), `db.ts` and the generated
+  write files only; also mission-79), `tabletRules.ts` (pure, constants
+  only; `habitLook.ts`, mission-119), `db.ts` and the generated
   client (types). Its writers take `today` from their caller and never
   compute it. It never imports `goals*.ts`,
   `goalVocabulary.ts` or `visions*.ts`, nor any other top-level `src/lib/`
@@ -381,7 +382,8 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   The shared drawing pieces: `HabitPictureSquare` (`HabitPicture.tsx`, the
   picture in a rounded square at the three sizes), `HabitLookItem.tsx` (one
   Big list row or Tile, the whole item being the check), `habitLookNote`
-  (`src/lib/habitLookNote.ts`, its one short note), the three picture sizes
+  (`src/lib/habitLookNote.ts`, its one short note; it imports only
+  `habitVocabulary.ts` and types from `habitsToday.ts`), the three picture sizes
   (3.5, 5.25 and 7 rem), which live in `HabitPicture.tsx`'s `SQUARE_CLASSES`,
   `habitSkipActions.tsx` (the only builder of a Today row's swipe actions,
   List and Big list; none for hours rows), `CheckCircle` in `LogButton.tsx`
