@@ -1,6 +1,6 @@
 // Pins Habits & Chores' approved idea library (habitIdeas.ts): six habit ideas
 // per life area and eight chores, no repeats or dashes, valid icons and
-// schedules, every idea (but Kitchen dance party) gets a habit picture, and that the code matches .avengers/plans/habits-ideas.md word for
+// schedules, every idea carries an explicit library picture, and that the code matches .avengers/plans/habits-ideas.md word for
 // word. IDEAS_FILE points the parity check at another copy (used to prove the
 // check can fail).
 
@@ -8,7 +8,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import path from "node:path";
-import { matchPicture } from "./habits/pictureFor";
+import { isHabitPicture } from "./habits/habitPictures";
 import { LIFE_AREAS, type LifeArea } from "./goalVocabulary";
 import {
   CHORE_IDEAS,
@@ -118,10 +118,9 @@ test("habitIdeas: the code matches the approved wording file word for word", () 
   assert.deepEqual(CHORE_IDEAS.map(printIdea), parsed.chores);
 });
 
-test("habitIdeas: every idea but Kitchen dance party matches a habit picture", () => {
+test("habitIdeas: every idea carries a habit picture from the library", () => {
   const ideas = [...Object.values(HABIT_IDEAS).flat(), ...CHORE_IDEAS];
-  for (const idea of ideas) {
-    if (idea.title === "Kitchen dance party") continue;
-    assert.notEqual(matchPicture(idea.title), null, idea.title);
-  }
+  for (const idea of ideas) assert.ok(isHabitPicture(idea.picture), idea.title);
+  assert.equal(findHabitIdea("Kitchen dance party")?.picture, "game-night");
+  assert.equal(findHabitIdea("Call a parent or sibling")?.picture, "call-grandparents");
 });

@@ -1,6 +1,8 @@
 import {
   HABIT_NO_PICTURE,
+  HABIT_PICTURE_GROUPS,
   HABIT_PICTURES,
+  HABIT_QUIT_PICTURES,
   isHabitPicture,
   type HabitPictureId,
 } from "./habitPictures";
@@ -49,15 +51,27 @@ function buildIndex(): IndexEntry[] {
   });
 }
 
+const QUIT_WORDS = new Set(["skip", "stop", "quit", "don't", "dont", "avoid", "no"]);
+const QUIT_PICTURES: ReadonlySet<string> = new Set(HABIT_QUIT_PICTURES);
+
+// True when the raw title's first word says the habit is something to give up.
+function startsWithQuitWord(title: string): boolean {
+  const first = title.toLowerCase().split(/[^\p{L}'\u2019]+/u).find((w) => w !== "");
+  return first !== undefined && QUIT_WORDS.has(first.replace("\u2019", "'"));
+}
+
 // The best picture for a name, or null when no phrase matches. A tie goes to
-// the picture earlier in HABIT_PICTURES.
+// the picture earlier in HABIT_PICTURES. A name that starts with a quit word
+// may only match the "No ..." pictures (HABIT_QUIT_PICTURES).
 export function matchPicture(title: string): HabitPictureId | null {
   const words = new Set(normalizeWords(title));
   if (words.size === 0) return null;
   index ??= buildIndex();
+  const quitting = startsWithQuitWord(title);
   let best: HabitPictureId | null = null;
   let bestScore = 0;
   for (const entry of index) {
+    if (quitting && !QUIT_PICTURES.has(entry.id)) continue;
     for (const phrase of entry.phrases) {
       if (phrase.length > bestScore && phrase.every((w) => words.has(w))) {
         best = entry.id;
@@ -76,4 +90,46 @@ export function pictureFor(habit: {
   if (habit.picture === HABIT_NO_PICTURE) return null;
   if (isHabitPicture(habit.picture)) return habit.picture;
   return matchPicture(habit.title);
+}
+
+type SearchWords = { id: HabitPictureId; words: string[] };
+
+let searchWords: SearchWords[] | null = null;
+
+// Every word a picture can be found by: those of its label and keywords, as
+// typed (lower case) and as normalized, so "dishes" and "dishe" both work.
+function buildSearchWords(): SearchWords[] {
+  return HABIT_PICTURES.map((p) => {
+    const words = new Set<string>();
+    for (const text of [p.label, ...p.keywords]) {
+      for (const w of text.toLowerCase().split(/[^\p{L}\p{N}]+/u)) if (w) words.add(w);
+      for (const w of normalizeWords(text)) words.add(w);
+    }
+    return { id: p.id, words: [...words] };
+  });
+}
+
+// The picker's search: the library grouped in HABIT_PICTURE_GROUPS order,
+// empty groups dropped. Every word typed must start some word of a picture's
+// label or keywords ("tee" finds Brush teeth); an empty query is everything.
+export function searchHabitPictures(
+  query: string,
+): { group: (typeof HABIT_PICTURE_GROUPS)[number]; pictures: (typeof HABIT_PICTURES)[number][] }[] {
+  const typed = query
+    .toLowerCase()
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter((w) => w !== "" && !STOP_WORDS.has(w));
+  searchWords ??= buildSearchWords();
+  const hits = new Set<string>();
+  for (const entry of searchWords) {
+    const ok = typed.every((q) => {
+      const stem = normalizeWords(q)[0] ?? q;
+      return entry.words.some((w) => w.startsWith(q) || w.startsWith(stem));
+    });
+    if (ok) hits.add(entry.id);
+  }
+  return HABIT_PICTURE_GROUPS.map((group) => ({
+    group,
+    pictures: HABIT_PICTURES.filter((p) => p.group === group && hits.has(p.id)),
+  })).filter((g) => g.pictures.length > 0);
 }

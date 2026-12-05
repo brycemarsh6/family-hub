@@ -1,12 +1,13 @@
 // The habit picture library: the 161 colorful flat pictures in
 // public/habit-pictures/<id>.webp. Data only (no imports), so server and
-// client code can both read it. Each picture has a plain label, a group (for
-// the picker in a later build) and the short phrases a family would type for
+// client code can both read it. Each picture has a plain label, a group (the
+// picker's headings) and the short phrases a family would type for
 // that habit; pictureFor.ts reads those phrases to pick a picture from a
 // habit's name. A phrase with more words is the more specific one, so never
 // add a bare word that many habits share (clean, wash, eat, go, put, take,
 // pick, check, family, time, night, morning, plan, practice, read, room,
-// kitchen). Group names are provisional.
+// kitchen). The one exception is "run" on go-for-a-run: a lone "Run" is a
+// run, and "run dishwasher" and "run errands" are longer phrases that win.
 
 const FAITH = "Faith and family";
 const MORNING = "Morning and bedtime";
@@ -25,8 +26,7 @@ const WORK = "Work";
 const LOVE = "Love and kindness";
 const HOME = "Home care";
 
-// Dormant until PR 2 of habit-pictures-v1 (the next habit pictures
-// mission): the picture picker's group headings.
+// The picture picker's group headings, in the order it shows them.
 export const HABIT_PICTURE_GROUPS = [
   FAITH, MORNING, HEALTH, MIND, SCHOOL, KITCHEN, TIDY, LAUNDRY, FLOORS, YARD,
   PETS, ERRANDS, MONEY, WORK, LOVE, HOME,
@@ -76,7 +76,7 @@ export const HABIT_PICTURES = [
   // Health and fitness
   { id: "work-out", label: "Work out", group: HEALTH, keywords: ["work out", "workout", "exercise", "gym", "lift weights"] },
   { id: "go-for-a-walk", label: "Go for a walk", group: HEALTH, keywords: ["go walk", "take walk", "walk", "walk outside", "hike"] },
-  { id: "go-for-a-run", label: "Go for a run", group: HEALTH, keywords: ["go run", "morning run", "evening run", "running", "jog", "jogging"] },
+  { id: "go-for-a-run", label: "Go for a run", group: HEALTH, keywords: ["go run", "morning run", "evening run", "running", "jog", "jogging", "run", "5k"] },
   { id: "bike-ride", label: "Bike ride", group: HEALTH, keywords: ["bike ride", "bike", "ride bike", "biking", "bicycle"] },
   { id: "stretch", label: "Stretch", group: HEALTH, keywords: ["stretch", "stretching", "stretches", "yoga"] },
   { id: "sports-practice", label: "Sports practice", group: HEALTH, keywords: ["sports practice", "soccer practice", "football practice", "basketball practice", "baseball practice", "team practice"] },
@@ -116,7 +116,7 @@ export const HABIT_PICTURES = [
   { id: "library-books", label: "Library books", group: SCHOOL, keywords: ["library books", "return library books", "library"] },
   { id: "school-folder", label: "School folder", group: SCHOOL, keywords: ["school folder", "folder", "homework folder", "take home folder"] },
   // Kitchen
-  { id: "load-dishwasher", label: "Load dishwasher", group: KITCHEN, keywords: ["load dishwasher", "run dishwasher", "start dishwasher", "fill dishwasher", "dishwasher"] },
+  { id: "load-dishwasher", label: "Load dishwasher", group: KITCHEN, keywords: ["load dishwasher", "run dishwasher", "start dishwasher", "fill dishwasher", "load dishes", "dishwasher"] },
   { id: "unload-dishwasher", label: "Unload dishwasher", group: KITCHEN, keywords: ["unload dishwasher", "empty dishwasher", "unload dishes", "put dishes away"] },
   { id: "wash-dishes", label: "Wash dishes", group: KITCHEN, keywords: ["wash dishes", "do dishes", "dishes", "dish", "dinner dishes"] },
   { id: "dry-dishes", label: "Dry dishes", group: KITCHEN, keywords: ["dry dishes", "dry dish", "dry plates"] },
@@ -178,7 +178,7 @@ export const HABIT_PICTURES = [
   { id: "feed-fish", label: "Feed fish", group: PETS, keywords: ["feed fish", "fish", "fish tank", "aquarium"] },
   // Errands
   { id: "get-gas", label: "Get gas", group: ERRANDS, keywords: ["get gas", "gas", "fill up gas", "gas station", "fill tank"] },
-  { id: "grocery-shopping", label: "Grocery shopping", group: ERRANDS, keywords: ["grocery shopping", "groceries", "grocery", "buy groceries", "get groceries", "grocery store"] },
+  { id: "grocery-shopping", label: "Grocery shopping", group: ERRANDS, keywords: ["grocery shopping", "groceries", "grocery", "buy groceries", "get groceries", "grocery store", "errands", "run errands", "grocery run"] },
   { id: "return-package", label: "Return package", group: ERRANDS, keywords: ["return package", "return item", "return amazon", "post office", "mail package"] },
   { id: "pick-up-prescription", label: "Pick up prescription", group: ERRANDS, keywords: ["pick up prescription", "prescription", "refill prescription", "pharmacy", "pick up medicine"] },
   { id: "clean-out-car", label: "Clean out car", group: ERRANDS, keywords: ["clean out car", "clean car", "tidy car", "clean inside car", "vacuum car"] },
@@ -210,6 +210,14 @@ export const HABIT_PICTURES = [
   { id: "check-smoke-alarm", label: "Check smoke alarm", group: HOME, keywords: ["check smoke alarm", "smoke alarm", "smoke detector", "test smoke alarm"] },
   { id: "water-softener-salt", label: "Water softener salt", group: HOME, keywords: ["water softener salt", "softener", "water softener", "add salt softener"] },
   { id: "plan-meals", label: "Plan meals", group: HOME, keywords: ["plan meals", "meal plan", "meal planning", "plan menu", "weekly menu"] },
+] as const;
+
+// A name that starts with Skip, Stop, Quit, Don't, Avoid or No (see
+// pictureFor.ts) can only match these "No ..." pictures, never the habit it
+// is giving up ("Skip breakfast" is not eat-breakfast).
+export const HABIT_QUIT_PICTURES = [
+  "no-sugar", "no-soda", "no-fast-food", "no-late-snacks", "no-phone",
+  "no-spend-day", "screen-time-limit",
 ] as const;
 
 export type HabitPictureId = (typeof HABIT_PICTURES)[number]["id"];

@@ -353,6 +353,13 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   the grocery and pantry matcher and is never used for pictures; a second
   picture matcher anywhere is a BLOCKER. Both files are pure and import only
   each other, so client components may import them.
+  `matchPicture` has a quit-word rule: a name whose first word is Skip, Stop,
+  Quit, Don't, Avoid or No can only match `HABIT_QUIT_PICTURES` (the "No ..."
+  pictures), so "Skip breakfast" never gets the breakfast picture.
+  `searchHabitPictures(query)` is the picker's only search (grouped in
+  `HABIT_PICTURE_GROUPS` order; each typed word must start a word of the
+  label or a keyword). Saved value: `Habit.picture` null follows the name, an
+  id is picked, `none` is no picture.
   `src/components/HabitPicture.tsx` is the only drawing of a habit or chore
   picture and the only builder of a `/habit-pictures/` address; it falls
   back to `HabitIcon`. A component that calls `pictureFor` itself, or draws

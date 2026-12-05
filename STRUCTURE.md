@@ -431,7 +431,7 @@ amendment id.
   ships. (Added 2026-11-04, mission-28; Bryce approved the plan.)
 - `src/lib/habitIdeas.ts`: the only home of Habits & Chores idea wording:
   `HABIT_IDEAS` (per life area) and `CHORE_IDEAS`, each a whole idea (title,
-  icon, schedule, days, times, time of day, mode), with `habitIdeasLabel`,
+  picture, icon, schedule, days, times, time of day, mode), with `habitIdeasLabel`,
   `CHORE_IDEAS_LABEL`, `LIFE_AREA_HINT`, `LIFE_AREA_HINT_PICK` and
   `findHabitIdea`. It mirrors `.avengers/plans/habits-ideas.md` word for
   word; `habitIdeas.test.ts` reads that md file, so **the md is load-bearing
@@ -440,8 +440,10 @@ amendment id.
   idea typed anywhere else is a BLOCKER. It sits at the top level of
   `src/lib/`, not in `src/lib/habits/`, because it takes `lifeAreaInfo` from
   `goalVocabulary.ts`, which the engine may not import. **Dependency
-  direction:** it imports only `goalVocabulary.ts` and types from
-  `habitVocabulary.ts`, and nothing in `src/lib/habits/` imports it. Every
+  direction:** it imports only `goalVocabulary.ts`, types from
+  `habitVocabulary.ts` and the `HabitPictureId` type from
+  `habits/habitPictures.ts` (data only, imports nothing), and nothing in
+  `src/lib/habits/` imports it. Every idea carries an explicit `picture`. Every
   line of wording is approved before it ships. (Added mission-36.)
 - `src/lib/goalsProgress.ts`: windows, counts, progress, pace, `formatMeasure`,
   `parseTypedNumber`; split from `goals.ts` at the test seam. (Added

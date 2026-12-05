@@ -1,0 +1,66 @@
+// Pins the picker's rules in pictureFor.ts: the quit-word rule (a name that
+// starts with Skip, Stop, Quit, Don't, Avoid or No can only match a "No ..."
+// picture), the "run" exception, and the grouped prefix search.
+
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import {
+  HABIT_PICTURE_GROUPS,
+  HABIT_PICTURES,
+  HABIT_QUIT_PICTURES,
+} from "./habitPictures";
+import { matchPicture, searchHabitPictures } from "./pictureFor";
+
+test("quit words never pick the habit being given up", () => {
+  assert.notEqual(matchPicture("Skip breakfast"), "eat-breakfast");
+  assert.equal(matchPicture("Skip breakfast"), null);
+  assert.equal(matchPicture("Stop snacking"), null);
+  assert.notEqual(matchPicture("Quit running"), "go-for-a-run");
+  assert.equal(matchPicture("Don't eat sugar"), "no-sugar");
+  assert.equal(matchPicture("Avoid soda"), "no-soda");
+  assert.equal(matchPicture("Eat breakfast"), "eat-breakfast");
+});
+
+test("quit-word names still reach their No pictures", () => {
+  assert.equal(matchPicture("No phone in bed"), "no-phone");
+  assert.equal(matchPicture("No screens at dinner"), "screen-time-limit");
+  assert.equal(matchPicture("No impulse buys"), "no-spend-day");
+  for (const id of HABIT_QUIT_PICTURES) {
+    assert.ok(HABIT_PICTURES.some((p) => p.id === id), id);
+  }
+});
+
+test("run: a lone run is a run, longer phrases still win", () => {
+  assert.equal(matchPicture("Run"), "go-for-a-run");
+  assert.equal(matchPicture("Run 5k"), "go-for-a-run");
+  assert.equal(matchPicture("Run the dishwasher"), "load-dishwasher");
+  assert.equal(matchPicture("Run errands"), "grocery-shopping");
+  assert.equal(matchPicture("Errands"), "grocery-shopping");
+});
+
+test("dishes: load and unload stay apart", () => {
+  assert.equal(matchPicture("Load the dishes"), "load-dishwasher");
+  assert.equal(matchPicture("Unload the dishes"), "unload-dishwasher");
+});
+
+test("search: empty gives all 161 in 16 groups, in group order", () => {
+  const all = searchHabitPictures("");
+  assert.equal(all.length, 16);
+  assert.deepEqual(all.map((g) => g.group), [...HABIT_PICTURE_GROUPS]);
+  assert.equal(all.reduce((n, g) => n + g.pictures.length, 0), 161);
+  assert.equal(searchHabitPictures("  the ").length, 16);
+});
+
+test("search: each word is a prefix of a label or keyword word", () => {
+  const ids = (q: string) => searchHabitPictures(q).flatMap((g) => g.pictures.map((p) => p.id));
+  assert.ok(ids("tee").includes("brush-teeth"));
+  assert.ok(ids("BRUSH tee").includes("brush-teeth"));
+  assert.ok(ids("dishes").includes("load-dishwasher"));
+  assert.ok(!ids("tee").includes("make-bed"));
+  assert.ok(searchHabitPictures("tee").every((g) => g.pictures.every((p) => p.group === g.group)));
+});
+
+test("search: nonsense finds nothing", () => {
+  assert.deepEqual(searchHabitPictures("zzqxj"), []);
+  assert.deepEqual(searchHabitPictures("tee zzqxj"), []);
+});
