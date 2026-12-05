@@ -3,6 +3,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { MANAGER_ROLES, toRole, type Role } from "@/lib/constants";
 import type { Prisma } from "@/generated/prisma/client";
+import { toHabitLook, type HabitLook } from "@/lib/habits/habitLook";
 import { PERSON_SELECT, toPersonInfo, type PersonInfo } from "@/lib/personInfo";
 
 // The one rule for "the family": every active person who is not a shared
@@ -63,4 +64,26 @@ export async function loadHouseholdAdults(client: Prisma.TransactionClient = db)
 export async function loadHouseholdPersonRole(personId: string, client: Prisma.TransactionClient = db): Promise<Role | null> {
   const row = await client.user.findFirst({ where: { AND: [HOUSEHOLD_PERSON_WHERE, { id: personId }] }, select: { role: true } });
   return row ? toRole(row.role) : null;
+}
+
+/** A household person with their Habits look, for the Habits look settings page. */
+export type HouseholdLook = HouseholdPerson & { role: Role; look: HabitLook };
+
+/** Every household person, in the household order, with their role and their saved look repaired (one query). */
+export async function loadHouseholdLooks(client: Prisma.TransactionClient = db): Promise<HouseholdLook[]> {
+  const rows = await client.user.findMany({
+    where: HOUSEHOLD_PERSON_WHERE,
+    orderBy: HOUSEHOLD_ORDER_BY,
+    select: {
+      id: true,
+      displayName: true,
+      avatarColor: true,
+      role: true,
+      preferences: { select: { habitLayout: true, habitPictureSize: true } },
+    },
+  });
+  return rows.map((row) => {
+    const role = toRole(row.role);
+    return { id: row.id, displayName: row.displayName, avatarColor: row.avatarColor, role, look: toHabitLook(row.preferences, role) };
+  });
 }
