@@ -240,8 +240,8 @@ keeps a copy of the open redeem sheet's reward, owner name and bank, so the
 refresh after a redeem never closes the celebration. `RewardCard.tsx`
 draws one reward, `RewardPersonChips.tsx` the phone's people row.
 `RewardSheet` (with `RewardEmojiPicker` inside it) and `RedeemSheet` are the sheets (rendered
-outside the container); `StarRain.tsx` is the second importer of
-`canvas-confetti` (habits.md names both). Colour emoji and `--star-soft` are
+outside the container); `StarRain.tsx` is one of the three importers
+of `canvas-confetti` (habits.md names them). Colour emoji and `--star-soft` are
 allowed only here (DESIGN.md).
 
 **Undo columns.** `LATE_COLUMNS` in `src/lib/assistant/undoModels.ts` is
@@ -251,10 +251,12 @@ without one still plans as undoable and reads it as null.
 undo model goes in this list in the same commit.
 
 **Components.** `StarChip.tsx` (a row's value) and `StarBank.tsx` (a
-person's total) are the only drawings of a star amount. The filled
-`text-star` star appears only in those two, in `StarFlightLayer.tsx`'s
-ring (mission 80) and in `RewardCard.tsx`'s Earned mark (mission 81);
-DESIGN.md's star exception names all four, and a fifth place is a BLOCKER.
+person's total) are the only drawings of a star amount, besides
+`BigCelebration.tsx`'s "+N" (mission 122), the one drawing of what a tap
+just paid. The filled `text-star` star appears only in those two, in
+`StarFlightLayer.tsx`'s ring (mission 80), in `RewardCard.tsx`'s Earned
+mark (mission 81) and as `BigCelebration.tsx`'s big star (mission 122);
+DESIGN.md's star exception names all five, and a sixth place is a BLOCKER.
 The Rewards page draws one visible `StarBank` per person (the chip below
 48rem, the column header from it up), so `data-star-bank` stays unique on
 screen. Whether a chip shows is `StarChip`'s own rule (it draws
@@ -276,8 +278,11 @@ flight and the bank's optimistic number come from the one pay rule. It
 sits at the top of `src/lib/` because it imports `habitChanges.ts`, which
 `src/lib/rewards/` may not. `StarFlightLayer.tsx` is the only animator: a
 provider mounted once in the `(app)` layout, with one tap-proof layer.
-Taps reach it only through `useStarFlight().fly(button, starPayments(...))`,
-called before `run(...)`; a component animating stars itself is a BLOCKER.
+Taps reach it only through `useStarFlight().fly(button,
+starPayments(...), checkedPeople(...))`, called before `run(...)`;
+`StarBank`'s bump runs only when `useStarBump` changes, and
+`BigCelebration` is mounted only by `StarFlightLayer`. A component animating
+stars itself is a BLOCKER.
 `useCountUp.ts` is the only count-up and `StarBank` its only caller; it
 reads the `stars` prop, which callers pass from `shownBanks`. A bank is
 found by `data-star-bank={userId}`, which only `StarBank` writes.

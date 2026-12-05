@@ -202,8 +202,9 @@ tell when a rule's reason has expired.
   A third exception (mission 79, Bryce 2026-11-24): the **star** is one
   filled Lucide `Star` (`fill="currentColor"` or the `fill-star` class) in `--star`, used only for
   stars: the row chip (`StarChip`), the star bank (`StarBank`), the
-  star flight's ring (`StarFlightLayer`, mission 80) and the small star
-  beside the word Earned on an earned reward card (mission 81). Recipe
+  star flight's ring (`StarFlightLayer`, mission 80), the small star
+  beside the word Earned on an earned reward card (mission 81) and the big
+  star of a Big celebration (`BigCelebration`, mission 122). Recipe
   ratings use the same gold star (Bryce, 2026-11-30, mission
   recipe-stars-polish): the rating on a recipe page (`RecipeStars`), the
   Recipes filter's rating stars (`RecipeFilterBar`) and the small star in a

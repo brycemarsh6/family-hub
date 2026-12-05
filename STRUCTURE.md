@@ -878,8 +878,10 @@ amendment id.
   `globals.css`'s `prefers-reduced-motion` block zeroes CSS transitions.
   `HabitConfetti.tsx`'s direct `matchMedia` read stays on purpose: it
   decides inside an effect on first load, where the hook still returns the
-  server's guess (reviewed in mission-122; docs/structure/rewards.md). (Proposed 2026-11-10, mission-69, Captain;
-  Bryce approved.)
+  server's guess (docs/structure/rewards.md). (Proposed 2026-11-10,
+  mission-69, Captain; Bryce approved the rule. The HabitConfetti line was
+  reworded from "debt, moved to the hook on its next touch" on 2026-12-05,
+  mission-122, Fury, for Bryce's review.)
 - **The live root font size has one JS reader.** `src/lib/useRootFontPx.ts`
   holds the read (`readRootFontPx`, `<html>`'s computed font size, 16 when
   unreadable) and `useRootFontPx` (`useSyncExternalStore` over attribute

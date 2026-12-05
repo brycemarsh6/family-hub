@@ -1,7 +1,7 @@
 # Mission 122: Celebration sizes (habit pictures PR 4)
 
 **Project:** family-hub (Marshee)
-**Status:** CONTRACTED
+**Status:** AT-THE-GATES
 **Started:** 2026-12-05 · **Updated:** 2026-12-05
 **Branch:** `claude/celebration-sizes-pr4` (from `main` at 195fca7c)
 
@@ -105,6 +105,15 @@ From AGENTS.md, absolute for every agent:
     (`HabitConfetti`'s direct `matchMedia` read is listed debt: fix on touch).
   - `rewardVocabulary.ts` is 374 lines (over the 350 soft cap): new words go
     in `habitLook.ts`'s words, not there.
+
+- 2026-12-05: C1 DONE and committed. `npm ci` in this worktree (it had no
+  `node_modules`). Fury checked the `DATABASE_URL` host is the dev branch
+  (`ep-hidden-pine-a6ajzk11-pooler`), copied the main checkout's `.env`
+  (gitignored) and applied the one-line migration there with `prisma migrate
+  deploy`. C2 and C3 dispatched in parallel (disjoint files).
+- 2026-12-05: C2 and C3 DONE and committed; Fury's docs commit. Vision and
+  Captain pass 1: both BLOCKED (see Gate log). F1 written: Stark fixes the
+  code, Fury fixed the docs. Strange runs after F1.
 
 ## Contracts
 
@@ -253,7 +262,7 @@ commit (DESIGN.md, STRUCTURE.md, rewards.md, habits.md).
 
 ### C3 - the celebration plays per person
 
-- **Status:** DISPATCHED (Fury's addition: the centred overlay's size is `biggestCelebration(...)` of the people on it, so C1's helper has its caller)
+- **Status:** DONE (Stark: tsc 0, eslint 0 errors + 1 old warning, Denver 3111, UTC 3101 + 10 skipped, mutation caught by "celebrationPlan: a 0-star check still plays Big but flies nothing"; not viewed on screen. Fury read it and committed. Fury's addition: the centred overlay's size is `biggestCelebration(...)` of the people on it, so C1's helper has its caller)
 - **Objective:** every check plays the checked person's size (Big, Small,
   Off) wherever it is tapped; Big as Bryce approved; Reduce Motion wins; the
   tablet's own Off silences the tablet.
@@ -365,8 +374,65 @@ commit (DESIGN.md, STRUCTURE.md, rewards.md, habits.md).
 - **Evidence:** command tails; the mutation's failing test; the overlay's
   z-index choice; diff stat; any harness page deleted (`git status`).
 - **Done:** the above, inside the boundary.
-- 2026-12-05: C1 DONE and committed. `npm ci` in this worktree (it had no
-  `node_modules`). Fury checked the `DATABASE_URL` host is the dev branch
-  (`ep-hidden-pine-a6ajzk11-pooler`), copied the main checkout's `.env`
-  (gitignored) and applied the one-line migration there with `prisma migrate
-  deploy`. C2 and C3 dispatched in parallel (disjoint files).
+
+### F1 - pass 1 fixes (Vision 1 BLOCKER, Captain 3 BLOCKERs, chosen NOTEs)
+
+- **Status:** DISPATCHED (the docs half is Fury's, done: habits.md and
+  rewards.md name `BigCelebration.tsx` as the third `canvas-confetti`
+  importer; rewards.md "Components" and DESIGN.md's star exception name
+  the big star and "+N"; rewards.md's `fly` line has the third argument and
+  the bump and mount rule; STRUCTURE.md's reduce-motion line says Fury
+  reworded it, for Bryce's review)
+- **Objective:** remove the third Reduce Motion reader and take down a Big
+  card when a 0-star check is unticked or fails, plus cheap cleanups.
+- **Boundaries:**
+  - May touch: `src/components/BigCelebration.tsx`,
+    `src/components/StarFlightLayer.tsx`, `src/components/HabitConfetti.tsx`
+    (doc comment only), `src/components/HabitsTile.tsx` (`habitRowTaps`
+    only), `src/components/HabitFamilyView.tsx` (`toggle` only),
+    `src/lib/starFlights.ts`, `src/lib/starFlights.test.ts`,
+    `src/app/(app)/layout.tsx` (the reads only), `src/app/globals.css`
+    (the `.big-cel` rules only).
+  - Must not touch: docs, `DESIGN.md`, `STRUCTURE.md`, the mission file,
+    `habitLook.ts`, `prisma/`, the picture files, every other file.
+- **What to fix:**
+  1. **(Vision B, Captain B3)** `BigCelebration.tsx`: delete the
+     `|| window.matchMedia(...)` read and the comment above it; the
+     `reduced` prop alone decides (a card only mounts after a tap, after
+     hydration; `disableForReducedMotion` stays as the second guard).
+  2. **(Vision note)** A Big card goes when its check is undone even with
+     no stars: add `uncheckedPeople(rows, change)` to `starFlights.ts` (the
+     userIds whose `done` flips true to false; a habit id once), with tests.
+     `StarFlight` gains a fourth optional argument `takeBack?: readonly
+     string[]` whose people's Big cards are dropped (as a negative payment
+     already does). `habitRowTaps` and `HabitFamilyView.toggle` pass
+     `uncheckedPeople(...)` on an uncheck, and on a failed check pass the
+     same `checkedPeople(...)` list as `takeBack` beside
+     `takeBackPayments(...)`.
+  3. **(Captain note)** `starFlights.ts`: one private helper for "who is
+     celebrated" (the `sizeOf` default "small", the paid list, the
+     checked-or-paid union) used by both `celebrationPlan` and
+     `centredPeople`; their answers unchanged (existing tests prove it).
+  4. **(Captain note)** `BigCelebration` sets the card's
+     `animationDuration` from `BIG_CELEBRATION_MS` inline;
+     `globals.css` keeps the fade at its last fifth by percentage only (no
+     second `2s`).
+  5. **(Vision note)** `layout.tsx`: run `loadHouseholdLooks()` alongside
+     `loadTabletFacesFor(user)` in one `Promise.all` (still none when signed
+     out).
+  6. **(Vision note)** `HabitConfetti`'s doc comment: plain order, "Off:
+     nothing happens and no marker is set. Big and Small both play it."
+- **Danger:** no database commands. Stage nothing, commit nothing.
+- **Verification:** `npx tsc --noEmit` (0); `npx eslint .` (0 errors);
+  `npm test`; the `TZ=UTC` run; `grep -rn "prefers-reduced-motion" src
+  --include=*.tsx` (only `HabitConfetti.tsx` and the hook file); mutation:
+  make `uncheckedPeople` return `[]`, show a test fails, put it back.
+- **Evidence:** command tails, grep, mutation, diff stat.
+- **Done:** the above, inside the boundary.
+
+## Gate log
+
+| Pass | Gate | Verdict | Blockers | Notes |
+|---|---|---|---|---|
+| 1 (C1 to C3, docs) | Vision | BLOCKED | 1 | Gauntlet re-run at 8731bc94: tsc 0, eslint 0 errors + 1 old warning, Denver 3111, UTC 3101 + 10 skipped, prisma valid, build exit 0; every commit inside its boundary; merges cleanly with main (mission 121). BLOCKER: `BigCelebration.tsx:38` reads `matchMedia` directly, a third Reduce Motion reader against STRUCTURE.md's rule and this PR's own rewards.md; not needed (a card mounts only after a tap). Notes: a 0-star check's card is not taken down by an uncheck or failed save (F1); `columnRect` clips to the viewport, not the scroll box (a card can draw over a pinned sidebar for 2 s, cosmetic); a visible-column Small person can be named on a centred card (question 9); `loadHouseholdLooks` awaited serially (F1); HabitConfetti comment jumbled (F1); mission file tidy (done). All probed scenarios held. |
+| 1 (C1 to C3, docs) | Captain | BLOCKED | 3 | Placement and dependency direction pass; one source of truth passes; no dormant exports; docs names all exist. BLOCKERs: (1) third `canvas-confetti` importer not in habits.md:123 / rewards.md:243 (docs, Fury, done); (2) the big star and "+N" not in rewards.md "Components" and DESIGN.md's star exception (docs, Fury, done); (3) the `matchMedia` read (same as Vision's). Notes: rewards.md `fly` line (done); STRUCTURE.md reworded line still credited Bryce (done, flagged for Bryce); `celebrationPlan`/`centredPeople` repeat the rule (F1); CSS `2s` copies `BIG_CELEBRATION_MS` (F1); literal `z-[70]`; `StarFlightLayer.tsx` 262 lines, a `useBigOverlays` hook next time; extra layout query. |
