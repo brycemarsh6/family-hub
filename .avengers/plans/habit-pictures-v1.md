@@ -1,6 +1,6 @@
 # Habit pictures v1: kid-friendly Habits & Chores
 
-Status: **approved by Bryce 2026-12-04. All six questions answered. PR 1 merged (mission 118); PR 3 in progress (mission 119), before PR 2.**
+Status: **approved by Bryce 2026-12-04. All six questions answered. PR 1 merged (mission 118), PR 3 merged (mission 119), PR 2 built (mission 120). Next: PR 4.**
 Written 2026-12-04.
 
 ## Context

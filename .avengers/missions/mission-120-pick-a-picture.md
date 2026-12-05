@@ -1,7 +1,7 @@
 # Mission 120: Pick a picture (habit pictures PR 2)
 
 **Project:** family-hub (Marshee)
-**Status:** BUILDING (Bryce approved the mock and all seven answers)
+**Status:** DELIVERING (all gates PASS)
 **Started:** 2026-12-05 · **Updated:** 2026-12-05
 
 ## Brief
@@ -215,10 +215,21 @@ following the name.
 | 2 (F1) | Vision | PASS | none | Gauntlet green (Denver 3092, UTC 3082 + 10 skipped, build 0); boundaries clean; 53 = 46 + 7 confirmed; mutation re-run caught. Notes: a lone run with no other match now shows the runner where main showed the icon ("Run the washer", "Run the sprinklers", "Run the Roomba", "Costco run"): Bryce's phone check; stale-id why line edge stays; scrollIntoView in the page sheet unverified on iOS; sticky header padding assumption. |
 | 2 (F1) | Strange | BLOCKED | 2 | Page sheet now holds still; sticky header works; takeover not flush; 820 labels fit; Goal and Plan idea chips unchanged. BLOCKERS: takeover, first keystroke drops the picker 64px and puts the outer Cancel where Done was (frame shorter than the outer sheet; fix `min-h-[90vh]`); at Largest text the search icon overlaps the placeholder (rem sizing doubles with the svg zoom; fix back to `size={18}`). Notes: 16px strip above the sticky header; `focus-visible:outline-none` loses to the unlayered global rule. |
 | 2 (F1) | Captain | PASS | none | All three BLOCKERs cleared and every note taken; doc text true; sizes match `wc -l`. Notes: field imports `matchPicture` for its why line (fine); `pictureToSave` could return a narrower type; habits.md 422 and habitsToday.ts 395 trend. |
+| 3 (F2) | Vision | PASS | none | tsc 0, eslint 0 errors, 3092 pass, build 0; boundary exact; `focus-visible:!outline-none` compiles to an important rule that beats the global ring; `-top-4` valid (used in ActionCircle). |
+| 3 (F2) | Strange | PASS | none | Spot check: takeover holds (Done 103/151 at 375x667 through typing), xxl icon gap 7px, sticky header flush, page sheet holds in light and dark. Notes: `pl-12` for a wider xxl gap; empty message (Bryce's A). |
 
 ## Delivery
 
-(pending)
+- **Branch:** `claude/modest-goldstine-5302f9`, merged with `origin/main`
+  (PR 209's record commit) before the PR.
+- **Gates:** Captain PASS (pass 2); Vision PASS (pass 2, and pass 3 on F2);
+  Strange PASS (pass 3 spot check). Fix batches F1 and F2.
+- **Migration:** none. **Test data:** none; Strange's harness pages were
+  unauthenticated fixtures and were deleted each pass.
+- **Bryce's checks:** top of `.avengers/status.md`, "Pick a picture".
+- **Deliberate leftovers:** "Habit pictures follow-ups (missions 118 and
+  120 gate NOTEs)" in `.avengers/status.md`, including Bryce's open A and B.
+- **Next:** PR 4, Celebration sizes, in its own chat and worktree.
 
 Record note: the C3 commit message's "53 tests" counts the whole
 `habitsToday*` glob, Hours included (46 in the split files plus Hours' 7,
