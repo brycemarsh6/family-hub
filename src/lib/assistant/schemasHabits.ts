@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { calendarDateString } from "@/lib/assistant/schemas";
 import { LIFE_AREAS } from "@/lib/goalVocabulary";
-import { HABIT_NO_PICTURE, HABIT_PICTURE_IDS } from "@/lib/habits/habitPictures";
+import { HABIT_NO_PICTURE, HABIT_PICTURE_IDS, toHabitPicture } from "@/lib/habits/habitPictures";
 import { HABIT_TRACKS, PACE_DAYS } from "@/lib/habitHoursVocabulary";
 import {
   HABIT_ICONS,
@@ -217,7 +217,7 @@ export function habitInputFromRow(row: StoredHabitFields, participantIds: readon
     kind: row.kind,
     mode: row.mode,
     icon: row.icon,
-    picture: row.picture,
+    picture: toHabitPicture(row.picture),
     lifeArea: row.lifeArea,
     timeOfDay: row.timeOfDay,
     schedule: row.schedule,

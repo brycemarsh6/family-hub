@@ -72,7 +72,7 @@ export function HabitRing({
           />
         </svg>
         <span className={`flex items-center justify-center [&>svg]:h-full [&>svg]:w-full ${ICON_BOX[size]}`}>
-          {fill === 1 ? <Check aria-hidden="true" className="text-accent" /> : <HabitPicture picture={row.picture} title={row.title} icon={row.icon} kind={row.kind} />}
+          {fill === 1 ? <Check aria-hidden="true" className="text-accent" /> : <HabitPicture picture={row.picture} title={row.title} icon={row.icon} kind={row.kind} size={size === "s" ? 28 : 22} />}
         </span>
       </button>
       {caption && (

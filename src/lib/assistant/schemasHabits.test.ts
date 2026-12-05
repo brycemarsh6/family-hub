@@ -251,3 +251,7 @@ test("habitStarsRefusal: a number of stars on an hours habit is refused, anythin
   assert.equal(habitStarsRefusal({ ...hours, stars: undefined }), null);
   assert.equal(habitStarsRefusal({ ...hours, track: "checks" }), null);
 });
+
+test("habit pictures: a stored picture no longer in the library reads back as null", () => {
+  assert.equal(habitInputFromRow({ ...stored, picture: "removed-picture" }, ["bryce"]).picture, null);
+});

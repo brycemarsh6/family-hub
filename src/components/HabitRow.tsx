@@ -127,7 +127,7 @@ export function HabitRow({
             finished ? "bg-surface-2 text-muted" : "bg-accent-soft text-accent"
           }${tileCard}`}
         >
-          <HabitPicture picture={row.picture} title={row.title} icon={row.icon} kind={row.kind} />
+          <HabitPicture picture={row.picture} title={row.title} icon={row.icon} kind={row.kind} muted={finished} />
         </div>
         <div className={`flex min-w-0 flex-1 flex-col gap-0.5${textCard}`}>
           <div className={`flex flex-wrap items-center gap-1.5${centerCard}`}>

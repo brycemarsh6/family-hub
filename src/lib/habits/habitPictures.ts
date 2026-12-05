@@ -25,6 +25,8 @@ const WORK = "Work";
 const LOVE = "Love and kindness";
 const HOME = "Home care";
 
+// Dormant until PR 2 of habit-pictures-v1 (the next habit pictures
+// mission): the picture picker's group headings.
 export const HABIT_PICTURE_GROUPS = [
   FAITH, MORNING, HEALTH, MIND, SCHOOL, KITCHEN, TIDY, LAUNDRY, FLOORS, YARD,
   PETS, ERRANDS, MONEY, WORK, LOVE, HOME,
@@ -52,7 +54,7 @@ export const HABIT_PICTURES = [
   { id: "fasting", label: "Fasting", group: FAITH, keywords: ["fasting", "fast sunday", "fast offering"] },
   { id: "serve-someone", label: "Serve someone", group: FAITH, keywords: ["serve someone", "service project", "act service", "help neighbor"] },
   // Morning and bedtime
-  { id: "wake-up", label: "Wake up", group: MORNING, keywords: ["wake up", "get up", "wake up on time", "alarm"] },
+  { id: "wake-up", label: "Wake up", group: MORNING, keywords: ["wake up", "get up", "out bed", "wake up on time", "alarm"] },
   { id: "make-bed", label: "Make bed", group: MORNING, keywords: ["make bed", "making bed", "straighten bed"] },
   { id: "get-dressed", label: "Get dressed", group: MORNING, keywords: ["get dressed", "dressed", "dress", "get ready school", "put on clothes"] },
   { id: "lay-out-clothes", label: "Lay out clothes", group: MORNING, keywords: ["lay out clothes", "clothes for tomorrow", "pick outfit", "choose outfit", "outfit"] },
@@ -74,7 +76,7 @@ export const HABIT_PICTURES = [
   // Health and fitness
   { id: "work-out", label: "Work out", group: HEALTH, keywords: ["work out", "workout", "exercise", "gym", "lift weights"] },
   { id: "go-for-a-walk", label: "Go for a walk", group: HEALTH, keywords: ["go walk", "take walk", "walk", "walk outside", "hike"] },
-  { id: "go-for-a-run", label: "Go for a run", group: HEALTH, keywords: ["go run", "run", "running", "jog", "jogging"] },
+  { id: "go-for-a-run", label: "Go for a run", group: HEALTH, keywords: ["go run", "morning run", "evening run", "running", "jog", "jogging"] },
   { id: "bike-ride", label: "Bike ride", group: HEALTH, keywords: ["bike ride", "bike", "ride bike", "biking", "bicycle"] },
   { id: "stretch", label: "Stretch", group: HEALTH, keywords: ["stretch", "stretching", "stretches", "yoga"] },
   { id: "sports-practice", label: "Sports practice", group: HEALTH, keywords: ["sports practice", "soccer practice", "football practice", "basketball practice", "baseball practice", "team practice"] },
@@ -185,7 +187,7 @@ export const HABIT_PICTURES = [
   { id: "track-spending", label: "Track spending", group: MONEY, keywords: ["track spending", "track expenses", "log expenses", "expenses", "spending"] },
   { id: "no-spend-day", label: "No spend day", group: MONEY, keywords: ["no spend day", "no spend", "spend nothing", "zero spend", "impulse buy"] },
   { id: "save-money", label: "Save money", group: MONEY, keywords: ["save money", "saving money", "savings", "save", "emergency fund"] },
-  { id: "pay-bills", label: "Pay bills", group: MONEY, keywords: ["pay bills", "bills", "pay rent", "pay mortgage", "pay credit card"] },
+  { id: "pay-bills", label: "Pay bills", group: MONEY, keywords: ["pay bills", "bills", "gas bill", "pay rent", "pay mortgage", "pay credit card"] },
   { id: "check-accounts", label: "Check accounts", group: MONEY, keywords: ["check accounts", "check bank", "bank account", "check balance", "review accounts"] },
   { id: "allowance", label: "Allowance", group: MONEY, keywords: ["allowance", "pay allowance", "give allowance"] },
   // Work
@@ -223,4 +225,11 @@ const ID_SET: ReadonlySet<string> = new Set(HABIT_PICTURE_IDS);
 
 export function isHabitPicture(x: unknown): x is HabitPictureId {
   return typeof x === "string" && ID_SET.has(x);
+}
+
+// The one rule for a stored picture: a library id or "none" stays, anything
+// else (including an id removed from the library later) reads as null.
+export function toHabitPicture(raw: unknown): HabitPictureId | typeof HABIT_NO_PICTURE | null {
+  if (raw === HABIT_NO_PICTURE) return HABIT_NO_PICTURE;
+  return isHabitPicture(raw) ? raw : null;
 }

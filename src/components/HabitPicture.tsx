@@ -16,12 +16,15 @@ export function HabitPicture({
   icon,
   kind,
   size = 22,
+  muted = false,
 }: {
   picture: string | null;
   title: string;
   icon: string | null;
   kind: HabitKind;
   size?: number;
+  /** A finished row: the picture is dimmed (the outline icon is greyed by its parent). */
+  muted?: boolean;
 }) {
   const id = pictureFor({ picture, title });
   if (id === null) return <HabitIcon name={icon} kind={kind} size={size} />;
@@ -34,7 +37,7 @@ export function HabitPicture({
       aria-hidden="true"
       draggable={false}
       decoding="async"
-      className="shrink-0 rounded-sm object-contain"
+      className={`shrink-0 rounded-sm object-contain${muted ? " opacity-60" : ""}`}
       style={{ width: side, height: side }}
     />
   );

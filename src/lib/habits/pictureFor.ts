@@ -16,8 +16,8 @@ const STOP_WORDS = new Set([
 ]);
 
 // Lower case, letters and digits only, no stop words or single letters, and
-// a light stemmer ("teeth" stays, "dishes" and "dish" meet, "brushing" and
-// "brush" meet). Phrases and titles go through the same function, so the two
+// a light stemmer ("teeth" stays, "dishes" becomes "dishe" and "dish" stays,
+// "brushing" and "brush" meet). Phrases and titles go through the same function, so the two
 // sides always agree.
 export function normalizeWords(text: string): string[] {
   const out: string[] = [];

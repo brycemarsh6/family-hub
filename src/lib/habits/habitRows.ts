@@ -14,7 +14,7 @@ import {
 import { toStarValue } from "../rewardVocabulary";
 import { HOURS_LIMITS, toHabitTrack, toPaceDays, type HabitTrack, type PaceDays } from "../habitHoursVocabulary";
 import { calendarDateFromUtcMidnight, utcMidnightInstant, type CalendarDate } from "../householdDate";
-import { HABIT_NO_PICTURE, isHabitPicture } from "./habitPictures";
+import { toHabitPicture } from "./habitPictures";
 import { scheduleFromRow } from "./schedule";
 import type { HabitLogDay, ScheduleSpec, TimeEntry, Vacation } from "./types";
 
@@ -180,7 +180,7 @@ export function habitColumns(fields: HabitFields): HabitColumns {
   if (fields.mode !== undefined) out.mode = toHabitMode(fields.mode);
   if (fields.icon !== undefined) out.icon = toHabitIcon(fields.icon);
   if (fields.picture !== undefined) {
-    out.picture = fields.picture === HABIT_NO_PICTURE || isHabitPicture(fields.picture) ? fields.picture : null;
+    out.picture = toHabitPicture(fields.picture);
   }
   if (fields.lifeArea !== undefined) out.lifeArea = fields.lifeArea;
   if (fields.timeOfDay !== undefined) out.timeOfDay = toTimeOfDay(fields.timeOfDay);

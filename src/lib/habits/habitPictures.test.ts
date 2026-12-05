@@ -1,7 +1,8 @@
 // Pins habitPictures.ts and pictureFor.ts: the library matches the files in
 // public/habit-pictures exactly, the matcher picks the right picture for the
 // look-alikes (sweep / mop / vacuum, the prayers, load / unload dishwasher),
-// and pictureFor honours a saved picture, "none", and the name match.
+// and pictureFor honours a saved picture, "none", and the name match. The
+// habit ideas are checked in habitIdeas.test.ts (habits/ never imports them).
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -13,9 +14,9 @@ import {
   HABIT_PICTURE_GROUPS,
   HABIT_PICTURE_IDS,
   isHabitPicture,
+  toHabitPicture,
 } from "./habitPictures";
 import { matchPicture, pictureFor } from "./pictureFor";
-import { CHORE_IDEAS, HABIT_IDEAS } from "../habitIdeas";
 
 const FOLDER = join(process.cwd(), "public", "habit-pictures");
 
@@ -39,6 +40,14 @@ test("ids are unique, groups are all used, every picture has keywords", () => {
     assert.ok(groups.includes(p.group), `${p.id}: group not listed`);
     assert.ok(p.keywords.length >= 1, `${p.id}: no keywords`);
   }
+});
+
+test("toHabitPicture keeps an id or none, anything else is null", () => {
+  assert.equal(toHabitPicture("brush-teeth"), "brush-teeth");
+  assert.equal(toHabitPicture("none"), "none");
+  assert.equal(toHabitPicture("removed-picture"), null);
+  assert.equal(toHabitPicture(null), null);
+  assert.equal(toHabitPicture(7), null);
 });
 
 test("isHabitPicture accepts ids only", () => {
@@ -168,11 +177,15 @@ test("habit ideas and kid words", () => {
     ["Chores", null],
     ["Help mom", null],
     ["Kitchen dance party", null],
+    ["Run errands", null],
+    ["Grocery run", "grocery-shopping"],
+    ["Costco run", null],
+    ["Go for a run", "go-for-a-run"],
+    ["Morning run", "go-for-a-run"],
+    ["Jogging", "go-for-a-run"],
+    ["Get out of bed", "wake-up"],
+    ["Pay the gas bill", "pay-bills"],
+    ["Take the trash cans out", "take-out-trash"],
   ];
   for (const [title, id] of cases) assert.equal(matchPicture(title), id, title);
-  const ideas = [...Object.values(HABIT_IDEAS).flat(), ...CHORE_IDEAS];
-  for (const idea of ideas) {
-    if (idea.title === "Kitchen dance party") continue;
-    assert.notEqual(matchPicture(idea.title), null, idea.title);
-  }
 });
