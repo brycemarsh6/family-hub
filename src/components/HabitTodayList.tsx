@@ -151,7 +151,7 @@ export function HabitTodayList({
     <div>
       {bar(subtitle)}
       {/* The flag is the server's on load; after a tap it is worked out again from the tapped rows, by the same rule. */}
-      {!readOnly && <HabitConfetti fire={confetti || allRequiredDoneToday(live)} today={todayKey} />}
+      {!readOnly && <HabitConfetti fire={confetti || allRequiredDoneToday(live)} today={todayKey} personId={viewerId} />}
       {/* The top strip: its cards sit two across from 45rem of its own width (decision 224's pattern). */}
       {stripCards > 0 && (
         <div className="@container">

@@ -237,7 +237,7 @@ export default async function SettingsPage() {
             {!user.isDevice && (
               <>
                 <div className="order-5">
-                  <HabitsChoresSettings showStreaks={user.showStreaks} celebrations={user.celebrations} isAdmin={user.role === "admin"} showLook={user.role !== "kid"} />
+                  <HabitsChoresSettings showStreaks={user.showStreaks} isAdmin={user.role === "admin"} showLook={user.role !== "kid"} />
                 </div>
                 <div className="order-6">
                   <VacationCard vacations={vacations} today={formatCalendarDate(today)} />

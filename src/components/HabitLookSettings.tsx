@@ -5,6 +5,9 @@ import { saveHabitLook } from "@/app/actions/habitLook";
 import { AvatarBadge } from "@/components/AvatarBadge";
 import { HabitPictureSquare } from "@/components/HabitPicture";
 import {
+  CELEBRATION_HELP,
+  CELEBRATION_SIZES,
+  CELEBRATION_SIZE_LABELS,
   HABIT_LAYOUTS,
   HABIT_LAYOUT_LABELS,
   HABIT_LOOK_WORDS,
@@ -76,7 +79,7 @@ function Preview({ look }: { look: HabitLook }) {
 
 /**
  * The Habits look page's controls: pick a person (only when there is more than
- * one), then Layout and Picture size, with a Preview. A tap shows at once and
+ * one), then Layout, Picture size and Celebration, with a Preview. A tap shows at once and
  * saves in the background; a failed save puts the last saved look back and
  * says so under the controls.
  */
@@ -100,7 +103,7 @@ export function HabitLookSettings({ people, startId }: { people: Pick<HouseholdL
     startTransition(async () => {
       const latest = () => saves.current[id] === mine;
       try {
-        const result = await saveHabitLook(id, next.layout, next.pictureSize);
+        const result = await saveHabitLook(id, next.layout, next.pictureSize, next.celebration);
         if ("error" in result) {
           if (!latest()) return;
           setLooks((all) => ({ ...all, [id]: confirmed.current[id] }));
@@ -153,6 +156,14 @@ export function HabitLookSettings({ people, startId }: { people: Pick<HouseholdL
         value={look.pictureSize}
         onPick={(pictureSize) => choose({ ...look, pictureSize })}
       />
+      <Segmented
+        label={HABIT_LOOK_WORDS.celebration}
+        options={CELEBRATION_SIZES}
+        labels={CELEBRATION_SIZE_LABELS}
+        value={look.celebration}
+        onPick={(celebration) => choose({ ...look, celebration })}
+      />
+      <p className="mt-2 text-sm text-muted">{CELEBRATION_HELP[look.celebration]}</p>
 
       {error && (
         <p role="alert" className="mt-3 text-sm text-warn">

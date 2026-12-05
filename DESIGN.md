@@ -202,8 +202,9 @@ tell when a rule's reason has expired.
   A third exception (mission 79, Bryce 2026-11-24): the **star** is one
   filled Lucide `Star` (`fill="currentColor"` or the `fill-star` class) in `--star`, used only for
   stars: the row chip (`StarChip`), the star bank (`StarBank`), the
-  star flight's ring (`StarFlightLayer`, mission 80) and the small star
-  beside the word Earned on an earned reward card (mission 81). Recipe
+  star flight's ring (`StarFlightLayer`, mission 80), the small star
+  beside the word Earned on an earned reward card (mission 81) and the big
+  star of a Big celebration (`BigCelebration`, mission 122). Recipe
   ratings use the same gold star (Bryce, 2026-11-30, mission
   recipe-stars-polish): the rating on a recipe page (`RecipeStars`), the
   Recipes filter's rating stars (`RecipeFilterBar`) and the small star in a
@@ -455,13 +456,28 @@ Inter / Cormorant Garamond). Two rules govern how it enters the codebase:
   `bg-fg text-bg` look the `UndoBar` uses; decided by Hill), "You did it!
   All done today." (`ALL_DONE_LINE`), gone after 3 seconds; it never takes
   taps either. This replaces habits-plan decision 99 ("Confetti has no
-  words"). One per-login switch, **Celebrations** ("Flying stars and the
-  all-done confetti"), turns off the flight, the count-up, the confetti and
-  the words; the wall tablet's own switch is on Wall tablet settings.
-  **Reduce Motion always wins:** no flight, no count-up and no confetti,
-  but the words still show, because they do not move. These two, with the
-  confetti and the redeem star rain (mission 81, which follows Reduce
-  Motion but not yet the Celebrations switch), are the app's only
+  words").
+- **Celebration sizes** (Bryce, 2026-12-05, mission 122, all ten mock
+  questions "all yes"). Each person has **Celebration when done**: Big,
+  Small or Off, on the Habits look page (kids start Big, adults Small; an
+  old Celebrations switch left off reads Off). The size follows the
+  **person whose habit was checked**, on any device: Ledger's chore plays
+  Big on Bryce's phone and on the wall tablet. **Small** is the star flight
+  above. **Big** is the flight plus, all at once and gone in 2 seconds,
+  confetti from the card's centre, a big filled `--star` star spinning in,
+  "+N" (the stars paid, in `--fg`, no gold text) and "Great job, Ledger!"; the person's star bank
+  bumps when the stars land. Big draws over that person's column on the
+  iPad's Whole family, and as one card in the middle of the screen
+  everywhere else (a phone, Today, the dashboard), where the biggest size
+  plays and the words name everyone the tap celebrated. A habit with no
+  stars plays Big as confetti and the words only (never "+0"). **Off** is
+  just the green check: no flight, no count-up motion, no all-done
+  confetti. The wall tablet's own switch, "Celebrations on this tablet", is
+  a master Off for everyone on the tablet. **Reduce Motion always wins:**
+  no flight, no count-up, no confetti, no bump; Big shows the same card
+  standing still for 2 seconds, and the all-done words still show, because
+  neither moves. These, with the redeem star rain (mission 81, which
+  follows Reduce Motion but not the celebration sizes), are the app's only
   celebration motion.
 - **Semantic truth:** red means urgent/destructive, never decoration; before
   coloring anything "good," confirm more/higher is actually good in context.

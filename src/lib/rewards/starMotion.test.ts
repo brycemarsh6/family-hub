@@ -2,7 +2,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { CONFETTI_Z_INDEX, COUNT_MS, FLIGHT_MS, POP_AT, RING_STARS, STAGGER_MS, countUpValue, flightKeyframes, landingClearsAfterMs, landsAfterMs, ringOffsets } from "./starMotion";
+import { BIG_CELEBRATION_MS, BUMP_SCALE, CONFETTI_Z_INDEX, COUNT_MS, FLIGHT_MS, POP_AT, RING_STARS, STAGGER_MS, bumpKeyframes, countUpValue, flightKeyframes, landingClearsAfterMs, landsAfterMs, ringOffsets } from "./starMotion";
 
 const close = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-9, `${a} is not ${b}`);
 
@@ -95,4 +95,12 @@ test("landingClearsAfterMs is later than the last star landing plus the count", 
 
 test("CONFETTI_Z_INDEX sits above the sheets (61) and below the flight layer and words (70)", () => {
   assert.ok(CONFETTI_Z_INDEX > 61 && CONFETTI_Z_INDEX < 70);
+});
+
+test("a Big celebration lasts 2 seconds and the bank bump goes up and back to 1", () => {
+  assert.equal(BIG_CELEBRATION_MS, 2000);
+  const frames = bumpKeyframes();
+  assert.equal(frames[0].transform, "scale(1)");
+  assert.equal(frames[1].transform, `scale(${BUMP_SCALE})`);
+  assert.equal(frames[frames.length - 1].transform, "scale(1)");
 });

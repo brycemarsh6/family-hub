@@ -166,7 +166,7 @@ export async function loadFamilyPage(viewer: HabitActor, today: CalendarDate): P
           select: { habitId: true, userId: true, day: true, status: true },
         }),
     db.vacationPeriod.findMany({ where: { userId: { in: ids } }, select: { userId: true, startDay: true, endDay: true } }),
-    db.user.findMany({ where: { id: { in: ids } }, select: { id: true, role: true, avatarColor: true, preferences: { select: { habitLayout: true, habitPictureSize: true } } } }),
+    db.user.findMany({ where: { id: { in: ids } }, select: { id: true, role: true, avatarColor: true, preferences: { select: { habitLayout: true, habitPictureSize: true, celebrations: true, celebrationSize: true } } } }),
     // This week's hours entries, everyone's, for the columns' bars.
     habitIds.length === 0
       ? []

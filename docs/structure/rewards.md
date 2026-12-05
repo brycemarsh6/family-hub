@@ -240,8 +240,8 @@ keeps a copy of the open redeem sheet's reward, owner name and bank, so the
 refresh after a redeem never closes the celebration. `RewardCard.tsx`
 draws one reward, `RewardPersonChips.tsx` the phone's people row.
 `RewardSheet` (with `RewardEmojiPicker` inside it) and `RedeemSheet` are the sheets (rendered
-outside the container); `StarRain.tsx` is the second importer of
-`canvas-confetti` (habits.md names both). Colour emoji and `--star-soft` are
+outside the container); `StarRain.tsx` is one of the three importers
+of `canvas-confetti` (habits.md names them). Colour emoji and `--star-soft` are
 allowed only here (DESIGN.md).
 
 **Undo columns.** `LATE_COLUMNS` in `src/lib/assistant/undoModels.ts` is
@@ -251,10 +251,12 @@ without one still plans as undoable and reads it as null.
 undo model goes in this list in the same commit.
 
 **Components.** `StarChip.tsx` (a row's value) and `StarBank.tsx` (a
-person's total) are the only drawings of a star amount. The filled
-`text-star` star appears only in those two, in `StarFlightLayer.tsx`'s
-ring (mission 80) and in `RewardCard.tsx`'s Earned mark (mission 81);
-DESIGN.md's star exception names all four, and a fifth place is a BLOCKER.
+person's total) are the only drawings of a star amount, besides
+`BigCelebration.tsx`'s "+N" (mission 122), the one drawing of what a tap
+just paid. The filled `text-star` star appears only in those two, in
+`StarFlightLayer.tsx`'s ring (mission 80), in `RewardCard.tsx`'s Earned
+mark (mission 81) and as `BigCelebration.tsx`'s big star (mission 122);
+DESIGN.md's star exception names all five, and a sixth place is a BLOCKER.
 The Rewards page draws one visible `StarBank` per person (the chip below
 48rem, the column header from it up), so `data-star-bank` stays unique on
 screen. Whether a chip shows is `StarChip`'s own rule (it draws
@@ -269,34 +271,50 @@ BLOCKER (`RewardSheet`'s cost stepper walks `COST_STEPS` through
 follow the flat `src/components/` rule.
 
 **The star flight (mission 80).** `src/lib/starFlights.ts`
-(`starPayments`, and `takeBackPayments` for a failed check's cancel) is
+(`starPayments`, `takeBackPayments` for a failed check's cancel,
+`checkedPeople`, `uncheckedPeople`, `celebrationPlan` and `centredPeople`) is
 the only "who gains what from this tap" answer: it is
 `starDiff` over the row before and after `applyHabitChange`, so a tap's
 flight and the bank's optimistic number come from the one pay rule. It
 sits at the top of `src/lib/` because it imports `habitChanges.ts`, which
 `src/lib/rewards/` may not. `StarFlightLayer.tsx` is the only animator: a
 provider mounted once in the `(app)` layout, with one tap-proof layer.
-Taps reach it only through `useStarFlight().fly(button, starPayments(...))`,
-called before `run(...)`; a component animating stars itself is a BLOCKER.
+Taps reach it only through `useStarFlight().fly(button,
+starPayments(...), checkedPeople(...), uncheckedPeople(...))`, called
+before `run(...)`; a failed check calls `fly(null,
+takeBackPayments(...), [], checked)` so its card comes down;
+`StarBank`'s bump runs only when `useStarBump` changes, and
+`BigCelebration` is mounted only by `StarFlightLayer`. A component animating
+stars itself is a BLOCKER.
 `useCountUp.ts` is the only count-up and `StarBank` its only caller; it
 reads the `stars` prop, which callers pass from `shownBanks`. A bank is
 found by `data-star-bank={userId}`, which only `StarBank` writes.
 
-**The Celebrations switch (mission 80).** `UserPreferences.celebrations`
-is a per-login preference (not a `RewardSettings` column): read in
-`dal.ts`, saved by `saveCelebrations` (people) and
-`saveTabletCelebrations` (every active device login, the tablet start
-page precedent), and the tablet's value is read only by
-`loadTabletCelebrations` in `src/lib/tabletCelebrationsRead.ts`.
-`StarFlightLayer` is the only client entry for the switch: the `(app)`
-layout passes `user.celebrations` in as `enabled`. Everything else takes
-it from there: the flight itself, the count-up through `useStarLanding`,
-and `HabitConfetti` through `useCelebrations()`. A component reading the
-preference any other way is a BLOCKER. The actions live in `src/app/actions/preferences.ts`. Reduce
-Motion always wins over the switch and has two readers:
-`StarFlightLayer` uses `src/lib/usePrefersReducedMotion.ts`, and
-`HabitConfetti` calls `matchMedia` once when it fires, on purpose (the
-hook's first value on a fresh load is the server's guess, false).
+**Celebration sizes (mission 122; was the Celebrations switch, mission
+80).** Each person's Big / Small / Off is part of their Habits look
+(`HabitLook.celebration`, `src/lib/habits/habitLook.ts`): Off is
+`UserPreferences.celebrations = false`, Big and Small are
+`celebrationSize`, repaired by `toHabitLook` and written only by
+`saveHabitLook` through `celebrationColumns` (docs/structure/habits.md,
+"Habits look"). The size follows the person whose habit was checked, so
+the `(app)` layout reads every household person's look once
+(`loadHouseholdLooks`) and hands `StarFlightLayer` `sizes` and `names`.
+`enabled` is false only for the tablet's master Off: a device login's own
+`celebrations`, saved by `saveTabletCelebrations` (every active device
+login) and read for its settings page only by `loadTabletCelebrations`.
+`StarFlightLayer` is the only client entry for the sizes: taps call
+`fly(button, starPayments(...), checkedPeople(...), uncheckedPeople(...))`
+(the fourth argument takes an unchecked person's card down); who flies and who
+gets Big is `celebrationPlan` and the one centred card's people
+`centredPeople`, both pure in `src/lib/starFlights.ts`;
+`BigCelebration.tsx` is the only Big drawing; `StarBank` reads its count-up
+through `useStarLanding` and its bump through `useStarBump`;
+`HabitConfetti` asks `useCelebrationSize(personId)`. A component reading
+the preference any other way is a BLOCKER. Reduce Motion always wins and
+has two readers: `StarFlightLayer` uses
+`src/lib/usePrefersReducedMotion.ts`, and `HabitConfetti` calls
+`matchMedia` once when it fires, on purpose (the hook's first value on a
+fresh load is the server's guess, false, and the effect would fire on it).
 
 **Winnie and Rewards (missions 84 and 85).** Winnie's Rewards reads, writes,
 undo and the "from Winnie" giver rule live in

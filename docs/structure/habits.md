@@ -120,7 +120,7 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   `src/app/actions/habitNudges.ts`, which owns the session, the guards and
   `revalidatePath`. `src/lib/confettiSeen.ts` is the only home of the
   once-a-day confetti marker on each device (the `lastStore.ts` pattern),
-  and `HabitConfetti.tsx` and `StarRain.tsx` (the redeem star rain, mission 81) are the only importers of `canvas-confetti`.
+  and `HabitConfetti.tsx`, `StarRain.tsx` (the redeem star rain, mission 81) and `BigCelebration.tsx` (the Big celebration, mission 122) are the only importers of `canvas-confetti`.
   `src/lib/habitsFamilyColumns.ts` (pure, mission-41, Captain's A3) is the
   only home of the wide Whole family column: rows grouped by time of day then
   Anytime, the Together rows a person is on (built from `countedRows`, never
@@ -386,13 +386,16 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
 
 `src/lib/habits/habitLook.ts` is the only home of the "Habits look"
   vocabulary and rules: `HABIT_LAYOUTS` (List, Big list, Tiles),
-  `HABIT_PICTURE_SIZES` (Small, Medium, Large), the words,
+  `HABIT_PICTURE_SIZES` (Small, Medium, Large), `CELEBRATION_SIZES` (Big,
+  Small, Off; mission 122, see docs/structure/rewards.md "Celebration
+  sizes"), the words,
   `startingHabitLook`, `toHabitLook` and `canChangeHabitLook`. The look belongs
   to the person whose habits are shown, never to the device holding the
   screen: Today uses the signed-in person's look (`VerifiedUser.habitLook`), a
   Whole family column uses that person's (`FamilyPerson.look`). Starting looks
-  with nothing saved: kids Big list + Large, everyone else List + Small;
-  `toHabitLook` repairs each stored half on its own. `canChangeHabitLook` is
+  with nothing saved: kids Big list + Large + Big celebration, everyone else
+  List + Small + Small; `toHabitLook` repairs each stored part on its own
+  (the old `celebrations = false` always reads Off). `canChangeHabitLook` is
   the one permission rule (an admin, a parent or the Tablet may change anyone's,
   the Tablet by `tabletMayChangeHabitLooks`; an adult their own; a kid and a
   device's look never). "Kids change no look" is decided only there; the Habits
