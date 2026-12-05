@@ -169,11 +169,45 @@ following the name.
   the UTC run; `git diff --stat`.
 - **Done:** same counts, every new file under the cap, one commit.
 
+### F1: pass 1 fixes (Stark, one batch)
+
+- **Objective:** clear all five pass-1 blockers plus the cheap notes, no
+  change to Bryce's approved screen or wording.
+- **May touch:** `src/lib/habits/pictureFor.ts`, `pictureFor.test.ts`,
+  `habitPictures.ts`, `habitPictures.test.ts`, `src/lib/habitsToday*.test.ts`
+  (rename and headers), `src/lib/habitsTodayFixtures.ts` (move to
+  `src/lib/testing/habitsTodayFixtures.ts`), `src/components/HabitPicturePicker.tsx`,
+  `HabitPictureField.tsx`, `useHabitFormState.ts`, `docs/structure/habits.md`,
+  `STRUCTURE.md` (size lines only).
+- **Fixes:** (1) Vision: a lone "run" loses every tie (scores 0.5); tests
+  "Run the vacuum" vacuum, "Run the dryer" switch-to-dryer, "Run the
+  laundry" do-laundry, "Run" and "Run 5k" go-for-a-run; mutation shown.
+  (2) Captain: `habitPictureLabel(id)` in `habitPictures.ts`,
+  `shownPictureLabel(habit)` in `pictureFor.ts`; the field and picker use
+  them, no component calls `pictureFor`. (3) Captain: rename
+  `habitsToday.test.ts` to `habitsTodayRows.test.ts`; all five headers name
+  `habitsToday.ts` and their siblings; Hours file uses the shared fixtures.
+  (4) Captain: fixtures move to `src/lib/testing/`. (5) Strange: picker keeps
+  its height while searching (sheet and takeover), header and search sticky.
+  Notes taken: `pictureToSave(title, id)` in `pictureFor.ts` used by both
+  callers; `pictureFor` starts from `toHabitPicture`; takeover focus without
+  the flush scroll; `focus-visible:outline-none` on the frame;
+  `line-clamp-3` labels; search icon gap at Largest; drop unused `setIcon`;
+  Captain's habits.md amendment; true size numbers.
+- **Verification:** the full Gauntlet; habitsToday* still 46 tests.
+- **Done:** green, boundaries kept.
+
 ## Gate log
 
 | Pass | Gate | Verdict | Blockers | Notes |
 |---|---|---|---|---|
+| 1 | Vision | BLOCKED | 1 | Gauntlet green (tsc 0, eslint 0 errors, Denver 3090, UTC 3080 + 10 skipped, prisma valid, build 0). BLOCKER: bare "run" wins one-word ties, so "Run the vacuum" became go-for-a-run (was vacuum); also dryer, washer, laundry, sprinklers. Fix: a lone "run" loses every tie. Notes: C3's real count is 46 tests, not 53 (the C3 commit message is wrong; nothing lost); saved value rule holds; stale-id why line edge; IdeaChips class change reaches GoalForm and PlanItemSheet; quit edge cases fine; no focus trap (house pattern). |
+| 1 | Strange | BLOCKED | 1 | Harness method (deleted, `.next/dev` cleared). BLOCKER: searching shrinks the sheet (and the takeover's outer sheet) so the search field drops under a phone keyboard; a second tap hit the dim and closed it. Fix: fixed height, sticky header and search. Notes: empty message says "pick No picture" while that tile is hidden (Bryce); current pick not shown in the For section (Bryce); takeover top flush; focus ring on the frame; 820 labels clamp; xxl search icon gap; quit-kind ignored by the matcher; Ministering chip faint. Wording, why lines, saves, Escape and focus all correct. |
+| 1 | Captain | BLOCKED | 3 | BLOCKERS: `HabitPictureField` calls `pictureFor` itself (habits.md rule; fix: `habitPictureLabel`, `shownPictureLabel`); second split of habitsToday tests keeps the bare name and headers don't list siblings (STRUCTURE.md; rename to `habitsTodayRows.test.ts`); `habitsTodayFixtures.ts` belongs in `src/lib/testing/`. Notes: Hours test duplicates fixtures; the save-null rule written twice (`pictureToSave`); `pictureFor` from `toHabitPicture`; field's 4.5rem square; stale size numbers; unused `setIcon`; "Costco run" now the runner (Bryce's phone check). Drafted a habits.md amendment. |
 
 ## Delivery
 
 (pending)
+
+Record correction: the C3 commit message says "53 tests"; the true count
+is 46 before and after (Vision re-counted against main).
