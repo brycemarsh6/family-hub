@@ -96,11 +96,9 @@ export default async function RootLayout({
   const screensaver = user?.isDevice ? await loadScreensaverSettings() : null;
   // The Tablet's "Who's viewing" faces; null for every other login. Display
   // data only: every read of a person's things re-checks the lens on the server.
-  const tabletFaces = user ? await loadTabletFacesFor(user) : null;
-
   // Each person's Celebration size and name, so a check plays the size of whoever
   // it was for (mission 122). None signed in: empty, and the flight stays small.
-  const people = user ? await loadHouseholdLooks() : [];
+  const [tabletFaces, people] = user ? await Promise.all([loadTabletFacesFor(user), loadHouseholdLooks()]) : [null, []];
   const celebrationSizes = Object.fromEntries(people.map((person) => [person.id, person.look.celebration]));
   const celebrationNames = Object.fromEntries(people.map((person) => [person.id, person.displayName]));
 

@@ -258,7 +258,7 @@ body {
 }
 .big-cel {
   background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--star) 30%, transparent), color-mix(in srgb, var(--bg) 78%, transparent) 55%, transparent 80%);
-  animation: big-cel-fade 2s ease forwards;
+  animation: big-cel-fade ease forwards; /* duration is set inline from BIG_CELEBRATION_MS */
 }
 .big-cel-star {
   animation: big-cel-star-in 1s cubic-bezier(0.3, 1.7, 0.5, 1) both;

@@ -12,8 +12,8 @@ import { useCelebrationSize } from "./StarFlightLayer";
  * first time today this device sees everything required done or skipped.
  * `fire` is the server's flag on load, or the same rule worked out from the
  * tapped rows; `today` is "YYYY-MM-DD" and keys the once-a-day marker. It is
- * for `personId`, and with that person's Celebration set to Off (or the
- * Tablet's own switch off) nothing happens; Big and Small both play it and no marker is set. Under reduced
+ * for `personId`. Off (theirs, or the Tablet's own switch): nothing happens
+ * and no marker is set. Big and Small both play it. Under reduced
  * motion there is no confetti, but the words still show (they do not move) and
  * the marker is set. The pill goes after 3 seconds and never takes taps. The
  * library is loaded only when it is needed, in the browser only.

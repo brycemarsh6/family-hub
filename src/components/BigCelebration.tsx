@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { Star } from "lucide-react";
 import { greatJobLine } from "@/lib/habits/habitLook";
-import { CONFETTI_Z_INDEX } from "@/lib/rewards/starMotion";
+import { BIG_CELEBRATION_MS, CONFETTI_Z_INDEX } from "@/lib/rewards/starMotion";
 
 // The Big celebration (mission 122): one card with confetti, a big gold star,
 // "+N" and "Great job, Ledger!". The size follows the person whose habit was
@@ -34,8 +34,8 @@ export function BigCelebration({ overlay, reduced }: { overlay: BigOverlay; redu
   const fired = useRef(false);
 
   useEffect(() => {
-    // Read here as well as in the library's own switch: the flag the layer passes can be the server's guess on a fresh load.
-    if (fired.current || reduced || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // A card only mounts after a tap, so `reduced` is the real value by then; the library's own switch is the second guard.
+    if (fired.current || reduced) return;
     fired.current = true; // Strict Mode runs effects twice in development: one burst per play.
     import("canvas-confetti")
       .then(({ default: confetti }) => {
@@ -54,7 +54,7 @@ export function BigCelebration({ overlay, reduced }: { overlay: BigOverlay; redu
     // Once per play: the layer gives every play a new key.
   }, [reduced, origin]);
 
-  const place = rect ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height } : undefined;
+  const place = { ...(rect ? { left: rect.left, top: rect.top, width: rect.width, height: rect.height } : {}), animationDuration: `${BIG_CELEBRATION_MS}ms` };
   const box = rect ? "" : "left-1/2 top-1/2 aspect-square w-[min(90vw,24rem)] -translate-x-1/2 -translate-y-1/2";
   return (
     <div style={place} className={`big-cel pointer-events-none fixed z-[70] flex flex-col items-center justify-center gap-1 overflow-hidden rounded-3xl px-3 text-center ${box} ${reduced ? "big-cel-still" : ""}`}>

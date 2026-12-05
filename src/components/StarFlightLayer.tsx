@@ -29,8 +29,9 @@ import { BigCelebration, type BigOverlay } from "./BigCelebration";
 /**
  * `payments` is per person: positive pays (flies), negative takes back (cancels what is in the air).
  * `checked` is everyone the tap newly ticks, paid or not, so a 0-star check can still play Big.
+ * `takeBack` is everyone whose Big card goes (a box unticked, or a failed check), paid or not.
  */
-export type StarFlight = (from: HTMLElement | null, payments: Record<string, number>, checked?: readonly string[]) => void;
+export type StarFlight = (from: HTMLElement | null, payments: Record<string, number>, checked?: readonly string[], takeBack?: readonly string[]) => void;
 
 type Celebration = { enabled: boolean; sizes: Record<string, CelebrationSize> };
 
@@ -162,14 +163,15 @@ export function StarFlightLayer({ enabled, sizes, names, children }: { enabled: 
   const done = useCallback((key: number) => setStars((prev) => prev.filter((star) => star.key !== key)), []);
 
   const fly = useCallback<StarFlight>(
-    (from, payments, checked = []) => {
+    (from, payments, checked = [], takeBack = []) => {
       // A take-back cancels what is still in the air for that person, so a ring never lands on a bank that went down.
       const cancelled = Object.entries(payments).filter(([, amount]) => amount < 0).map(([userId]) => userId);
       if (cancelled.length > 0) {
         setStars((prev) => (prev.some((star) => cancelled.includes(star.userId)) ? prev.filter((star) => !cancelled.includes(star.userId)) : prev));
         cancelled.forEach(clearLanding);
-        dropOverlays(cancelled);
       }
+      const dropped = [...cancelled, ...takeBack];
+      if (dropped.length > 0) dropOverlays(dropped);
       // Each person's own size decides what they get; the tablet's own Off (`enabled`) silences everyone.
       const plan = celebrationPlan({ payments, checked, sizes, enabled });
       if (plan.fly.length === 0 && plan.big.length === 0) return;

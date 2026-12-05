@@ -377,7 +377,7 @@ commit (DESIGN.md, STRUCTURE.md, rewards.md, habits.md).
 
 ### F1 - pass 1 fixes (Vision 1 BLOCKER, Captain 3 BLOCKERs, chosen NOTEs)
 
-- **Status:** DISPATCHED (the docs half is Fury's, done: habits.md and
+- **Status:** DONE (Stark: tsc 0, eslint 0 errors + 1 old warning, Denver 3114, UTC 3104 + 10 skipped; reduce-motion grep only `HabitConfetti.tsx` among components; mutation caught by "uncheckedPeople names the person an uncheck unticks, 0 stars or not". Fury read the diff and committed. The docs half is Fury's, done: habits.md and
   rewards.md name `BigCelebration.tsx` as the third `canvas-confetti`
   importer; rewards.md "Components" and DESIGN.md's star exception name
   the big star and "+N"; rewards.md's `fly` line has the third argument and

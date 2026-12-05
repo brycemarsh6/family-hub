@@ -2,7 +2,7 @@
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { celebrationPlan, centredPeople, checkedPeople, starPayments, takeBackPayments } from "./starFlights";
+import { celebrationPlan, centredPeople, checkedPeople, starPayments, takeBackPayments, uncheckedPeople } from "./starFlights";
 import type { HabitMemberState, HabitRowState } from "./habitChanges";
 import type { StarDiffRow } from "./rewards/starDiff";
 
@@ -88,6 +88,20 @@ test("checkedPeople counts a habit id once across its copies", () => {
 test("checkedPeople gives nobody for an uncheck", () => {
   const done = row({ id: "h", doneToday: true, participants: members(["a", true], ["b", false]) });
   assert.deepEqual(checkedPeople([done], { type: "uncheck", habitId: "h", userId: "a" }), []);
+});
+
+test("uncheckedPeople names the person an uncheck unticks, 0 stars or not", () => {
+  const done = row({ id: "h", stars: 0, doneToday: true, participants: members(["a", true], ["b", false]) });
+  assert.deepEqual(uncheckedPeople([done], { type: "uncheck", habitId: "h", userId: "a" }), ["a"]);
+});
+
+test("uncheckedPeople counts a habit id once across its copies", () => {
+  const done = (viewerId: string) => row({ id: "h", viewerId, doneToday: true, participants: members(["a", true]) });
+  assert.deepEqual(uncheckedPeople([done("a"), done("b")], { type: "uncheck", habitId: "h", userId: "a" }), ["a"]);
+});
+
+test("uncheckedPeople gives nobody for a check", () => {
+  assert.deepEqual(uncheckedPeople([row({ id: "h" })], { type: "check", habitId: "h", userId: "a" }), []);
 });
 
 const SIZES = { a: "big", b: "small", c: "off" } as const;

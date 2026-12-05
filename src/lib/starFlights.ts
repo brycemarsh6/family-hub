@@ -45,6 +45,36 @@ export function checkedPeople<T extends HabitRowState & StarDiffRow>(rows: reado
 }
 
 /**
+ * The people whose box a tap newly unticks (true to false). A habit id counts
+ * once, like `checkedPeople`; a check or anything else that unticks nobody gives [].
+ */
+export function uncheckedPeople<T extends HabitRowState & StarDiffRow>(rows: readonly T[], change: HabitChange): string[] {
+  const after = new Map<string, T>();
+  for (const row of applyHabitChange([...rows], change)) if (!after.has(row.id)) after.set(row.id, row);
+  const people: string[] = [];
+  const counted = new Set<string>();
+  for (const before of rows) {
+    if (counted.has(before.id)) continue;
+    counted.add(before.id);
+    const now = after.get(before.id);
+    if (!now) continue;
+    const isDone = new Map(now.participants.map((p) => [p.userId, p.done]));
+    for (const member of before.participants) {
+      if (member.done && !(isDone.get(member.userId) ?? true) && !people.includes(member.userId)) people.push(member.userId);
+    }
+  }
+  return people;
+}
+
+/** What both rules below start from: a person's size ("small" when none is known), who was paid, and everyone checked or paid. */
+function celebrated(input: { payments: Record<string, number>; checked: readonly string[]; sizes: Record<string, CelebrationSize> }) {
+  const sizeOf = (userId: string): CelebrationSize => input.sizes[userId] ?? "small";
+  const paid = Object.entries(input.payments).filter(([, amount]) => amount > 0).map(([userId]) => userId);
+  const checkedOrPaid = [...new Set([...input.checked, ...paid])];
+  return { sizeOf, paid, checkedOrPaid };
+}
+
+/**
  * Who a tap celebrates and how (mission 122): the size follows the person
  * whose habit was checked. `fly` is everyone paid a positive amount whose size
  * is not off (the ring of stars); `big` is everyone checked or paid whose size
@@ -59,10 +89,9 @@ export function celebrationPlan(input: {
   enabled: boolean;
 }): { fly: string[]; big: string[] } {
   if (!input.enabled) return { fly: [], big: [] };
-  const sizeOf = (userId: string): CelebrationSize => input.sizes[userId] ?? "small";
-  const paid = Object.entries(input.payments).filter(([, amount]) => amount > 0).map(([userId]) => userId);
+  const { sizeOf, paid, checkedOrPaid } = celebrated(input);
   const fly = paid.filter((userId) => sizeOf(userId) !== "off");
-  const big = [...new Set([...input.checked, ...paid])].filter((userId) => sizeOf(userId) === "big");
+  const big = checkedOrPaid.filter((userId) => sizeOf(userId) === "big");
   return { fly, big };
 }
 
@@ -79,8 +108,7 @@ export function centredPeople(input: {
   ownOverlay: readonly string[];
 }): string[] {
   if (!input.enabled) return [];
-  const sizeOf = (userId: string): CelebrationSize => input.sizes[userId] ?? "small";
-  const paid = Object.entries(input.payments).filter(([, amount]) => amount > 0).map(([userId]) => userId);
-  const people = [...new Set([...input.checked, ...paid])].filter((userId) => sizeOf(userId) !== "off" && !input.ownOverlay.includes(userId));
+  const { sizeOf, checkedOrPaid } = celebrated(input);
+  const people = checkedOrPaid.filter((userId) => sizeOf(userId) !== "off" && !input.ownOverlay.includes(userId));
   return biggestCelebration(people.map(sizeOf)) === "big" ? people : [];
 }
