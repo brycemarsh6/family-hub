@@ -79,7 +79,7 @@ export async function loadHouseholdLooks(client: Prisma.TransactionClient = db):
       displayName: true,
       avatarColor: true,
       role: true,
-      preferences: { select: { habitLayout: true, habitPictureSize: true } },
+      preferences: { select: { habitLayout: true, habitPictureSize: true, celebrations: true, celebrationSize: true } },
     },
   });
   return rows.map((row) => {

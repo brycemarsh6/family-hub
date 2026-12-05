@@ -28,23 +28,60 @@ export const HABIT_PICTURE_SIZE_LABELS: Record<HabitPictureSize, string> = {
   large: "Large",
 };
 
-export type HabitLook = { layout: HabitLayout; pictureSize: HabitPictureSize };
+export const CELEBRATION_SIZES = ["big", "small", "off"] as const;
 
-/** The look a person has until they pick one: kids Big list + Large, everyone else List + Small. */
+export type CelebrationSize = (typeof CELEBRATION_SIZES)[number];
+
+export const CELEBRATION_SIZE_LABELS: Record<CelebrationSize, string> = {
+  big: "Big",
+  small: "Small",
+  off: "Off",
+};
+
+export type HabitLook = { layout: HabitLayout; pictureSize: HabitPictureSize; celebration: CelebrationSize };
+
+/** The look a person has until they pick one: kids Big list + Large + Big celebration, everyone else List + Small + Small. */
 export function startingHabitLook(role: Role): HabitLook {
-  return role === "kid" ? { layout: "bigList", pictureSize: "large" } : { layout: "list", pictureSize: "small" };
+  return role === "kid"
+    ? { layout: "bigList", pictureSize: "large", celebration: "big" }
+    : { layout: "list", pictureSize: "small", celebration: "small" };
 }
 
 /** Narrows a stored look to a real one. Each half is repaired on its own to the role's starting value. Never throws. */
 export function toHabitLook(
-  stored: { habitLayout?: string | null; habitPictureSize?: string | null } | null | undefined,
+  stored:
+    | { habitLayout?: string | null; habitPictureSize?: string | null; celebrations?: boolean | null; celebrationSize?: string | null }
+    | null
+    | undefined,
   role: Role,
 ): HabitLook {
   const start = startingHabitLook(role);
   return {
     layout: HABIT_LAYOUTS.find((layout) => layout === stored?.habitLayout) ?? start.layout,
     pictureSize: HABIT_PICTURE_SIZES.find((size) => size === stored?.habitPictureSize) ?? start.pictureSize,
+    celebration:
+      stored?.celebrations === false
+        ? "off"
+        : (["big", "small"] as const).find((size) => size === stored?.celebrationSize) ?? start.celebration,
   };
+}
+
+/** The two preference columns a celebration choice writes. Off leaves the old size alone so turning it back on restores it. */
+export function celebrationColumns(size: CelebrationSize): { celebrations: boolean; celebrationSize?: "big" | "small" } {
+  return size === "off" ? { celebrations: false } : { celebrations: true, celebrationSize: size };
+}
+
+/** When several people's celebrations land on one spot, the biggest plays: big over small over off. */
+export function biggestCelebration(sizes: readonly CelebrationSize[]): CelebrationSize {
+  if (sizes.includes("big")) return "big";
+  return sizes.includes("small") ? "small" : "off";
+}
+
+/** "Great job, Ledger!", "Great job, Ledger and Emily!", "Great job, Ledger, Emily and Bryce!". */
+export function greatJobLine(names: readonly string[]): string {
+  if (names.length === 0) return "Great job!";
+  if (names.length === 1) return `Great job, ${names[0]}!`;
+  return `Great job, ${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}!`;
 }
 
 /**
@@ -65,8 +102,15 @@ export const HABIT_LOOK_WORDS = {
   person: "Person",
   layout: "Layout",
   pictureSize: "Picture size",
+  celebration: "Celebration when done",
   preview: "Preview",
-  rowHelp: "Layout and picture size for each person",
+  rowHelp: "Layout, picture size and celebration for each person",
   refused: "You can't change this person's look.",
   failed: "Couldn't save. Try again.",
 } as const;
+
+export const CELEBRATION_HELP: Record<CelebrationSize, string> = {
+  big: "Confetti, a big star and the stars earned, then the stars fly to the star bank.",
+  small: "The stars fly to the star bank.",
+  off: "Just the green check.",
+};

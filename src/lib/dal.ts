@@ -68,7 +68,7 @@ const loadSessionUser = cache(async (): Promise<VerifiedUser | null> => {
       displayName: true,
       avatarColor: true,
       deactivatedAt: true,
-      preferences: { select: { navMode: true, startPage: true, textSize: true, showStreaks: true, celebrations: true, habitLayout: true, habitPictureSize: true } },
+      preferences: { select: { navMode: true, startPage: true, textSize: true, showStreaks: true, celebrations: true, habitLayout: true, habitPictureSize: true, celebrationSize: true } },
     },
   });
 

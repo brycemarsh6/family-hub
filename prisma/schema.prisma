@@ -818,8 +818,9 @@ model UserPreferences {
   /// Streaks are still counted either way.
   showStreaks Boolean @default(true)
 
-  /// "Celebrations" (mission 80): off means no flying stars and no daily
-  /// all-done confetti for this login. Reduce Motion always wins over it.
+  /// "Celebrations" (mission 80): off means this person's checks play no
+  /// celebration (Off) and no daily all-done confetti. On a device login it is
+  /// the tablet's master Off. Reduce Motion always wins over it.
   celebrations Boolean @default(true)
 
   /// "Habits look" (mission 119): one of HABIT_LAYOUTS / HABIT_PICTURE_SIZES in
@@ -827,6 +828,11 @@ model UserPreferences {
   /// `toHabitLook` repairs anything odd.
   habitLayout      String?
   habitPictureSize String?
+
+  /// "Celebration when done" (mission 122): "big" or "small" as text; Off is
+  /// `celebrations = false` (one setting, not two). Null = the person's
+  /// starting size; `toHabitLook` repairs anything odd.
+  celebrationSize String?
 
   /// The chore streak (mission 33, decision 33): one count over all of this
   /// person's chores, cached like HabitParticipant's streak and rebuilt by

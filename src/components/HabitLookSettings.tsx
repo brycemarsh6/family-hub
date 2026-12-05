@@ -100,7 +100,7 @@ export function HabitLookSettings({ people, startId }: { people: Pick<HouseholdL
     startTransition(async () => {
       const latest = () => saves.current[id] === mine;
       try {
-        const result = await saveHabitLook(id, next.layout, next.pictureSize);
+        const result = await saveHabitLook(id, next.layout, next.pictureSize, next.celebration);
         if ("error" in result) {
           if (!latest()) return;
           setLooks((all) => ({ ...all, [id]: confirmed.current[id] }));
