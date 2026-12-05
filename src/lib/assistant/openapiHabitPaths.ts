@@ -15,7 +15,7 @@ import { STAR_STEPS } from "@/lib/rewardVocabulary";
 // adding its row here; openapi.test.ts fails until you do.
 
 const HABIT =
-  "{ id, title, kind, mode, icon, lifeArea, timeOfDay, schedule, weekdays, times, anchorWeek, carryOver, sharing, isPrivate, everyone, archived, stars (what one check pays, or null), " +
+  "{ id, title, kind, mode, icon, picture (a library id, none, or null), lifeArea, timeOfDay, schedule, weekdays, times, anchorWeek, carryOver, sharing, isPrivate, everyone, archived, stars (what one check pays, or null), " +
   "track, weeklyMinutes, paceDays, participants: [{ personId, streak, bestStreak }] }";
 
 const WHO =

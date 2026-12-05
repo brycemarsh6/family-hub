@@ -276,6 +276,9 @@ the caps).
     `src/lib/assistant/habitReads.ts` (its `HABIT_SELECT` only),
     `src/lib/assistant/undoModels.ts` (`HABIT_COLUMNS` only),
     `src/lib/assistant/undoPlanHabits.test.ts`,
+    `src/lib/assistant/undoPlanGoals.test.ts` (its habit fixture line
+    only: added after Stark's BLOCKED-ON-CONTRACT, the fixture is untyped so
+    tsc could not name it),
     `src/lib/assistant/openapiHabitPaths.ts` (the field list string only).
   - must not touch: `src/lib/habits/habitPictures.ts`,
     `src/lib/habits/pictureFor.ts` (C1, import only), any component, any

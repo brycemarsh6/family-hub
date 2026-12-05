@@ -1058,6 +1058,9 @@ model Habit {
   /// A Lucide name from HABIT_ICONS; null = the kind's default icon.
   icon String?
 
+  /// A picture id from HABIT_PICTURES; "none" keeps the outline icon; null = match by the habit's name.
+  picture String?
+
   /// LIFE_AREAS key, or null.
   lifeArea String?
 

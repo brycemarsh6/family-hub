@@ -36,6 +36,18 @@ const refusal = (over: Partial<HabitInput>) => {
   return "error" in result ? result.error : "no error";
 };
 
+test("a habit picture: a library id, none, null and undefined pass; anything else is refused", () => {
+  for (const picture of ["morning-prayer", "none", null]) {
+    const result = run({ picture });
+    assert.ok(!("error" in result));
+    assert.equal(result.fields.picture, picture);
+  }
+  const left = run({ picture: undefined });
+  assert.ok(!("error" in left));
+  assert.equal(left.fields.picture, undefined);
+  assert.equal(refusal({ picture: "not-a-picture" }), "Pick a picture from the list.");
+});
+
 test("refusals: each message once", () => {
   assert.deepEqual(checkHabitInput(null as unknown as HabitInput, HOUSEHOLD), { error: "Couldn't save it. Try again." });
   assert.equal(refusal({ title: "   " }), "Give it a name.");

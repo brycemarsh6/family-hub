@@ -22,6 +22,7 @@ export type HabitRow = StoredScheduleFields & StoredHoursFields & {
   kind: string;
   mode: string;
   icon: string | null;
+  picture: string | null;
   lifeArea: string | null;
   timeOfDay: string | null;
   carryOver: boolean;
@@ -69,6 +70,7 @@ export function toHabit(row: HabitRow, ctx: StreakContext) {
     kind: row.kind,
     mode: row.mode,
     icon: row.icon,
+    picture: row.picture,
     lifeArea: row.lifeArea,
     timeOfDay: row.timeOfDay,
     schedule: row.schedule,

@@ -74,7 +74,7 @@ const MEAL_PLAN_ENTRY_COLUMNS: Record<keyof MealPlanEntry, ColumnKind> = {
 };
 
 const HABIT_COLUMNS: Record<keyof Habit, ColumnKind> = {
-  id: "value", title: "value", kind: "value", mode: "value", icon: "value", lifeArea: "value",
+  id: "value", title: "value", kind: "value", mode: "value", icon: "value", picture: "value", lifeArea: "value",
   timeOfDay: "value", schedule: "value", weekdays: "value", times: "value", anchorWeek: "date",
   carryOver: "value", track: "value", weeklyMinutes: "value", paceDays: "value",
   hoursSince: "date", sharing: "value", isPrivate: "value", everyone: "value",

@@ -14,6 +14,7 @@ import {
 import { toStarValue } from "../rewardVocabulary";
 import { HOURS_LIMITS, toHabitTrack, toPaceDays, type HabitTrack, type PaceDays } from "../habitHoursVocabulary";
 import { calendarDateFromUtcMidnight, utcMidnightInstant, type CalendarDate } from "../householdDate";
+import { HABIT_NO_PICTURE, isHabitPicture } from "./habitPictures";
 import { scheduleFromRow } from "./schedule";
 import type { HabitLogDay, ScheduleSpec, TimeEntry, Vacation } from "./types";
 
@@ -121,6 +122,7 @@ export type HabitFields = {
   kind?: HabitKind;
   mode?: HabitMode;
   icon?: string | null;
+  picture?: string | null;
   lifeArea?: string | null;
   timeOfDay?: string | null;
   schedule?: HabitSchedule;
@@ -145,6 +147,7 @@ export type HabitColumns = {
   kind?: string;
   mode?: string;
   icon?: string | null;
+  picture?: string | null;
   lifeArea?: string | null;
   timeOfDay?: string | null;
   schedule?: string;
@@ -176,6 +179,9 @@ export function habitColumns(fields: HabitFields): HabitColumns {
   if (fields.kind !== undefined) out.kind = toHabitKind(fields.kind);
   if (fields.mode !== undefined) out.mode = toHabitMode(fields.mode);
   if (fields.icon !== undefined) out.icon = toHabitIcon(fields.icon);
+  if (fields.picture !== undefined) {
+    out.picture = fields.picture === HABIT_NO_PICTURE || isHabitPicture(fields.picture) ? fields.picture : null;
+  }
   if (fields.lifeArea !== undefined) out.lifeArea = fields.lifeArea;
   if (fields.timeOfDay !== undefined) out.timeOfDay = toTimeOfDay(fields.timeOfDay);
   if (fields.schedule !== undefined) out.schedule = toHabitSchedule(fields.schedule);

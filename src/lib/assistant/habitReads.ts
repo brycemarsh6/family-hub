@@ -39,6 +39,7 @@ const HABIT_SELECT = {
   kind: true,
   mode: true,
   icon: true,
+  picture: true,
   lifeArea: true,
   timeOfDay: true,
   schedule: true,

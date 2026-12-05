@@ -19,7 +19,7 @@ const T = "2026-11-06T10:00:00.000Z";
 const D = "2026-11-05T00:00:00.000Z";
 
 const habit = (id: string, over: Record<string, unknown> = {}) => ({
-  id, title: "ZZZ Assistant Test", kind: "habit", mode: "build", icon: null, lifeArea: null,
+  id, title: "ZZZ Assistant Test", kind: "habit", mode: "build", icon: null, picture: null, lifeArea: null,
   timeOfDay: null, schedule: "daily", weekdays: null, times: null, anchorWeek: null,
   carryOver: false, track: "checks", weeklyMinutes: null, paceDays: null, hoursSince: null,
   sharing: "each", isPrivate: false, everyone: false, archivedAt: null, createdById: null,
@@ -110,6 +110,13 @@ test("a habit edit restores in place", () => {
   assert.equal(s[0].kind, "restore");
   assert.equal(fromCopy("Habit", s[0].before!).title, "ZZZ Assistant Test");
   assert.ok(fromCopy("Habit", s[0].before!).createdAt instanceof Date);
+});
+
+test("a habit picture change restores the old picture", () => {
+  const s = steps([change("Habit", "h1", "update", habit("h1", { picture: "morning-prayer" }), habit("h1", { picture: "none" }))]);
+  assert.equal(s.length, 1);
+  assert.equal(s[0].kind, "restore");
+  assert.equal(fromCopy("Habit", s[0].before!).picture, "morning-prayer");
 });
 
 test("a deleted log comes back with its day as a date", () => {
