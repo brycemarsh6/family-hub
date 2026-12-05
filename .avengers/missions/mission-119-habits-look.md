@@ -1,7 +1,7 @@
 # Mission 119: Habits look (habit pictures PR 3)
 
 **Project:** family-hub (Marshee)
-**Status:** DELIVERING (all gates PASS; Bryce OK'd a 4th Vision pass for F3, in this chat, 2026-12-05: "Yes")
+**Status:** DONE (shipped and live 2026-12-05; all gates PASS; Bryce OK'd a 4th Vision pass for F3, in this chat, 2026-12-05: "Yes")
 **Started:** 2026-12-04 · **Updated:** 2026-12-05
 
 ## Brief
@@ -850,7 +850,15 @@ From AGENTS.md, absolute for every agent:
 - **Shipped:** PR 208 (https://github.com/brycemarsh6/family-hub/pull/208) from branch
   `claude/habits-look-pr3`, merged under the standing rule that merges no
   longer wait for Bryce once every gate passes and the Gauntlet is green.
-  The merge commit and deploy are reported by the session after the merge.
+  Merged 2026-12-05 17:05 UTC as e47a5c49. GitHub returned a 502 during
+  the merge and Vercel's webhook never arrived (no status on the merge
+  commit, no build after 11 minutes). Bryce OK'd a manual deploy ("yes
+  deploy it", relayed by the planning chat); Fury created the production
+  deployment of `main` at e47a5c49 through Vercel (dpl_HaT4j1sECLNJTjxaBEi5dcDW771o),
+  READY at 17:16 UTC and aliased to the family's domain. Its build log
+  shows `Applying migration 20261205000000_habit_look` on the production
+  database before `next build`, and the route table lists
+  `/settings/habits-look`.
 - **Gates:** Captain PASS (pass 2); Vision PASS on pass 4 (pass 3 BLOCKED on
   the container width; Bryce OK'd a 4th pass, 2026-12-05); Strange PASS on
   pass 3 plus an F3 spot check. Fix batches: F1, F2 (Bryce's option A for
