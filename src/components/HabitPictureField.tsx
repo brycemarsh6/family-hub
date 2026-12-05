@@ -1,8 +1,8 @@
 import { forwardRef } from "react";
 import { Field } from "./HabitFormFields";
 import { HabitPicture } from "./HabitPicture";
-import { HABIT_NO_PICTURE, HABIT_PICTURES } from "@/lib/habits/habitPictures";
-import { matchPicture, pictureFor } from "@/lib/habits/pictureFor";
+import { HABIT_NO_PICTURE } from "@/lib/habits/habitPictures";
+import { matchPicture, shownPictureLabel } from "@/lib/habits/pictureFor";
 import type { HabitKind } from "@/lib/habitVocabulary";
 
 /** The why line under the current picture, by what the saved value is. */
@@ -22,8 +22,7 @@ export const HabitPictureField = forwardRef<
   HTMLButtonElement,
   { title: string; icon: string | null; kind: HabitKind; picture: string | null; onChange: () => void }
 >(function HabitPictureField({ title, icon, kind, picture, onChange }, ref) {
-  const shown = pictureFor({ picture, title });
-  const label = shown === null ? "Outline icon" : (HABIT_PICTURES.find((p) => p.id === shown)?.label ?? "Outline icon");
+  const label = shownPictureLabel({ picture, title }) ?? "Outline icon";
   return (
     <Field label="Picture">
       <div className="flex items-center gap-3">

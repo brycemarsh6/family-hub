@@ -22,7 +22,7 @@ import {
   type TimeOfDay,
 } from "@/lib/habitVocabulary";
 import { findHabitIdea } from "@/lib/habitIdeas";
-import { matchPicture } from "@/lib/habits/pictureFor";
+import { pictureToSave } from "@/lib/habits/pictureFor";
 import type { HabitManagerItem } from "@/lib/habitsRead";
 import { soloPersonId } from "@/lib/habitsToday";
 import { formatCalendarDate } from "@/lib/householdDate";
@@ -125,7 +125,7 @@ export function useHabitFormState({
     if (!idea) return;
     setTitle(idea.title);
     setIcon(idea.icon);
-    setPicture(idea.picture === matchPicture(idea.title) ? null : idea.picture);
+    setPicture(pictureToSave(idea.title, idea.picture));
     setMode(idea.mode);
     setTimeOfDay(idea.timeOfDay);
     setSchedule({ ...schedule, schedule: idea.schedule, days: [...idea.days], times: idea.times ?? schedule.times });
@@ -159,7 +159,7 @@ export function useHabitFormState({
   }
 
   return {
-    kind, title, setTitle, icon, setIcon, picture, setPicture, mode, setMode, who, whoChoices, selectedIds, setSelectedIds,
+    kind, title, setTitle, icon, picture, setPicture, mode, setMode, who, whoChoices, selectedIds, setSelectedIds,
     everyone, setEveryone, timeOfDay, setTimeOfDay, lifeArea, setLifeArea, carryOver, setCarryOver,
     isPrivate, setIsPrivate, stars, setStars, track, weeklyHours, setWeeklyHours, paceDays, setPaceDays,
     schedule, setSchedule, ideaArea, peopleCount, hours, canCarry, canBePrivate, savesPrivate,

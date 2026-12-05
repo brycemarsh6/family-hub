@@ -1,8 +1,7 @@
 // Pins habitsToday.ts: which habits reach the Today list, in whose order, and
 // what each row says. "Today" is Thursday 2026-11-05 throughout; the checks
 // are plain calendar days, so the results are the same in every time zone.
-// Vacation and week changes: habitsTodayVacation.test.ts. Planned days and
-// prompts: habitsTodayPlanned.test.ts. Past days: habitsTodayPast.test.ts.
+// Siblings (all pin habitsToday.ts): habitsTodayVacation.test.ts, habitsTodayPlanned.test.ts, habitsTodayPast.test.ts, habitsTodayHours.test.ts.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -16,7 +15,7 @@ import {
   visibleInViewerOrder,
   type TodayHabitInput,
 } from "./habitsToday";
-import { d, flags, habit, logsFor, member, MONDAYS_ONLY, me, noLogs, old, stranger, today, withStreak } from "./habitsTodayFixtures";
+import { d, flags, habit, logsFor, member, MONDAYS_ONLY, me, noLogs, old, stranger, today, withStreak } from "./testing/habitsTodayFixtures";
 
 test("buildTodayRows: a habit not due today stays out", () => {
   const rows = buildTodayRows(me, [habit({ id: "mondays", schedule: "weekdays", weekdays: MONDAYS_ONLY })], noLogs, today);

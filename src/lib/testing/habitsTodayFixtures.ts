@@ -1,10 +1,10 @@
-// Shared fixtures for the habitsToday*.test.ts files. Not a test itself (no
-// .test.ts in the name), so the test glob skips it. "Today" is Thursday
+// Shared fixtures for the habitsToday*.test.ts files (they pin habitsToday.ts).
+// Not a test itself (no .test.ts in the name), so the test glob skips it. "Today" is Thursday
 // 2026-11-05 throughout.
 
-import type { CalendarDate } from "./householdDate";
-import type { HabitActor, HabitLogDay } from "./habits/types";
-import type { TodayHabitInput } from "./habitsToday";
+import type { CalendarDate } from "../householdDate";
+import type { HabitActor, HabitLogDay } from "../habits/types";
+import type { TodayHabitInput } from "../habitsToday";
 
 export const d = (year: number, month: number, day: number): CalendarDate => ({ year, month, day });
 export const today = d(2026, 11, 5);

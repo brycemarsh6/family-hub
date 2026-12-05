@@ -7,7 +7,8 @@
 // add a bare word that many habits share (clean, wash, eat, go, put, take,
 // pick, check, family, time, night, morning, plan, practice, read, room,
 // kitchen). The one exception is "run" on go-for-a-run: a lone "Run" is a
-// run, and "run dishwasher" and "run errands" are longer phrases that win.
+// run, but pictureFor.ts scores that bare word at 0.5, so it loses every tie
+// ("Run the vacuum" is the vacuum; "run dishwasher" and "run errands" win too).
 
 const FAITH = "Faith and family";
 const MORNING = "Morning and bedtime";
@@ -233,6 +234,11 @@ const ID_SET: ReadonlySet<string> = new Set(HABIT_PICTURE_IDS);
 
 export function isHabitPicture(x: unknown): x is HabitPictureId {
   return typeof x === "string" && ID_SET.has(x);
+}
+
+// The one id-to-label lookup.
+export function habitPictureLabel(id: HabitPictureId): string {
+  return HABIT_PICTURES.find((p) => p.id === id)?.label ?? id;
 }
 
 // The one rule for a stored picture: a library id or "none" stays, anything

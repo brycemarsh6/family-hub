@@ -3,8 +3,8 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Check, Search } from "lucide-react";
 import { HabitPicture } from "./HabitPicture";
-import { HABIT_NO_PICTURE, HABIT_PICTURES, type HabitPictureId } from "@/lib/habits/habitPictures";
-import { matchPicture, searchHabitPictures } from "@/lib/habits/pictureFor";
+import { HABIT_NO_PICTURE, habitPictureLabel, type HabitPictureId } from "@/lib/habits/habitPictures";
+import { matchPicture, pictureToSave, searchHabitPictures } from "@/lib/habits/pictureFor";
 import type { HabitKind } from "@/lib/habitVocabulary";
 
 const TILE_GRID = "grid grid-cols-[repeat(auto-fill,minmax(5.5rem,1fr))] gap-2";
@@ -34,7 +34,7 @@ function Tile({
     >
       {picked && <Check aria-hidden="true" size={14} className="absolute right-1 top-1 text-accent" />}
       {children}
-      <span className="line-clamp-2 w-full">{label}</span>
+      <span className="line-clamp-3 w-full">{label}</span>
       {badge && <span className="rounded-full bg-accent-soft px-2 text-[0.6875rem] font-semibold text-accent">{badge}</span>}
     </button>
   );
@@ -53,12 +53,14 @@ function PickerBody({
   kind,
   value,
   onChange,
+  header,
 }: {
   title: string;
   icon: string | null;
   kind: HabitKind;
   value: string | null;
   onChange: (next: string | null) => void;
+  header: React.ReactNode;
 }) {
   const [query, setQuery] = useState("");
   const suggested = matchPicture(title);
@@ -68,29 +70,32 @@ function PickerBody({
   const searching = query.trim() !== "";
 
   function pick(id: HabitPictureId) {
-    onChange(id === suggested ? null : id);
+    onChange(pictureToSave(title, id));
   }
 
   return (
     <div className="flex flex-col gap-4">
+      <div className="sticky top-0 z-10 -mx-4 flex flex-col gap-3 bg-surface px-4 pb-2 pt-1">
+      {header}
       <label className="relative block">
         <span className="sr-only">Search pictures</span>
-        <Search aria-hidden="true" size={18} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
+        <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 h-[1.125rem] w-[1.125rem] -translate-y-1/2 text-muted" />
         <input
           type="search"
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           placeholder="Search pictures"
-          className="min-h-12 w-full rounded-xl border border-line bg-surface pl-10 pr-3.5 text-base text-fg"
+          className="min-h-12 w-full rounded-xl border border-line bg-surface pl-11 pr-3.5 text-base text-fg"
         />
       </label>
+      </div>
 
       {!searching && (
         <section aria-label={`For “${name}”`} className="flex flex-col gap-2">
           <h3 className="text-sm font-semibold">{`For “${name}”`}</h3>
           <div className={TILE_GRID}>
             {suggested && (
-              <Tile label={labelOf(suggested)} picked={value === null} badge="Suggested" onPick={() => onChange(null)}>
+              <Tile label={habitPictureLabel(suggested)} picked={value === null} badge="Suggested" onPick={() => onChange(null)}>
                 <HabitPicture picture={suggested} title={title} icon={icon} kind={kind} size={40} />
               </Tile>
             )}
@@ -119,10 +124,6 @@ function PickerBody({
       ))}
     </div>
   );
-}
-
-function labelOf(id: HabitPictureId): string {
-  return HABIT_PICTURES.find((p) => p.id === id)?.label ?? id;
 }
 
 /**
@@ -157,7 +158,8 @@ export function HabitPicturePicker({
 
   useEffect(() => {
     const back = returnFocusRef.current;
-    frameRef.current?.focus();
+    frameRef.current?.focus({ preventScroll: true });
+    frameRef.current?.scrollIntoView({ block: "start" });
     function onKey(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
       // Capture phase and stopped here, so an outer sheet's own Escape listener never sees this keypress.
@@ -183,12 +185,11 @@ export function HabitPicturePicker({
       </button>
     </div>
   );
-  const body = <PickerBody title={title} icon={icon} kind={kind} value={value} onChange={onChange} />;
+  const body = <PickerBody title={title} icon={icon} kind={kind} value={value} onChange={onChange} header={header} />;
 
   if (inline) {
     return (
-      <div ref={frameRef} tabIndex={-1} role="group" aria-label="Pick a picture" className="flex flex-col gap-4 outline-none">
-        {header}
+      <div ref={frameRef} tabIndex={-1} role="group" aria-label="Pick a picture" className="flex min-h-[calc(90vh-6rem)] scroll-mt-4 flex-col gap-4 outline-none focus-visible:outline-none">
         {body}
       </div>
     );
@@ -203,10 +204,9 @@ export function HabitPicturePicker({
         role="dialog"
         aria-modal="true"
         aria-label="Pick a picture"
-        className="relative flex max-h-[85vh] w-full flex-col gap-4 overflow-y-auto rounded-t-2xl bg-surface p-4 shadow-lg outline-none md:max-w-2xl md:rounded-2xl"
+        className="relative flex h-[85vh] w-full flex-col gap-4 overflow-y-auto rounded-t-2xl bg-surface p-4 shadow-lg outline-none focus-visible:outline-none md:h-[80vh] md:max-w-2xl md:rounded-2xl"
         style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}
       >
-        {header}
         {body}
       </div>
     </div>

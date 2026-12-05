@@ -1150,7 +1150,7 @@ amendment id.
   261 / 227 code (both tile panels; next split: the To-do panel into its own
   file).
   `actions/weeklyPlan.ts` 274 total (mission-100 after syncing with mission-101: the link actions moved to `actions/weeklyPlanLinks.ts`, 119, which shares mission-101's `weeklyPlanGuard`; was 355). `WeeklyPlanSession.tsx` 302 (mission-102 after syncing with missions 100 and 101: the Review and Plan boxes' state and saves moved to `src/lib/useWeeklyPlanNotes.ts`, 95; was 354 after the merge, 342 on main), `weekly-planning.md` 310 (mission-102: "Making and changing" moved to the new `weekly-planning-make.md`, 105; was 401 after the merge).
-  Forms trend (mission-54, A-L6-13): `GoalForm.tsx` 290 total (mission-100: the Track a number block moved to `GoalFormNumber.tsx`, 93; was 349 / about 308 code), `HabitForm.tsx` 242 (mission-120: the picture picker's open state and in-sheet takeover; mission-100: its state and `toInput` moved to `useHabitFormState.ts`, 157, and When and who to `HabitFormWhenWho.tsx`, 97; was 350 / 296 code), `PlanItemSheet.tsx` 275 (mission-100, was 262), `FeedbackList.tsx`
+  Forms trend (mission-54, A-L6-13): `GoalForm.tsx` 290 total (mission-100: the Track a number block moved to `GoalFormNumber.tsx`, 93; was 349 / about 308 code), `HabitForm.tsx` 242 (mission-120: the picture picker's open state and in-sheet takeover; mission-100: its state and `toInput` moved to `useHabitFormState.ts`, 171, and When and who to `HabitFormWhenWho.tsx`, 97; was 350 / 296 code), `PlanItemSheet.tsx` 275 (mission-100, was 262), `FeedbackList.tsx`
   119 (holds both layouts; no action).
 - **Hard cap: 650 lines** — crossing it needs a written justification in the
   file header, or it's a BLOCKER. `src/generated/` is exempt, and so is

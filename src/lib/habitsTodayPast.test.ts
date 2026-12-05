@@ -1,10 +1,11 @@
 // Pins habitsToday.ts for past days, built from what was true then.
-// "Today" is Thursday 2026-11-05; see habitsTodayFixtures.ts.
+// "Today" is Thursday 2026-11-05; see testing/habitsTodayFixtures.ts.
+// Siblings (all pin habitsToday.ts): habitsTodayRows.test.ts, habitsTodayVacation.test.ts, habitsTodayPlanned.test.ts, habitsTodayHours.test.ts.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildTodayRows } from "./habitsToday";
-import { d, habit, logsFor, me, member, noLogs, today } from "./habitsTodayFixtures";
+import { d, habit, logsFor, me, member, noLogs, today } from "./testing/habitsTodayFixtures";
 
 // ---- A past day is built from what was true then (mission 53 F1) ----
 

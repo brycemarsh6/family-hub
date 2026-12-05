@@ -1,11 +1,12 @@
 // Pins habitsToday.ts for planned days and Pick a day prompts.
-// "Today" is Thursday 2026-11-05; see habitsTodayFixtures.ts.
+// "Today" is Thursday 2026-11-05; see testing/habitsTodayFixtures.ts.
+// Siblings (all pin habitsToday.ts): habitsTodayRows.test.ts, habitsTodayVacation.test.ts, habitsTodayPast.test.ts, habitsTodayHours.test.ts.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { CalendarDate } from "./householdDate";
 import { buildTodayPage, buildTodayRows, sharedNeedsMorePeople } from "./habitsToday";
-import { d, habit, logsFor, me, noLogs, old, stranger, today } from "./habitsTodayFixtures";
+import { d, habit, logsFor, me, noLogs, old, stranger, today } from "./testing/habitsTodayFixtures";
 
 // --- Planned days (decisions 143, 145) -------------------------------------
 

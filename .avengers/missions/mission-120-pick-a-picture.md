@@ -209,5 +209,6 @@ following the name.
 
 (pending)
 
-Record correction: the C3 commit message says "53 tests"; the true count
-is 46 before and after (Vision re-counted against main).
+Record note: the C3 commit message's "53 tests" counts the whole
+`habitsToday*` glob, Hours included (46 in the split files plus Hours' 7,
+F1's per-file table); Vision counted the four split files alone. Both true.

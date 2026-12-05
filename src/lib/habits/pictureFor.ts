@@ -3,7 +3,8 @@ import {
   HABIT_PICTURE_GROUPS,
   HABIT_PICTURES,
   HABIT_QUIT_PICTURES,
-  isHabitPicture,
+  habitPictureLabel,
+  toHabitPicture,
   type HabitPictureId,
 } from "./habitPictures";
 
@@ -73,9 +74,11 @@ export function matchPicture(title: string): HabitPictureId | null {
   for (const entry of index) {
     if (quitting && !QUIT_PICTURES.has(entry.id)) continue;
     for (const phrase of entry.phrases) {
-      if (phrase.length > bestScore && phrase.every((w) => words.has(w))) {
+      // A lone "run" scores half a word, so it loses every tie ("Run the vacuum" is the vacuum).
+      const score = phrase.length === 1 && phrase[0] === "run" ? 0.5 : phrase.length;
+      if (score > bestScore && phrase.every((w) => words.has(w))) {
         best = entry.id;
-        bestScore = phrase.length;
+        bestScore = score;
       }
     }
   }
@@ -87,9 +90,21 @@ export function pictureFor(habit: {
   picture: string | null;
   title: string;
 }): HabitPictureId | null {
-  if (habit.picture === HABIT_NO_PICTURE) return null;
-  if (isHabitPicture(habit.picture)) return habit.picture;
-  return matchPicture(habit.title);
+  const saved = toHabitPicture(habit.picture);
+  if (saved === HABIT_NO_PICTURE) return null;
+  return saved ?? matchPicture(habit.title);
+}
+
+// The label of the picture a habit shows, or null when the outline icon shows.
+export function shownPictureLabel(habit: { picture: string | null; title: string }): string | null {
+  const id = pictureFor(habit);
+  return id === null ? null : habitPictureLabel(id);
+}
+
+// The value to save for a pick: null (follow the name) when the pick equals the
+// name's own match, so a rename keeps following the name; otherwise the pick.
+export function pictureToSave(title: string, id: HabitPictureId | typeof HABIT_NO_PICTURE): string | null {
+  return id === matchPicture(title) ? null : id;
 }
 
 type SearchWords = { id: HabitPictureId; words: string[] };

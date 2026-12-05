@@ -9,7 +9,8 @@ import {
   HABIT_PICTURES,
   HABIT_QUIT_PICTURES,
 } from "./habitPictures";
-import { matchPicture, searchHabitPictures } from "./pictureFor";
+import { habitPictureLabel } from "./habitPictures";
+import { matchPicture, pictureFor, pictureToSave, searchHabitPictures, shownPictureLabel } from "./pictureFor";
 
 test("quit words never pick the habit being given up", () => {
   assert.notEqual(matchPicture("Skip breakfast"), "eat-breakfast");
@@ -35,6 +36,9 @@ test("run: a lone run is a run, longer phrases still win", () => {
   assert.equal(matchPicture("Run 5k"), "go-for-a-run");
   assert.equal(matchPicture("Run the dishwasher"), "load-dishwasher");
   assert.equal(matchPicture("Run errands"), "grocery-shopping");
+  assert.equal(matchPicture("Run the vacuum"), "vacuum");
+  assert.equal(matchPicture("Run the dryer"), "switch-to-dryer");
+  assert.equal(matchPicture("Run the laundry"), "do-laundry");
   assert.equal(matchPicture("Errands"), "grocery-shopping");
 });
 
@@ -63,4 +67,19 @@ test("search: each word is a prefix of a label or keyword word", () => {
 test("search: nonsense finds nothing", () => {
   assert.deepEqual(searchHabitPictures("zzqxj"), []);
   assert.deepEqual(searchHabitPictures("tee zzqxj"), []);
+});
+
+test("shownPictureLabel names the shown picture, or null for the outline icon", () => {
+  assert.equal(shownPictureLabel({ picture: "brush-teeth", title: "Anything" }), habitPictureLabel("brush-teeth"));
+  assert.equal(shownPictureLabel({ picture: null, title: "Run" }), "Go for a run");
+  assert.equal(shownPictureLabel({ picture: "none", title: "Run" }), null);
+  assert.equal(shownPictureLabel({ picture: null, title: "zzzz" }), null);
+  assert.equal(pictureFor({ picture: "removed-picture", title: "Run" }), "go-for-a-run");
+});
+
+test("pictureToSave is null for the name's own match, else the pick", () => {
+  assert.equal(pictureToSave("Run", "go-for-a-run"), null);
+  assert.equal(pictureToSave("Run", "brush-teeth"), "brush-teeth");
+  assert.equal(pictureToSave("Run", "none"), "none");
+  assert.equal(pictureToSave("zzzz", "brush-teeth"), "brush-teeth");
 });

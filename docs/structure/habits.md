@@ -327,14 +327,15 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   new habit words stay there while its code is well under the cap, past
   about 300 code lines a concern gets its own file, and an exported word
   is referenced, never typed again), `habitsStats.ts` 387, `habitsToday.ts`
-  387 (304 code),
-  `habitsReportScope.ts` 275, `HabitForm.tsx` 350 (296 code),
+  395,
+  `habitsReportScope.ts` 275, `HabitForm.tsx` 242,
   `habitsRead.ts` 406 (303 code; the next habits mission should plan its split), `habitsFamily.ts` 360 (its stats-page data is
   the split seam), and the tests `habitsStats.test.ts` 426,
-  `habitsReport.test.ts` 373, `habitsToday.test.ts` 184 (mission 120 split it by concern into
-  `habitsTodayVacation.test.ts` 111, `habitsTodayPlanned.test.ts` 79 and
-  `habitsTodayPast.test.ts` 47 over `habitsTodayFixtures.ts` 48; hours tests
-  live in `habitsTodayHours.test.ts`), `goalsProgress.test.ts` 367 and
+  `habitsReport.test.ts` 373, `habitsTodayRows.test.ts` 183 (mission 120 split the old
+  `habitsToday.test.ts` by concern into `habitsTodayVacation.test.ts` 112,
+  `habitsTodayPlanned.test.ts` 80 and `habitsTodayPast.test.ts` 48 over
+  `testing/habitsTodayFixtures.ts` 48; hours tests live in
+  `habitsTodayHours.test.ts` 105), `goalsProgress.test.ts` 367 and
   `habitsHours.test.ts` 298; the next habit rule or test goes in a new
   file by concern (a `habitReportVocabulary.ts` and a sibling stats-calendar
   test are the natural seams).
@@ -360,7 +361,8 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   pictures), so "Skip breakfast" never gets the breakfast picture.
   `searchHabitPictures(query)` is the picker's only search (grouped in
   `HABIT_PICTURE_GROUPS` order; each typed word must start a word of the
-  label or a keyword). Saved value: `Habit.picture` null follows the name, an
+  label or a keyword; stop words ("the", "a", "my") are dropped and a typed
+  word also matches by its stem, so "dishes" finds "dish"). Saved value: `Habit.picture` null follows the name, an
   id is picked, `none` is no picture.
   `src/components/HabitPicture.tsx` is the only drawing of a habit or chore
   picture and the only builder of a `/habit-pictures/` address; it falls
@@ -369,6 +371,16 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   picker's choice tiles are choices, not a habit, and are not a copy).
   (Added mission-118, on Captain's ruling; Bryce has not reviewed this rule
   yet.)
+  `src/components/HabitPicturePicker.tsx` is the only picture picker: one
+  body, shown as a sheet on a page and in place of the form when the form
+  already sits in a sheet (never a second modal).
+  `src/components/HabitPictureField.tsx` is the habit form's Picture row; it
+  names the shown picture through `shownPictureLabel` in `pictureFor.ts`, and
+  `habitPictureLabel(id)` in `habitPictures.ts` is the one id-to-label lookup.
+  "A pick equal to the name's match is saved as null" lives once, in
+  `pictureToSave` in `pictureFor.ts`. A second picker, a second label lookup,
+  or that rule written in a component is a BLOCKER. (Added mission-120, on
+  Captain's ruling.)
 
 ### Habits look (mission-119)
 

@@ -1,23 +1,17 @@
 // Pins habitsToday.ts's hours rows (mission 37, decisions 187 to 199): the
 // week on the row, never required, vacation, Manage's line and the weeks
-// streak label. The rest of habitsToday.ts is pinned in habitsToday.test.ts,
-// whose fixtures these repeat. "Today" is Thursday 2026-11-05 throughout.
+// streak label. "Today" is Thursday 2026-11-05; fixtures are in
+// testing/habitsTodayFixtures.ts.
+// Siblings (all pin habitsToday.ts): habitsTodayRows.test.ts, habitsTodayVacation.test.ts, habitsTodayPlanned.test.ts, habitsTodayPast.test.ts.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { CalendarDate } from "./householdDate";
-import type { HabitActor, HabitLogDay } from "./habits/types";
+import type { HabitLogDay } from "./habits/types";
 import { allRequiredDoneToday, buildTodayPage, buildTodayRows, type TodayHabitInput } from "./habitsToday";
+import { d, me, member, old, today } from "./testing/habitsTodayFixtures";
 
-const d = (year: number, month: number, day: number): CalendarDate => ({ year, month, day });
-const today = d(2026, 11, 5);
 const friday = d(2026, 11, 6);
-const me: HabitActor = { userId: "me", role: "kid" };
-const old = new Date("2026-01-01T12:00:00Z");
-
-function member(userId: string, sortOrder = 0) {
-  return { userId, sortOrder, joinedAt: old, user: { displayName: userId, avatarColor: "#123456", deactivatedAt: null } };
-}
 
 function habit(overrides: Partial<TodayHabitInput> & { id: string }): TodayHabitInput {
   return {

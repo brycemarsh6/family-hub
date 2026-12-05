@@ -1,11 +1,12 @@
 // Pins habitsToday.ts for vacation, this week's changes and chores (Chores PR D).
-// "Today" is Thursday 2026-11-05; see habitsTodayFixtures.ts.
+// "Today" is Thursday 2026-11-05; see testing/habitsTodayFixtures.ts.
+// Siblings (all pin habitsToday.ts): habitsTodayRows.test.ts, habitsTodayPlanned.test.ts, habitsTodayPast.test.ts, habitsTodayHours.test.ts.
 
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { isExcused } from "./habits/weekOverrides";
 import { allRequiredDoneToday, buildTodayPage, buildTodayRows } from "./habitsToday";
-import { d, flags, habit, logsFor, MONDAYS_ONLY, me, noLogs, today, withStreak } from "./habitsTodayFixtures";
+import { d, flags, habit, logsFor, MONDAYS_ONLY, me, noLogs, today, withStreak } from "./testing/habitsTodayFixtures";
 
 // ---- Chores PR D: vacation, this week's changes, no flame on a chore ----
 
