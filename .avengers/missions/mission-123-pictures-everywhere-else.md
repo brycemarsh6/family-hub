@@ -138,3 +138,17 @@ ring size; (3) Bars and Week unchanged; (4) chore chart 36px for everyone;
   Today and Whole family", STRUCTURE.md pointer and the habits.md size
   (443), CLAUDE.md's Habits & Chores line and the Current status line
   removed (249 lines), the plan's status line.
+- 2026-12-05: gates, pass 1. **Vision PASS** (own clean copy at HEAD
+  e65201df: tsc 0, eslint 0 errors and the old warning, Denver 3115 (main
+  3114 + 1), UTC 3105 + 10 skipped, build 0; boundaries clean; recordcheck 0
+  hard failures). **Strange PASS** (harness with made-up people, phone 375,
+  iPad 820 and 1180, light and dark, Text size XXL; harness deleted,
+  `src/proxy.ts` reverted, `.next/dev` deleted, `git status` clean). No
+  Captain (no new files, small diff; Vision carried the structure subset).
+- Notes: (Vision) the face's look query runs even with no Habits or Chores
+  widget, negligible; `bins-to-curb` touches the 56px ring's track by 0.2px
+  (Strange too; optional 2rem box); plan status says finished before merge.
+  (Strange) chore chart 7 columns on iPad landscape truncates more titles
+  (9 of 11, was 6), asked Bryce: let names wrap to two lines and line up
+  picture-less rows (rec yes); Medium tiles at XXL are about 600px tall with
+  3 rows (expected); a pre-existing Report Month stacked count offset.
