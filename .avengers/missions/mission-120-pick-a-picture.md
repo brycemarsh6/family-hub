@@ -197,6 +197,14 @@ following the name.
 - **Verification:** the full Gauntlet; habitsToday* still 46 tests.
 - **Done:** green, boundaries kept.
 
+### F2: pass 2 design fixes (Stark)
+
+- **May touch:** `src/components/HabitPicturePicker.tsx` only.
+- **Fixes:** inline frame `min-h-[90vh]`; `<Search size={18}>` with no rem
+  classes, keep `pl-11`; sticky block `-top-4 pt-5` (no strip); frames use
+  `focus-visible:!outline-none`.
+- **Verification:** tsc, eslint, npm test, build.
+
 ## Gate log
 
 | Pass | Gate | Verdict | Blockers | Notes |
@@ -204,6 +212,9 @@ following the name.
 | 1 | Vision | BLOCKED | 1 | Gauntlet green (tsc 0, eslint 0 errors, Denver 3090, UTC 3080 + 10 skipped, prisma valid, build 0). BLOCKER: bare "run" wins one-word ties, so "Run the vacuum" became go-for-a-run (was vacuum); also dryer, washer, laundry, sprinklers. Fix: a lone "run" loses every tie. Notes: C3's real count is 46 tests, not 53 (the C3 commit message is wrong; nothing lost); saved value rule holds; stale-id why line edge; IdeaChips class change reaches GoalForm and PlanItemSheet; quit edge cases fine; no focus trap (house pattern). |
 | 1 | Strange | BLOCKED | 1 | Harness method (deleted, `.next/dev` cleared). BLOCKER: searching shrinks the sheet (and the takeover's outer sheet) so the search field drops under a phone keyboard; a second tap hit the dim and closed it. Fix: fixed height, sticky header and search. Notes: empty message says "pick No picture" while that tile is hidden (Bryce); current pick not shown in the For section (Bryce); takeover top flush; focus ring on the frame; 820 labels clamp; xxl search icon gap; quit-kind ignored by the matcher; Ministering chip faint. Wording, why lines, saves, Escape and focus all correct. |
 | 1 | Captain | BLOCKED | 3 | BLOCKERS: `HabitPictureField` calls `pictureFor` itself (habits.md rule; fix: `habitPictureLabel`, `shownPictureLabel`); second split of habitsToday tests keeps the bare name and headers don't list siblings (STRUCTURE.md; rename to `habitsTodayRows.test.ts`); `habitsTodayFixtures.ts` belongs in `src/lib/testing/`. Notes: Hours test duplicates fixtures; the save-null rule written twice (`pictureToSave`); `pictureFor` from `toHabitPicture`; field's 4.5rem square; stale size numbers; unused `setIcon`; "Costco run" now the runner (Bryce's phone check). Drafted a habits.md amendment. |
+| 2 (F1) | Vision | PASS | none | Gauntlet green (Denver 3092, UTC 3082 + 10 skipped, build 0); boundaries clean; 53 = 46 + 7 confirmed; mutation re-run caught. Notes: a lone run with no other match now shows the runner where main showed the icon ("Run the washer", "Run the sprinklers", "Run the Roomba", "Costco run"): Bryce's phone check; stale-id why line edge stays; scrollIntoView in the page sheet unverified on iOS; sticky header padding assumption. |
+| 2 (F1) | Strange | BLOCKED | 2 | Page sheet now holds still; sticky header works; takeover not flush; 820 labels fit; Goal and Plan idea chips unchanged. BLOCKERS: takeover, first keystroke drops the picker 64px and puts the outer Cancel where Done was (frame shorter than the outer sheet; fix `min-h-[90vh]`); at Largest text the search icon overlaps the placeholder (rem sizing doubles with the svg zoom; fix back to `size={18}`). Notes: 16px strip above the sticky header; `focus-visible:outline-none` loses to the unlayered global rule. |
+| 2 (F1) | Captain | PASS | none | All three BLOCKERs cleared and every note taken; doc text true; sizes match `wc -l`. Notes: field imports `matchPicture` for its why line (fine); `pictureToSave` could return a narrower type; habits.md 422 and habitsToday.ts 395 trend. |
 
 ## Delivery
 

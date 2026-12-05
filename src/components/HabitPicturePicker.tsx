@@ -75,11 +75,11 @@ function PickerBody({
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="sticky top-0 z-10 -mx-4 flex flex-col gap-3 bg-surface px-4 pb-2 pt-1">
+      <div className="sticky -top-4 z-10 -mx-4 flex flex-col gap-3 bg-surface px-4 pb-2 pt-5">
       {header}
       <label className="relative block">
         <span className="sr-only">Search pictures</span>
-        <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 h-[1.125rem] w-[1.125rem] -translate-y-1/2 text-muted" />
+        <Search aria-hidden="true" className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" size={18} />
         <input
           type="search"
           value={query}
@@ -189,7 +189,7 @@ export function HabitPicturePicker({
 
   if (inline) {
     return (
-      <div ref={frameRef} tabIndex={-1} role="group" aria-label="Pick a picture" className="flex min-h-[calc(90vh-6rem)] scroll-mt-4 flex-col gap-4 outline-none focus-visible:outline-none">
+      <div ref={frameRef} tabIndex={-1} role="group" aria-label="Pick a picture" className="flex min-h-[90vh] scroll-mt-4 flex-col gap-4 outline-none focus-visible:!outline-none">
         {body}
       </div>
     );
@@ -204,7 +204,7 @@ export function HabitPicturePicker({
         role="dialog"
         aria-modal="true"
         aria-label="Pick a picture"
-        className="relative flex h-[85vh] w-full flex-col gap-4 overflow-y-auto rounded-t-2xl bg-surface p-4 shadow-lg outline-none focus-visible:outline-none md:h-[80vh] md:max-w-2xl md:rounded-2xl"
+        className="relative flex h-[85vh] w-full flex-col gap-4 overflow-y-auto rounded-t-2xl bg-surface p-4 shadow-lg outline-none focus-visible:!outline-none md:h-[80vh] md:max-w-2xl md:rounded-2xl"
         style={{ paddingBottom: "calc(1rem + env(safe-area-inset-bottom))" }}
       >
         {body}
