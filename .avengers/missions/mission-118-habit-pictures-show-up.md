@@ -439,3 +439,76 @@ the caps).
   the chore chart, Report, stats, the Calendar habit pill and day card, the
   Plan the day card and the dashboard Habits tiles; a habit with no match
   still shows its outline icon.
+
+### F1 - pass 1 fixes (Captain 2 BLOCKERs, Strange 1 BLOCKER, chosen NOTEs)
+
+- **Objective:** clear every pass 1 BLOCKER and the cheap NOTEs in one batch.
+- **Boundaries:**
+  - may touch: `src/lib/habits/habitPictures.ts`,
+    `src/lib/habits/habitPictures.test.ts`, `src/lib/habits/pictureFor.ts`
+    (one comment line only), `src/lib/habitIdeas.test.ts`,
+    `src/lib/habits/habitRows.ts`, `src/lib/habits/habitRows.test.ts`,
+    `src/lib/habitInput.ts`, `src/lib/assistant/schemasHabits.ts`,
+    `src/lib/assistant/schemasHabits.test.ts`,
+    `src/components/HabitPicture.tsx`, `src/components/HabitRow.tsx`,
+    `src/components/HabitFamilyColumn.tsx`, `src/components/HoursHabitRow.tsx`,
+    `src/components/HabitDayCard.tsx`, `src/components/HabitDayPill.tsx`,
+    `src/components/HabitRing.tsx`.
+  - must not touch: `src/lib/habitIdeas.ts`, `DESIGN.md`, `STRUCTURE.md`,
+    `docs/` (Fury applies Captain's text), `prisma/`, `package.json`,
+    `AGENTS.md` (a build rewrites it: restore it with git checkout after any
+    build), any database. Any temporary page must be deleted before
+    reporting.
+- **What to change:**
+  1. (Captain BLOCKER 1) `habitPictures.test.ts` must not import
+     `../habitIdeas` (STRUCTURE.md, the `habitIdeas.ts` entry: nothing in
+     `src/lib/habits/` imports it). Move the "every idea but Kitchen dance
+     party gets a picture" loop into a new `test()` in
+     `src/lib/habitIdeas.test.ts` (importing `matchPicture` from
+     `./habits/pictureFor`). The kid-word cases stay. Update both file
+     headers to say what each pins.
+  2. (Captain BLOCKER 2) directly above `export const HABIT_PICTURE_GROUPS`:
+     `// Dormant until PR 2 of habit-pictures-v1 (the next habit pictures
+     mission): the picture picker's group headings.`
+  3. (Strange BLOCKER) a finished row's picture must look finished, as the
+     approved mock does (a done row's picture at 60% opacity). Add
+     `muted?: boolean` to `HabitPicture`; when true and a picture is drawn,
+     add `opacity-60` to the `<img>` (the outline-icon branch is unchanged:
+     the parent's `text-muted` already greys it). Pass it from: `HabitRow`
+     (its finished state), both branches of `FamilyHabitRow` in
+     `HabitFamilyColumn.tsx`, `HoursHabitRow` (target met), `HabitDayCard`
+     (`item.done`), `HabitDayPill` (`habitDay.done`). Use each file's
+     existing finished / done / met value; read it, don't invent one. Leave
+     ChoreChart, Report, Manage, stats, plan and picker alone.
+  4. (Strange NOTE 1, Vision NOTE) `HabitRing`: the "s" ring stretched the
+     Lucide icon to 28px through `[&>svg]:h-full [&>svg]:w-full`; the
+     picture stayed 22. Pass `size={size === "s" ? 28 : 22}` (or the
+     equivalent from `ICON_BOX`) so the picture matches the old icon box.
+  5. (Strange NOTE 3) keywords: remove the bare "run" from go-for-a-run
+     (keep or add "go run", "morning run", "evening run", "running", "jog",
+     "jogging"); so "Run errands", "Grocery run", "Costco run" -> null and
+     "Go for a run", "Morning run", "Jogging" -> go-for-a-run. Add "out bed"
+     to wake-up so "Get out of bed" -> wake-up (bedtime keeps bare "bed").
+     Add "gas bill" to pay-bills so "Pay the gas bill" -> pay-bills. Add
+     those cases to the kid-words test.
+  6. (Vision NOTE) a tie-break test: two titles where two pictures tie on
+     word count and the earlier picture wins (use a real tie, for example
+     "Take the trash cans out" -> take-out-trash).
+  7. (Vision NOTE) fix the `pictureFor.ts` comment that says "dishes" and
+     "dish" meet (the stemmer gives "dishe" and "dish").
+  8. (Captain NOTE, Vision NOTE) one rule for a stored picture: add
+     `toHabitPicture(raw: unknown): HabitPictureId | "none" | null` beside
+     `isHabitPicture` in `habitPictures.ts` (a library id or `none` stays,
+     anything else null). Use it in `habitColumns` (`habitRows.ts`), in the
+     `habitInput.ts` check (defined, non-null and `toHabitPicture(x) ===
+     null` is refused), and in `habitInputFromRow` (`schemasHabits.ts`), so
+     a stored id later removed from the library never makes every Winnie
+     PATCH fail. Tests: `toHabitPicture` in `habitPictures.test.ts`; one
+     `schemasHabits.test.ts` case where a stored unknown picture reads back
+     as null.
+- **Verification:** the full Gauntlet including build; then restore AGENTS.md with git checkout.
+- **Evidence required:** diff stat; test counts both zones; the
+  muted call sites with the value passed at each; tsc, eslint, build tails;
+  `git status --short` clean apart from the may-touch files.
+- **Done criteria:** Captain's two rules hold; Strange pass 2 sees done
+  pictures dimmed and the "s" ring picture at the old icon size.
