@@ -24,7 +24,7 @@ const TAG_CLASS = "rounded-full bg-warn-soft px-2 py-0.5 text-xs font-semibold t
 /** The streak: the flame and its count ("3 days"), in the streak color. One drawing for the list row and the ring. */
 export function StreakFlame({ label }: { label: string }) {
   return (
-    <span className="inline-flex items-center gap-0.5 text-sm font-semibold text-streak">
+    <span className="inline-flex items-center gap-0.5 whitespace-nowrap text-sm font-semibold text-streak">
       <Flame aria-hidden="true" size={14} />
       {label}
     </span>

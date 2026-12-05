@@ -84,6 +84,8 @@ export function HabitLookSettings({ people, startId }: { people: Pick<HouseholdL
   const [looks, setLooks] = useState<Record<string, HabitLook>>(() => Object.fromEntries(people.map((p) => [p.id, p.look])));
   // The last look the server confirmed per person: what a failed save goes back to, even after later quick taps.
   const confirmed = useRef<Record<string, HabitLook>>(Object.fromEntries(people.map((p) => [p.id, p.look])));
+  // Each person's save count: a reply that is not the latest save for that person never changes what is shown.
+  const saves = useRef<Record<string, number>>({});
   const [personId, setPersonId] = useState(startId);
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
@@ -91,18 +93,23 @@ export function HabitLookSettings({ people, startId }: { people: Pick<HouseholdL
 
   function choose(next: HabitLook) {
     const id = personId;
+    const mine = (saves.current[id] ?? 0) + 1;
+    saves.current[id] = mine;
     setError(null);
     setLooks((all) => ({ ...all, [id]: next }));
     startTransition(async () => {
+      const latest = () => saves.current[id] === mine;
       try {
         const result = await saveHabitLook(id, next.layout, next.pictureSize);
         if ("error" in result) {
+          if (!latest()) return;
           setLooks((all) => ({ ...all, [id]: confirmed.current[id] }));
           setError(result.error);
         } else {
           confirmed.current[id] = next;
         }
       } catch {
+        if (!latest()) return;
         setLooks((all) => ({ ...all, [id]: confirmed.current[id] }));
         setError(HABIT_LOOK_WORDS.failed);
       }

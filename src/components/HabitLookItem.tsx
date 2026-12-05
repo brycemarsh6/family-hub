@@ -59,19 +59,19 @@ export function HabitLookItem({
   const surface = row.doneToday ? "bg-accent-soft ring-3 ring-inset ring-accent" : excused ? "bg-surface-2 ring-1 ring-inset ring-line" : "bg-surface ring-1 ring-inset ring-line";
   const shape = tiles
     ? "relative flex min-h-12 w-full flex-col items-center gap-2 px-2 pt-4 pb-3 text-center"
-    : "flex min-h-12 w-full items-center gap-3 p-2.5 pr-1 text-left";
+    : "flex min-h-12 w-full items-center gap-3 p-2.5 pr-1 text-left @max-[20rem]/look:relative @max-[20rem]/look:flex-col @max-[20rem]/look:gap-2 @max-[20rem]/look:px-2 @max-[20rem]/look:pt-4 @max-[20rem]/look:pb-3 @max-[20rem]/look:text-center";
   const className = `${shape} rounded-3xl ${surface}`;
 
   const text: ReactNode = (
-    <span className={`flex min-w-0 flex-col gap-1 ${tiles ? "items-center" : "flex-1 items-start"}`}>
-      <span className={`${tiles ? "text-lg" : "text-xl"} font-bold break-words ${finished ? "text-muted-strong" : ""}`}>{row.title}</span>
+    <span className={`flex min-w-0 max-w-full flex-col gap-1 ${tiles ? "items-center" : "flex-1 items-start @max-[20rem]/look:flex-none @max-[20rem]/look:items-center"}`}>
+      <span className={`${tiles ? "text-lg" : "text-xl @max-[20rem]/look:text-lg"} max-w-full font-bold [overflow-wrap:anywhere] ${finished ? "text-muted-strong" : ""}`}>{row.title}</span>
       {hasStars && (
         <span id={starsId}>
           <StarChip stars={stars} size="big" />
         </span>
       )}
       {note && (
-        <span id={noteId} className={`text-sm ${noteTone}`}>
+        <span id={noteId} className={`max-w-full text-sm [overflow-wrap:anywhere] ${noteTone}`}>
           {note}
         </span>
       )}
@@ -84,7 +84,7 @@ export function HabitLookItem({
       )}
     </span>
   );
-  const picture = <HabitPictureSquare picture={row.picture} title={row.title} icon={row.icon} kind={row.kind} size={pictureSize} muted={finished} fill={tiles} />;
+  const picture = <HabitPictureSquare picture={row.picture} title={row.title} icon={row.icon} kind={row.kind} size={pictureSize} muted={finished} fill={tiles} narrowTile={!tiles} />;
   const isButton = canTap && !skipped;
   // A plain marker (never the live accent ring) whenever the item is not a button.
   const check = <CheckCircle state={skipped ? "skipped" : row.doneToday ? "done" : isButton ? "open" : "plain"} plus={isHours} />;
@@ -98,7 +98,7 @@ export function HabitLookItem({
     <>
       {picture}
       {text}
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center">{check}</span>
+      <span className="flex h-12 w-12 shrink-0 items-center justify-center @max-[20rem]/look:absolute @max-[20rem]/look:top-2 @max-[20rem]/look:right-2 @max-[20rem]/look:items-start @max-[20rem]/look:justify-end">{check}</span>
     </>
   );
 

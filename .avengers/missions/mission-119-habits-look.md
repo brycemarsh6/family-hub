@@ -606,6 +606,7 @@ From AGENTS.md, absolute for every agent:
 | 1 (C1 to C3c) | Strange | BLOCKED | 5 | Real components on a temporary page (deleted), 390 / 820 / 1180, light and dark, Text size largest. Passes: 24-in-48 check everywhere (dashboard, LogButton, HoursLogButton, PlanItemRow), squares 56/84/112, done look, excused look, tiles shrink in 220px columns, Settings page matches the mock, accessible names. BLOCKERs: (1) narrow columns: `FamilyHabitRow` List puts picture, title, streak and star on one line, so titles run under the star at 278/220/330px, Big list Large spills a 220px column, iPad Today List Large in four columns runs a tag under the check; (2) open Big list rows and tiles on the phone card (`bg-surface` on `bg-surface`) have no edge while excused ones look like buttons; (3) a read-only item draws the live accent ring (DESIGN.md: a plain marker that is not a button); (4) Big list swipe shows corner wedges (`SwipeActions` clips `rounded-xl`, slide layer `bg-surface`); (5) `bg-star-soft` on the big star chip, which DESIGN.md reserves for the earned reward card (the approved mock shows a soft gold chip: amend DESIGN.md). Notes: stray "·" fragments on 270px List meta lines; no Undo skip from Tiles (point 6); swipe button `surface-2` on `surface-2`; tile check overlaps the picture corner (matches mock); done square blends into done fill; Plans & Goals 24px circle beside 44px step square (centres align). |
 | 2 (F1) | Captain | PASS | none | All six pass 1 BLOCKERs resolved as F1 wrote them; the notes F1 took are done; F1 stayed inside its boundary. Notes: name `tabletRules.ts` in habits.md's "never imports" list too (Fury, docs commit); add a dependency line for `habitLookNote.ts` (Fury, docs commit); habits.md 393 lines, consider a `habits-look.md` companion next habits mission; STRUCTURE.md slimming overdue (pre-existing); Tablet block heading literal and camelCase `habitSkipActions.tsx` left for a later touch. |
 | 2 (F1) | Vision | PASS | none | Re-ran the Gauntlet at 39dda779 (tsc 0, eslint 0 errors + 1 old warning, Denver 3083, UTC 3073 + 10 skipped, prisma valid, build 0, no collision); F1 inside its boundary, all 16 items as written; `canChangeHabitLook` answers unchanged; `saveHabitLook` refuses the same targets; `CheckCircle` looks identical; only `HabitTodayList` passes `radiusClass`. Notes: (1) mutation (a) is not guarded by any committed test (F1's status corrected; a pure "which skip actions" helper would make it testable, follow-up); (2) quick A-then-B taps where A fails and B succeeds still show the old look until reload (needs a network failure between two quick taps); (3) other `SwipeActions` callers now round the slide layer's right corners mid-swipe; (4) `break-words` does not stop a single very long word overflowing; `HabitRow` list tag now truncates; (5) an empty second line (about 2px) under a family List row with no stars or streak; (6) DESIGN.md `--star-soft` sentence reads as if the chip has a star ring (Fury, docs commit). |
+| 2 (F1) | Strange | BLOCKED | 1 | Four of five pass 1 BLOCKERs fixed (phone card edges, read-only marker, swipe corners, star chip). BLOCKER: Whole family iPad columns at 220 to 278px in Big list and Tiles: titles run under the check or past the edge ("Empty the dishwasher" 16px into the check at 278, Big list Large; "dishwasher" overflows a tile at 220 and 240), because the text column is `items-start`/`items-center` so `break-words` never bites. Part 1 mechanical (`max-w-full` on the title and note); part 2 a design call: Bryce chose **A** ("Let's do A", relayed by the planning chat 2026-12-04): below a 20rem column Big list draws the tile shape, one per row. Notes: List at 220 to 256px breaks words mid-word (optional `hyphens-auto`); at the largest Text size words break in narrow columns (pre-existing; scale `FIT_COLUMN_MIN` later); `SwipeActions` default radius now rounds the slide layer for 13 other callers mid-swipe (accepted); `StreakFlame` needs `whitespace-nowrap`; dashboard, CheckMarker and LogButton unchanged. |
 
 ### F1 - pass 1 fixes (Vision 1, Captain 6, Strange 5 BLOCKERs, chosen NOTEs)
 
@@ -762,3 +763,66 @@ From AGENTS.md, absolute for every agent:
   React), (b) make `tabletMayChangeHabitLooks` return false and show the
   failing test; restore both.
 - **Done criteria:** Vision, Captain and Strange pass 2.
+
+### F2 - pass 2 fixes (Strange 1 BLOCKER, Bryce's option A, chosen NOTEs)
+
+- **Status:** DONE (Stark: tsc 0, eslint 0 errors + 1 old warning, Denver 3083, UTC 3073 + 10 skipped, build reached the route table; built CSS holds `@container look not (min-width:20rem)` with every `/look` variant; no test added (test files out of bounds). Known edge left: if the latest save fails before an older one succeeds, the screen shows the older confirmed look until the next tap. Preflight: DESIGN.md size flag only, Markdown exempt)
+- **Objective:** make Big list and Tiles fit narrow Whole family iPad
+  columns the way Bryce chose (option A, "Let's do A", 2026-12-04), and fix
+  the small notes below, with no change on phones, Today or wide columns.
+- **Boundaries:**
+  - May touch: `src/components/HabitLookItem.tsx`,
+    `src/components/HabitPicture.tsx` (one optional class prop or flag on
+    `HabitPictureSquare` only), `src/components/HabitFamilyColumn.tsx`,
+    `src/components/HabitFamilyWideColumn.tsx`,
+    `src/components/HabitRow.tsx` (`StreakFlame` class only),
+    `src/components/HabitLookSettings.tsx`, `src/lib/gridClasses.ts`,
+    `DESIGN.md`, `docs/structure/habits.md`.
+  - Must not touch: `prisma/`, `package.json`, `src/lib/habits/`,
+    `src/app/`, `HabitTodayList.tsx`, `HabitsDayView.tsx`, the dashboard
+    files, `SwipeActions.tsx`, `LogButton.tsx`, every test file.
+- **What to fix:**
+  1. **Option A.** In Whole family only, the Big list `ul` in both
+     `HabitFamilyColumn.tsx` and `HabitFamilyWideColumn.tsx` becomes a
+     NAMED container (`@container/look`, a whole class string, ideally a
+     new constant in `gridClasses.ts` beside `HABIT_BIG_LIST_CLASSES`).
+     `HabitLookItem`'s bigList shape gains `@max-[20rem]/look:` variants so
+     that below 20rem it draws the tile shape: column, centred text,
+     picture on top at the person's chosen size (not squeezed by the 38%
+     cap; full width allowed), name under it, the 48px check box absolute
+     at the top right like a tile. Because the container is named, Today
+     (no `look` container) and phones never change. Prove the variant
+     compiles: grep the built CSS (or `npx @tailwindcss/cli` on the file)
+     for the generated `@container look (width < 20rem)` rule.
+  2. **Overflow.** The title and note spans in `HabitLookItem` get
+     `max-w-full` and wrap long words (`wrap-anywhere` or
+     `[overflow-wrap:anywhere]`) so no word runs past a tile or under the
+     check. Tiles stay two across (Bryce approved that); a long single
+     word may break inside a 220px column's tile, which is accepted.
+  3. **`StreakFlame`** gets `whitespace-nowrap` (Strange note).
+  4. **Empty line** (Vision note 5): `FamilyHabitRow`'s second line under
+     the title renders only when there is a streak to show or at least one
+     star (today `starChip` is a truthy element even when `StarChip` draws
+     nothing); no 2px gap under a row with neither.
+  5. **Settings race** (Vision note 2): in `HabitLookSettings`, number each
+     person's saves; a reply that is not the latest for that person never
+     changes what is shown, except that a success still updates
+     `confirmed`; a failure of the latest save shows `confirmed`. So taps
+     A then B, with A failing and B succeeding, end showing B.
+  6. **Docs:** DESIGN.md's Whole family looks paragraph and habits.md's
+     "Habits look" section each gain one line: below a 20rem Whole family
+     column, Big list draws one tile per row (Bryce's option A); the
+     `look` container is named so Today never switches.
+- **Danger:** no database commands, no dev server, no seed or reset. Stage
+  nothing, commit nothing.
+- **Verification:** `npx tsc --noEmit` (0); `npx eslint .` (0 errors);
+  `npm test` (all pass); the `TZ=UTC` direct run (all pass); `npx next
+  build` then `git checkout -- AGENTS.md` (build 0; show the generated
+  container rule from `.next` CSS); `wc -l` of every touched component.
+- **Evidence required:** `git diff --stat`; command tails with counts; the
+  grep showing the `look` container rule and the `@max-[20rem]/look`
+  classes; for item 5, the reasoning step by step for the A-fails,
+  B-succeeds order and the B-fails, A-succeeds order.
+- **Done criteria:** Strange pass 3 (narrow columns 220, 240, 278 and 330
+  in Big list Small/Medium/Large and Tiles; phone and Today unchanged) and
+  Vision on F2.

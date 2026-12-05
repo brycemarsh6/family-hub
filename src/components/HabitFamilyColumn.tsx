@@ -13,7 +13,7 @@ import { CheckMarker, LogButton } from "./LogButton";
 import { ProgressBar } from "./ProgressBar";
 import { StarBank } from "./StarBank";
 import { StarChip } from "./StarChip";
-import { HABIT_BIG_LIST_CLASSES, HABIT_TILES_CLASSES } from "@/lib/gridClasses";
+import { HABIT_BIG_LIST_FAMILY_CLASSES, HABIT_TILES_CLASSES } from "@/lib/gridClasses";
 import type { HabitPictureSize } from "@/lib/habits/habitLook";
 import { rowStars } from "@/lib/rewards/stars";
 import type { LateStars } from "@/lib/rewardVocabulary";
@@ -93,7 +93,8 @@ export function FamilyHabitRow({
       {streak}
     </span>
   );
-  const starChip = !row.hours && <StarChip stars={rowStars(row.stars, !!row.carriedFrom, lateStars)} />;
+  const stars = row.hours ? null : rowStars(row.stars, !!row.carriedFrom, lateStars);
+  const starChip = !!stars && stars >= 1 && <StarChip stars={stars} />;
 
   const title = (
     <TitleArea row={row}>
@@ -210,7 +211,7 @@ export function HabitFamilyColumn({
               {Icon && <Icon aria-hidden="true" size={14} />}
               {group.key === "anytime" ? ANYTIME_LABEL : TIME_OF_DAY_LABELS[group.key]}
             </h3>
-            <ul className={look.layout === "list" ? "divide-y divide-line" : `mt-1 ${look.layout === "tiles" ? HABIT_TILES_CLASSES : HABIT_BIG_LIST_CLASSES}`}>
+            <ul className={look.layout === "list" ? "divide-y divide-line" : `mt-1 ${look.layout === "tiles" ? HABIT_TILES_CLASSES : HABIT_BIG_LIST_FAMILY_CLASSES}`}>
               {group.items.map(({ row, tag, together: isTogether }) => (
                 <li key={row.id}>
                   {look.layout === "list" ? (

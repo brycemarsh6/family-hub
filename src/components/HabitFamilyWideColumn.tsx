@@ -8,7 +8,7 @@ import { TIME_ICONS } from "./HabitFilterChips";
 import { StarBank } from "./StarBank";
 import type { LateStars } from "@/lib/rewardVocabulary";
 import { avatarColorHex } from "@/lib/constants";
-import { HABIT_BIG_LIST_CLASSES, HABIT_TILES_CLASSES } from "@/lib/gridClasses";
+import { HABIT_BIG_LIST_FAMILY_CLASSES, HABIT_TILES_CLASSES } from "@/lib/gridClasses";
 import { ANYTIME_LABEL, CHORES_LAST_WEEK_FAMILY, TIME_OF_DAY_LABELS, streakLabel } from "@/lib/habitVocabulary";
 import type { FamilyColumn, FamilyRow } from "@/lib/habitsFamily";
 import { emptyColumnText, familyCountText, groupColumnRows } from "@/lib/habitsFamilyColumns";
@@ -96,7 +96,7 @@ export function HabitFamilyWideColumn({
                 {Icon && <Icon aria-hidden="true" size={14} />}
                 {group.key === "anytime" ? ANYTIME_LABEL : TIME_OF_DAY_LABELS[group.key]}
               </h3>
-              <ul className={`mt-2 ${look.layout === "tiles" ? HABIT_TILES_CLASSES : look.layout === "bigList" ? HABIT_BIG_LIST_CLASSES : "flex flex-col gap-2"}`}>
+              <ul className={`mt-2 ${look.layout === "tiles" ? HABIT_TILES_CLASSES : look.layout === "bigList" ? HABIT_BIG_LIST_FAMILY_CLASSES : "flex flex-col gap-2"}`}>
                 {group.items.map(({ row, tag, together: isTogether }) => (
                   <li key={row.id} className={look.layout === "list" ? "rounded-2xl bg-surface px-3" : undefined}>
                     {look.layout === "list" ? (

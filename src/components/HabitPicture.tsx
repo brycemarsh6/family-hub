@@ -58,6 +58,13 @@ const SQUARE_FILL_CLASSES: Record<HabitPictureSize, string> = {
   large: "w-full max-w-28 aspect-square",
 };
 
+/** Whole family Big list below a 20rem column (mission 119, option A): the square becomes the tile's, shrinking to the column. Added to the row shape's classes, so it needs the named `look` container. */
+const SQUARE_NARROW_CLASSES: Record<HabitPictureSize, string> = {
+  small: "@max-[20rem]/look:w-full @max-[20rem]/look:max-w-14",
+  medium: "@max-[20rem]/look:w-full @max-[20rem]/look:max-w-[5.25rem]",
+  large: "@max-[20rem]/look:w-full @max-[20rem]/look:max-w-28",
+};
+
 /** The outline icon's size in px inside the square (about half of it), for a habit with no picture. */
 const SQUARE_ICON_PX: Record<HabitPictureSize, number> = { small: 28, medium: 40, large: 56 };
 
@@ -76,6 +83,7 @@ export function HabitPictureSquare({
   size,
   muted = false,
   fill = false,
+  narrowTile = false,
 }: {
   picture: string | null;
   title: string;
@@ -85,12 +93,14 @@ export function HabitPictureSquare({
   /** A finished row: the picture is dimmed (the outline icon is greyed). */
   muted?: boolean;
   fill?: boolean;
+  /** Big list on Whole family: below a 20rem `look` container the square is the tile's (full width up to its size). */
+  narrowTile?: boolean;
 }) {
   const id = pictureFor({ picture, title });
   return (
     <span
       aria-hidden="true"
-      className={`flex shrink-0 items-center justify-center rounded-2xl bg-accent-soft ${fill ? SQUARE_FILL_CLASSES[size] : SQUARE_CLASSES[size]}`}
+      className={`flex shrink-0 items-center justify-center rounded-2xl bg-accent-soft ${fill ? SQUARE_FILL_CLASSES[size] : SQUARE_CLASSES[size]}${narrowTile ? ` ${SQUARE_NARROW_CLASSES[size]}` : ""}`}
     >
       {id === null ? (
         <span className={`flex ${muted ? "text-muted" : "text-accent"}`}>
