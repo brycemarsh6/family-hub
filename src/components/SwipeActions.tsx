@@ -60,12 +60,15 @@ export type SwipeAction = {
 export function SwipeActions({
   actions,
   children,
+  radiusClass = "rounded-xl",
 }: {
   /** Rendered left-to-right in the revealed strip. Keep destructive
    * actions last (furthest from the row) so a short swipe doesn't put
    * Delete under the thumb. */
   actions: SwipeAction[];
   children: React.ReactNode;
+  /** The corner radius of the clip and the slide layer, a whole class: a row with rounder corners than the default passes its own. */
+  radiusClass?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [dragX, setDragX] = useState<number | null>(null);
@@ -172,7 +175,7 @@ export function SwipeActions({
   const offset = dragX ?? (open ? -openWidth : 0);
 
   return (
-    <div className="relative overflow-hidden rounded-xl">
+    <div className={`relative overflow-hidden ${radiusClass}`}>
       {/* Sits behind the row; revealed as the row slides left. Always
           rendered so it stays keyboard- and screen-reader-reachable.
           Invisible while the row is fully closed, otherwise its colour
@@ -217,7 +220,7 @@ export function SwipeActions({
         onPointerCancel={endGesture}
         onClickCapture={handleClickCapture}
         // pan-y: vertical scrolling belongs to the browser, horizontal to us.
-        className="relative touch-pan-y bg-surface"
+        className={`relative touch-pan-y bg-surface ${radiusClass}`}
         style={{
           transform: `translateX(${offset}px)`,
           // Animate the snap, but follow the finger instantly while dragging.

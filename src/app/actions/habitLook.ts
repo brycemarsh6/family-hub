@@ -10,13 +10,13 @@
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { getVerifiedUser } from "@/lib/dal";
-import { toRole } from "@/lib/constants";
 import {
   HABIT_LAYOUTS,
   HABIT_LOOK_WORDS,
   HABIT_PICTURE_SIZES,
   canChangeHabitLook,
 } from "@/lib/habits/habitLook";
+import { loadHouseholdPersonRole } from "@/lib/householdPeople";
 
 export type HabitLookResult = { error: string } | { ok: true };
 
@@ -35,14 +35,13 @@ export async function saveHabitLook(personId: unknown, layout: unknown, pictureS
   if (!layoutChoice || !sizeChoice) return { error: "That isn't a valid choice." };
 
   try {
-    const target = await db.user.findUnique({ where: { id: personId }, select: { id: true, role: true, deactivatedAt: true } });
-    if (!target || target.deactivatedAt || target.role === "device") return { error: HABIT_LOOK_WORDS.refused };
-    if (!canChangeHabitLook({ userId: user.userId, role: user.role }, { id: target.id, role: toRole(target.role) })) {
+    const targetRole = await loadHouseholdPersonRole(personId);
+    if (!targetRole || !canChangeHabitLook({ userId: user.userId, role: user.role }, { id: personId, role: targetRole })) {
       return { error: HABIT_LOOK_WORDS.refused };
     }
     await db.userPreferences.upsert({
-      where: { userId: target.id },
-      create: { userId: target.id, habitLayout: layoutChoice, habitPictureSize: sizeChoice },
+      where: { userId: personId },
+      create: { userId: personId, habitLayout: layoutChoice, habitPictureSize: sizeChoice },
       update: { habitLayout: layoutChoice, habitPictureSize: sizeChoice },
     });
   } catch (err) {

@@ -9,7 +9,7 @@ import { CheckMarker, LogButton } from "./LogButton";
 import { StarChip } from "./StarChip";
 import { habitSkipActions } from "./habitSkipActions";
 import { SwipeActions } from "./SwipeActions";
-import { ANYTIME_LABEL, ON_VACATION_LABEL, PLANNED_FOR_TODAY_LABEL, SKIPPED_THIS_WEEK_LABEL, SKIPPED_TODAY_LABEL, TIME_OF_DAY_LABELS, habitWhoLabel } from "@/lib/habitVocabulary";
+import { ANYTIME_LABEL, CARRIED_OVER_LABEL, ON_VACATION_LABEL, PLANNED_FOR_TODAY_LABEL, SKIPPED_THIS_WEEK_LABEL, SKIPPED_TODAY_LABEL, TIME_OF_DAY_LABELS, habitWhoLabel } from "@/lib/habitVocabulary";
 import type { HabitPictureSize } from "@/lib/habits/habitLook";
 import { isExcused, isExcusedAllDay } from "@/lib/habits/weekOverrides";
 import type { HabitRowView } from "@/lib/habitsRead";
@@ -100,13 +100,13 @@ export function HabitRow({
           </div>
         )}
         <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className={`text-base font-semibold ${excusedByCalendar ? "text-muted-strong" : finished ? "text-muted" : ""}`}>{row.title}</span>
+          <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+            <span className={`text-base font-semibold break-words ${excusedByCalendar ? "text-muted-strong" : finished ? "text-muted" : ""}`}>{row.title}</span>
             {row.mode === "quit" && <span className={QUIT_TAG_CLASS}>Quit</span>}
-            {row.carriedFrom && !row.doneToday && <span className={TAG_CLASS}>Carried over</span>}
+            {row.carriedFrom && !row.doneToday && <span className={TAG_CLASS}>{CARRIED_OVER_LABEL}</span>}
             {row.weekTag && <span className={QUIT_TAG_CLASS}>{row.weekTag}</span>}
           </div>
-          {list && tag && <span className={`self-start ${QUIT_TAG_CLASS}`}>{tag}</span>}
+          {list && tag && <span className={`max-w-full self-start truncate ${QUIT_TAG_CLASS}`}>{tag}</span>}
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-sm text-muted">
             {row.carriedFrom && !row.doneToday ? (
               <>

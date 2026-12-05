@@ -181,7 +181,8 @@ export async function loadFamilyPage(viewer: HabitActor, today: CalendarDate): P
   for (const row of logRows) logsByHabit.set(row.habitId, [...(logsByHabit.get(row.habitId) ?? []), logDayFromRow(row)]);
   const colors = new Map(colorRows.map((row) => [row.id, row.avatarColor]));
   const looks = new Map(colorRows.map((row) => [row.id, toHabitLook(row.preferences, toRole(row.role))]));
-  const people = household.map((person) => ({ id: person.id, displayName: person.displayName, avatarColor: colors.get(person.id) ?? AVATAR_COLORS[0].name, look: looks.get(person.id) ?? startingHabitLook("kid") }));
+  // The look fallback below cannot happen (the ids come from the same query); "parent" is just the plain List look.
+  const people = household.map((person) => ({ id: person.id, displayName: person.displayName, avatarColor: colors.get(person.id) ?? AVATAR_COLORS[0].name, look: looks.get(person.id) ?? startingHabitLook("parent") }));
   return buildFamilyPage(viewer, habits, people, logsByHabit, today, vacationMap(vacationRows), choreCaches, timeByHabit);
 }
 

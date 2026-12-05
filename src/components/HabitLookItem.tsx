@@ -1,32 +1,18 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { Check, Plus, SkipForward } from "lucide-react";
+import { useId, type ReactNode } from "react";
 import { HabitPictureSquare } from "./HabitPicture";
-import { CHECK_CIRCLE_CLASS } from "./LogButton";
+import { CheckCircle } from "./LogButton";
 import { ProgressBar } from "./ProgressBar";
 import { StarChip } from "./StarChip";
 import { StreakFlame } from "./HabitRow";
 import { SKIPPED_THIS_WEEK_LABEL, SKIPPED_TODAY_LABEL } from "@/lib/habitVocabulary";
-import { habitLookNote, type HabitPictureSize } from "@/lib/habits/habitLook";
+import { habitLookNote } from "@/lib/habitLookNote";
+import type { HabitPictureSize } from "@/lib/habits/habitLook";
 import { isExcused } from "@/lib/habits/weekOverrides";
 import type { HabitRowView } from "@/lib/habitsRead";
 import { rowStars } from "@/lib/rewards/stars";
 import type { LateStars } from "@/lib/rewardVocabulary";
-
-/** The decorative 24px check: the whole item is the control, so a screen reader skips this. */
-function CheckDrawing({ done, skipped, hours }: { done: boolean; skipped: boolean; hours: boolean }) {
-  const look = skipped
-    ? "border-2 border-dashed border-line-strong text-muted"
-    : done
-      ? "bg-accent text-accent-fg"
-      : "border-2 border-accent bg-surface text-accent";
-  return (
-    <span aria-hidden="true" className={`${CHECK_CIRCLE_CLASS} shrink-0 transition-colors ${look}`}>
-      {skipped ? <SkipForward size={14} /> : done ? <Check size={14} /> : hours && <Plus size={14} />}
-    </span>
-  );
-}
 
 /**
  * One habit in the Big list or Tiles look (mission 119, Bryce's approved mock):
@@ -57,6 +43,8 @@ export function HabitLookItem({
   forName?: string;
   onTap: (from: HTMLElement) => void;
 }) {
+  const noteId = useId();
+  const starsId = useId();
   const tiles = layout === "tiles";
   const excused = isExcused(row);
   const finished = row.doneToday || excused;
@@ -65,9 +53,10 @@ export function HabitLookItem({
   const note = habitLookNote(row);
   const noteTone = finished || row.onVacation || row.skippedThisWeek ? "text-muted-strong" : "text-muted";
   const stars = isHours ? null : rowStars(row.stars, !!row.carriedFrom, lateStars);
+  const hasStars = !!stars && stars >= 1;
   const suffix = forName ? ` for ${forName}` : "";
 
-  const surface = row.doneToday ? "bg-accent-soft ring-3 ring-inset ring-accent" : excused ? "bg-surface-2" : "bg-surface";
+  const surface = row.doneToday ? "bg-accent-soft ring-3 ring-inset ring-accent" : excused ? "bg-surface-2 ring-1 ring-inset ring-line" : "bg-surface ring-1 ring-inset ring-line";
   const shape = tiles
     ? "relative flex min-h-12 w-full flex-col items-center gap-2 px-2 pt-4 pb-3 text-center"
     : "flex min-h-12 w-full items-center gap-3 p-2.5 pr-1 text-left";
@@ -75,19 +64,30 @@ export function HabitLookItem({
 
   const text: ReactNode = (
     <span className={`flex min-w-0 flex-col gap-1 ${tiles ? "items-center" : "flex-1 items-start"}`}>
-      <span className={`${tiles ? "text-lg" : "text-xl"} font-bold ${finished ? "text-muted-strong" : ""}`}>{row.title}</span>
-      <StarChip stars={stars} size="big" />
-      {note && <span className={`text-sm ${noteTone}`}>{note}</span>}
+      <span className={`${tiles ? "text-lg" : "text-xl"} font-bold break-words ${finished ? "text-muted-strong" : ""}`}>{row.title}</span>
+      {hasStars && (
+        <span id={starsId}>
+          <StarChip stars={stars} size="big" />
+        </span>
+      )}
+      {note && (
+        <span id={noteId} className={`text-sm ${noteTone}`}>
+          {note}
+        </span>
+      )}
       {showStreaks && row.streakLabel && <StreakFlame label={row.streakLabel} />}
       {row.hours && (
-        <span className="w-full">
+        // Its words are already the note; a progressbar inside a button is noise.
+        <span aria-hidden="true" className="w-full">
           <ProgressBar fraction={row.hours.fraction} label={`${row.title}: ${row.hours.doneText}`} />
         </span>
       )}
     </span>
   );
   const picture = <HabitPictureSquare picture={row.picture} title={row.title} icon={row.icon} kind={row.kind} size={pictureSize} muted={finished} fill={tiles} />;
-  const check = <CheckDrawing done={row.doneToday} skipped={!!skipped} hours={isHours} />;
+  const isButton = canTap && !skipped;
+  // A plain marker (never the live accent ring) whenever the item is not a button.
+  const check = <CheckCircle state={skipped ? "skipped" : row.doneToday ? "done" : isButton ? "open" : "plain"} plus={isHours} />;
   const inner = tiles ? (
     <>
       <span className="absolute right-2 top-2 flex h-12 w-12 items-start justify-end">{check}</span>
@@ -102,12 +102,13 @@ export function HabitLookItem({
     </>
   );
 
-  if (canTap && !skipped) {
+  if (isButton) {
     return (
       <button
         type="button"
         onClick={(event) => onTap(event.currentTarget)}
         aria-pressed={isHours ? undefined : row.doneToday}
+        aria-describedby={[note && noteId, hasStars && starsId].filter(Boolean).join(" ") || undefined}
         aria-label={isHours ? `Add time to ${row.title}${suffix}` : `${row.doneToday ? `Undo ${row.title}` : `Mark ${row.title} done`}${suffix}`}
         className={className}
       >

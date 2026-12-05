@@ -596,3 +596,167 @@ From AGENTS.md, absolute for every agent:
 - **Evidence required:** `git diff --stat`; command tails; both columns'
   row-drawing sections in full.
 - **Done criteria:** Fury reads both against points 2, 3 and 6.
+
+## Gate log
+
+| Pass | Gate | Verdict | Blockers | Notes |
+|---|---|---|---|---|
+| 1 (C1 to C3c) | Vision | BLOCKED | 1 | Re-ran the Gauntlet at 6165c63d (tsc 0, eslint 0 errors + 1 old warning, Denver 3082, UTC 3072 + 10 skipped, prisma valid, build 0); every commit inside its boundary; dashboard tile, PlannedTodayCard, PlanItemRow unchanged; kid, device, deactivated and junk saves all refused; C1 mutation caught. BLOCKER: Big list on Today offers "Skip today" on an hours habit, which the server always refuses ("That habit tracks hours."); fix in `habitSkipActions` (no actions for an hours row). Notes: settings revert after a failed-then-successful quick tap (Fury's note a); `saveHabitLook` checks the target by hand rather than through `householdPeople.ts`; a week-skipped hours row is a plain box in Big list/Tiles; the button's label hides the note, stars and hours bar from screen readers, and a progressbar sits inside a button; Tiles on Today cannot skip or undo a skip (Bryce's point 6, for his phone check); `habitSkipActions.tsx` is camelCase in components; untracked `.agents/`, `.codex/` (not this mission's; Codex agent mirrors, left alone, never staged) and Strange's harness. |
+| 1 (C1 to C3c) | Captain | BLOCKED | 6 | Schema and DESIGN.md size flags confirmed exempt; `loadHouseholdLooks` goes through `householdPeople.ts`; page guard, loading, `"use server"` exports, `revalidatePath`, type-only client imports, `HabitPictureSquare` home and grid literals all fine. BLOCKERs: (1) `habitLook.ts` imports `../habitsRead` (habits.md "The habit engine": no top-level `habits*.ts` imports): move `habitLookNote` to a new top-level `src/lib/habitLookNote.ts` taking `HabitRowView` from `./habitsToday`; (2) `canChangeHabitLook` tests `role === "device"` inline (STRUCTURE.md "Tablet rules have one home"): add `tabletMayChangeHabitLooks` to `tabletRules.ts`, use it there and for the Tablet's Settings row; use `MANAGER_ROLES`; (3) `saveHabitLook` hand-copies the household-person filter ("One household people rule"): use `loadHouseholdPersonRole`; (4) `PICTURE_SIDE_REM` has no caller (dormant-export rule): delete it, point docs at `SQUARE_CLASSES`; (5) STRUCTURE.md lacks the "Habits look" headline and pointer, and the habits.md size trend; (6) habits.md line 130 ("`FamilyHabitRow` is the only family row") and lines 277-278 (removed tall cards) contradict the new section. Notes: `FamilyHabitRow` meta repeats `habitLookNote`'s order and "Carried over" is a literal in 3 places; "kids change no look" restated on two pages; `HabitLookSettings` receives `role` it never reads; `CheckDrawing` repeats `LogButton`'s circle looks; `habitSkipActions` not recorded in habits.md; unreachable `startingHabitLook("kid")` fallback reads as a choice; device-branch heading literal. |
+| 1 (C1 to C3c) | Strange | BLOCKED | 5 | Real components on a temporary page (deleted), 390 / 820 / 1180, light and dark, Text size largest. Passes: 24-in-48 check everywhere (dashboard, LogButton, HoursLogButton, PlanItemRow), squares 56/84/112, done look, excused look, tiles shrink in 220px columns, Settings page matches the mock, accessible names. BLOCKERs: (1) narrow columns: `FamilyHabitRow` List puts picture, title, streak and star on one line, so titles run under the star at 278/220/330px, Big list Large spills a 220px column, iPad Today List Large in four columns runs a tag under the check; (2) open Big list rows and tiles on the phone card (`bg-surface` on `bg-surface`) have no edge while excused ones look like buttons; (3) a read-only item draws the live accent ring (DESIGN.md: a plain marker that is not a button); (4) Big list swipe shows corner wedges (`SwipeActions` clips `rounded-xl`, slide layer `bg-surface`); (5) `bg-star-soft` on the big star chip, which DESIGN.md reserves for the earned reward card (the approved mock shows a soft gold chip: amend DESIGN.md). Notes: stray "·" fragments on 270px List meta lines; no Undo skip from Tiles (point 6); swipe button `surface-2` on `surface-2`; tile check overlaps the picture corner (matches mock); done square blends into done fill; Plans & Goals 24px circle beside 44px step square (centres align). |
+
+### F1 - pass 1 fixes (Vision 1, Captain 6, Strange 5 BLOCKERs, chosen NOTEs)
+
+- **Status:** DONE (Stark: eslint 0 errors, Denver 3083, UTC 3073 + 10 skipped, both mutations caught; the one `"Carried over"` grep hit is the constant itself. Whole-project tsc failed only on a stale gitignored `.next/dev` type file naming Strange's deleted harness; Fury removed `.next/dev`, tsc 0. Preflight: DESIGN.md and STRUCTURE.md size flags, Markdown exempt)
+- **Objective:** fix every pass 1 BLOCKER and the cheap NOTEs Fury chose,
+  with no change to what Bryce approved.
+- **Boundaries:**
+  - May touch: `src/components/habitSkipActions.tsx`,
+    `src/lib/habits/habitLook.ts`, `src/lib/habits/habitLook.test.ts`, new
+    `src/lib/habitLookNote.ts`, new `src/lib/habitLookNote.test.ts`,
+    `src/lib/tabletRules.ts`, `src/lib/tabletRules.test.ts`,
+    `src/lib/habitVocabulary.ts` (one new label only),
+    `src/lib/habitsStatsRead.ts` (the look fallback line only),
+    `src/app/actions/habitLook.ts`, `src/app/(app)/settings/page.tsx`,
+    `src/app/(app)/settings/habits-look/page.tsx`,
+    `src/components/HabitLookSettings.tsx`, `src/components/HabitLookItem.tsx`,
+    `src/components/HabitPicture.tsx`, `src/components/LogButton.tsx`,
+    `src/components/HabitFamilyColumn.tsx`, `src/components/HabitRow.tsx`,
+    `src/components/SwipeActions.tsx` (one optional prop only),
+    `src/components/HabitTodayList.tsx`, `DESIGN.md`, `STRUCTURE.md`,
+    `docs/structure/habits.md`.
+  - Must not touch: `prisma/`, `package.json`, the dashboard files
+    (`HabitsTile.tsx`, `PlannedTodayCard.tsx`, `PlanItemRow.tsx`), every
+    other `SwipeActions` caller, `src/lib/habitsRead.ts`,
+    `src/lib/habitsToday.ts`, `src/lib/householdPeople.ts`.
+- **What to fix:**
+  1. **(Vision B)** `habitSkipActions`: add `hours` to its `Pick`, and the
+     first guard becomes `if (readOnly || row.hours) return [];` with "an
+     hours row has no skip (decision 189)" in the doc comment.
+  2. **(Captain B1)** Move `habitLookNote` and `HabitLookNoteRow` out of
+     `habits/habitLook.ts` into new pure top-level `src/lib/habitLookNote.ts`,
+     typed from `./habitsToday` (`HabitRowView`), labels from
+     `./habitVocabulary`; move its tests into `src/lib/habitLookNote.test.ts`
+     (inside the `src/lib/*.test.ts` glob). `HabitLookItem` imports it from
+     there. `habitLook.ts` then imports nothing view-shaped.
+  3. **(Captain note)** Add `CARRIED_OVER_LABEL = "Carried over"` to
+     `habitVocabulary.ts` beside `SKIPPED_TODAY_LABEL`; use it in
+     `habitLookNote.ts`, `HabitFamilyColumn.tsx` and `HabitRow.tsx` (every
+     "Carried over" literal in `src/`; tests may keep the literal).
+  4. **(Captain B2)** `tabletRules.ts`: `tabletMayChangeHabitLooks(role:
+     Role): boolean` (true for `device`; doc: Bryce, plan question 3,
+     2026-12-04: the Tablet may change anyone's look; easy to tighten here)
+     with a test case like its neighbours. `canChangeHabitLook` becomes:
+     target a device → false; `MANAGER_ROLES.includes(actor.role) ||
+     tabletMayChangeHabitLooks(actor.role)` → true; else self and not a kid.
+     The existing table tests must still pass unchanged. `settings/page.tsx`
+     shows the Tablet's Habits look block with
+     `tabletMayChangeHabitLooks(user.role)` instead of `user.isDevice`,
+     like the `tabletMayChangeWallTablet` block in the same file.
+  5. **(Captain B3)** `saveHabitLook`: replace the hand-written target
+     lookup with `loadHouseholdPersonRole(personId)` (null → refused), then
+     `canChangeHabitLook(actor, { id: personId, role })`. Same results for
+     missing, deactivated and device targets.
+  6. **(Captain B4)** Delete `PICTURE_SIDE_REM`; fix the comment in
+     `HabitPicture.tsx` to say the three sizes (3.5, 5.25, 7 rem) live in its
+     `SQUARE_CLASSES`.
+  7. **(Captain note)** The Habits look page passes `HabitLookSettings` only
+     `{ id, displayName, avatarColor, look }` per person (no `role`); the
+     component's prop type says so. `habitsStatsRead.ts`: the unreachable
+     fallback becomes `startingHabitLook("parent")` with a one-line comment
+     that it cannot happen (ids come from the same query).
+  8. **(Vision note a)** `HabitLookSettings`: keep a second map of
+     confirmed (last saved) looks; on `ok` set the person's confirmed look
+     to what was sent; on an error put back the confirmed look, not the
+     tap-time snapshot.
+  9. **(Strange B3, Captain note)** `LogButton.tsx` exports one decorative
+     `CheckCircle({ state: "open" | "done" | "skipped" | "plain" })`
+     drawing the 24px circle (`aria-hidden`): open = live accent ring, done
+     = filled accent with Check 14, skipped = dashed SkipForward 14, plain
+     = `border-2 border-line-strong` (CheckMarker's not-done look).
+     `LogButton`, `CheckMarker` and the skipped marker use it (their DOM
+     and classes otherwise unchanged); `HabitLookItem`'s local
+     `CheckDrawing` is replaced by it, drawing `plain` (or done) whenever
+     the item is not a button. Keep the hours Plus: an open hours item
+     that is a button shows the open circle with Plus 14 (add an optional
+     `plus` flag).
+  10. **(Strange B2)** `HabitLookItem` surfaces: open `bg-surface ring-1
+      ring-inset ring-line`; excused-not-done `bg-surface-2 ring-1
+      ring-inset ring-line`; done unchanged (`bg-accent-soft ring-3
+      ring-inset ring-accent`).
+  11. **(Strange B1, narrow columns)**
+      - `HabitPictureSquare` fixed (non-fill) squares shrink in narrow
+        rows: each size is `w-<side> max-w-[38%] aspect-square shrink-0`
+        with no fixed height (whole literals, e.g. `w-14 max-w-[38%]`,
+        `w-[5.25rem] max-w-[38%]`, `w-28 max-w-[38%]`), so a 220px column
+        caps the square near 80px. Tiles' `fill` stays as is.
+      - `FamilyHabitRow` with `pictureSize`: the streak and the star chip
+        move under the title (the title column is `flex min-w-0 flex-1
+        flex-col`, a second line holds streak and stars, like `HabitRow`);
+        the title is `break-words`. Without `pictureSize` nothing moves.
+      - `HabitRow` "list": the title and its tags wrap inside `min-w-0
+        flex-1`, the title `break-words`, so a tag never runs under the
+        check.
+      - `HabitLookItem` Big list: the text column `min-w-0 flex-1`, title
+        `break-words`, so nothing spills a 205px column.
+  12. **(Strange B4)** `SwipeActions` gets an optional `radiusClass`
+      (default `"rounded-xl"`, a whole class string) applied to the outer
+      clip and the slide layer; the slide layer gets the same radius.
+      `HabitTodayList` passes `"rounded-3xl"` for Big list rows. Every other
+      caller is untouched and renders as before.
+  13. **(Vision note)** `HabitLookItem` button: `aria-describedby` points at
+      an id (`useId`) on the note-and-stars text, so a screen reader hears
+      "2 of 4 this week, 1 star"; the hours `ProgressBar` inside a button is
+      wrapped `aria-hidden` (its text is already the note).
+  14. **(Strange B5)** `DESIGN.md` line 381 (`--star-soft`): add the second
+      job, "and the big star chip on a Habits look item (mission 119,
+      Bryce's approved mock 2026-12-04)". Nothing else may use it.
+  15. **(Captain B5)** `STRUCTURE.md`: after the "Habit pictures
+      (mission-118)" headline, add:
+      "- **Habits look (mission-119).** `habits/habitLook.ts` is the only
+      home of the look vocabulary (layouts, picture sizes, words), the
+      starting looks and `canChangeHabitLook`; `actions/habitLook.ts`'s
+      `saveHabitLook` is the only write; `HabitLookItem.tsx` the only Big
+      list and Tiles drawing. A second layout or size list, or a second
+      save path, is a BLOCKER.
+        (Rules: docs/structure/habits.md, \"Habits look\".)"
+      and at the end of the companion size trend sentence (after "2026-12-04
+      (mission-118) `habits.md` 357 (was 332).") add "2026-12-04
+      (mission-119) `habits.md` N (was 357)." with N measured by `wc -l`
+      after step 16.
+  16. **(Captain B6 and notes)** `docs/structure/habits.md`:
+      - line 130's "`FamilyHabitRow` is the only family row" becomes
+        "`FamilyHabitRow` is the only List-look family row; the Big list and
+        Tiles looks draw through `HabitLookItem` (see "Habits look")".
+      - lines 277-278's "`HabitRow layout="auto"` and `FamilyHabitRow
+        layout="card"` are the only tall cards." becomes "The tall cards
+        (`HabitRow layout="auto"`, `FamilyHabitRow layout="card"`) were
+        removed in mission-119; each person's Habits look decides a row's
+        shape (see "Habits look")."
+      - "The habit engine" import list gains `tabletRules.ts` (for
+        `habitLook.ts`).
+      - the "Habits look" section: `habitLookNote` now lives in
+        `src/lib/habitLookNote.ts`; the sizes live in `HabitPicture.tsx`'s
+        `SQUARE_CLASSES`; `habitSkipActions.tsx` is the only builder of a
+        Today row's swipe actions (List and Big list; none for hours rows);
+        `CheckCircle` in `LogButton.tsx` is the one 24px circle drawing;
+        `FamilyHabitRow` keeps its own one-line meta because it shows the
+        hours bar itself (why it does not call `habitLookNote`); and
+        "kids change no look" is decided only by `canChangeHabitLook` (the
+        two page checks are shortcuts of it).
+- **Danger:** no database commands, no dev server, no seed or reset. Stage
+  nothing, commit nothing.
+- **Verification:** `npx tsc --noEmit` (0); `npx eslint .` (0 errors);
+  `npm test` (all pass); the `TZ=UTC` direct run (all pass); `grep -rn
+  '"Carried over"' src --include=*.tsx --include=*.ts | grep -v test`
+  (no hits); `grep -rn "PICTURE_SIDE_REM\|habitsRead" src/lib/habits/habitLook.ts src/lib/habitLookNote.ts`
+  (no hits); `grep -n 'role === "device"' src/lib/habits/habitLook.ts`
+  (only the target test); `wc -l` of every touched component.
+- **Evidence required:** `git diff --stat`; command tails with counts; two
+  mutation checks: (a) drop the `row.hours` guard in `habitSkipActions`
+  and show a test catching it (add a small test in a pure file if needed:
+  e.g. move the "which actions" decision into `habitLookNote.ts`'s
+  neighbour only if natural; otherwise say why it is untestable without
+  React), (b) make `tabletMayChangeHabitLooks` return false and show the
+  failing test; restore both.
+- **Done criteria:** Vision, Captain and Strange pass 2.

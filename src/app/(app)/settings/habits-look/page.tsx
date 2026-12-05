@@ -32,7 +32,7 @@ export default async function HabitsLookPage() {
         <h1 className="text-2xl font-bold tracking-tight md:text-3xl">{HABIT_LOOK_WORDS.title}</h1>
         <p className="mt-1 text-sm text-muted">{HABIT_LOOK_WORDS.help}</p>
 
-        <HabitLookSettings people={people} startId={startId} />
+        <HabitLookSettings people={people.map(({ id, displayName, avatarColor, look }) => ({ id, displayName, avatarColor, look }))} startId={startId} />
       </div>
     </div>
   );

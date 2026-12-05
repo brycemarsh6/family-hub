@@ -16,7 +16,7 @@ import { logout } from "@/app/actions/auth";
 import { householdToday } from "@/lib/assistant/today";
 import { SYNCED_CALENDARS_WORDS } from "@/lib/calendarSyncVocabulary";
 import { MANAGER_ROLES } from "@/lib/constants";
-import { tabletMayChangeWallTablet } from "@/lib/tabletRules";
+import { tabletMayChangeHabitLooks, tabletMayChangeWallTablet } from "@/lib/tabletRules";
 import { requireVerifiedUser } from "@/lib/dal";
 import { countNewFeedback } from "@/lib/feedbackRead";
 import { loadVacations } from "@/lib/habitsRead";
@@ -246,7 +246,7 @@ export default async function SettingsPage() {
               </>
             )}
 
-            {user.isDevice && (
+            {tabletMayChangeHabitLooks(user.role) && (
               <div className="order-5">
                 <section className="mt-6">
                   <h2 className="text-lg font-semibold">Habits &amp; Chores</h2>

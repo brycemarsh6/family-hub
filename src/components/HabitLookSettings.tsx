@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { saveHabitLook } from "@/app/actions/habitLook";
 import { AvatarBadge } from "@/components/AvatarBadge";
 import { HabitPictureSquare } from "@/components/HabitPicture";
@@ -80,8 +80,10 @@ function Preview({ look }: { look: HabitLook }) {
  * saves in the background; a failed save puts the last saved look back and
  * says so under the controls.
  */
-export function HabitLookSettings({ people, startId }: { people: HouseholdLook[]; startId: string }) {
+export function HabitLookSettings({ people, startId }: { people: Pick<HouseholdLook, "id" | "displayName" | "avatarColor" | "look">[]; startId: string }) {
   const [looks, setLooks] = useState<Record<string, HabitLook>>(() => Object.fromEntries(people.map((p) => [p.id, p.look])));
+  // The last look the server confirmed per person: what a failed save goes back to, even after later quick taps.
+  const confirmed = useRef<Record<string, HabitLook>>(Object.fromEntries(people.map((p) => [p.id, p.look])));
   const [personId, setPersonId] = useState(startId);
   const [error, setError] = useState<string | null>(null);
   const [, startTransition] = useTransition();
@@ -89,18 +91,19 @@ export function HabitLookSettings({ people, startId }: { people: HouseholdLook[]
 
   function choose(next: HabitLook) {
     const id = personId;
-    const saved = looks[id];
     setError(null);
     setLooks((all) => ({ ...all, [id]: next }));
     startTransition(async () => {
       try {
         const result = await saveHabitLook(id, next.layout, next.pictureSize);
         if ("error" in result) {
-          setLooks((all) => ({ ...all, [id]: saved }));
+          setLooks((all) => ({ ...all, [id]: confirmed.current[id] }));
           setError(result.error);
+        } else {
+          confirmed.current[id] = next;
         }
       } catch {
-        setLooks((all) => ({ ...all, [id]: saved }));
+        setLooks((all) => ({ ...all, [id]: confirmed.current[id] }));
         setError(HABIT_LOOK_WORDS.failed);
       }
     });

@@ -235,7 +235,7 @@ export function HabitTodayList({
                         );
                         // Big list keeps the skip swipe; tiles have none (point 6).
                         const actions = look.layout === "bigList" ? habitSkipActions(row, { readOnly, onSkip: taps.onSkip, onUnskip: taps.onUnskip }) : [];
-                        return <li key={row.id}>{actions.length > 0 ? <SwipeActions actions={actions}>{item}</SwipeActions> : item}</li>;
+                        return <li key={row.id}>{actions.length > 0 ? <SwipeActions actions={actions} radiusClass="rounded-3xl">{item}</SwipeActions> : item}</li>;
                       })}
                     </ul>
                   )}

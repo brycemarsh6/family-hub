@@ -18,7 +18,7 @@ import type { HabitPictureSize } from "@/lib/habits/habitLook";
 import { rowStars } from "@/lib/rewards/stars";
 import type { LateStars } from "@/lib/rewardVocabulary";
 import { isExcused, isExcusedAllDay } from "@/lib/habits/weekOverrides";
-import { ANYTIME_LABEL, CHORES_LAST_WEEK_FAMILY, ON_VACATION_LABEL, SKIPPED_THIS_WEEK_LABEL, SKIPPED_TODAY_LABEL, TIME_OF_DAY_LABELS, streakLabel } from "@/lib/habitVocabulary";
+import { ANYTIME_LABEL, CARRIED_OVER_LABEL, CHORES_LAST_WEEK_FAMILY, ON_VACATION_LABEL, SKIPPED_THIS_WEEK_LABEL, SKIPPED_TODAY_LABEL, TIME_OF_DAY_LABELS, streakLabel } from "@/lib/habitVocabulary";
 import type { FamilyColumn, FamilyRow } from "@/lib/habitsFamily";
 import { emptyColumnText, familyCountText, groupColumnRows } from "@/lib/habitsFamilyColumns";
 
@@ -81,11 +81,19 @@ export function FamilyHabitRow({
     (row.skippedToday ? SKIPPED_TODAY_LABEL : null) ??
     (row.onVacation && !row.doneToday ? ON_VACATION_LABEL : null) ??
     row.weekTag ??
-    (row.carriedFrom && !row.doneToday ? "Carried over" : null) ??
+    (row.carriedFrom && !row.doneToday ? CARRIED_OVER_LABEL : null) ??
     progressLabel;
   const streak = showStreaks && row.streakLabel;
   // The check names whose it is, because a card holds several people's rows (and a parent or the tablet taps for others).
   const who = familyRowWho(row);
+
+  const streakChip = streak && (
+    <span className="inline-flex shrink-0 items-center gap-0.5 text-sm font-semibold text-streak">
+      <Flame aria-hidden="true" size={14} />
+      {streak}
+    </span>
+  );
+  const starChip = !row.hours && <StarChip stars={rowStars(row.stars, !!row.carriedFrom, lateStars)} />;
 
   const title = (
     <TitleArea row={row}>
@@ -97,7 +105,7 @@ export function FamilyHabitRow({
         </span>
       )}
       <span className="flex min-w-0 flex-1 flex-col">
-        <span className={`text-base font-semibold ${excusedByCalendar ? "text-muted-strong" : finished ? "text-muted" : ""}`}>{row.title}</span>
+        <span className={`text-base font-semibold ${pictureSize ? "break-words " : ""}${excusedByCalendar ? "text-muted-strong" : finished ? "text-muted" : ""}`}>{row.title}</span>
         {row.hours ? (
           // An hours habit shows the person's week: "6½ of 10 hours this week", the bar and the hours left (decision 197).
           <span className="mt-0.5 flex flex-col gap-1">
@@ -109,14 +117,11 @@ export function FamilyHabitRow({
           meta && <span className={`text-xs ${excusedByCalendar ? "text-muted-strong" : "text-muted"}`}>{meta}</span>
         )}
         {tag && <span className={`mt-1 self-start ${QUIT_TAG_CLASS}`}>{tag}</span>}
+        {/* With a picture square the row is narrow: the streak and the chip sit under the title, not beside it. */}
+        {pictureSize && (streakChip || starChip) && <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">{streakChip}{starChip}</span>}
       </span>
-      {streak && (
-        <span className="inline-flex shrink-0 items-center gap-0.5 text-sm font-semibold text-streak">
-          <Flame aria-hidden="true" size={14} />
-          {streak}
-        </span>
-      )}
-      {!row.hours && <StarChip stars={rowStars(row.stars, !!row.carriedFrom, lateStars)} />}
+      {!pictureSize && streakChip}
+      {!pictureSize && starChip}
     </TitleArea>
   );
 

@@ -7,15 +7,16 @@ import { FULL_DAY_NAMES } from "@/lib/mealPlanDates";
 /**
  * A Today row's swipe actions: "Undo skip" on a row skipped today, "Skip today"
  * (on a carried row "Skip Thursday", the missed day, decision 89) on an open
- * one, none on a past day, a checked row or a row skipped for the week. One
- * builder for the List row and the Big list row.
+ * one, none on a past day, a checked row or a row skipped for the week, and
+ * none on an hours row (decision 189: it tracks hours, the server refuses a
+ * skip). One builder for the List row and the Big list row.
  */
 export function habitSkipActions(
-  row: Pick<HabitRowView, "title" | "skippedToday" | "skippedThisWeek" | "doneToday" | "carriedFrom">,
+  row: Pick<HabitRowView, "title" | "skippedToday" | "skippedThisWeek" | "doneToday" | "carriedFrom" | "hours">,
   { readOnly, onSkip, onUnskip }: { readOnly: boolean; onSkip: () => void; onUnskip: () => void },
 ): SwipeAction[] {
-  if (readOnly) {
-    // Nothing to swipe on a past day.
+  if (readOnly || row.hours) {
+    // Nothing to swipe on a past day, and an hours row has no skip.
     return [];
   }
   if (row.skippedToday) {

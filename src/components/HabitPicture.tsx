@@ -44,11 +44,11 @@ export function HabitPicture({
   );
 }
 
-/** The square's whole class strings per size (3.5, 5.25 and 7 rem: PICTURE_SIDE_REM), written out so Tailwind finds them. */
+/** The square's whole class strings per size (3.5, 5.25 and 7 rem, so Text size grows them), written out so Tailwind finds them. The one home of the three sizes. Each shrinks to 38% of a narrow row (a 220px column caps it near 80px). */
 const SQUARE_CLASSES: Record<HabitPictureSize, string> = {
-  small: "h-14 w-14",
-  medium: "h-[5.25rem] w-[5.25rem]",
-  large: "h-28 w-28",
+  small: "w-14 max-w-[38%] aspect-square",
+  medium: "w-[5.25rem] max-w-[38%] aspect-square",
+  large: "w-28 max-w-[38%] aspect-square",
 };
 
 /** The same sides as `w-full max-w-<side> aspect-square`, for a tile that must shrink rather than overflow. */
