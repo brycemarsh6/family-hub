@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type RefObject } from "react";
 import { Check, Search } from "lucide-react";
 import { HabitPicture } from "./HabitPicture";
-import { HABIT_NO_PICTURE, habitPictureLabel, type HabitPictureId } from "@/lib/habits/habitPictures";
+import { HABIT_NO_PICTURE, habitPictureLabel, toHabitPicture, type HabitPictureId } from "@/lib/habits/habitPictures";
 import { matchPicture, pictureToSave, searchHabitPictures } from "@/lib/habits/pictureFor";
 import type { HabitKind } from "@/lib/habitVocabulary";
 
@@ -42,7 +42,7 @@ function Tile({
 
 /**
  * The picker's body: search, then "For <name>" (the suggested picture and No
- * picture), then the 16 groups. `value` is the form's saved value (null =
+ * picture, plus Current when the pick is neither), then the 16 groups. `value` is the form's saved value (null =
  * follow the name, an id, or "none"); while it is null the ring follows the
  * name's match. Tapping the suggested picture, or the group tile equal to it,
  * sets null so a rename keeps following the name. The form owns the state.
@@ -68,6 +68,13 @@ function PickerBody({
   const name = title.trim() || "this habit";
   const groups = searchHabitPictures(query);
   const searching = query.trim() !== "";
+  // A picked picture that is not the suggestion gets its own tile up top.
+  const current = value !== null && value !== HABIT_NO_PICTURE && value !== suggested ? toHabitPicture(value) : null;
+  const noPictureTile = (
+    <Tile label="No picture" picked={value === HABIT_NO_PICTURE} onPick={() => onChange(HABIT_NO_PICTURE)}>
+      <HabitPicture picture={HABIT_NO_PICTURE} title={title} icon={icon} kind={kind} size={40} />
+    </Tile>
+  );
 
   function pick(id: HabitPictureId) {
     onChange(pictureToSave(title, id));
@@ -95,19 +102,25 @@ function PickerBody({
           <h3 className="text-sm font-semibold">{`For “${name}”`}</h3>
           <div className={TILE_GRID}>
             {suggested && (
-              <Tile label={habitPictureLabel(suggested)} picked={value === null} badge="Suggested" onPick={() => onChange(null)}>
+              <Tile label={habitPictureLabel(suggested)} picked={value === null || value === suggested} badge="Suggested" onPick={() => onChange(null)}>
                 <HabitPicture picture={suggested} title={title} icon={icon} kind={kind} size={40} />
               </Tile>
             )}
-            <Tile label="No picture" picked={value === HABIT_NO_PICTURE} onPick={() => onChange(HABIT_NO_PICTURE)}>
-              <HabitPicture picture={HABIT_NO_PICTURE} title={title} icon={icon} kind={kind} size={40} />
-            </Tile>
+            {current && current !== HABIT_NO_PICTURE && (
+              <Tile label={habitPictureLabel(current)} picked badge="Current" onPick={() => pick(current)}>
+                <HabitPicture picture={current} title={title} icon={icon} kind={kind} size={40} />
+              </Tile>
+            )}
+            {noPictureTile}
           </div>
         </section>
       )}
 
       {groups.length === 0 && (
-        <p className="py-4 text-center text-sm text-muted">{`No pictures match “${query.trim()}”. Try another word, or pick No picture.`}</p>
+        <div className="flex flex-col gap-3 py-4">
+          <p className="text-center text-sm text-muted">{`No pictures match “${query.trim()}”. Try another word, or pick No picture.`}</p>
+          <div className="mx-auto grid w-[5.5rem]">{noPictureTile}</div>
+        </div>
       )}
 
       {groups.map(({ group, pictures }) => (

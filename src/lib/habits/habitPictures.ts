@@ -7,8 +7,9 @@
 // add a bare word that many habits share (clean, wash, eat, go, put, take,
 // pick, check, family, time, night, morning, plan, practice, read, room,
 // kitchen). The one exception is "run" on go-for-a-run: a lone "Run" is a
-// run, but pictureFor.ts scores that bare word at 0.5, so it loses every tie
-// ("Run the vacuum" is the vacuum; "run dishwasher" and "run errands" win too).
+// run, but pictureFor.ts counts that bare word only when every word of the name
+// is "run", a running word (5k, mile, trail, half) or a bare number (Run 3 miles), so "Run the
+// vacuum" is the vacuum and "Run the washer" or "Costco run" keep the plain icon.
 
 const FAITH = "Faith and family";
 const MORNING = "Morning and bedtime";

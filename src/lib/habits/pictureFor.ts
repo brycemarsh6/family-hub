@@ -52,6 +52,13 @@ function buildIndex(): IndexEntry[] {
   });
 }
 
+// Words that, beside "run", still mean a run ("Run 5k", "Trail run", "Run a
+// half marathon"; Bryce, 2026-12-05). Normalized form. A number on its own
+// ("Run 3 miles") counts too, see runOnly in matchPicture.
+const RUN_DISTANCE_WORDS = new Set([
+  "5k", "10k", "mile", "km", "marathon", "half", "trail", "long", "daily", "minute", "lap",
+]);
+
 const QUIT_WORDS = new Set(["skip", "stop", "quit", "don't", "dont", "avoid", "no"]);
 const QUIT_PICTURES: ReadonlySet<string> = new Set(HABIT_QUIT_PICTURES);
 
@@ -69,16 +76,21 @@ export function matchPicture(title: string): HabitPictureId | null {
   if (words.size === 0) return null;
   index ??= buildIndex();
   const quitting = startsWithQuitWord(title);
+  // The lone "run" phrase counts only when the whole name is about running, so
+  // "Run the washer" and "Costco run" keep the plain icon. Words may be "run",
+  // a distance word or a bare number ("Run 3 miles", "Run 2 km").
+  const runOnly = [...words].every(
+    (w) => w === "run" || RUN_DISTANCE_WORDS.has(w) || /^\p{N}+$/u.test(w),
+  );
   let best: HabitPictureId | null = null;
   let bestScore = 0;
   for (const entry of index) {
     if (quitting && !QUIT_PICTURES.has(entry.id)) continue;
     for (const phrase of entry.phrases) {
-      // A lone "run" scores half a word, so it loses every tie ("Run the vacuum" is the vacuum).
-      const score = phrase.length === 1 && phrase[0] === "run" ? 0.5 : phrase.length;
-      if (score > bestScore && phrase.every((w) => words.has(w))) {
+      if (phrase.length === 1 && phrase[0] === "run" && !runOnly) continue;
+      if (phrase.length > bestScore && phrase.every((w) => words.has(w))) {
         best = entry.id;
-        bestScore = score;
+        bestScore = phrase.length;
       }
     }
   }

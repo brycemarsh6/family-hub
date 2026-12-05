@@ -16,10 +16,17 @@ it is done. The pre-cleanup text is in
   keeps the outline icon. Pick Health as the life area: each idea chip
   shows its picture. Check a few names: "Skip breakfast" and "Stop
   snacking" show the outline icon, "Load the dishes" shows the dishwasher,
-  "Run" shows the runner, "Run the vacuum" shows the vacuum. Judge these:
-  a lone "Run" with no other match also shows the runner ("Run the
-  washer", "Run the sprinklers", "Costco run"); fix any one with Change,
-  or ask for a few chore words to be added. Then in Plans, Weekly
+  "Run", "Run 3 miles" and "Trail run" show the runner, "Run the
+  vacuum" shows the vacuum, and "Run the washer", "Run the sprinklers", "Run the Roomba" and
+  "Costco run" keep the outline icon (mission 121). In the picker, search
+  "zzz": No picture shows under the "Try another word" message. Pick a
+  picture from deep in the list (say Feed fish on "Brush teeth"),
+  tap Done, open Change again: it shows at the top as Current, between
+  Suggested and No picture (mission 121). Pick Go for a run on "Brush teeth",
+  rename it "Run", open Change: the Suggested tile is ringed. For a name with no match
+  ("Zebra time"), scroll down and pick a picture: watch whether the list
+  jumps down a little as Current appears; tell Claude if it does. Then
+  in Plans, Weekly
   Planning, add a habit from a step: Change opens the picker inside the
   same sheet, and Done (or Escape) goes back to the form.
 - **Habits look (habit pictures PR 3, mission 119)**, about 6 minutes, on
@@ -857,11 +864,8 @@ it is done. The pre-cleanup text is in
      PascalCase; the Tablet block heading literal on the Settings page; the
      two hand-drawn flame copies in the family columns lack nowrap.
 - **Habit pictures follow-ups (missions 118 and 120 gate NOTEs).** (1)
-  Bryce's call, asked 2026-12-05, not yet answered: A, show the No
-  picture tile under the empty-search message (it says "or pick No
-  picture" while that tile is hidden); B, a "Current" tile at the top of
-  the picker for a picture picked from deep in the list. Recommended yes
-  to both. (2) The matcher ignores Kind = Quit ("Sleeping in" as a Quit
+  A and B (No picture under an empty search, a Current tile) and the
+  tighter "Run" were built in mission 121. (2) The matcher ignores Kind = Quit ("Sleeping in" as a Quit
   habit shows sleep-8-hours). (3) Code, small: `pictureToSave` could
   return a narrower type; `HabitPictureField`'s why line reads the raw
   stored value, so a removed library id would say "You picked this";
