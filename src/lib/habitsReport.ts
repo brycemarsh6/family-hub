@@ -151,8 +151,8 @@ export function buildHabitReport(scope: ReportScope, data: ReportData, today: Ca
     const rows = scope.items.map((item): ReportWeekRow => {
       const input = statsInputFor(scope, item, data, today);
       const cells = cellsInRange(input, scope.personId, scope.from, scope.to);
-      const { id, title, icon, kind, canOpenStats } = item;
-      return { id, title, icon, kind, canOpenStats, count: countText(item, input, cells, "week", scope), cells };
+      const { id, title, icon, picture, kind, canOpenStats } = item;
+      return { id, title, icon, picture, kind, canOpenStats, count: countText(item, input, cells, "week", scope), cells };
     });
     const habits = scope.items.map((item) => ({ kind: item.kind, spec: item.spec, since: item.since, logs: data.logsByHabit.get(item.id) ?? [] }));
     const lastDay = compareDays(scope.to, today) < 0 ? scope.to : today;
@@ -164,8 +164,8 @@ export function buildHabitReport(scope: ReportScope, data: ReportData, today: Ca
       const input = statsInputFor(scope, item, data, today);
       const calendar = monthCalendar(input, scope.personId, scope.period)!;
       const cells = calendar.cells.map(toCell);
-      const { id, title, icon, kind, canOpenStats } = item;
-      return { id, title, icon, kind, canOpenStats, count: countText(item, input, cells, "month", scope), leading: calendar.leading, cells };
+      const { id, title, icon, picture, kind, canOpenStats } = item;
+      return { id, title, icon, picture, kind, canOpenStats, count: countText(item, input, cells, "month", scope), leading: calendar.leading, cells };
     });
     return { ...base, sections: sectionsOf(rows), perfectDays: null, year: null };
   }

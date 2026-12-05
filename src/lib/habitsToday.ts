@@ -56,6 +56,7 @@ export type HabitMemberView = HabitMemberState & {
 export type HabitRowView = Omit<HabitRowState, "participants"> & {
   title: string;
   icon: string | null;
+  picture: string | null;
   kind: HabitKind;
   mode: HabitMode;
   timeOfDay: TimeOfDay | null;
@@ -97,6 +98,7 @@ export type HabitManagerItem = {
   id: string;
   title: string;
   icon: string | null;
+  picture: string | null;
   kind: HabitKind;
   mode: HabitMode;
   lifeArea: string | null;
@@ -144,6 +146,7 @@ export type TodayHabitInput = StoredScheduleFields & Partial<StoredHoursFields> 
   id: string;
   title: string;
   icon: string | null;
+  picture?: string | null;
   kind: string;
   mode: string;
   timeOfDay: string | null;
@@ -315,6 +318,7 @@ export function buildTodayRows(
       participants: members,
       title: habit.title,
       icon: habit.icon,
+      picture: habit.picture ?? null,
       kind: toHabitKind(habit.kind),
       mode: toHabitMode(habit.mode),
       timeOfDay: toTimeOfDay(habit.timeOfDay),
@@ -345,6 +349,7 @@ export function managerItem(habit: TodayHabitInput): HabitManagerItem {
     id: habit.id,
     title: habit.title,
     icon: habit.icon,
+    picture: habit.picture ?? null,
     kind: toHabitKind(habit.kind),
     mode: toHabitMode(habit.mode),
     lifeArea: habit.lifeArea,

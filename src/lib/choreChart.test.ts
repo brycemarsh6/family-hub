@@ -153,7 +153,7 @@ test("buildChoreChart: This week runs Monday to Sunday with no changes, and a pa
   assert.equal(tuesday.chores[0].canChange, false); // Nov 3 is past
   const thursday = dayOn(chart, 4);
   assert.equal(thursday.isToday, true);
-  assert.deepEqual(thursday.chores[0], { id: "sheets", title: "sheets", icon: null, who: null, fromWeekday: 4, state: "required", tag: null, changed: false, canChange: true, askParent: false, canEdit: true, originalDayPast: false, moveTargets: [5, 6, 0] });
+  assert.deepEqual(thursday.chores[0], { id: "sheets", title: "sheets", icon: null, picture: null, who: null, fromWeekday: 4, state: "required", tag: null, changed: false, canChange: true, askParent: false, canEdit: true, originalDayPast: false, moveTargets: [5, 6, 0] });
 });
 
 test("buildChoreChart: a move shows on both days, a skip on its own, with the tags", () => {
@@ -249,4 +249,9 @@ test("orderVacations: a vacation ending today is current, one starting tomorrow 
   const row = (id: string, from: CalendarDate, to: CalendarDate) => ({ id, startDay: utc(from), endDay: utc(to) });
   const list = orderVacations([row("a", d(2026, 11, 1), today), row("b", d(2026, 11, 6), d(2026, 11, 7))], today);
   assert.deepEqual(list.map((v) => v.status), ["current", "upcoming"]);
+});
+
+test("picture: a chore's picture reaches the chart's chore", () => {
+  const chart = buildChoreChart(amy, "ben", people, [chore("dishes", TUE_THU, { picture: "dishes" })], today)!;
+  assert.equal(chart.defaultWeek.flatMap((day) => day.chores)[0].picture, "dishes");
 });

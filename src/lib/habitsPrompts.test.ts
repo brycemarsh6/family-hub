@@ -61,3 +61,8 @@ test("prompts: an hours habit never asks for a day (decision 197), even one that
   assert.deepEqual(buildTodayPrompts(me, [hours], noLogs, noPlans, friday), []);
   assert.equal(buildTodayPrompts(me, [{ ...hours, track: "checks" }], noLogs, noPlans, friday).length, 1, "the same habit as a checks habit does");
 });
+
+test("picture: a habit's picture reaches its prompt", () => {
+  const prompts = buildTodayPrompts(me, [{ ...weeklyTwice("w"), picture: "brush-teeth" }], noLogs, noPlans, friday);
+  assert.equal(prompts[0].picture, "brush-teeth");
+});

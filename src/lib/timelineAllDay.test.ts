@@ -46,6 +46,7 @@ function habitDay(id: string, day: Date): CalendarHabitDayView {
     habitId: "h",
     title: id,
     icon: null,
+    picture: null,
     kind: "habit",
     dayInstant: localDayToAllDayInstant(day),
     done: false,

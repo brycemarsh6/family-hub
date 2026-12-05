@@ -82,7 +82,7 @@ export const monthParam = (month: CalendarDate): string => formatCalendarDate(mo
 // ---- Items, person chips and the filter ----
 
 /** One item the Report lists. `canOpenStats` decides whether the title is a link to `/habits/[id]` (decision 114). */
-export type ReportItem = { id: string; title: string; icon: string | null; kind: HabitKind; canOpenStats: boolean };
+export type ReportItem = { id: string; title: string; icon: string | null; picture: string | null; kind: HabitKind; canOpenStats: boolean };
 
 export type ScopedItem = ReportItem & { spec: ScheduleSpec; since: CalendarDate; timeOfDay: string | null; lifeArea: string | null };
 
@@ -105,6 +105,7 @@ function scopedItems(viewer: HabitActor, personId: string, habits: readonly Toda
         id: habit.id,
         title: habit.title,
         icon: habit.icon,
+        picture: habit.picture ?? null,
         kind: toHabitKind(habit.kind),
         canOpenStats: canSeeHabitStats(viewer, access),
         spec,
@@ -264,7 +265,7 @@ export function reportScope(
     hasItems: all.length > 0,
     filter: { options, value },
     items: drawn,
-    choices: filtered.map(({ id, title, icon, kind, canOpenStats }) => ({ id, title, icon, kind, canOpenStats })),
+    choices: filtered.map(({ id, title, icon, picture, kind, canOpenStats }) => ({ id, title, icon, picture, kind, canOpenStats })),
     period,
     from: period,
     to,

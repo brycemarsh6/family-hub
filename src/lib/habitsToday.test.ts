@@ -430,3 +430,9 @@ test("soloPersonId: a one-person item stays that person's; new or shared items s
   assert.equal(soloPersonId(["kid", "parent"], "parent"), "parent"); // Together turned into Just me
   assert.equal(soloPersonId([], "parent"), "parent");
 });
+
+test("picture: a habit's picture reaches its Today row and its Manage item", () => {
+  const h = habit({ id: "teeth", picture: "brush-teeth" });
+  assert.equal(buildTodayRows(me, [h], noLogs, today)[0].picture, "brush-teeth");
+  assert.equal(buildTodayRows(me, [habit({ id: "plain" })], noLogs, today)[0].picture, null);
+});

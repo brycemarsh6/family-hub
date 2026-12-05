@@ -374,3 +374,8 @@ test("year: months before the item started draw plain, and the past year's grids
   assert.equal(r.year!.totals, "0 done · 42 missed · 0 skipped");
   assert.equal(r.pager.prev, null);
 });
+
+test("picture: a habit's picture reaches its week row", () => {
+  const row = rowsOf(report(parent, [habit("a", { picture: "brush-teeth" })]))[0] as ReportWeekRow;
+  assert.equal(row.picture, "brush-teeth");
+});

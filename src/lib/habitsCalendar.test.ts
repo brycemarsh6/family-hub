@@ -12,7 +12,7 @@ const MON = new Date(Date.UTC(2026, 10, 9));
 const TUE = new Date(Date.UTC(2026, 10, 10));
 
 function row(over: Partial<PlannedDayRow> = {}): PlannedDayRow {
-  return { schedule: "weekly", weekdays: null, times: 1, anchorWeek: null, habitId: "h1", userId: "emily", title: "Run", icon: "Bike", kind: "habit", isPrivate: false, participantIds: ["emily", "bryce"], day: MON, ...over };
+  return { schedule: "weekly", weekdays: null, times: 1, anchorWeek: null, habitId: "h1", userId: "emily", title: "Run", icon: "Bike", picture: null, kind: "habit", isPrivate: false, participantIds: ["emily", "bryce"], day: MON, ...over };
 }
 
 test("a participant sees their own planned day, undone and plain", () => {
@@ -101,4 +101,8 @@ test("plannedPeriodsRange: the union of each planned day's whole period, end exc
 test("an hours habit never shows as a planned day (decision 197), even from an old planned row", () => {
   assert.deepEqual(buildCalendarHabitDays(emily, [row({ track: "hours" })], []), []);
   assert.equal(buildCalendarHabitDays(emily, [row({ track: "checks" })], []).length, 1);
+});
+
+test("picture: a habit's picture reaches its calendar item", () => {
+  assert.equal(buildCalendarHabitDays(emily, [row({ picture: "brush-teeth" })], [])[0].picture, "brush-teeth");
 });

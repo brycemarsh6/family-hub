@@ -37,7 +37,7 @@ const task = (id: string, day: number, done = false): CalendarTaskView => ({
   id, title: id, details: null, dueDate: utcDay(day), deadline: null, completedAt: done ? local(1) : null, people: [], isMine: false,
 });
 const habit = (id: string, day: number, done = false): CalendarHabitDayView => ({
-  id: `${id}:${day}`, habitId: id, title: id, icon: null, kind: "habit", dayInstant: utcDay(day), done,
+  id: `${id}:${day}`, habitId: id, title: id, icon: null, picture: null, kind: "habit", dayInstant: utcDay(day), done,
 });
 const data = (parts: Partial<CalendarWidgetData>): CalendarWidgetData => ({ events: [], tasks: [], habitDays: [], ...parts });
 const ids = (list: { id: string }[]) => list.map((i) => i.id);

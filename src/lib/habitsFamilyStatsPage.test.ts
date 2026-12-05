@@ -180,3 +180,9 @@ test("buildStatsData: perfect days this month count days where every required ha
   const data = buildStatsData(statsInput({ subjectHabits }))!;
   assert.equal(data.perfectDays, 2, "Nov 1 and Nov 2 are perfect; Nov 3 is late, Nov 4 and Nov 5 each miss one");
 });
+
+test("picture: the stats data carries the habit's picture", () => {
+  const base = statsInput();
+  const data = buildStatsData({ ...base, habit: { ...base.habit, picture: "brush-teeth" } });
+  assert.equal(data?.habit.picture, "brush-teeth");
+});

@@ -212,7 +212,7 @@ export function perfectDayEntries(habits: readonly PerfectDayHabit[], vacations:
 
 /** Stats-page data for C3: plain values, days as "YYYY-MM-DD". */
 export type HabitStatsData = {
-  habit: { id: string; title: string; icon: string | null; kind: HabitKind; mode: HabitMode; track: HabitTrack; sharing: HabitSharing; isPrivate: boolean; archived: boolean; scheduleLabel: string; whoLabel: string };
+  habit: { id: string; title: string; icon: string | null; picture: string | null; kind: HabitKind; mode: HabitMode; track: HabitTrack; sharing: HabitSharing; isPrivate: boolean; archived: boolean; scheduleLabel: string; whoLabel: string };
   today: string;
   /** The 1st of the month the calendar shows. */
   month: string;
@@ -240,6 +240,7 @@ export type StatsBuildInput = {
     id: string;
     title: string;
     icon: string | null;
+    picture?: string | null;
     kind: string;
     mode: string;
     sharing: string;
@@ -313,6 +314,7 @@ export function buildStatsData(input: StatsBuildInput): HabitStatsData | null {
       id: habit.id,
       title: habit.title,
       icon: habit.icon,
+      picture: habit.picture ?? null,
       kind: toHabitKind(habit.kind),
       mode: toHabitMode(habit.mode),
       track: hoursSpec ? "hours" : "checks",
