@@ -1,7 +1,7 @@
 # Mission 120: Pick a picture (habit pictures PR 2)
 
 **Project:** family-hub (Marshee)
-**Status:** WAITING ON BRYCE (mock published, questions sent to the planning chat)
+**Status:** BUILDING (Bryce approved the mock and all seven answers)
 **Started:** 2026-12-05 · **Updated:** 2026-12-05
 
 ## Brief
@@ -50,11 +50,124 @@ from AGENTS.md, `npx prisma validate`, `npm run build`.
 6. "Load the dishes".
 7. Pictures for two ideas ("Kitchen dance party", "Call a parent or sibling").
 
-Answers: (pending)
+Answers: Bryce, relayed by the planning chat 2026-12-05, quoted: "all yes on
+the 7". So, as recommended:
+
+1. A "Picture" row in the form (current picture, why line, Change); Change
+   opens a sheet: search, the suggested picture and "No picture" first,
+   then the 16 groups.
+2. Idea chips show a small picture; tapping an idea fills its picture.
+3. The 16 group names stay as they are (no longer provisional).
+4. A name starting with Skip, Stop, Quit, Don't, Avoid or No matches only
+   the "No ..." pictures (no-sugar, no-soda, no-fast-food, no-late-snacks,
+   no-phone, no-spend-day, screen-time-limit), else the outline icon.
+5. "Run" and "5k" match go-for-a-run; "errands" and "run errands" match
+   grocery-shopping; "Run the dishwasher" stays on load-dishwasher.
+6. "Load the dishes" goes to load-dishwasher ("load dishes").
+7. "Kitchen dance party" gets game-night; "Call a parent or sibling" gets
+   call-grandparents.
+
+Fury's call (structure, not design): `HabitForm` also lives inside Weekly
+Planning's sheets, and DESIGN.md forbids stacked modals. So on a page the
+picker is a sheet; when the form is already inside a sheet (`onSaved` set)
+the same picker body takes over the form's view in place and Done returns to
+the form (DESIGN.md's "one sheet with an internal view" rule).
 
 ## Contracts
 
-(written after Bryce answers)
+Saved value rule (all contracts): `Habit.picture` null = follow the name
+(auto), a library id = picked, `none` = No picture. Tapping the suggested
+picture (or the tile equal to it in its group) sets null, so a rename keeps
+following the name.
+
+### C1: library, matcher, search, ideas (Stark)
+
+- **Objective:** the matcher follows answers 4 to 6, a pure grouped search
+  exists for the picker, ideas carry a picture (answer 7), and the dormant
+  groups comment is gone.
+- **May touch:** `src/lib/habits/habitPictures.ts`,
+  `src/lib/habits/pictureFor.ts`, `src/lib/habits/habitPictures.test.ts`
+  (or a new `src/lib/habits/pictureFor.test.ts`), `src/lib/habitIdeas.ts`,
+  `src/lib/habitIdeas.test.ts`, `STRUCTURE.md` (the `habitIdeas.ts` entry
+  and the habit pictures rule only), `docs/structure/habits.md` ("Habit
+  pictures" section only), `.avengers/plans/habits-ideas.md` only if its
+  test demands it.
+- **Must not touch:** components, `prisma/`, `package.json`,
+  `src/lib/habitsToday*`, anything else.
+- **Work:** keywords per answers 5 and 6 (keep the file's "no bare shared
+  word" comment true: name the `run` exception in it); a quit-word rule in
+  `matchPicture` (first word of the raw title, case-insensitive: skip, stop,
+  quit, don't/dont, avoid, no) limiting candidates to an exported
+  `HABIT_QUIT_PICTURES` list in `habitPictures.ts`; `searchHabitPictures(query)`
+  in `pictureFor.ts` returning `{ group, pictures }[]` in
+  `HABIT_PICTURE_GROUPS` order, empty groups dropped, empty query = all 161,
+  each query word a prefix of some normalized word of the label or a
+  keyword; `HabitIdea.picture: HabitPictureId` on every idea (explicit; equal
+  to today's match except the two in answer 7); replace the "Dormant until"
+  comment (caller: the picker) and the "provisional" note on group names.
+  STRUCTURE.md: `habitIdeas.ts` may also import `habits/habitPictures.ts`
+  (data only, imports nothing).
+- **Verification:** `npx tsc --noEmit`; `npx eslint` on touched files;
+  `npm test`; the TZ=UTC direct run. Tests must cover: "Skip breakfast" and
+  "Stop snacking" not eat-breakfast (null / a no- picture), "No phone in
+  bed" still no-phone, "No screens at dinner" still screen-time-limit,
+  "Run", "Run 5k" go-for-a-run, "Run the dishwasher" load-dishwasher, "Run
+  errands" grocery-shopping, "Load the dishes" load-dishwasher, "Unload the
+  dishes" unload-dishwasher; search: "tee" finds brush-teeth, "" gives 161
+  in 16 groups, nonsense gives []; every idea's picture is a library id,
+  the two answer-7 ideas have theirs.
+- **Evidence:** the commands and their pass counts; one mutation each for
+  the quit rule and the search prefix rule, shown caught.
+- **Done:** all green, boundaries kept, one commit.
+
+### C2: the picker UI (Stark, after C1)
+
+- **Objective:** the form's Icon picker is replaced by the approved Picture
+  row and picker; the form saves `picture`; idea chips show pictures.
+- **May touch:** new `src/components/HabitPicturePicker.tsx` (and one
+  companion file if a cap needs it), `src/components/HabitForm.tsx`,
+  `src/components/useHabitFormState.ts`, `src/components/IdeaChips.tsx`
+  (optional pictures prop; GoalForm and PlanItemSheet unchanged),
+  delete `src/components/HabitIconPicker.tsx` if nothing else imports it,
+  `STRUCTURE.md` / `docs/structure/habits.md` lines naming these files.
+- **Must not touch:** `src/lib/**` (C1 owns it), `prisma/`, actions,
+  `package.json`.
+- **Work and wording (approved in the mock):** a "Picture" field: a 72px
+  rounded square (picture, or the habit's outline icon via `HabitIcon`),
+  the picture's label (or "Outline icon"), a why line: auto with a match
+  "Matched from the name. Changes if you rename it."; auto, no match "No
+  picture matches the name yet. It shows the outline icon."; none "No
+  picture: it keeps the outline icon."; picked "You picked this. It stays if
+  you rename it."; a "Change" button (48px). The picker: title "Pick a
+  picture", a "Done" button, a search field "Search pictures"; with no
+  query a first section headed `For “<name>”` (or `For “this habit”`) with
+  the suggested tile (badge "Suggested") and a "No picture" tile; then the
+  group headings and their tiles (picture + label, 48px+ targets, the
+  picked one ringed with a check, `aria-pressed`); no results: `No pictures
+  match “<q>”. Try another word, or pick No picture.` Phone: bottom sheet;
+  wider: centered dialog (house sheet manners: dim, Escape, focus in and
+  back). Form inside a sheet (`onSaved` set): the picker takes over the
+  form's view in place instead. `pickIdea` sets picture null when the
+  idea's picture equals `matchPicture(idea.title)`, else the idea's
+  picture. `toInput` sends `picture`. Lucide outline icons only for chrome.
+  Text in rem, container-sized columns (STRUCTURE.md rule 1).
+- **Verification:** the Gauntlet; `rg HabitIconPicker src` empty (or
+  justified).
+- **Evidence:** gauntlet output; screenshots are Strange's job.
+- **Done:** green, boundaries kept, one commit.
+
+### C3: split `habitsToday.test.ts` by concern (Stark, parallel to C1)
+
+- **Objective:** Captain's standing NOTE (missions 118, 119): split the
+  438-line file by concern with no test lost or changed.
+- **May touch:** `src/lib/habitsToday.test.ts` and new
+  `src/lib/habitsToday*.test.ts` files beside it (covered by the existing
+  `src/lib/*.test.ts` glob), the size lines for them in
+  `docs/structure/habits.md` "Size watch" only.
+- **Must not touch:** everything else.
+- **Verification:** test count before and after identical in `npm test` and
+  the UTC run; `git diff --stat`.
+- **Done:** same counts, every new file under the cap, one commit.
 
 ## Gate log
 
