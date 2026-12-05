@@ -1,0 +1,372 @@
+# Mission 122: Celebration sizes (habit pictures PR 4)
+
+**Project:** family-hub (Marshee)
+**Status:** CONTRACTED
+**Started:** 2026-12-05 · **Updated:** 2026-12-05
+**Branch:** `claude/celebration-sizes-pr4` (from `main` at 195fca7c)
+
+## Brief
+
+- **Goal:** each person gets a "Celebration when done" choice, Big / Small /
+  Off, on the Habits look page. Small is today's star flight. Big adds
+  confetti, a big star, "+N" and the star bank bump on each check. Off is
+  today's `celebrations = false`, so the old switch and the new choice stay
+  one setting. The celebration follows the person whose habit was checked,
+  including on Whole family on the tablet and on a parent's phone. Reduce
+  Motion always wins.
+- **Plan:** `.avengers/plans/habit-pictures-v1.md` (PR 4; Decisions 3 and 6;
+  "The celebration"; plan question 4: kids Big, adults Small).
+- **Mock:** https://claude.ai/artifact/3LQkAUtCdJRmHa8Hr5vGxz, boards "PR 4:
+  Celebration sizes" and "PR 4: Where the choice lives in Settings", plus the
+  approved "Settings: Habits look (per person)" and the Big celebration in
+  "Whole family (iPad landscape)".
+- **Done means:**
+  - `UserPreferences.celebrationSize` (nullable text, additive migration),
+    repaired to the person's starting size; Off stays `celebrations = false`.
+  - The Habits look page has the Celebration row; the same "who may change
+    it" rule as the look (`canChangeHabitLook`); the old switch is gone.
+  - Checking a habit plays the checked person's size; Reduce Motion wins.
+  - Gauntlet passes; Vision, Strange (and Captain if the diff is large) pass;
+    PR merged; production deploy READY; Bryce's phone check in
+    `.avengers/status.md`.
+- **Out of scope:** dashboard widget pictures, chore chart, Report, stats
+  (PR 5); the picture matcher and picker files (mission 121 is in them).
+
+## Questions sent to Bryce (2026-12-05, via the planning chat)
+
+My recommendation in brackets; answers recorded below when they come.
+
+1. Big all at once in 2 seconds, or big star first then the flight (about 3 s)? [All at once]
+2. Big over that person's column on iPad Whole family; middle of the screen on a phone or own Today. [Yes]
+3. "Great job, Ledger!" under the +N. [Yes]
+4. A 0-star habit: Big shows confetti and "Great job" only. [Yes]
+5. Small stays today's flight; help line "The stars fly to the star bank." [Yes]
+6. Reduce Motion: Big shows a still card for 2 s; Small just changes the number. [Yes]
+7. Old switch removed; off stays Off, others start kids Big, adults Small; kids can't change their own. [Yes]
+8. Tablet keeps its own switch as a master Off. [Yes]
+9. Together chore: own size per column; on a phone the biggest plays and names everyone. [Yes]
+10. End-of-day "all done" confetti stays for Big and Small, gone on Off. [Yes]
+
+**Answers:** Bryce, relayed by the planning chat 2026-12-05, quoted exactly: "all yes". All ten as written above.
+
+## Danger register
+
+From AGENTS.md, absolute for every agent:
+- Local dev runs on the Neon `dev` branch, a real snapshot of family data.
+  If a `DATABASE_URL` host is not the dev endpoint, stop.
+- Never `npm run db:seed` / `db:reset`; no clean/reset script for `User`.
+- Migration additive only; SQL reviewed before it is applied. Gates never
+  save anything on the dev branch.
+- No direct push to `main`. Branch, PR, Gauntlet green, merge.
+- Never `git add -A` / `git add .`; stage by path, then `git show --stat HEAD`.
+- A `next build` rewrites AGENTS.md: `git checkout -- AGENTS.md` after it.
+- Stay out of mission 121's matcher and picker files.
+
+## Gauntlet
+
+- `npx tsc --noEmit`
+- `npx eslint .`
+- `npm test` (Denver)
+- `TZ=UTC node --import tsx --test src/lib/*.test.ts src/lib/voice/*.test.ts src/lib/assistant/*.test.ts src/lib/habits/*.test.ts src/lib/google/*.test.ts src/lib/rewards/*.test.ts src/lib/lists/*.test.ts src/lib/ownerSupport/*.test.ts`
+- `npx prisma validate`
+- `npm run build` (then `git checkout -- AGENTS.md`)
+
+## Assembled
+
+- Banner: the star flight and preference plumbing span many files.
+- Stark + Vision (always).
+- Strange: the celebration is all visible.
+- Captain: a migration and changes across layout, settings and motion code.
+
+## Handoff log
+
+- 2026-12-05: mission opened. Two boards and an orange question sticky added
+  to the mock; 10 questions sent to the planning chat. Banner dispatched.
+  No build until Bryce answers.
+- 2026-12-05: Banner's brief back. Fury's notes for the contracts:
+  - Payments are keyed by the paid person's userId (`starDiff.ts:50`), so
+    `fly` can look up each paid person's size. Hours rows and 0-star checks
+    never fly today (`HabitsTile.tsx:38`, `HabitFamilyView.tsx:98-101`;
+    payments `{}`), so question 4 (0-star Big) needs a new "checked" signal,
+    not just payments.
+  - Today `celebrations` is the VIEWER's only (`dal.ts:87`,
+    `layout.tsx:123`). Plan: one household reader in `householdPeople.ts`
+    beside `loadHouseholdLooks` returning userId -> big|small|off, called once
+    in the layout, passed to `StarFlightLayer`; a device viewer with its own
+    `celebrations = false` turns everyone off (question 8).
+  - Kids see the Celebrations switch today (`settings/page.tsx:239-240`, no
+    kid gate); question 7 covers removing it.
+  - Whole family columns carry `data-family-person={id}` on both layouts
+    (`HabitFamilyColumn.tsx:181`, `HabitFamilyWideColumn.tsx:55-58`); the
+    Big overlay finds the visible one like `bankPoint` does.
+  - Bank bump can key off `useStarLanding(userId)` in `StarBank.tsx`.
+  - Docs to reword: DESIGN.md 443-465, rewards.md 271-300 (the "only client
+    entry" rule), habits.md 385-424, STRUCTURE.md 791-795 and 876-881
+    (`HabitConfetti`'s direct `matchMedia` read is listed debt: fix on touch).
+  - `rewardVocabulary.ts` is 374 lines (over the 350 soft cap): new words go
+    in `habitLook.ts`'s words, not there.
+
+## Contracts
+
+Order: C1, then C2 and C3 in parallel (disjoint files), then Fury's docs
+commit (DESIGN.md, STRUCTURE.md, rewards.md, habits.md).
+
+### C1 - the celebration's data, rules and save
+
+- **Status:** DONE (Stark: prisma valid, eslint 0, Denver 3096 pass, UTC 3086 + 10 skipped, mutation caught by "toHabitLook: the celebration is repaired from the old switch and the saved size". His tsc showed 8 missing-module errors: this worktree had no `node_modules` and borrowed the main checkout's stale one. Fury ran `npm ci` and `prisma generate` here, tsc 0. Fury read the diff and committed.)
+- **Objective:** store each person's celebration size beside their Habits
+  look, repair it by role, and save it through the one look save, with no
+  screen change yet.
+- **Boundaries:**
+  - May touch: `prisma/schema.prisma` (the `UserPreferences` model only),
+    new `prisma/migrations/20261206000000_celebration_size/migration.sql`,
+    `src/lib/habits/habitLook.ts`, `src/lib/habits/habitLook.test.ts`,
+    `src/lib/householdPeople.ts` (`loadHouseholdLooks`'s select only),
+    `src/lib/dal.ts` (the preferences select only),
+    `src/lib/habitsStatsRead.ts` (the preferences select at line 169 only),
+    `src/app/actions/habitLook.ts`, `src/components/HabitLookSettings.tsx`
+    (the one `saveHabitLook(...)` call only: pass `next.celebration`),
+    test fixtures that build a `HabitLook` or `FamilyPerson` (add the field,
+    nothing else).
+  - Must not touch: every other file in `src/components/` and
+    `src/app/(app)/`, `src/app/actions/preferences.ts`,
+    `src/lib/rewardVocabulary.ts`, `src/lib/habitVocabulary.ts`, the picture
+    matcher and picker files (`habitPictures.ts`, `pictureFor.ts`,
+    `HabitPicture*.tsx`), `DESIGN.md`, `STRUCTURE.md`, docs, `package.json`.
+- **What to build:**
+  1. Schema: in `UserPreferences`, after `habitPictureSize`,
+     `celebrationSize String?` with a `///` comment: "Celebration when done"
+     (mission 122): "big" or "small" as text; Off is `celebrations = false`
+     (one setting, not two). Null = the person's starting size;
+     `toHabitLook` repairs anything odd. Reword the `celebrations` comment:
+     off means this person's checks play no celebration (Off); on a device
+     login it is the tablet's master Off.
+  2. Migration SQL by hand, exactly one line:
+     `ALTER TABLE "UserPreferences" ADD COLUMN "celebrationSize" TEXT;`
+  3. `habitLook.ts`:
+     - `CELEBRATION_SIZES = ["big", "small", "off"] as const`,
+       `CelebrationSize`, `CELEBRATION_SIZE_LABELS` = Big / Small / Off.
+     - `HabitLook` gains `celebration: CelebrationSize`.
+       `startingHabitLook`: kid `celebration: "big"`, others `"small"`.
+     - `toHabitLook(stored, role)`: `stored` also takes
+       `celebrations?: boolean | null` and `celebrationSize?: string | null`.
+       `celebrations === false` gives "off"; otherwise "big" or "small" when
+       `celebrationSize` is exactly one of those; otherwise the role's
+       starting size. (So anyone who had the old switch off reads Off;
+       question 7.)
+     - `celebrationColumns(size: CelebrationSize): { celebrations: boolean;
+       celebrationSize?: "big" | "small" }`: off gives `{ celebrations: false
+       }` (leaves the old size alone so turning it back on restores it);
+       big/small give `{ celebrations: true, celebrationSize: size }`.
+     - `biggestCelebration(sizes: readonly CelebrationSize[]):
+       CelebrationSize`: big over small over off; an empty list is "off"
+       (question 9: on one spot the biggest plays).
+     - `greatJobLine(names: readonly string[]): string`: "Great job,
+       Ledger!", "Great job, Ledger and Emily!", "Great job, Ledger, Emily
+       and Bryce!"; an empty list gives "Great job!".
+     - `HABIT_LOOK_WORDS` gains `celebration: "Celebration when done"` and
+       `rowHelp` becomes "Layout, picture size and celebration for each
+       person". New `CELEBRATION_HELP: Record<CelebrationSize, string>`:
+       big "Confetti, a big star and the stars earned, then the stars fly to
+       the star bank.", small "The stars fly to the star bank.", off "Just the
+       green check." (Bryce approved, mock board "PR 4: Where the choice lives
+       in Settings", 2026-12-05.)
+  4. Tests in `habitLook.test.ts`: starting sizes for all four roles; the
+     `toHabitLook` celebration repair table (celebrations false with any
+     size is off; true + big; true + small; true + "off"/junk/null falls to
+     the role's start; whole `stored` null); `celebrationColumns` for all
+     three; `biggestCelebration` (each order, empty); `greatJobLine` for 0,
+     1, 2, 3 names. Existing tests keep passing (update their expected looks
+     for the new field only).
+  5. Selects: `dal.ts` preferences select adds `celebrationSize: true`
+     (`celebrations` is already there); `loadHouseholdLooks` and
+     `habitsStatsRead.ts:169` select `celebrations: true,
+     celebrationSize: true` too, so every `look` tells the truth.
+  6. `saveHabitLook(personId, layout, pictureSize, celebration)`: the fourth
+     value strict like the others (an exact member of `CELEBRATION_SIZES`,
+     else the same "That isn't a valid choice." error, nothing saved); the
+     upsert writes `habitLayout`, `habitPictureSize` and
+     `...celebrationColumns(choice)` in both `create` and `update`; after
+     the two existing `revalidatePath` calls add `revalidatePath("/",
+     "layout")` (the layout reads everyone's size, C3). Update the header
+     comment.
+- **Danger:** no database commands at all (`migrate dev`, `migrate deploy`,
+  `migrate reset`, `db push`, seed, any `db:*` script). `npx prisma
+  generate` and `npx prisma validate` are fine. Stage nothing, commit
+  nothing.
+- **Verification:** `npx prisma generate`; `npx prisma validate`; `npx tsc
+  --noEmit` (0); `npx eslint .` (0 errors); `npm test` (all pass); the
+  `TZ=UTC` direct run (all pass); mutation: change `toHabitLook` so
+  `celebrations === false` is ignored, show a test fails, put it back.
+- **Evidence:** each command's tail; the migration file; the diff stat; the
+  mutation's failing test name.
+- **Done:** all of the above, and `git diff --stat` shows only may-touch
+  files.
+
+### C2 - Settings: the Celebration row, the old switch goes
+
+- **Status:** DONE (Stark: tsc 0, eslint 0 errors + 1 old warning, Denver 3096 pass; no `saveCelebrations`/`deviceRefused` left; `useCelebrations` only in C3's files. Fury read the diff and committed.)
+- **Objective:** the Habits look page gets "Celebration when done"; the old
+  per-login Celebrations switch and its save go; the Tablet's switch is
+  reworded as the tablet's master Off (questions 5, 7, 8).
+- **Boundaries:**
+  - May touch: `src/components/HabitLookSettings.tsx`,
+    `src/app/(app)/settings/habits-look/page.tsx`,
+    `src/components/HabitsChoresSettings.tsx`,
+    `src/app/(app)/settings/page.tsx` (the `HabitsChoresSettings` props
+    only), `src/app/actions/preferences.ts` (delete `saveCelebrations`
+    only), `src/lib/rewardVocabulary.ts` (`CELEBRATIONS_WORDS` only),
+    `src/components/TabletCelebrationsSetting.tsx` (doc comment only).
+  - Must not touch: everything C3 touches (`StarFlightLayer.tsx`,
+    `StarBank.tsx`, `HabitConfetti.tsx`, `layout.tsx`, `starFlights.ts`,
+    `starMotion.ts`, `HabitsTile.tsx`, `HabitFamilyView.tsx`,
+    `HabitTodayList.tsx`, `globals.css`), `src/lib/habits/habitLook.ts`
+    (C1's; read it), `prisma/`, docs, the picture matcher and picker files.
+- **What to build:**
+  1. `HabitLookSettings`: after Picture size, a third segmented control
+     labelled `HABIT_LOOK_WORDS.celebration` with `CELEBRATION_SIZES` /
+     `CELEBRATION_SIZE_LABELS` (Big, Small, Off in that order), built exactly
+     like the other two, and under it a `text-sm text-muted` line
+     `CELEBRATION_HELP[look.celebration]`. A tap saves the whole look through
+     `saveHabitLook(id, layout, pictureSize, celebration)` with the same
+     optimistic and confirmed-look handling the other two use. The Preview
+     is unchanged.
+  2. The habits-look page passes `look` as today (it now carries
+     `celebration`); fix the prop type only if needed.
+  3. `HabitsChoresSettings`: delete the Celebrations row, its error line,
+     `toggleCelebrations`, its state and the `celebrations` prop and the
+     `saveCelebrations` import; `settings/page.tsx` stops passing it.
+  4. `preferences.ts`: delete `saveCelebrations` (no caller is left; grep
+     proves it). `saveTabletCelebrations` is untouched.
+  5. `CELEBRATIONS_WORDS`: `title` "Celebrations on this tablet", `sub`
+     "Off quiets everyone's celebrations on the tablet" (Bryce approved,
+     mock, 2026-12-05); delete `deviceRefused` if grep shows no caller after
+     step 4. Update `TabletCelebrationsSetting`'s doc comment: the tablet's
+     master Off, each person's own choice plays when it is on.
+- **Danger:** no database commands, no dev server. Stage nothing, commit
+  nothing.
+- **Verification:** `npx tsc --noEmit` (0); `npx eslint .` (0 errors);
+  `npm test`; `grep -rn "saveCelebrations\|useCelebrations" src` (only C3's
+  files may still name `useCelebrations`); `git diff --stat`.
+- **Evidence:** command tails, grep output, diff stat.
+- **Done:** the above, inside the boundary.
+
+### C3 - the celebration plays per person
+
+- **Status:** DISPATCHED (Fury's addition: the centred overlay's size is `biggestCelebration(...)` of the people on it, so C1's helper has its caller)
+- **Objective:** every check plays the checked person's size (Big, Small,
+  Off) wherever it is tapped; Big as Bryce approved; Reduce Motion wins; the
+  tablet's own Off silences the tablet.
+- **Boundaries:**
+  - May touch: `src/components/StarFlightLayer.tsx`, new
+    `src/components/BigCelebration.tsx`, `src/components/StarBank.tsx`,
+    `src/components/HabitConfetti.tsx`, `src/lib/starFlights.ts`,
+    `src/lib/starFlights.test.ts`, `src/lib/rewards/starMotion.ts`,
+    `src/lib/rewards/starMotion.test.ts`, `src/components/HabitsTile.tsx`
+    (`habitRowTaps` only), `src/components/HabitFamilyView.tsx` (`toggle`
+    only), `src/components/HabitTodayList.tsx` (the `HabitConfetti` line
+    only), `src/app/(app)/layout.tsx` (the `StarFlightLayer` props and the
+    read that feeds them), `src/app/globals.css` (new keyframes and their
+    reduced-motion handling only).
+  - Must not touch: C2's files, `src/lib/habits/habitLook.ts` (C1's; use its
+    exports), `src/lib/householdPeople.ts` (use `loadHouseholdLooks` as is),
+    `src/lib/rewards/starDiff.ts`, `prisma/`, docs, the picture matcher and
+    picker files, `HabitPicture*.tsx`.
+- **What to build:**
+  1. **Who gets what (pure, tested).** In `starFlights.ts`:
+     - `checkedPeople(rows, change): string[]`: the userIds whose
+       participant `done` flips false to true under `change` (a habit id
+       counted once, like `starDiff`); an uncheck gives `[]`.
+     - `celebrationPlan({ payments, checked, sizes, enabled }): { fly:
+       string[]; big: string[] }` where `sizes` is `Record<string,
+       CelebrationSize>` (a missing person counts as "small", today's
+       behaviour) and `enabled` is false only for the tablet's master Off
+       (both lists empty then). `fly` = people paid a positive amount whose
+       size is not off. `big` = people in `checked` or paid positive whose
+       size is big (so a 0-star check still plays Big, question 4).
+     - Tests in `starFlights.test.ts` for both, including a Together check
+       paying two people with different sizes, a 0-star check, an uncheck,
+       and `enabled: false`.
+  2. **The flight API.** `StarFlight` gains an optional third argument
+     `checked?: readonly string[]`. `habitRowTaps` and `HabitFamilyView`'s
+     `toggle` pass `checkedPeople(...)` over the same rows and change they
+     give `starPayments`. Hours rows still never fly. `PlannedTodayCard`
+     goes through `habitRowTaps` already, so it needs no change.
+  3. **The layer's inputs.** `StarFlightLayer` props become `{ enabled,
+     sizes, names, children }`. The layout reads `loadHouseholdLooks()`
+     once when there is a user (no new query function) and passes `sizes`
+     (id to `look.celebration`) and `names` (id to `displayName`);
+     `enabled` is `!(user?.isDevice && user.celebrations === false)` (the
+     tablet's master Off, question 8; a person's own Off is in `sizes`). No
+     user: `enabled` true, empty maps. Export `useCelebrationSize(userId)`:
+     "off" when not enabled, else `sizes[userId] ?? "small"`.
+     `useCelebrations` is deleted if no caller remains.
+  4. **`fly(from, payments, checked)`.** Cancels exactly as today. Then
+     `celebrationPlan`. The ring flies only for `plan.fly` people (as today,
+     including the one shared ring when no bank is on screen), never under
+     Reduce Motion. Then Big for `plan.big` people, through
+     `BigCelebration`:
+     - **Where (question 2):** a Big person with a visible Whole family iPad
+       column (`[data-family-person="<id>"][data-layout="wide"]`, found the
+       way `bankPoint` finds a visible bank) gets their own overlay over that
+       column's rectangle, named alone, "+N" their own payment. Every other
+       Big person (phone, Today, dashboard) goes into ONE overlay centred on
+       the screen, about `min(90vw, 24rem)` square, naming them all with
+       `greatJobLine` and showing the largest of their payments (question
+       9).
+     - **What (questions 1, 3, 4):** all at once: confetti from the
+       overlay's centre (`canvas-confetti`, imported only when needed, as
+       `HabitConfetti` does, origin at the overlay centre in viewport
+       fractions, about 80 pieces, spread about 70, `shapes: ["square",
+       "circle", "star"]`, `zIndex: CONFETTI_Z_INDEX`,
+       `disableForReducedMotion: true`), a big filled `Star` (lucide, about
+       9rem, `text-star`) spinning in, "+N" under it (about `text-6xl
+       font-extrabold text-star`) and `greatJobLine(...)` (about `text-2xl
+       font-bold text-fg`, `role="status"`). With no stars paid (0-star
+       check) the big star and "+N" are left out: confetti and the words
+       only. The ring flies at the same time as today. The overlay is
+       `pointer-events-none`, sits above the flight layer's stars' z-index
+       only if needed for the words to stay readable (state the z you chose),
+       has a soft radial glow of `--star` fading to transparent, and is gone
+       `BIG_CELEBRATION_MS` (new constant in `starMotion.ts`, 2000) after the
+       tap, fading over its last fifth. The star-in, rise and fade are CSS
+       keyframes in `globals.css` (rem sizes, so Text size grows them),
+       modelled on the approved mock: star scale 0 and -120deg to 1.15 and
+       12deg to 1 over 1s; "+N" and the words rise 24px and fade in, 0.25s and
+       0.4s late.
+     - A new Big for a person replaces their showing overlay (restarts); an
+       uncheck (negative payment) for a person removes their overlay.
+     - **The bank bump (decision 6):** when a Big person's stars land, their
+       `StarBank` scales 1 to 1.35 to 1 over 0.6s, at the landing time the
+       count-up already uses. Small keeps today's count-up with no bump.
+       `useStarLanding` keeps its return value; add what StarBank needs
+       (for example a second context value or `useStarBump(userId)`).
+     - **Reduce Motion (question 6):** no ring, no confetti, no spin, no
+       rise, no fade, no bump. Big shows the same overlay STILL (star, "+N",
+       words) and removes it after `BIG_CELEBRATION_MS`. Small and Off show
+       nothing extra.
+  5. **`HabitConfetti` (question 10).** It takes the person it celebrates
+     (`personId`; `HabitTodayList` passes `viewerId`) and fires only when
+     `useCelebrationSize(personId) !== "off"`. Its direct `matchMedia` read
+     stays (its comment says why: the hook's first client value is the
+     server's guess); keep that comment.
+  6. Header comments in `StarFlightLayer.tsx` and `BigCelebration.tsx` say:
+     the size follows the person whose habit was checked (Bryce, mission
+     122), where Big draws, and that Reduce Motion always wins.
+- **Danger:** no database commands. You may start the dev server only
+  through the project's launch config if you need to look, and must not
+  check off any real habit (the dev branch holds real family data): prefer a
+  temporary harness page you delete before reporting. Stage nothing, commit
+  nothing.
+- **Verification:** `npx tsc --noEmit` (0); `npx eslint .` (0 errors);
+  `npm test`; the `TZ=UTC` direct run; mutation: make `celebrationPlan`
+  ignore `checked`, show the 0-star test fails, put it back; `grep -n
+  "useCelebrations" -r src` (no hits, or explain).
+- **Evidence:** command tails; the mutation's failing test; the overlay's
+  z-index choice; diff stat; any harness page deleted (`git status`).
+- **Done:** the above, inside the boundary.
+- 2026-12-05: C1 DONE and committed. `npm ci` in this worktree (it had no
+  `node_modules`). Fury checked the `DATABASE_URL` host is the dev branch
+  (`ep-hidden-pine-a6ajzk11-pooler`), copied the main checkout's `.env`
+  (gitignored) and applied the one-line migration there with `prisma migrate
+  deploy`. C2 and C3 dispatched in parallel (disjoint files).

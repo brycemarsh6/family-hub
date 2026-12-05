@@ -282,21 +282,30 @@ called before `run(...)`; a component animating stars itself is a BLOCKER.
 reads the `stars` prop, which callers pass from `shownBanks`. A bank is
 found by `data-star-bank={userId}`, which only `StarBank` writes.
 
-**The Celebrations switch (mission 80).** `UserPreferences.celebrations`
-is a per-login preference (not a `RewardSettings` column): read in
-`dal.ts`, saved by `saveCelebrations` (people) and
-`saveTabletCelebrations` (every active device login, the tablet start
-page precedent), and the tablet's value is read only by
-`loadTabletCelebrations` in `src/lib/tabletCelebrationsRead.ts`.
-`StarFlightLayer` is the only client entry for the switch: the `(app)`
-layout passes `user.celebrations` in as `enabled`. Everything else takes
-it from there: the flight itself, the count-up through `useStarLanding`,
-and `HabitConfetti` through `useCelebrations()`. A component reading the
-preference any other way is a BLOCKER. The actions live in `src/app/actions/preferences.ts`. Reduce
-Motion always wins over the switch and has two readers:
-`StarFlightLayer` uses `src/lib/usePrefersReducedMotion.ts`, and
-`HabitConfetti` calls `matchMedia` once when it fires, on purpose (the
-hook's first value on a fresh load is the server's guess, false).
+**Celebration sizes (mission 122; was the Celebrations switch, mission
+80).** Each person's Big / Small / Off is part of their Habits look
+(`HabitLook.celebration`, `src/lib/habits/habitLook.ts`): Off is
+`UserPreferences.celebrations = false`, Big and Small are
+`celebrationSize`, repaired by `toHabitLook` and written only by
+`saveHabitLook` through `celebrationColumns` (docs/structure/habits.md,
+"Habits look"). The size follows the person whose habit was checked, so
+the `(app)` layout reads every household person's look once
+(`loadHouseholdLooks`) and hands `StarFlightLayer` `sizes` and `names`.
+`enabled` is false only for the tablet's master Off: a device login's own
+`celebrations`, saved by `saveTabletCelebrations` (every active device
+login) and read for its settings page only by `loadTabletCelebrations`.
+`StarFlightLayer` is the only client entry for the sizes: taps call
+`fly(button, starPayments(...), checkedPeople(...))`; who flies and who
+gets Big is `celebrationPlan` and the one centred card's people
+`centredPeople`, both pure in `src/lib/starFlights.ts`;
+`BigCelebration.tsx` is the only Big drawing; `StarBank` reads its count-up
+through `useStarLanding` and its bump through `useStarBump`;
+`HabitConfetti` asks `useCelebrationSize(personId)`. A component reading
+the preference any other way is a BLOCKER. Reduce Motion always wins and
+has two readers: `StarFlightLayer` uses
+`src/lib/usePrefersReducedMotion.ts`, and `HabitConfetti` calls
+`matchMedia` once when it fires, on purpose (the hook's first value on a
+fresh load is the server's guess, false, and the effect would fire on it).
 
 **Winnie and Rewards (missions 84 and 85).** Winnie's Rewards reads, writes,
 undo and the "from Winnie" giver rule live in
