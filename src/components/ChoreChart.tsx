@@ -70,7 +70,7 @@ function WeekRow({ chore, onOpen }: { chore: ChartWeekChore; onOpen: () => void 
   const body = (
     <>
       <span className="flex shrink-0 text-accent">
-        <HabitPicture picture={chore.picture} title={chore.title} icon={chore.icon} kind="chore" size={18} />
+        <HabitPicture picture={chore.picture} title={chore.title} icon={chore.icon} kind="chore" size={36} iconSize={18} />
       </span>
       {/* The title and its tag stack, so a narrow column keeps the whole title and the tag stays in the card. */}
       <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5 py-1">
@@ -181,13 +181,13 @@ export function ChoreChart({ chart, view, viewerId }: { chart: ChoreChartData; v
                 {day.chores.map((chore) =>
                   chore.id.startsWith("new-") ? (
                     <div key={chore.id} className={`${ROW} opacity-60`}>
-                      <HabitPicture picture={chore.picture} title={chore.title} icon={chore.icon} kind="chore" size={18} />
+                      <HabitPicture picture={chore.picture} title={chore.title} icon={chore.icon} kind="chore" size={36} iconSize={18} />
                       <span className="min-w-0 flex-1 truncate font-medium">{chore.title}</span>
                     </div>
                   ) : (
                     <Link key={chore.id} href={editHabitHref(chore.id, personParam(chart.personId, viewerId))} className={ROW}>
                       <span className="flex shrink-0 text-accent">
-                        <HabitPicture picture={chore.picture} title={chore.title} icon={chore.icon} kind="chore" size={18} />
+                        <HabitPicture picture={chore.picture} title={chore.title} icon={chore.icon} kind="chore" size={36} iconSize={18} />
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col items-start py-1">
                         <span className="w-full truncate font-medium">{chore.title}</span>
