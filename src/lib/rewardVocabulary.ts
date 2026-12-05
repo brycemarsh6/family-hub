@@ -241,13 +241,12 @@ export function addRewardForText(name: string): string {
   return `${REWARD_ADD_LABEL} for ${name}`;
 }
 
-/** The Celebrations switch (mission 80): on a login's Settings and on the Wall tablet page. */
+/** The tablet's Celebrations switch (mission 80) on the Wall tablet page; each person's own choice lives in the Habits look. */
 export const CELEBRATIONS_WORDS = {
-  title: "Celebrations",
-  sub: "Flying stars and the all-done confetti",
+  title: "Celebrations on this tablet",
+  sub: "Off quiets everyone's celebrations on the tablet",
   saveError: "Couldn't save your celebrations setting. Check your connection and try again.",
   notAllowed: "Only parents, admins and the wall tablet can change this.",
-  deviceRefused: "A shared device changes this on Wall tablet settings.",
 } as const;
 
 // R5 (mission 83): Manage rewards, bonus and taken stars, and star history.

@@ -10,7 +10,9 @@ import { CELEBRATIONS_WORDS } from "@/lib/rewardVocabulary";
  * The tablet's "Celebrations" switch, at the top of the Wall tablet page next
  * to its start page. It shows at once and saves in the background (written on
  * every device login); a failed save puts the old value back and says so
- * under the row (same shape as HabitsChoresSettings).
+ * under the row (same shape as HabitsChoresSettings). It is the tablet's
+ * master Off: when it is on, each person's own choice (Big, Small or Off in
+ * their Habits look) plays; when it is off, nothing plays on the tablet.
  */
 export function TabletCelebrationsSetting({ celebrations }: { celebrations: boolean }) {
   const [optimisticOn, setOptimisticOn] = useOptimistic(celebrations);

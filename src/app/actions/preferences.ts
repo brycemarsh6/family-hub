@@ -206,35 +206,6 @@ export async function saveShowStreaks(input: unknown): Promise<PreferencesResult
 }
 
 /**
- * Save the signed-in person's "Celebrations" switch (flying stars and the
- * all-done confetti). A device-mode session is refused here: the wall tablet
- * has its own switch (saveTabletCelebrations). Anything but a real boolean
- * is an error, not a silent default.
- */
-export async function saveCelebrations(input: unknown): Promise<PreferencesResult> {
-  const user = await getVerifiedUser();
-  if (!user) return { error: "Not signed in." };
-  if (user.isDevice) {
-    return { error: CELEBRATIONS_WORDS.deviceRefused };
-  }
-  if (typeof input !== "boolean") return { error: "That isn't a valid choice." };
-
-  try {
-    await db.userPreferences.upsert({
-      where: { userId: user.userId },
-      create: { userId: user.userId, celebrations: input },
-      update: { celebrations: input },
-    });
-  } catch (err) {
-    console.error("saveCelebrations failed", err);
-    return { error: CELEBRATIONS_WORDS.saveError };
-  }
-
-  revalidatePath("/", "layout");
-  return {};
-}
-
-/**
  * Save the wall tablet's "Celebrations" switch: written on every active
  * device login. Allowed for a device login (the tablet itself) or a parent or
  * admin, the same gate as saveTabletStartPage. Only a real boolean is saved.
