@@ -2,11 +2,13 @@
 
 import { Flame, Plane, Trophy } from "lucide-react";
 import { AvatarBadge } from "./AvatarBadge";
-import { FamilyHabitRow } from "./HabitFamilyColumn";
+import { FamilyHabitRow, familyRowWho } from "./HabitFamilyColumn";
+import { HabitLookItem } from "./HabitLookItem";
 import { TIME_ICONS } from "./HabitFilterChips";
 import { StarBank } from "./StarBank";
 import type { LateStars } from "@/lib/rewardVocabulary";
 import { avatarColorHex } from "@/lib/constants";
+import { HABIT_BIG_LIST_CLASSES, HABIT_TILES_CLASSES } from "@/lib/gridClasses";
 import { ANYTIME_LABEL, CHORES_LAST_WEEK_FAMILY, TIME_OF_DAY_LABELS, streakLabel } from "@/lib/habitVocabulary";
 import type { FamilyColumn, FamilyRow } from "@/lib/habitsFamily";
 import { emptyColumnText, familyCountText, groupColumnRows } from "@/lib/habitsFamilyColumns";
@@ -17,7 +19,9 @@ import { emptyColumnText, familyCountText, groupColumnRows } from "@/lib/habitsF
  * (avatar, name, "3 of 7 done", the chore streak flame, the star bank, the Sunday shout-out)
  * stays put; below it the rows sit under Morning, Afternoon, Evening and
  * Anytime. Together rows the person is on sit in their group with a tag, and a
- * tap on one checks it for the family (decision 1, mission 41).
+ * tap on one checks it for the family (decision 1, mission 41). The rows are
+ * drawn in the person's own Habits look (`column.look`: List, Big list or Tiles,
+ * and a picture size; mission 119).
  */
 export function HabitFamilyWideColumn({
   column,
@@ -44,6 +48,7 @@ export function HabitFamilyWideColumn({
   lateStars: LateStars;
 }) {
   const groups = groupColumnRows(column, together, keep);
+  const look = column.look;
   const streak = showStreaks ? streakLabel(column.choreStreak, "days") : null;
 
   return (
@@ -91,10 +96,23 @@ export function HabitFamilyWideColumn({
                 {Icon && <Icon aria-hidden="true" size={14} />}
                 {group.key === "anytime" ? ANYTIME_LABEL : TIME_OF_DAY_LABELS[group.key]}
               </h3>
-              <ul className="mt-2 flex flex-col gap-2">
+              <ul className={`mt-2 ${look.layout === "tiles" ? HABIT_TILES_CLASSES : look.layout === "bigList" ? HABIT_BIG_LIST_CLASSES : "flex flex-col gap-2"}`}>
                 {group.items.map(({ row, tag, together: isTogether }) => (
-                  <li key={row.id}>
-                    <FamilyHabitRow row={row} showStreaks={showStreaks} onToggle={(from) => onToggle(row, from)} together={isTogether} tag={tag} layout="card" lateStars={lateStars} />
+                  <li key={row.id} className={look.layout === "list" ? "rounded-2xl bg-surface px-3" : undefined}>
+                    {look.layout === "list" ? (
+                      <FamilyHabitRow row={row} showStreaks={showStreaks} onToggle={(from) => onToggle(row, from)} together={isTogether} tag={tag} pictureSize={look.pictureSize} lateStars={lateStars} />
+                    ) : (
+                      <HabitLookItem
+                        row={row}
+                        layout={look.layout}
+                        pictureSize={look.pictureSize}
+                        showStreaks={showStreaks}
+                        lateStars={lateStars}
+                        canTap={row.canLog}
+                        forName={isTogether ? undefined : familyRowWho(row)}
+                        onTap={(from) => onToggle(row, from)}
+                      />
+                    )}
                   </li>
                 ))}
               </ul>
