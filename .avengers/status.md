@@ -6,6 +6,17 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Habit pictures show up (habit pictures PR 1, mission 118)**, about
+  3 minutes, on your iPhone, then the wall tablet, once Vercel has deployed
+  PR 207. Open Habits & Chores: most habits and chores now show a colorful
+  picture where the small outline icon was (Brush teeth, Make bed, Morning
+  prayers and so on), at the same small size. A habit whose name matches
+  nothing keeps its outline icon. Check one off: its picture fades with the
+  row. Look at Whole family, Manage, the chore chart and the dashboard
+  Habits tile: the same pictures. On the tablet, set Text size to its
+  largest in Settings: the pictures grow with the words. Then the real
+  test: can Ledger find "brush teeth" without help? Bigger pictures come in
+  PR 3 (Habits look).
 - **To-do by person (Who's viewing build 6, mission 117)**, about
   4 minutes, on your iPhone, then the wall tablet. On your iPhone: Lists,
   To-do. Tap Filter beside the title and untick everyone but Emily: the
@@ -802,6 +813,17 @@ it is done. The pre-cleanup text is in
   Giving a kid a password is a separate decision.
 
 **Open, not scheduled:**
+- **Habit pictures follow-ups (mission 118 gate NOTEs).** (1) Art: temple,
+  pay-tithing, go-to-church, kind-words and learn-something are pale and
+  almost vanish on the light sage tile, worse when a done row dims them;
+  a darker base or outline on those five would fix it (before PR 3 makes
+  pictures bigger). (2) For PR 2's picker, Bryce's calls: the 16 group
+  names in `habitPictures.ts` are provisional; quit-style names ("Skip
+  breakfast", "Sleeping in") match a do-it picture; a lone "Run" or "Run
+  5k" keeps its icon; "Load the dishes" goes to wash-dishes. (3) Code:
+  `habitsToday.test.ts` (368 code lines) splits by concern in the next
+  habits mission; `pictureFor` could start from `toHabitPicture`;
+  `HABIT_PICTURE_GROUPS` needs PR 2's caller or mission number.
 - **To-do by person follow-ups (mission 117 gate NOTEs)**, all small:
   merge the three "Emily, Sam and Alex" name joiners (`briefing.ts`,
   `calendarDeleteRules.ts`, `weeklyPlanSessionVocabulary.ts`) into one

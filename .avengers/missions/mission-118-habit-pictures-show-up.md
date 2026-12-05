@@ -1,7 +1,7 @@
 # Mission 118: Habit pictures PR 1, "Pictures show up"
 
 **Project:** family-hub (Marshee)
-**Status:** AT-THE-GATES (C1 to C4 committed; migration applied to the dev branch)
+**Status:** DELIVERED (PR 207, auto-merge on; all three gates PASS)
 **Started:** 2026-12-04 · **Updated:** 2026-12-04
 **Plan:** `.avengers/plans/habit-pictures-v1.md` (rung 1 of 5). Mock:
 https://claude.ai/artifact/3LQkAUtCdJRmHa8Hr5vGxz
@@ -526,3 +526,35 @@ bare "grocery" keyword), which is right; the contract's "null" was wrong.
 | 2 (F1) | Vision | PASS | none | Gauntlet green on HEAD (tsc 0, eslint 0 errors, Denver 3069, UTC 3059 + 10 skipped, prisma valid, build 0); F1 inside its boundary; `toHabitPicture` is the one rule in habitColumns, habitInput and habitInputFromRow (mutations caught); every `muted` value is the file's own finished/done/met state; tie-break now tested (mutation caught); docs name things that exist. Notes: the habits.md sentence said "only test of a stored picture" while `pictureFor` reads it too (Fury reworded it to "the only rule for writing or reading back"); Winnie's zod list is built from the library (fine); a lone "Run", "Run 5k" now keeps the icon (Bryce, PR 2). |
 | 2 (F1) | Captain | PASS | none | Both BLOCKERs fixed; the applied rules match the draft and the code; sizes fine. Notes: `pictureFor` could start from `toHabitPicture` on its next touch; the dormant comment needs PR 2's mission number or a caller; `habitsToday.test.ts` (368 code) splits in the next habits mission; habits.md Size watch figures are stale (PR 5). |
 | 2 (F1) | Strange | PASS | none | Same harness method, deleted after. Finished, skipped, vacation and hours-met pictures at 0.6, open at 1.0, in Today, Whole family (row and card), Calendar pill and day card; outline icons never dimmed twice; ring "s" picture 28 in 28 (42 at xxl). Keyword fixes behave. Notes: five pale pictures nearly vanish in light mode, worse when dimmed (art follow-up for Bryce before PR 3); quit-style names ("Skip breakfast") match a do-it picture (PR 2 picker); rings never dim (unchanged). |
+
+## Delivery
+
+- **Shipped:** PR 207 (https://github.com/brycemarsh6/family-hub/pull/207),
+  opened 2026-12-04 with GitHub auto-merge on (merge commit), under the
+  standing rule that merges no longer wait for Bryce once every gate passes.
+  It merges when the Gauntlet check goes green; the production deploy and
+  the migration on the production database (Vercel's build hook) follow.
+  The merge commit and deploy id are not recorded here because this record
+  ships inside the PR; the session reports them after the merge.
+- **Gates:** Vision PASS, Captain PASS, Strange PASS, each on pass 2 after
+  one fix batch (F1). C2 had one BLOCKED-ON-CONTRACT (an untyped test
+  fixture outside its list), fixed by widening the contract.
+- **Migration:** one additive `ALTER TABLE "Habit" ADD COLUMN "picture"
+  TEXT;`, matched byte for byte by Vision's offline diff, applied to the dev
+  branch by Fury with `prisma migrate deploy` after checking the host.
+- **Test data:** none created. Strange read habit titles once, read-only;
+  no saves anywhere.
+- **Bryce's checks:** at the top of `.avengers/status.md`, "Habit pictures
+  show up (habit pictures PR 1, mission 118)". Strange rendered the real
+  components with the app CSS on a temporary page (no signed-in preview);
+  the page was deleted both times.
+- **Deliberate leftovers (gate NOTEs, none blocking; also in status.md):**
+  1. Five pale pictures need darker art before PR 3.
+  2. Group names provisional; quit-style names, a lone "Run", "Load the
+     dishes" are content calls for PR 2's picker.
+  3. `habitsToday.test.ts` split, `pictureFor` from `toHabitPicture`,
+     `HABIT_PICTURE_GROUPS` dormant until PR 2.
+  4. PR 2 needs a STRUCTURE.md amendment for `habitIdeas.ts` to import
+     picture ids (Captain).
+- **Next:** PR 2, "Pick a picture", in its own chat and worktree (one chat
+  per PR).
