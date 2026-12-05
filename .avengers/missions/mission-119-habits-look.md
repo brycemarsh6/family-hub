@@ -73,6 +73,23 @@ From AGENTS.md, absolute for every agent:
 - 2026-12-04: mission opened from the planning chat. Banner dispatched. Next:
   a mock of what the approved mock does not settle (phone, Tiles details,
   what each size means), for Bryce's OK before any build.
+- 2026-12-04: three boards added to the mock ("PR 3: On a phone", "PR 3:
+  Picture sizes in each layout", "PR 3: Your own Today on an iPad"); eight
+  questions sent to the planning chat for Bryce. C1 dispatched (settled by
+  the plan, no mock needed).
+- 2026-12-04: C1 DONE. Stark: tsc 0, eslint 0 errors, Denver 3077 pass,
+  UTC 3067 + 10 skipped, kid-self mutation caught. Migration hand-written
+  (`migrate diff --from-migrations` printed only help): two `ADD COLUMN
+  ... TEXT`. Fury read it, re-ran tsc and the three touched test files (53
+  pass), committed on `claude/habits-look-pr3`, checked the host is the dev
+  branch and applied it there with `prisma migrate deploy`. Next: Bryce's
+  answers, then C2 (Settings) and C3 (layouts).
+- 2026-12-04: the planning chat relayed Bryce's five redrawn pale pictures
+  (temple, pay-tithing, go-to-church, kind-words, learn-something; made by
+  his Grok bot, 256px WebP, same names). Fury checked each is a 256x256
+  WebP, looked at them, and copied them over `public/habit-pictures/`.
+  This closes mission 118's "five pale pictures" art follow-up (cleared in
+  `.avengers/status.md`). No library or keyword change.
 
 ## Fury's notes from Banner's brief (2026-12-04)
 
@@ -97,7 +114,7 @@ From AGENTS.md, absolute for every agent:
 
 ### C1 - the look's data, rules and save
 
-- **Status:** DISPATCHED (preflight: one hard failure, the schema size cap, which STRUCTURE.md exempts for `prisma/schema.prisma`)
+- **Status:** DONE (preflight: one hard failure, the schema size cap, which STRUCTURE.md exempts for `prisma/schema.prisma`)
 - **Objective:** store each person's Habits look, repair it to a starting
   look by role, decide who may change it, and save it, with no screen
   change yet.
@@ -209,3 +226,6 @@ From AGENTS.md, absolute for every agent:
   test that fails, put it back.
 - **Done criteria:** Fury reads the SQL (exactly two additive `ADD COLUMN
   ... TEXT`), sees the test table, and re-runs `tsc` and the habits tests.
+- **Report:** DONE. Note for Vision: a person missing from the colour
+  lookup falls back to a kid's starting look (unreachable: the lookup is
+  built from the same ids).

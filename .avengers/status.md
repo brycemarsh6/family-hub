@@ -813,14 +813,12 @@ it is done. The pre-cleanup text is in
   Giving a kid a password is a separate decision.
 
 **Open, not scheduled:**
-- **Habit pictures follow-ups (mission 118 gate NOTEs).** (1) Art: temple,
-  pay-tithing, go-to-church, kind-words and learn-something are pale and
-  almost vanish on the light sage tile, worse when a done row dims them;
-  a darker base or outline on those five would fix it (before PR 3 makes
-  pictures bigger). (2) For PR 2's picker, Bryce's calls: the 16 group
+- **Habit pictures follow-ups (mission 118 gate NOTEs).** (The five pale
+  pictures were redrawn by Bryce's Grok bot and swapped in by mission 119.)
+  (1) For PR 2's picker, Bryce's calls: the 16 group
   names in `habitPictures.ts` are provisional; quit-style names ("Skip
   breakfast", "Sleeping in") match a do-it picture; a lone "Run" or "Run
-  5k" keeps its icon; "Load the dishes" goes to wash-dishes. (3) Code:
+  5k" keeps its icon; "Load the dishes" goes to wash-dishes. (2) Code:
   `habitsToday.test.ts` (368 code lines) splits by concern in the next
   habits mission; `pictureFor` could start from `toHabitPicture`;
   `HABIT_PICTURE_GROUPS` needs PR 2's caller or mission number.
