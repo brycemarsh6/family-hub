@@ -1,7 +1,7 @@
 "use client";
 
 import { Check } from "lucide-react";
-import { HabitIcon } from "./HabitIcon";
+import { HabitPicture } from "./HabitPicture";
 import { StreakFlame } from "./HabitRow";
 import type { HabitRowView } from "@/lib/habitsRead";
 import { habitBarName, habitFill } from "@/lib/habitsDashboard";
@@ -72,7 +72,7 @@ export function HabitRing({
           />
         </svg>
         <span className={`flex items-center justify-center [&>svg]:h-full [&>svg]:w-full ${ICON_BOX[size]}`}>
-          {fill === 1 ? <Check aria-hidden="true" className="text-accent" /> : <HabitIcon name={row.icon} kind={row.kind} />}
+          {fill === 1 ? <Check aria-hidden="true" className="text-accent" /> : <HabitPicture picture={row.picture} title={row.title} icon={row.icon} kind={row.kind} />}
         </span>
       </button>
       {caption && (

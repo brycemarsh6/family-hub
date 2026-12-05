@@ -123,7 +123,7 @@ export function personChipsFor(viewer: HabitActor, people: readonly ChartPerson[
 }
 
 /** One chore on a day of the Default week. `who` is the who label when the chore is shared, else null. */
-export type ChartChore = { id: string; title: string; icon: string | null; picture?: string | null; who: string | null };
+export type ChartChore = { id: string; title: string; icon: string | null; picture: string | null; who: string | null };
 
 /**
  * One chore on a day of This week. `fromWeekday` is the weekday the chore

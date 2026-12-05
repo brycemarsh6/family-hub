@@ -4,7 +4,7 @@ import { useOptimistic } from "react";
 import Link from "next/link";
 import { Archive, CalendarDays, ChevronRight, Plus, RotateCcw, SlidersHorizontal } from "lucide-react";
 import { EmptyState } from "./EmptyState";
-import { HabitIcon } from "./HabitIcon";
+import { HabitPicture } from "./HabitPicture";
 import { QUIT_TAG_CLASS } from "./HabitRow";
 import { SortableList } from "./SortableList";
 import { reorderHabits, restoreHabit } from "@/app/actions/habits";
@@ -77,7 +77,7 @@ function RowBody({ item }: { item: HabitManagerItem }) {
   return (
     <>
       <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
-        <HabitIcon name={item.icon} kind={item.kind} />
+        <HabitPicture picture={item.picture} title={item.title} icon={item.icon} kind={item.kind} />
       </div>
       <div className="flex min-w-0 flex-1 flex-col gap-0.5">
         <div className="flex items-center gap-1.5">

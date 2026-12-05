@@ -4,7 +4,7 @@ import { useOptimistic, useState } from "react";
 import Link from "next/link";
 import { Plus } from "lucide-react";
 import { ChoreChartSheet } from "./ChoreChartSheet";
-import { HabitIcon } from "./HabitIcon";
+import { HabitPicture } from "./HabitPicture";
 import { addChartChore, clearChoreChange, moveChoreThisWeek, skipChoreThisWeek } from "@/app/actions/choreChart";
 import type { ChartChore, ChartWeekChore, ChartWeekDay, ChoreChartData } from "@/lib/choreChart";
 import { choreChartHref, editHabitHref, personParam } from "@/lib/habitsManage";
@@ -38,7 +38,7 @@ function withoutChange(days: ChartWeekDay[], habitId: string, from: Weekday): Ch
 /** The chart as it should look right after `change` (the server's answer replaces it a moment later). */
 function applyChartChange(chart: ChoreChartData, change: ChartChange): ChoreChartData {
   if (change.type === "add") {
-    const added: ChartChore = { id: `new-${change.weekday}-${change.name}`, title: change.name, icon: null, who: null };
+    const added: ChartChore = { id: `new-${change.weekday}-${change.name}`, title: change.name, icon: null, picture: null, who: null };
     return {
       ...chart,
       defaultWeek: chart.defaultWeek.map((day) => (day.weekday === change.weekday ? { ...day, chores: [...day.chores, added] } : day)),
@@ -70,7 +70,7 @@ function WeekRow({ chore, onOpen }: { chore: ChartWeekChore; onOpen: () => void 
   const body = (
     <>
       <span className="flex shrink-0 text-accent">
-        <HabitIcon name={chore.icon} kind="chore" size={18} />
+        <HabitPicture picture={chore.picture} title={chore.title} icon={chore.icon} kind="chore" size={18} />
       </span>
       {/* The title and its tag stack, so a narrow column keeps the whole title and the tag stays in the card. */}
       <span className="flex min-w-0 flex-1 flex-col items-start gap-0.5 py-1">
@@ -181,13 +181,13 @@ export function ChoreChart({ chart, view, viewerId }: { chart: ChoreChartData; v
                 {day.chores.map((chore) =>
                   chore.id.startsWith("new-") ? (
                     <div key={chore.id} className={`${ROW} opacity-60`}>
-                      <HabitIcon name={chore.icon} kind="chore" size={18} />
+                      <HabitPicture picture={chore.picture} title={chore.title} icon={chore.icon} kind="chore" size={18} />
                       <span className="min-w-0 flex-1 truncate font-medium">{chore.title}</span>
                     </div>
                   ) : (
                     <Link key={chore.id} href={editHabitHref(chore.id, personParam(chart.personId, viewerId))} className={ROW}>
                       <span className="flex shrink-0 text-accent">
-                        <HabitIcon name={chore.icon} kind="chore" size={18} />
+                        <HabitPicture picture={chore.picture} title={chore.title} icon={chore.icon} kind="chore" size={18} />
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col items-start py-1">
                         <span className="w-full truncate font-medium">{chore.title}</span>

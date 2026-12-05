@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Check } from "lucide-react";
-import { HabitIcon } from "./HabitIcon";
+import { HabitPicture } from "./HabitPicture";
 import type { CalendarHabitDayView } from "@/lib/types";
 
 /**
@@ -19,7 +19,7 @@ export function HabitDayCard({ item }: { item: CalendarHabitDayView }) {
         aria-hidden="true"
         className={`flex h-6 w-6 shrink-0 items-center justify-center ${item.done ? "text-muted" : "text-fg"}`}
       >
-        <HabitIcon name={item.icon} kind={item.kind} size={20} />
+        <HabitPicture picture={item.picture} title={item.title} icon={item.icon} kind={item.kind} size={20} />
       </span>
       <p className={`min-w-0 flex-1 break-words text-base ${item.done ? "font-medium text-muted line-through" : "font-semibold text-fg"}`}>
         {item.title}

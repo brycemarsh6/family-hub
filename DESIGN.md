@@ -218,6 +218,13 @@ tell when a rule's reason has expired.
   waiting wish with no picture an outline `Gift`. In the star history only a
   redeem with a picture shows its emoji; bonus, take-away and no-picture
   redeem lines have no icon.
+  A fifth exception (mission 118, Bryce 2026-12-04, habit pictures plan):
+  **habit and chore pictures**, flat colorful artwork that come only from
+  `HABIT_PICTURES` (`src/lib/habits/habitPictures.ts`), are drawn only by
+  `HabitPicture`, and appear only where a habit or chore is shown. A habit
+  with no match, or set to No picture, keeps its outline Lucide icon.
+  Nothing else in the app uses colorful artwork, and a new picture must
+  match the set's flat 2D style and its one 13-color palette.
 - **Exactly one navigation surface: the side drawer** (`NavDrawer`), opened
   by the one hamburger button (`HamburgerButton`) and rendered once from the
   root layout via `AppChrome`. Its list never changes as you move, only which

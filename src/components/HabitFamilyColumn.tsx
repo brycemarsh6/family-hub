@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { Flame, Plane, Trophy } from "lucide-react";
 import { AvatarBadge } from "./AvatarBadge";
-import { HabitIcon } from "./HabitIcon";
+import { HabitPicture } from "./HabitPicture";
 import { HoursLeftLine, HoursLogButton } from "./HoursHabitRow";
 import { TIME_ICONS } from "./HabitFilterChips";
 import { QUIT_TAG_CLASS } from "./HabitRow";
@@ -84,7 +84,7 @@ export function FamilyHabitRow({
     <TitleArea row={row}>
       {!card && (
         <span className={`flex shrink-0 ${finished ? "text-muted" : "text-accent"}`}>
-          <HabitIcon name={row.icon} kind={row.kind} size={20} />
+          <HabitPicture picture={row.picture} title={row.title} icon={row.icon} kind={row.kind} size={20} />
         </span>
       )}
       <span className="flex min-w-0 flex-1 flex-col">
@@ -115,7 +115,7 @@ export function FamilyHabitRow({
     <div className={card ? "flex min-h-[100px] flex-col gap-2 rounded-2xl bg-surface p-3" : "flex min-h-14 items-center gap-2.5"}>
       {card && (
         <span aria-hidden="true" className={`flex h-11 w-11 shrink-0 items-center justify-center self-center rounded-xl bg-accent-soft ${finished ? "text-muted-strong" : "text-accent"}`}>
-          <HabitIcon name={row.icon} kind={row.kind} size={22} />
+          <HabitPicture picture={row.picture} title={row.title} icon={row.icon} kind={row.kind} size={22} />
         </span>
       )}
       <div className={`flex items-start gap-2.5 ${card ? "" : "min-w-0 flex-1"}`}>

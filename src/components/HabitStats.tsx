@@ -4,7 +4,7 @@ import { useOptimistic } from "react";
 import { Flame } from "lucide-react";
 import { AvatarBadge } from "./AvatarBadge";
 import { HabitHoursDetail, HabitHoursTiles } from "./HabitHoursStats";
-import { HabitIcon } from "./HabitIcon";
+import { HabitPicture } from "./HabitPicture";
 import { HabitMonthCalendar, type CalendarCell } from "./HabitMonthCalendar";
 import { HabitSideBySide } from "./HabitSideBySide";
 import { HabitWeekStrips } from "./HabitWeekStrips";
@@ -83,7 +83,7 @@ export function HabitStats({ data }: { data: HabitStatsData }) {
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-3">
         <div className="flex h-13 w-13 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
-          <HabitIcon name={data.habit.icon} kind={data.habit.kind} />
+          <HabitPicture picture={data.habit.picture} title={data.habit.title} icon={data.habit.icon} kind={data.habit.kind} />
         </div>
         <div className="flex min-w-0 flex-col gap-0.5">
           <h1 className="text-2xl font-bold tracking-tight">{data.habit.title}</h1>
