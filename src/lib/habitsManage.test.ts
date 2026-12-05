@@ -97,3 +97,8 @@ test("buildTodayPage: its manage and archived lists are buildManageLists for the
   assert.deepEqual(page.manage, lists.manage);
   assert.deepEqual(page.archived, lists.archived);
 });
+
+test("picture: a habit's picture reaches its Manage item", () => {
+  const habits = [habit("teeth", { mom: 0 }, { picture: "brush-teeth" })];
+  assert.equal(buildManageLists(parent, "mom", habits).manage[0].picture, "brush-teeth");
+});

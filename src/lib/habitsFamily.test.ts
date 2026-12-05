@@ -308,3 +308,8 @@ test("perfectDayEntries: an hours habit never adds an entry", () => {
   assert.deepEqual(entries, []);
   assert.equal(perfectDayEntries([{ kind: "habit", spec, since: d(2026, 1, 1), logs: [] }], [])(today).length, 1);
 });
+
+test("picture: a habit's picture reaches the family rows", () => {
+  const page = buildFamilyPage(amy, [habit({ id: "teeth", picture: "brush-teeth" })], people, logs([]), today);
+  assert.equal(page.columns[0].rows[0].picture, "brush-teeth");
+});

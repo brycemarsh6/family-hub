@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { calendarDateString } from "@/lib/assistant/schemas";
 import { LIFE_AREAS } from "@/lib/goalVocabulary";
+import { HABIT_NO_PICTURE, HABIT_PICTURE_IDS, toHabitPicture } from "@/lib/habits/habitPictures";
 import { HABIT_TRACKS, PACE_DAYS } from "@/lib/habitHoursVocabulary";
 import {
   HABIT_ICONS,
@@ -28,6 +29,7 @@ const optionalFields = {
   kind: oneOf(HABIT_KINDS).optional(),
   mode: oneOf(HABIT_MODES).optional(),
   icon: oneOf(HABIT_ICONS).nullable().optional(),
+  picture: oneOf([...HABIT_PICTURE_IDS, HABIT_NO_PICTURE]).nullable().optional(),
   lifeArea: oneOf(LIFE_AREAS.map((area) => area.key)).nullable().optional(),
   timeOfDay: oneOf(TIMES_OF_DAY).nullable().optional(),
   schedule: oneOf(HABIT_SCHEDULES).optional(),
@@ -127,6 +129,7 @@ export function newHabitInput(body: HabitCreateBody, household: readonly string[
     kind,
     mode: body.mode ?? "build",
     icon: body.icon ?? null,
+    picture: body.picture ?? null,
     lifeArea: body.lifeArea ?? null,
     timeOfDay: body.timeOfDay ?? null,
     schedule,
@@ -160,6 +163,7 @@ export function patchedHabitInput(current: HabitInput, body: HabitPatchBody): Ha
     kind: given(body.kind, current.kind),
     mode: given(body.mode, current.mode),
     icon: given(body.icon, current.icon),
+    picture: given(body.picture, current.picture),
     lifeArea: given(body.lifeArea, current.lifeArea),
     timeOfDay: given(body.timeOfDay, current.timeOfDay),
     schedule,
@@ -190,6 +194,7 @@ export type StoredHabitFields = {
   kind: string;
   mode: string;
   icon: string | null;
+  picture: string | null;
   lifeArea: string | null;
   timeOfDay: string | null;
   schedule: string;
@@ -212,6 +217,7 @@ export function habitInputFromRow(row: StoredHabitFields, participantIds: readon
     kind: row.kind,
     mode: row.mode,
     icon: row.icon,
+    picture: toHabitPicture(row.picture),
     lifeArea: row.lifeArea,
     timeOfDay: row.timeOfDay,
     schedule: row.schedule,

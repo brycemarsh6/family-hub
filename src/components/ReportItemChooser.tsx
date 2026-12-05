@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ChevronDown } from "lucide-react";
-import { HabitIcon } from "./HabitIcon";
+import { HabitPicture } from "./HabitPicture";
 import { RadioSheet } from "./RadioSheet";
 import type { ReportItem } from "@/lib/habitsReportScope";
 import { REPORT_LABELS } from "@/lib/habitVocabulary";
@@ -22,7 +22,7 @@ export function ReportItemChooser({ choices, chosenId }: { choices: (ReportItem 
         className="mb-3 flex min-h-12 w-full items-center gap-2 rounded-xl border border-line bg-surface px-3 text-left"
       >
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
-          <HabitIcon name={chosen.icon} kind={chosen.kind} size={18} />
+          <HabitPicture picture={chosen.picture} title={chosen.title} icon={chosen.icon} kind={chosen.kind} size={18} />
         </span>
         <span className="min-w-0 flex-1 truncate font-semibold">{chosen.title}</span>
         <ChevronDown aria-hidden="true" size={18} className="shrink-0 text-muted" />
@@ -33,7 +33,7 @@ export function ReportItemChooser({ choices, chosenId }: { choices: (ReportItem 
           options={choices.map((choice) => ({
             value: choice.id,
             label: choice.title,
-            leading: <HabitIcon name={choice.icon} kind={choice.kind} size={20} />,
+            leading: <HabitPicture picture={choice.picture} title={choice.title} icon={choice.icon} kind={choice.kind} size={20} />,
           }))}
           selected={chosen.id}
           onSelect={(id) => router.push(choices.find((choice) => choice.id === id)!.href)}

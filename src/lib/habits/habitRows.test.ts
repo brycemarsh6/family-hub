@@ -96,6 +96,15 @@ test("habitColumns stores the anchor week at UTC midnight and lets null clear", 
   });
 });
 
+test("habitColumns keeps a library picture id and none, nulls a bad one, omits undefined", () => {
+  assert.equal(habitColumns({ picture: "morning-prayer" }).picture, "morning-prayer");
+  assert.equal(habitColumns({ picture: "none" }).picture, "none");
+  assert.equal(habitColumns({ picture: null }).picture, null);
+  assert.equal(habitColumns({ picture: "bogus" }).picture, null);
+  assert.equal("picture" in habitColumns({ title: "x" }), false);
+  assert.equal("picture" in habitColumns({ picture: undefined }), false);
+});
+
 test("habitColumns forces the hours storage shape whatever else was given", () => {
   const cols = habitColumns({
     title: "Calls",

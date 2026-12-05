@@ -18,6 +18,7 @@ export type PlannedDayRow = StoredScheduleFields & {
   userId: string;
   title: string;
   icon: string | null;
+  picture: string | null;
   kind: string;
   isPrivate: boolean;
   participantIds: readonly string[];
@@ -85,6 +86,7 @@ export function buildCalendarHabitDays(
       habitId: row.habitId,
       title: row.title,
       icon: row.icon,
+      picture: row.picture,
       kind: row.kind === "chore" ? "chore" : "habit",
       dayInstant: row.day,
       done: doneKeys.has(id) || periodMet(row),

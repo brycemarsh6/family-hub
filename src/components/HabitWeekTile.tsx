@@ -1,7 +1,7 @@
 import { ListChecks } from "lucide-react";
 import DashboardTile from "./DashboardTile";
 import { HabitDayCell } from "./HabitDayCell";
-import { HabitIcon } from "./HabitIcon";
+import { HabitPicture } from "./HabitPicture";
 import type { HabitReport, ReportWeekRow } from "@/lib/habitsReport";
 import { HABIT_STYLE_ROWS } from "@/lib/habitsDashboard";
 import { TRACKING_WEEKDAYS } from "@/lib/householdDate";
@@ -41,7 +41,7 @@ function WeekRows({ rows, report, full }: { rows: ReportWeekRow[]; report: Habit
         {rows.map((row) => (
           <li key={row.id} className="flex min-h-9 items-center gap-2 py-0.5">
             <span className="shrink-0 text-muted">
-              <HabitIcon name={row.icon} kind={row.kind} size={18} />
+              <HabitPicture picture={row.picture} title={row.title} icon={row.icon} kind={row.kind} size={18} />
             </span>
             <span className="min-w-0 flex-1 truncate text-sm font-medium">{row.title}</span>
             {full && <span className="hidden w-24 shrink-0 truncate text-right text-sm tabular-nums text-muted @min-[40rem]:block">{row.count}</span>}

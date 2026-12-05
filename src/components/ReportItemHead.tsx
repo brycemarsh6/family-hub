@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HabitIcon } from "./HabitIcon";
+import { HabitPicture } from "./HabitPicture";
 import type { ReportItem } from "@/lib/habitsReportScope";
 
 /**
@@ -19,7 +19,7 @@ export function ReportItemHead({ item, count, stacked = false }: { item: ReportI
   return (
     <div className={`flex min-h-11 items-center gap-2 ${stacked ? "" : "px-1"}`}>
       <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
-        <HabitIcon name={item.icon} kind={item.kind} size={18} />
+        <HabitPicture picture={item.picture} title={item.title} icon={item.icon} kind={item.kind} size={18} />
       </div>
       {stacked ? (
         <div className="flex min-w-0 flex-1 flex-col leading-tight">

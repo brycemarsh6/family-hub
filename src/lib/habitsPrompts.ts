@@ -18,6 +18,7 @@ export type PromptHabitInput = StoredScheduleFields & {
   id: string;
   title: string;
   icon: string | null;
+  picture?: string | null;
   kind: string;
   createdAt: Date;
   /** "hours" habits never ask for a day (decision 197). */
@@ -32,6 +33,7 @@ export type TodayPrompt = {
   habitId: string;
   title: string;
   icon: string | null;
+  picture: string | null;
   kind: "habit" | "chore";
   chips: PromptChipView[];
   /** True when "Other day" shows (more days left than the chips cover). */
@@ -72,6 +74,7 @@ export function buildTodayPrompts(
       habitId: habit.id,
       title: habit.title,
       icon: habit.icon,
+      picture: habit.picture ?? null,
       kind: habit.kind === "chore" ? "chore" : "habit",
       chips: chips.map((chip) => ({ day: formatCalendarDate(chip.day), label: planChipLabel({ isToday: chip.isToday, weekday: dayOfWeek(chip.day) }, SHORT_DAY_NAMES) })),
       showOther,

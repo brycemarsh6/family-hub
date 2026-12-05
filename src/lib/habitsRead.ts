@@ -242,7 +242,7 @@ export type DashboardHabits = {
   /** The "Pick a day" cards (decisions 39, 142). */
   prompts: TodayPrompt[];
   /** The habits the picker lists (kind habit, not archived, private ones the viewer takes part in), in Manage order. */
-  pickable: { id: string; title: string; icon: string | null }[];
+  pickable: { id: string; title: string; icon: string | null; picture: string | null }[];
 };
 
 /**
@@ -253,7 +253,7 @@ export type DashboardHabits = {
  */
 export async function loadDashboardHabits(viewer: HabitActor, today: CalendarDate): Promise<DashboardHabits> {
   const page = await loadTodayPage(viewer, today);
-  const pickable = pickableHabits(page.manage).map((item) => ({ id: item.id, title: item.title, icon: item.icon }));
+  const pickable = pickableHabits(page.manage).map((item) => ({ id: item.id, title: item.title, icon: item.icon, picture: item.picture }));
   return {
     rows: page.rows,
     chores: choresTileRows(page.rows),

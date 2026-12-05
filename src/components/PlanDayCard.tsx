@@ -2,7 +2,7 @@
 
 import { useOptimistic, useState } from "react";
 import { CalendarPlus } from "lucide-react";
-import { HabitIcon } from "./HabitIcon";
+import { HabitPicture } from "./HabitPicture";
 import { planHabitDay } from "@/app/actions/habitPlans";
 import type { TodayPrompt } from "@/lib/habitsRead";
 import { PLAN_OTHER_DAY_LABEL, PLAN_PROMPT_QUESTION, PLAN_PROMPT_QUESTION_MANY, PLAN_PROMPT_TITLE } from "@/lib/habitVocabulary";
@@ -40,7 +40,7 @@ export function PlanDayCard({ prompts }: { prompts: TodayPrompt[] }) {
           <li key={prompt.habitId} className="py-3 first:pt-1 last:pb-0">
             <div className="flex items-center gap-3">
               <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
-                <HabitIcon name={prompt.icon} kind={prompt.kind} size={18} />
+                <HabitPicture picture={prompt.picture} title={prompt.title} icon={prompt.icon} kind={prompt.kind} size={18} />
               </div>
               <p className="line-clamp-2 min-w-0 flex-1 text-base font-semibold">{prompt.title}</p>
             </div>

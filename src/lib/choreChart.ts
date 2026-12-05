@@ -33,6 +33,7 @@ export type ChoreHabitInput = StoredScheduleFields & {
   id: string;
   title: string;
   icon: string | null;
+  picture?: string | null;
   kind: string;
   sharing: string;
   everyone: boolean;
@@ -122,7 +123,7 @@ export function personChipsFor(viewer: HabitActor, people: readonly ChartPerson[
 }
 
 /** One chore on a day of the Default week. `who` is the who label when the chore is shared, else null. */
-export type ChartChore = { id: string; title: string; icon: string | null; who: string | null };
+export type ChartChore = { id: string; title: string; icon: string | null; picture: string | null; who: string | null };
 
 /**
  * One chore on a day of This week. `fromWeekday` is the weekday the chore
@@ -192,7 +193,7 @@ export function buildChoreChart(
     if (!access.participantIds.includes(personId) || !canSeeHabit(viewer, access)) return [];
     const who = habit.participants.length > 1 ? habitWhoLabel({ people: habit.participants.length, everyone: habit.everyone, sharing: habit.sharing }) : null;
     const overrides = (habit.weekOverrides ?? []).flatMap((row) => overrideFromRow(row) ?? []);
-    return [{ habit, spec, overrides, askParent: !canChangeChore(viewer, access, personId), canEditHabit: canEditHabit(viewer, access), base: { id: habit.id, title: habit.title, icon: habit.icon, who } }];
+    return [{ habit, spec, overrides, askParent: !canChangeChore(viewer, access, personId), canEditHabit: canEditHabit(viewer, access), base: { id: habit.id, title: habit.title, icon: habit.icon, picture: habit.picture ?? null, who } }];
   });
   const weekStart = startOfTrackingWeek(today);
   const defaultWeek = TRACKING_WEEKDAYS.map((weekday): ChartDay => ({

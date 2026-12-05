@@ -1,14 +1,14 @@
 "use client";
 
 import { ChevronLeft } from "lucide-react";
-import { HabitIcon } from "./HabitIcon";
+import { HabitPicture } from "./HabitPicture";
 import { SortableList } from "./SortableList";
 import { ToggleSwitch } from "./ToggleSwitch";
 import { splitPicks, togglePick } from "@/lib/dashboardPicks";
 import { DASHBOARD_PICKER_LABELS } from "@/lib/dashboardWidgets";
 
 /** One thing the person can pick. `icon` is set (null for the kind's default) for habits and left out for goals. */
-export type PickItem = { id: string; title: string; icon?: string | null };
+export type PickItem = { id: string; title: string; icon?: string | null; picture?: string | null };
 
 const GROUP_HEADING = "mt-4 mb-1 px-3 text-sm font-semibold uppercase tracking-wide text-muted";
 
@@ -50,7 +50,7 @@ export default function DashboardItemPicker({
       <span className="flex min-w-0 flex-1 items-center gap-3">
         {item.icon !== undefined && (
           <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-muted">
-            <HabitIcon name={item.icon} kind="habit" size={18} />
+            <HabitPicture picture={item.picture ?? null} title={item.title} icon={item.icon} kind="habit" size={18} />
           </span>
         )}
         <span className="min-w-0 flex-1 truncate text-base font-medium text-fg">{item.title}</span>

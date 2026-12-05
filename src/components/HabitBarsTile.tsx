@@ -1,6 +1,6 @@
 import { ListChecks } from "lucide-react";
 import DashboardTile from "./DashboardTile";
-import { HabitIcon } from "./HabitIcon";
+import { HabitPicture } from "./HabitPicture";
 import { ProgressBar } from "./ProgressBar";
 import type { HabitRowView } from "@/lib/habitsRead";
 import { HABIT_STYLE_ROWS, habitBarLabel, habitBarName, habitFill } from "@/lib/habitsDashboard";
@@ -40,7 +40,7 @@ export default function HabitBarsTile({ style, size, rows }: { style: "bars" | "
               <li key={row.id} className="flex min-w-0 flex-col gap-1">
                 <div className="flex items-center gap-2">
                   <span className="shrink-0 text-muted">
-                    <HabitIcon name={row.icon} kind={row.kind} size={18} />
+                    <HabitPicture picture={row.picture} title={row.title} icon={row.icon} kind={row.kind} size={18} />
                   </span>
                   <span className="min-w-0 flex-1 truncate text-sm font-medium">{row.title}</span>
                   {!grid && <span className="shrink-0 text-sm tabular-nums text-muted">{habitBarLabel(row)}</span>}

@@ -189,3 +189,9 @@ test("shownColumns: a hidden person's column drops, the rest keep their order", 
   assert.deepEqual(shownColumns(columns, ["b"]), [{ id: "a" }, { id: "c" }]);
   assert.deepEqual(shownColumns(columns, []), columns);
 });
+
+test("picture: a habit's picture reaches the scoped items and the year choices", () => {
+  const habits = [habit("a", { picture: "brush-teeth" })];
+  assert.equal(scopeOf(habits).items[0].picture, "brush-teeth");
+  assert.equal(scopeOf(habits, { view: "year", item: "a" }).choices[0].picture, "brush-teeth");
+});

@@ -13,7 +13,8 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   `progress.ts`, `perfectDays.ts`, `planPrompts.ts`, `access.ts`,
   `habitRows.ts`, `weekOverrides.ts`, `choreStreak.ts`, `hours.ts` (the
   weekly-hours rules, mission-37), `mondayWeekMove.ts` (mission-99's
-  Sunday-to-Monday move) and `types.ts` are
+  Sunday-to-Monday move), `habitPictures.ts` and `pictureFor.ts` (mission-118's
+  picture library and matcher) and `types.ts` are
   pure: no Prisma client, no `db`, and
   callers pass `today`. `habitWrites.ts`, `participantWrites.ts`, `streakWrites.ts` and
   `planWrites.ts` (all `server-only`) are the only writers of the `Habit`,
@@ -330,3 +331,27 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   `habitsHours.test.ts` 298; the next habit rule or test goes in a new
   file by concern (a `habitReportVocabulary.ts` and a sibling stats-calendar
   test are the natural seams).
+
+### Habit pictures (mission-118)
+
+`src/lib/habits/habitPictures.ts` is the only list of habit pictures (ids,
+  labels, groups and match keywords) and holds `HABIT_PICTURE_IDS`,
+  `isHabitPicture`, `toHabitPicture` and `HABIT_NO_PICTURE` (`"none"`,
+  stored to keep the outline icon). It has no imports, and its ids match the
+  files in `public/habit-pictures/` one for one (`habitPictures.test.ts`
+  checks both directions). `toHabitPicture` is the only rule for writing or reading
+  back a stored `Habit.picture` (`habitInput.ts`, `habitColumns` in `habitRows.ts`,
+  `habitInputFromRow` in `schemasHabits.ts`); a picture id list typed
+  anywhere else is a BLOCKER. `src/lib/habits/pictureFor.ts` is the only
+  habit-name matcher and the only "which picture shows" rule (saved picture,
+  then the best name match, then the outline icon). `src/lib/match.ts` is
+  the grocery and pantry matcher and is never used for pictures; a second
+  picture matcher anywhere is a BLOCKER. Both files are pure and import only
+  each other, so client components may import them.
+  `src/components/HabitPicture.tsx` is the only drawing of a habit or chore
+  picture and the only builder of a `/habit-pictures/` address; it falls
+  back to `HabitIcon`. A component that calls `pictureFor` itself, or draws
+  `HabitIcon` for a habit instead of `HabitPicture`, is a BLOCKER (a
+  picker's choice tiles are choices, not a habit, and are not a copy).
+  (Added mission-118, on Captain's ruling; Bryce has not reviewed this rule
+  yet.)

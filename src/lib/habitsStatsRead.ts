@@ -199,7 +199,7 @@ export async function loadPlannedHabitDays(viewer: HabitActor, from: Date, to: D
       habitId: true,
       userId: true,
       day: true,
-      habit: { select: { title: true, icon: true, kind: true, track: true, isPrivate: true, schedule: true, weekdays: true, times: true, anchorWeek: true, participants: { select: { userId: true } } } },
+      habit: { select: { title: true, icon: true, picture: true, kind: true, track: true, isPrivate: true, schedule: true, weekdays: true, times: true, anchorWeek: true, participants: { select: { userId: true } } } },
     },
   });
   if (planned.length === 0) return [];
@@ -212,6 +212,7 @@ export async function loadPlannedHabitDays(viewer: HabitActor, from: Date, to: D
     userId: row.userId,
     title: row.habit.title,
     icon: row.habit.icon,
+    picture: row.habit.picture,
     kind: row.habit.kind,
     track: row.habit.track,
     isPrivate: row.habit.isPrivate,

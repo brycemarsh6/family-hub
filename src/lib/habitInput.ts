@@ -4,6 +4,7 @@
 // `checkInput` did (who is in the household) is now the caller's to pass in.
 
 import { STAR_REFUSAL, STAR_STEPS } from "./rewardVocabulary";
+import { toHabitPicture } from "./habits/habitPictures";
 import { toLifeArea } from "./goalVocabulary";
 import { HABIT_TRACKS, checkHoursTarget, toHabitTrack, toPaceDays } from "./habitHoursVocabulary";
 import {
@@ -33,6 +34,8 @@ export type HabitInput = {
   kind: string;
   mode: string;
   icon: string | null;
+  /** A picture id, `none`, or null. `undefined` leaves a stored picture as it is. */
+  picture?: string | null;
   lifeArea: string | null;
   timeOfDay: string | null;
   schedule: string;
@@ -77,6 +80,7 @@ export function checkHabitInput(input: HabitInput, household: readonly string[],
   const hours = toHabitTrack(input.track) === "hours";
   if (!hours && toHabitSchedule(input.schedule) !== input.schedule) return { error: "Pick a schedule." };
   if (input.icon !== null && !(HABIT_ICONS as readonly unknown[]).includes(input.icon)) return { error: "Pick an icon from the list." };
+  if (input.picture !== undefined && input.picture !== null && toHabitPicture(input.picture) === null) return { error: "Pick a picture from the list." };
   if (input.lifeArea !== null && toLifeArea(input.lifeArea) === null) return { error: "Pick a life area from the list." };
   if (input.timeOfDay !== null && !(TIMES_OF_DAY as readonly unknown[]).includes(input.timeOfDay)) return { error: "Pick a time of day from the list." };
   if (input.stars !== undefined && input.stars !== null && !(STAR_STEPS as readonly unknown[]).includes(input.stars)) {
@@ -132,6 +136,7 @@ export function checkHabitInput(input: HabitInput, household: readonly string[],
       kind: toHabitKind(input.kind),
       mode: toHabitMode(input.mode),
       icon: input.icon,
+      ...(input.picture !== undefined ? { picture: input.picture } : {}),
       lifeArea: input.lifeArea,
       timeOfDay: input.timeOfDay,
       schedule,

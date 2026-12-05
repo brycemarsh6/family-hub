@@ -32,6 +32,7 @@ const row: HabitRow = {
   kind: "habit",
   mode: "build",
   icon: null,
+  picture: null,
   lifeArea: "growth",
   timeOfDay: null,
   schedule: "daily",
@@ -57,7 +58,7 @@ test("toHabit: exact key set, deactivated people left out, createdById never sho
   const out = toHabit(row, ctx);
   assert.deepEqual(Object.keys(out).sort(), [
     "anchorWeek", "archived", "carryOver", "everyone", "icon", "id", "isPrivate", "kind", "lifeArea", "mode",
-    "paceDays", "participants", "schedule", "sharing", "stars", "timeOfDay", "times", "title", "track", "weekdays", "weeklyMinutes",
+    "paceDays", "participants", "picture", "schedule", "sharing", "stars", "timeOfDay", "times", "title", "track", "weekdays", "weeklyMinutes",
   ]);
   assert.deepEqual(out.participants, [{ personId: "a", streak: 3, bestStreak: 5 }]);
   assert.equal(out.stars, 5);
@@ -174,7 +175,7 @@ test("logChange and timeEntryChange: a full copy on the right side, Dates as ISO
 });
 
 const habitRowDb = (over: object = {}) => ({
-  id: "h1", title: "Read", kind: "habit", mode: "build", icon: null, lifeArea: null, timeOfDay: null, schedule: "daily",
+  id: "h1", title: "Read", kind: "habit", mode: "build", icon: null, picture: null, lifeArea: null, timeOfDay: null, schedule: "daily",
   weekdays: null, times: null, anchorWeek: null, carryOver: false, track: "checks", weeklyMinutes: null, paceDays: null,
   hoursSince: null, sharing: "each", isPrivate: false, everyone: false, archivedAt: null, createdById: null,
   createdAt: new Date("2026-11-01T00:00:00Z"), updatedAt: new Date("2026-11-01T00:00:00Z"), ...over,

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { HabitIcon } from "./HabitIcon";
+import { HabitPicture } from "./HabitPicture";
 import { ALL_DAY_FONT_SIZE, ALL_DAY_ROW_HEIGHT } from "./TimelineAllDayBar";
 import type { CalendarHabitDayView } from "@/lib/types";
 
@@ -16,7 +16,7 @@ export function HabitDayPill({ habitDay, gridColumn, gridRow }: { habitDay: Cale
       style={{ gridColumn, gridRow, background: "var(--surface-2)", fontSize: ALL_DAY_FONT_SIZE, lineHeight: ALL_DAY_ROW_HEIGHT }}
     >
       <span aria-hidden="true" className="flex shrink-0">
-        <HabitIcon name={habitDay.icon} kind={habitDay.kind} size={10} />
+        <HabitPicture picture={habitDay.picture} title={habitDay.title} icon={habitDay.icon} kind={habitDay.kind} size={10} muted={habitDay.done} />
       </span>
       {habitDay.done && (
         <span aria-hidden="true" className="shrink-0">

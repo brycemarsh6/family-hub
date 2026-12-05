@@ -226,6 +226,7 @@ export type CalendarHabitDayView = {
   title: string;
   /** A Lucide name from HABIT_ICONS, or null for the kind's default. */
   icon: string | null;
+  picture: string | null;
   kind: "habit" | "chore";
   dayInstant: Date;
   /** The viewer has a done or late check on that day. */

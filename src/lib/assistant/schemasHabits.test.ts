@@ -139,6 +139,7 @@ const stored = {
   kind: "habit",
   mode: "build",
   icon: null,
+  picture: null,
   lifeArea: null,
   timeOfDay: null,
   schedule: "daily",
@@ -182,6 +183,20 @@ test("patchedHabitInput: what is left out stays, isPrivate never moves, naming p
   assert.deepEqual(all.participantIds, []);
   assert.equal(patchedHabitInput(current, habitPatchBody.parse({ icon: "Dumbbell" })).icon, "Dumbbell");
   assert.equal(patchedHabitInput({ ...current, icon: "Dumbbell" }, habitPatchBody.parse({ icon: null })).icon, null);
+});
+
+test("habit pictures: create, patch that changes, patch that leaves, bad id refused", () => {
+  const body = { title: "Pray", participantIds: ["bryce"] };
+  assert.ok(ok(habitCreateBody.safeParse({ ...body, picture: "morning-prayer" })));
+  assert.ok(ok(habitCreateBody.safeParse({ ...body, picture: "none" })));
+  assert.ok(!ok(habitCreateBody.safeParse({ ...body, picture: "not-a-picture" })));
+  assert.ok(!ok(habitPatchBody.safeParse({ picture: "not-a-picture" })));
+  assert.equal(create({ ...body, picture: "morning-prayer" }).input.picture, "morning-prayer");
+  assert.equal(create(body).input.picture, null);
+  const withPicture = habitInputFromRow({ ...stored, picture: "morning-prayer" }, ["bryce"]);
+  assert.equal(patchedHabitInput(withPicture, habitPatchBody.parse({ picture: "none" })).picture, "none");
+  assert.equal(patchedHabitInput(withPicture, habitPatchBody.parse({ picture: null })).picture, null);
+  assert.equal(patchedHabitInput(withPicture, habitPatchBody.parse({ title: "New" })).picture, "morning-prayer");
 });
 
 test("patchedHabitInput: a private habit given a second person is refused in the app's words", () => {
@@ -235,4 +250,8 @@ test("habitStarsRefusal: a number of stars on an hours habit is refused, anythin
   assert.equal(habitStarsRefusal({ ...hours, stars: null }), null);
   assert.equal(habitStarsRefusal({ ...hours, stars: undefined }), null);
   assert.equal(habitStarsRefusal({ ...hours, track: "checks" }), null);
+});
+
+test("habit pictures: a stored picture no longer in the library reads back as null", () => {
+  assert.equal(habitInputFromRow({ ...stored, picture: "removed-picture" }, ["bryce"]).picture, null);
 });

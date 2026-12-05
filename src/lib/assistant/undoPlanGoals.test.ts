@@ -30,7 +30,7 @@ const item = (id: string, goalId: string, over: Record<string, unknown> = {}) =>
   doneAt: null, sortOrder: 0, habitId: null, createdAt: T, updatedAt: T, ...over,
 });
 const habit = (id: string) => ({
-  id, title: "ZZZ item", kind: "habit", mode: "build", icon: null, lifeArea: null,
+  id, title: "ZZZ item", kind: "habit", mode: "build", icon: null, picture: null, lifeArea: null,
   timeOfDay: null, schedule: "daily", weekdays: null, times: null, anchorWeek: null,
   carryOver: false, track: "checks", weeklyMinutes: null, paceDays: null, hoursSince: null,
   sharing: "each", isPrivate: false, everyone: false, archivedAt: null, createdById: null,

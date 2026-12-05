@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { Flame, SkipForward, Undo2 } from "lucide-react";
 import { AvatarBadge } from "./AvatarBadge";
-import { HabitIcon } from "./HabitIcon";
+import { HabitPicture } from "./HabitPicture";
 import { HoursHabitRow } from "./HoursHabitRow";
 import { CheckMarker, LogButton } from "./LogButton";
 import { StarChip } from "./StarChip";
@@ -127,7 +127,7 @@ export function HabitRow({
             finished ? "bg-surface-2 text-muted" : "bg-accent-soft text-accent"
           }${tileCard}`}
         >
-          <HabitIcon name={row.icon} kind={row.kind} />
+          <HabitPicture picture={row.picture} title={row.title} icon={row.icon} kind={row.kind} muted={finished} />
         </div>
         <div className={`flex min-w-0 flex-1 flex-col gap-0.5${textCard}`}>
           <div className={`flex flex-wrap items-center gap-1.5${centerCard}`}>
