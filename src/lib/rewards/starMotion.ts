@@ -20,6 +20,11 @@ export const FLIGHT_EASING = "ease-in-out";
 export const LANDING_GRACE_MS = 200;
 /** How long the all-done words stay up. */
 export const ALL_DONE_WORDS_MS = 3000;
+/** How long a Big celebration stays up (it fades over its last fifth; under Reduce Motion it just stays, then goes). */
+export const BIG_CELEBRATION_MS = 2000;
+/** The star bank's bump when a Big person's stars land. */
+export const BUMP_MS = 600;
+export const BUMP_SCALE = 1.35;
 /** The confetti's z-index: above the sheets (z-60, z-61), below the all-done words and the flight layer (z-70). */
 export const CONFETTI_Z_INDEX = 65;
 
@@ -75,4 +80,13 @@ export function countUpValue(from: number, to: number, elapsedMs: number, durati
   if (!(durationMs > 0) || elapsedMs >= durationMs) return to;
   const value = Math.round(from + (to - from) * (elapsedMs / durationMs));
   return Math.min(Math.max(value, Math.min(from, to)), Math.max(from, to));
+}
+
+/** The star bank's bump: 1 up to `BUMP_SCALE` and back, the peak 45% of the way through. */
+export function bumpKeyframes(): { offset: number; transform: string }[] {
+  return [
+    { offset: 0, transform: "scale(1)" },
+    { offset: 0.45, transform: `scale(${BUMP_SCALE})` },
+    { offset: 1, transform: "scale(1)" },
+  ];
 }

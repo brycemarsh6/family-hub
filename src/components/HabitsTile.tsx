@@ -11,7 +11,7 @@ import type { HabitChange } from "@/lib/habitChanges";
 import type { HabitRowView } from "@/lib/habitsRead";
 import { DASHBOARD_WIDGET_WORDS } from "@/lib/dashboardWidgets";
 import { formatCalendarDate } from "@/lib/householdDate";
-import { starPayments, takeBackPayments } from "@/lib/starFlights";
+import { checkedPeople, starPayments, takeBackPayments } from "@/lib/starFlights";
 import type { LateStars } from "@/lib/rewardVocabulary";
 
 /**
@@ -38,7 +38,7 @@ export function habitRowTaps(
       if (row.hours) return openLog?.(row);
       const change: HabitChange = { type: row.doneToday ? "uncheck" : "check", habitId: row.id };
       const payments = starPayments([row], change, stars.lateStars);
-      stars.fly(from ?? null, payments);
+      stars.fly(from ?? null, payments, checkedPeople([row], change));
       if (row.doneToday) return run(change, () => uncheckHabit(row.id, forUserId, day));
       // A failed save cancels any ring still in the air for these people.
       run(change, () => checkHabit(row.id, forUserId, day), undefined, () => stars.fly(null, takeBackPayments(payments)));

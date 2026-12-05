@@ -4,21 +4,22 @@ import { useEffect, useState } from "react";
 import { getConfettiDay, setConfettiDay } from "@/lib/confettiSeen";
 import { ALL_DONE_LINE } from "@/lib/habitVocabulary";
 import { ALL_DONE_WORDS_MS, CONFETTI_Z_INDEX } from "@/lib/rewards/starMotion";
-import { useCelebrations } from "./StarFlightLayer";
+import { useCelebrationSize } from "./StarFlightLayer";
 
 /**
  * The one celebration (decisions 76 and 99, the words added in mission 80): a
  * burst of confetti and a centred pill saying `ALL_DONE_LINE`, no sound, the
  * first time today this device sees everything required done or skipped.
  * `fire` is the server's flag on load, or the same rule worked out from the
- * tapped rows; `today` is "YYYY-MM-DD" and keys the once-a-day marker. With the
- * Celebrations switch off nothing happens and no marker is set. Under reduced
+ * tapped rows; `today` is "YYYY-MM-DD" and keys the once-a-day marker. It is
+ * for `personId`, and with that person's Celebration set to Off (or the
+ * Tablet's own switch off) nothing happens; Big and Small both play it and no marker is set. Under reduced
  * motion there is no confetti, but the words still show (they do not move) and
  * the marker is set. The pill goes after 3 seconds and never takes taps. The
  * library is loaded only when it is needed, in the browser only.
  */
-export function HabitConfetti({ fire, today }: { fire: boolean; today: string }) {
-  const celebrate = useCelebrations();
+export function HabitConfetti({ fire, today, personId }: { fire: boolean; today: string; personId: string }) {
+  const celebrate = useCelebrationSize(personId) !== "off";
   const [showWords, setShowWords] = useState(false);
 
   useEffect(() => {

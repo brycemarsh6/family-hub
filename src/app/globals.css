@@ -221,6 +221,69 @@ body {
   }
 }
 
+/* The Big celebration (mission 122), drawn by BigCelebration.tsx and modelled on
+   the approved mock: the star spins in over 1s, the "+N" and the words rise 24px
+   and fade in 0.25s and 0.4s late, the whole card fades over its last fifth (2s
+   in all, BIG_CELEBRATION_MS). Reduce Motion always wins: .big-cel-still turns
+   every one of them off, and the card just stays, then goes. */
+@keyframes big-cel-star-in {
+  0% {
+    transform: scale(0) rotate(-120deg);
+  }
+  60% {
+    transform: scale(1.15) rotate(12deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+@keyframes big-cel-rise {
+  0% {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes big-cel-fade {
+  0%,
+  80% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+.big-cel {
+  background: radial-gradient(circle at 50% 42%, color-mix(in srgb, var(--star) 30%, transparent), color-mix(in srgb, var(--bg) 78%, transparent) 55%, transparent 80%);
+  animation: big-cel-fade 2s ease forwards;
+}
+.big-cel-star {
+  animation: big-cel-star-in 1s cubic-bezier(0.3, 1.7, 0.5, 1) both;
+}
+.big-cel-gain {
+  animation: big-cel-rise 0.6s 0.25s ease both;
+}
+.big-cel-words {
+  animation: big-cel-rise 0.6s 0.4s ease both;
+}
+.big-cel-still,
+.big-cel-still .big-cel-star,
+.big-cel-still .big-cel-gain,
+.big-cel-still .big-cel-words {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .big-cel,
+  .big-cel .big-cel-star,
+  .big-cel .big-cel-gain,
+  .big-cel .big-cel-words {
+    animation: none !important;
+  }
+}
+
 /* A visible focus ring for anyone navigating by keyboard. */
 :focus-visible {
   outline: 2px solid var(--accent);

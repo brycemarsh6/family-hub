@@ -11,6 +11,7 @@ import { DEFAULT_NAV_MODE } from "@/lib/navMode";
 import { DEFAULT_TEXT_SIZE } from "@/lib/textSize";
 import { loadScreensaverSettings } from "@/lib/screensaverRead";
 import { loadTabletFacesFor } from "@/lib/tabletLensRead";
+import { loadHouseholdLooks } from "@/lib/householdPeople";
 
 // Marshee's three brand faces. Named --font-inter/--font-manrope/
 // --font-accent-serif (not --font-sans etc.) so they don't collide with the
@@ -97,6 +98,12 @@ export default async function RootLayout({
   // data only: every read of a person's things re-checks the lens on the server.
   const tabletFaces = user ? await loadTabletFacesFor(user) : null;
 
+  // Each person's Celebration size and name, so a check plays the size of whoever
+  // it was for (mission 122). None signed in: empty, and the flight stays small.
+  const people = user ? await loadHouseholdLooks() : [];
+  const celebrationSizes = Object.fromEntries(people.map((person) => [person.id, person.look.celebration]));
+  const celebrationNames = Object.fromEntries(people.map((person) => [person.id, person.displayName]));
+
   return (
     <html
       lang="en"
@@ -119,8 +126,10 @@ export default async function RootLayout({
             }
           }
         >
-          {/* The Celebrations switch and the tap-proof star layer, for every page below. */}
-          <StarFlightLayer enabled={user?.celebrations ?? true}>{children}</StarFlightLayer>
+          {/* The tap-proof star layer, for every page below. Each person's size plays; only the Tablet's own Off silences everyone. */}
+          <StarFlightLayer enabled={!(user?.isDevice && user.celebrations === false)} sizes={celebrationSizes} names={celebrationNames}>
+            {children}
+          </StarFlightLayer>
         </AppChrome>
       </body>
     </html>
