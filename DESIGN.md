@@ -465,7 +465,7 @@ Inter / Cormorant Garamond). Two rules govern how it enters the codebase:
   Big on Bryce's phone and on the wall tablet. **Small** is the star flight
   above. **Big** is the flight plus, all at once and gone in 2 seconds,
   confetti from the card's centre, a big filled `--star` star spinning in,
-  "+N" (the stars paid) and "Great job, Ledger!"; the person's star bank
+  "+N" (the stars paid, in `--fg`, no gold text) and "Great job, Ledger!"; the person's star bank
   bumps when the stars land. Big draws over that person's column on the
   iPad's Whole family, and as one card in the middle of the screen
   everywhere else (a phone, Today, the dashboard), where the biggest size

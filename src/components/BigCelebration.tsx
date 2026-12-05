@@ -60,15 +60,15 @@ export function BigCelebration({ overlay, reduced }: { overlay: BigOverlay; redu
     <div style={place} className={`big-cel pointer-events-none fixed z-[70] flex flex-col items-center justify-center gap-1 overflow-hidden rounded-3xl px-3 text-center ${box} ${reduced ? "big-cel-still" : ""}`}>
       {amount > 0 && (
         <>
-          <div className="big-cel-star">
+          <div data-text-size-reset className="big-cel-star">
             <Star aria-hidden="true" fill="currentColor" className="h-36 w-36 text-star drop-shadow-lg" />
           </div>
-          <p aria-hidden="true" className="big-cel-gain text-6xl font-extrabold leading-none text-star">
+          <p aria-hidden="true" className="big-cel-gain text-6xl font-extrabold leading-none text-fg">
             +{amount}
           </p>
         </>
       )}
-      <p role="status" className="big-cel-words text-2xl font-bold text-fg">
+      <p role="status" className="big-cel-words text-balance rounded-2xl bg-bg/85 px-3 py-1 text-2xl font-bold text-fg">
         {greatJobLine(names)}
       </p>
     </div>
