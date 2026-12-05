@@ -558,14 +558,23 @@ A new one-off that duplicates one of these jobs is a design violation:
   columns, one neutral `bg-surface-2` tint with `bg-surface` cards and the
   time icons telling them apart (decision 256); 1 column on a phone, 2 on
   an upright iPad, 4 landscape. An empty column stays and says "Nothing
-  this morning." and so on (decision 262).
+  this morning." and so on (decision 262). The rows follow the signed-in
+  person's Habits look (mission 119): List is one line per habit with the
+  picture square on the left (`HabitRow` "list", no tall card); Big list
+  and Tiles (`HabitLookItem`) use at most two time columns, Big list keeps
+  the skip swipe, Tiles have none and sit two across, three from a 60rem
+  container. The "Swipe a row left" hint shows only for List and Big list.
 - `HabitFamilyView` / `HabitFamilyColumn`: the Whole family view. On a
   phone it is a stack of person cards; from a 45rem container it is one
   tinted column per person, all fitting one screen when they can (220px
   each) and a 330px swipe strip when they cannot. Rows in both are grouped
   by time of day like Mine, with "Chore" and "Together" tags; a Together
   habit shows once in each of its people's cards, never in a separate
-  strip. `HabitFamilyColumn` is one card (avatar,
+  strip. Each person's rows follow that person's Habits look (mission
+  119), the Together rows in their card included: List is
+  `FamilyHabitRow` with the picture square, Big list and Tiles are
+  `HabitLookItem` (tiles two across), a tap anywhere checks it off and
+  names whose it is. `HabitFamilyColumn` is one card (avatar,
   name, "x of y done" with skipped rows in neither number) and holds
   `FamilyHabitRow`, the compact line: icon and title linking
   to the stats page, streak label, 24px check circle in a 48px tap (Bryce 2026-12-04, mission 119). A row the viewer may not tick for

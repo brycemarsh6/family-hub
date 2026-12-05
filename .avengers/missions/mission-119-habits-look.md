@@ -1,7 +1,7 @@
 # Mission 119: Habits look (habit pictures PR 3)
 
 **Project:** family-hub (Marshee)
-**Status:** INTERROGATING
+**Status:** GATING
 **Started:** 2026-12-04 · **Updated:** 2026-12-04
 
 ## Brief
@@ -116,6 +116,15 @@ From AGENTS.md, absolute for every agent:
   at 16; the contract boxed that file to the tap size). C2, C3b, C3c
   dispatched in parallel (disjoint files). Fury writes the DESIGN.md
   Mine/Whole family paragraphs after C3b and C3c.
+- 2026-12-04: C2, C3b, C3c DONE (each: tsc 0, eslint 0 errors, 3082
+  pass). Fury read each diff against points 2 to 7 and committed each
+  contract on its own. Notes for the gates: (a) `HabitLookSettings`
+  reverts to the look saved before a tap when that tap's save fails,
+  which could undo a later quick tap; (b) `SwipeActions` clips at
+  `rounded-xl` while `HabitLookItem` is `rounded-3xl` (look at a Big list
+  row mid-swipe); (c) the Tablet is not in the people list, so its page
+  opens on the first person. Fury wrote DESIGN.md's Mine and Whole family
+  paragraphs. Full Gauntlet running, then Vision, Captain, Strange.
 
 ## Fury's notes from Banner's brief (2026-12-04)
 
@@ -407,7 +416,7 @@ From AGENTS.md, absolute for every agent:
 
 ### C2 - Settings: the Habits look page and its row
 
-- **Status:** DISPATCHED
+- **Status:** DONE
 - **Objective:** a "Habits look" page in Settings where a person picks
   whose look to change, then Layout and Picture size, with a Preview,
   saved at once (Bryce's point 7; approved mock board "Settings: Habits
@@ -491,7 +500,7 @@ From AGENTS.md, absolute for every agent:
 
 ### C3b - Today in the three looks
 
-- **Status:** DISPATCHED
+- **Status:** DONE
 - **Objective:** Today (`/habits`, Mine) draws the signed-in person's
   rows in their own look (points 2 to 6).
 - **Boundaries:**
@@ -551,7 +560,7 @@ From AGENTS.md, absolute for every agent:
 
 ### C3c - Whole family in each person's look
 
-- **Status:** DISPATCHED
+- **Status:** DONE
 - **Objective:** every person's column on Whole family (phone cards and
   iPad columns) draws their rows in that person's look, Together rows
   included (point 2 for whole-row taps, point 6 for two tiles across).
