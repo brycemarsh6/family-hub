@@ -75,7 +75,13 @@ export function HabitLookItem({
           {note}
         </span>
       )}
-      {showStreaks && row.streakLabel && <StreakFlame label={row.streakLabel} />}
+      {showStreaks && row.streakLabel && (tiles ? (
+        <span className="flex max-w-full flex-wrap justify-center">
+          <StreakFlame label={row.streakLabel} />
+        </span>
+      ) : (
+        <StreakFlame label={row.streakLabel} />
+      ))}
       {row.hours && (
         // Its words are already the note; a progressbar inside a button is noise.
         <span aria-hidden="true" className="w-full">

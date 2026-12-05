@@ -1,7 +1,7 @@
 # Mission 119: Habits look (habit pictures PR 3)
 
 **Project:** family-hub (Marshee)
-**Status:** PAUSED (Vision used its 3 passes and is still BLOCKED on one small fix; F3 below needs Bryce to OK a 4th Vision pass. Usage limit hit 2026-12-04.)
+**Status:** GATING (Bryce OK'd a 4th Vision pass for F3, in this chat, 2026-12-05: "Yes")
 **Started:** 2026-12-04 · **Updated:** 2026-12-04
 
 ## Brief
@@ -829,8 +829,16 @@ From AGENTS.md, absolute for every agent:
   in Big list Small/Medium/Large and Tiles; phone and Today unchanged) and
   Vision on F2.
 
-### F3 - put the `look` container on the column (Vision pass 3 BLOCKER) - NOT STARTED
+### F3 - put the `look` container on the column (Vision pass 3 BLOCKER)
 
-- **Status:** WAITING on Bryce's OK for a 4th Vision pass (gate budget is 3).
+- **Status:** DONE (Stark: tsc 0, eslint 0 errors + 1 old warning, Denver 3083, UTC 3073 + 10 skipped, build exit 0. Stark flagged that a container query measures the content box, so the padded phone card would measure 313px at 375 and still switch; Fury removed `@container/look` from the stacked `section` (phones never switch, Bryce's words) and corrected DESIGN.md and habits.md. `@container/look` now lives only on `HabitFamilyWideColumn`'s root.)
+- **Boundaries:** may touch `src/components/HabitFamilyColumn.tsx`,
+  `src/components/HabitFamilyWideColumn.tsx`, `src/components/HabitLookItem.tsx`
+  (the tiles streak wrapper only), `src/lib/gridClasses.ts`, `DESIGN.md`,
+  `docs/structure/habits.md` (wording only, if they name the `ul`). Must not
+  touch everything else.
+- **Verification:** tsc 0, eslint 0 errors, `npm test`, the `TZ=UTC` run,
+  `npx next build` exit 0 then `git checkout -- AGENTS.md`; grep shows
+  `@container/look` only on the two column roots.
 - **Fix:** `@container/look` moves from the Big list `ul` to the column (the `<section>` in `HabitFamilyColumn.tsx`, the outer column `div` in `HabitFamilyWideColumn.tsx`); the `ul` goes back to `HABIT_BIG_LIST_CLASSES`; delete or rename `HABIT_BIG_LIST_FAMILY_CLASSES` so the comment is true; in tiles wrap `StreakFlame` in `flex max-w-full flex-wrap justify-center` (Strange note). Fury checked: no unnamed `@min-`/`@max-` container classes live inside either column, so the new container changes nothing else.
 - **Then:** Vision pass 4 (if allowed), Strange spot check at 375 phone and a 330 strip column (should stay rows), Gauntlet, push, PR, merge, deploy check, status.md phone check, Delivery, recordcheck, CLAUDE.md status, offer PR 2.

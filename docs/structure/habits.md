@@ -392,7 +392,10 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   `HABIT_TILES_TODAY_CLASSES`, `HABIT_BIG_LIST_CLASSES`). The List look keeps
   `HabitRow` / `FamilyHabitRow`, drawn with the picture square.
   Below a 20rem Whole family column, Big list draws one tile per row (Bryce's
-  option A): the `ul` is the named container `@container/look`
-  (`HABIT_BIG_LIST_FAMILY_CLASSES`), so Today and phones never switch.
+  option A): only the iPad column root (the outer `section` in
+  `HabitFamilyWideColumn`) is the named container `@container/look`. The phone
+  card (`HabitFamilyColumn`) has none, because a container query measures
+  inside its padding (a 375px phone card measures 313px), so Today and phones
+  never switch; a 330px strip column stays rows.
   `FamilyHabitRow` keeps its own one-line meta because it shows the hours bar
   itself, which is why it does not call `habitLookNote`.

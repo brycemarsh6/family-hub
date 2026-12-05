@@ -21,9 +21,6 @@ export const HABIT_TILES_TODAY_CLASSES = "grid grid-cols-2 gap-2.5 @min-[60rem]:
 /** Big list rows stacked (mission 119). */
 export const HABIT_BIG_LIST_CLASSES = "flex flex-col gap-2.5";
 
-/** Big list on Whole family: the same rows, in a NAMED container so `HabitLookItem` draws the tile shape below a 20rem column (mission 119, Bryce's option A). Named so Today and phones never switch. */
-export const HABIT_BIG_LIST_FAMILY_CLASSES = "@container/look flex flex-col gap-2.5";
-
 /** Long forms (habit, goal, event, recipe): one column, two from a 48rem container (mission 54). Changes together with TWO_COLUMN_CLASSES. */
 export const FORM_GRID_CLASSES = "grid grid-cols-1 gap-y-4 @min-[48rem]:grid-cols-2 @min-[48rem]:items-start @min-[48rem]:gap-x-8";
 

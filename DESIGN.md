@@ -576,8 +576,8 @@ A new one-off that duplicates one of these jobs is a design violation:
   119), the Together rows in their card included: List is
   `FamilyHabitRow` with the picture square, Big list and Tiles are
   `HabitLookItem` (tiles two across; below a 20rem column Big list draws one
-  tile per row, Bryce's option A, in a named `look` container so Today never
-  switches), a tap anywhere checks it off and
+  tile per row, Bryce's option A, in a named `look` container on the iPad column only, so Today and phones never
+  switch), a tap anywhere checks it off and
   names whose it is. `HabitFamilyColumn` is one card (avatar,
   name, "x of y done" with skipped rows in neither number) and holds
   `FamilyHabitRow`, the compact line: icon and title linking
