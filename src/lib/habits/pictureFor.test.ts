@@ -31,9 +31,21 @@ test("quit-word names still reach their No pictures", () => {
   }
 });
 
-test("run: a lone run is a run, longer phrases still win", () => {
+test("run: only a name about running shows the runner, longer phrases still win", () => {
   assert.equal(matchPicture("Run"), "go-for-a-run");
   assert.equal(matchPicture("Run 5k"), "go-for-a-run");
+  assert.equal(matchPicture("Run 3 miles"), "go-for-a-run");
+  assert.equal(matchPicture("Run 2 km"), "go-for-a-run");
+  assert.equal(matchPicture("Run 2 loads"), null);
+  for (const name of ["Trail run", "Long run", "Daily run", "Run 30 minutes", "Run laps", "Run a half marathon"]) {
+    assert.equal(matchPicture(name), "go-for-a-run", name);
+  }
+  assert.equal(matchPicture("Go for a run"), "go-for-a-run");
+  assert.equal(matchPicture("Morning run"), "go-for-a-run");
+  assert.equal(matchPicture("Run the washer"), null);
+  assert.equal(matchPicture("Run the sprinklers"), null);
+  assert.equal(matchPicture("Run the Roomba"), null);
+  assert.equal(matchPicture("Costco run"), null);
   assert.equal(matchPicture("Run the dishwasher"), "load-dishwasher");
   assert.equal(matchPicture("Run errands"), "grocery-shopping");
   assert.equal(matchPicture("Run the vacuum"), "vacuum");

@@ -179,7 +179,7 @@ test("habit ideas and kid words", () => {
     ["Kitchen dance party", null],
     ["Run errands", "grocery-shopping"],
     ["Grocery run", "grocery-shopping"],
-    ["Costco run", "go-for-a-run"],
+    ["Costco run", null],
     ["Go for a run", "go-for-a-run"],
     ["Morning run", "go-for-a-run"],
     ["Jogging", "go-for-a-run"],
