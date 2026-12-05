@@ -512,3 +512,14 @@ the caps).
   `git status --short` clean apart from the may-touch files.
 - **Done criteria:** Captain's two rules hold; Strange pass 2 sees done
   pictures dimmed and the "s" ring picture at the old icon size.
+
+F1 deviation accepted by Fury: "Grocery run" goes to grocery-shopping (its
+bare "grocery" keyword), which is right; the contract's "null" was wrong.
+
+## Gate verdicts
+
+| Pass | Gate | Verdict | Blockers | Summary |
+|---|---|---|---|---|
+| 1 (C1 to C4) | Vision | PASS | none | Re-ran the Gauntlet (tsc 0, eslint 0 errors, Denver 3066, UTC 3056 + 10 skipped, prisma valid, build 0); migration equals an offline schema diff; boundaries clean per commit; no family write path sends a picture; every mapper caller reads full rows (the one select path, planned days, selects `picture`); undo round-trips `picture` (mutation caught); five matcher mutations each caught. Notes: ring "s" picture smaller than its icon (F1); done rows keep a full-color picture (F1, Strange's blocker); tie-break untested (F1); a stale stemmer comment (F1); a stored id later removed from the library would fail Winnie's PATCH (F1, `toHabitPicture` in `habitInputFromRow`); "Load the dishes" goes to wash-dishes (Bryce, PR 2). |
+| 1 (C1 to C4) | Captain | BLOCKED | 2 | BLOCKERS: `habitPictures.test.ts` imported `../habitIdeas` (STRUCTURE.md: nothing in `src/lib/habits/` imports it; a contract slip in C1b), and `HABIT_PICTURE_GROUPS` had no application caller and no "Dormant until" comment. Both F1. Notes: one stored-picture rule (F1 `toHabitPicture`); sizes only grew by the field (habitsToday.test.ts code 368 is the split candidate, next habits mission, PR 2 at the latest); drafted the STRUCTURE.md and habits.md rules (applied); PR 2 needs a `habitIdeas.ts` import amendment to give ideas pictures. |
+| 1 (C1 to C4) | Strange | BLOCKED | 1 | Rendered the real components with the app CSS on a temporary page (no signed-in session; port 3000 held by another project, so 3001), 390 and 1180, light and dark, Text size xxl; page deleted after. 63 images, 0 broken, all 200; every box equals the old icon box except ring "s"; pictures grow 1.5x at xxl; no row shifts; no-match keeps its icon. BLOCKER: a finished, skipped or vacation row's picture stayed full color, so done rows no longer looked done (the mock dims them to 60%; F1). Notes: ring "s" (F1); five pale pictures (temple, pay-tithing, go-to-church, kind-words, learn-something) nearly vanish on the light sage tile (art follow-up for Bryce before PR 3); bare "run" and "bed" mismatches (F1 for run, "Get out of bed", "Gas bill"); the 10px calendar pill is a hint at best (PR 3 sizes). |
