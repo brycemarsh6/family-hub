@@ -48,19 +48,24 @@ The setup checklist card (mission-94) renders above `DashboardWidgetList`, outsi
   `grocery` (label "Shopping") keep their kind ids so saved layouts open
   unchanged; `expiring` is a new kind after `grocery`. `KITCHEN_WIDGET_WORDS`
   in `dashboardWidgets.ts` holds every Kitchen widget word. The registry's
-  `xlStrip` flag is the only "Extra large is one row tall" rule, read only by
+  `xlStrip` flag is the only "Extra large is one row tall" rule, read by
   `cellsOf` in `dashboardGrid.ts` (full width by 1 at 4 columns, 2 by 2 at
-  2); the packer takes `{ kind, size }` for that reason. `kitchenTileFor` in
+  2; the packer takes `{ kind, size }` for that reason) and by `shapeOf` in
+  `DashboardWidgetPreview.tsx` (the Customize miniature), nowhere else. `kitchenTileFor` in
   `(home)/KitchenWidgetTile.tsx` is the only place that picks a Kitchen tile
   by kind, size and style (Recipes stays in `page.tsx`). Its data rules have
   one home each: `nextMeal` (`src/lib/nextMeal.ts`, decision 298) is the only
   "next meal" rule; `buildExpiringList` (`src/lib/expiringList.ts`) is the
-  only expiring-list builder, on the household date, used by the Expiring
+  only expiring-list builder, on the household date (the Assistant's
+  `summary.ts` count and `inventory` route filter predate it and check the
+  window themselves), used by the Expiring
   page, the Assistant's `inventory/expiring` route and the dashboard loaders
   (`loadExpiringWidget`, and `loadInventorySummary`'s 3-day count);
   `readShoppingRows` (`src/lib/shoppingRead.ts`) is the only shopping read
-  the Assistant uses, `readToBuy` the dashboard's, and `sortToBuy`
-  (`src/lib/shoppingOrder.ts`) the only aisle order for them. Shopping Large
+  the Assistant uses (its own order: checked, aisle, name) and `readToBuy`
+  the dashboard's; `sortToBuy` (`src/lib/shoppingOrder.ts`) is the
+  dashboard's aisle order (aisle, then the order added, matching
+  `GroceryList`'s grouping, which should adopt it on its next touch). Shopping Large
   checks off through `toggleGroceryItem`, the Shopping page's action.
   **Page-private tiles:** a dashboard tile that is a server component and
   reads server-only modules lives beside the page in `src/app/(app)/(home)/`
@@ -143,8 +148,9 @@ The setup checklist card (mission-94) renders above `DashboardWidgetList`, outsi
   `habitVocabulary.ts` and types from `habitsToday.ts`; `dashboardPicks.ts`
   imports only `dashboardLayout.ts` / `dashboardWidgets.ts`; `habitsRead.ts`
   and `goalsRead.ts` may import them, never the reverse. `dashboardGrid.ts`
-  imports only types from `dashboardWidgets.ts`; `dashboardLoaders.ts` is
-  `server-only` and imported only by the dashboard page.
+  imports only `dashboardWidgets.ts` (its types and the registry's `xlStrip`
+  flag); `dashboardLoaders.ts` is `server-only` and imported at runtime only
+  by the dashboard page (components may `import type` its data shapes).
   `dashboardWidgetOptions.ts` imports only `dashboardWidgets.ts`;
   `dashboardLayout.ts` may import it, never the reverse.
   `src/lib/lists/listsTile.ts` imports only `dashboardWidgetOptions.ts`,
