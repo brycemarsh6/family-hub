@@ -26,6 +26,13 @@ const SHAPES: Record<WidgetSize, string> = {
   xl: "aspect-[2/1] w-56",
 };
 
+/** Extra large of a strip kind (Meal plan on the iPad) is one wide, short strip, visibly shorter than the usual 2:1. */
+const STRIP_SHAPE = "aspect-[3/1] w-56";
+
+function shapeOf(kind: DashboardWidgetKind, size: WidgetSize): string {
+  return size === "xl" && DASHBOARD_WIDGETS[kind].xlStrip ? STRIP_SHAPE : SHAPES[size];
+}
+
 /** How many neutral placeholder lines each size draws under the header. */
 const LINES: Record<WidgetSize, string[]> = {
   s: ["w-3/4"],
@@ -122,6 +129,137 @@ function StyleBody({ size, style }: { size: WidgetSize; style: WidgetStyle | und
   );
 }
 
+/** A short rounded bar, the miniature's text line. */
+function Line({ width }: { width: string }) {
+  return <div className={`h-1.5 rounded-full bg-line ${width}`} />;
+}
+
+/** A small square box beside a line: a shopping row. */
+function MiniCheckRow({ width }: { width: string }) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <div className="h-2.5 w-2.5 shrink-0 rounded-[3px] border-2 border-muted" />
+      <Line width={width} />
+    </div>
+  );
+}
+
+/** A line with a small pill at its end: an Expiring row. */
+function MiniPillRow({ width, pill }: { width: string; pill: string }) {
+  return (
+    <div className="flex items-center justify-between gap-1.5">
+      <Line width={width} />
+      <div className={`h-2 w-4 shrink-0 rounded-full ${pill}`} />
+    </div>
+  );
+}
+
+/** A meal-name tick then a line: one row of the Week or Today list. */
+function MiniMealRow({ width, accent = false }: { width: string; accent?: boolean }) {
+  return (
+    <div className="flex items-center gap-1.5">
+      <div className={`h-1.5 w-3 shrink-0 rounded-full ${accent ? "bg-accent" : "bg-muted"}`} />
+      <Line width={width} />
+    </div>
+  );
+}
+
+/** The Kitchen widgets' drawings (W4), or null for a size they draw with the neutral lines. */
+function KitchenBody({ kind, size, style }: { kind: DashboardWidgetKind; size: WidgetSize; style: WidgetStyle | undefined }) {
+  if (kind === "todayMeals") {
+    if (size === "s") {
+      return (
+        <div className="flex flex-col gap-1">
+          <div className="h-1.5 w-1/2 rounded-full bg-accent" />
+          <Line width="w-full" />
+          <Line width="w-2/3" />
+        </div>
+      );
+    }
+    if (size === "xl") {
+      // The strip: seven short day columns side by side.
+      return (
+        <div className="grid flex-1 grid-cols-7 gap-1">
+          {Array.from({ length: 7 }, (_, i) => (
+            <div key={i} className={`rounded-md ${i === 2 ? "bg-accent" : "bg-line"}`} />
+          ))}
+        </div>
+      );
+    }
+    if (size === "l" && style === "week") {
+      return (
+        <div className="flex flex-col gap-1.5">
+          {FILLS.concat(FILLS[0]).map((fill, i) => (
+            <MiniMealRow key={i} width={fill} accent={i === 2} />
+          ))}
+        </div>
+      );
+    }
+    if (size === "l") {
+      return (
+        <div className="flex flex-col gap-1">
+          {["w-3/4", "w-1/2", "w-full", "w-1/3", "w-2/3", "w-1/2", "w-3/4"].map((fill, i) => (
+            <MiniMealRow key={i} width={fill} accent={i === 0 || i === 4} />
+          ))}
+        </div>
+      );
+    }
+    return null;
+  }
+  if (kind === "grocery") {
+    if (size === "s") return <div className="text-2xl font-bold leading-none text-muted">12</div>;
+    if (size === "m") {
+      return (
+        <div className="flex flex-wrap gap-1">
+          {["w-8", "w-6", "w-7"].map((width, i) => (
+            <div key={i} className={`h-3 rounded-full bg-line ${width}`} />
+          ))}
+        </div>
+      );
+    }
+    return (
+      <div className="flex flex-col gap-1.5">
+        {FILLS.map((fill, i) => (
+          <MiniCheckRow key={i} width={fill} />
+        ))}
+      </div>
+    );
+  }
+  if (kind === "inventory") {
+    if (size === "s") return <div className="text-2xl font-bold leading-none text-muted">142</div>;
+    return (
+      <div className="flex flex-col gap-1.5">
+        <div className="grid grid-cols-3 gap-1">
+          {Array.from({ length: 3 }, (_, i) => (
+            <div key={i} className="h-4 rounded-md bg-line" />
+          ))}
+        </div>
+        <Line width="w-3/4" />
+      </div>
+    );
+  }
+  if (kind === "expiring") {
+    if (size === "s") {
+      return (
+        <div className="flex flex-col gap-1.5">
+          <div className="text-base font-bold leading-none text-muted">4</div>
+          <MiniPillRow width="w-1/2" pill="bg-danger-soft" />
+        </div>
+      );
+    }
+    return (
+      <div className="flex flex-col gap-1.5">
+        <MiniPillRow width="w-1/2" pill="bg-danger-soft" />
+        <MiniPillRow width="w-2/3" pill="bg-warn-soft" />
+        <MiniPillRow width="w-1/3" pill="bg-warn-soft" />
+        <MiniPillRow width="w-3/4" pill="bg-line" />
+        <MiniPillRow width="w-1/2" pill="bg-line" />
+      </div>
+    );
+  }
+  return null;
+}
+
 /** The Lists miniature: Small a count, bigger sizes a few round dots each beside a line. */
 function ListsBody({ size }: { size: WidgetSize }) {
   if (size === "s") return <div className="text-2xl font-bold leading-none text-muted">3</div>;
@@ -161,7 +299,7 @@ export default function DashboardWidgetPreview({
     return (
       <div
         aria-hidden="true"
-        className={`flex flex-col items-center justify-center overflow-hidden rounded-xl border border-line bg-surface-2 p-2.5 ${SHAPES[size]}`}
+        className={`flex flex-col items-center justify-center overflow-hidden rounded-xl border border-line bg-surface-2 p-2.5 ${shapeOf(kind, size)}`}
       >
         <MiniRing big />
       </div>
@@ -170,13 +308,13 @@ export default function DashboardWidgetPreview({
   return (
     <div
       aria-hidden="true"
-      className={`flex flex-col gap-1.5 overflow-hidden rounded-xl border border-line bg-surface-2 p-2.5 ${SHAPES[size]}`}
+      className={`flex flex-col gap-1.5 overflow-hidden rounded-xl border border-line bg-surface-2 p-2.5 ${shapeOf(kind, size)}`}
     >
       <div className={`flex gap-1.5 text-muted ${size === "s" ? "flex-col items-start" : "items-center"}`}>
         <Icon aria-hidden="true" size={14} className="shrink-0" />
         <span className="truncate text-xs font-semibold">{DASHBOARD_WIDGETS[kind].label}</span>
       </div>
-      {kind === "lists" ? <ListsBody size={size} /> : <StyleBody size={size} style={style} />}
+      {kind === "lists" ? <ListsBody size={size} /> : (KitchenBody({ kind, size, style }) ?? <StyleBody size={size} style={style} />)}
     </div>
   );
 }

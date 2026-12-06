@@ -3,23 +3,12 @@ import "server-only";
 import { db } from "@/lib/db";
 import type { GroceryItem } from "@/generated/prisma/client";
 import { categoryOrder } from "@/lib/constants";
+import { sortToBuy } from "@/lib/shoppingOrder";
 
 // The one read of the shopping list, shared by the Assistant API
 // (assistant/shoppingReads.ts) and the dashboard's Shopping widget.
 
 export type ToBuyRow = { id: string; name: string; category: string; store: string | null };
-
-/**
- * The Shopping page's row order: supermarket aisle (`categoryOrder`); rows in
- * one aisle keep the order they came in (the page reads them oldest first).
- * Pure. Returns a new list.
- */
-export function sortToBuy<T extends { category: string }>(rows: T[]): T[] {
-  return rows
-    .map((row, index) => ({ row, index }))
-    .sort((a, b) => categoryOrder(a.row.category) - categoryOrder(b.row.category) || a.index - b.index)
-    .map(({ row }) => row);
-}
 
 /**
  * Rows for the Assistant API: unchecked first, then checked; within each,

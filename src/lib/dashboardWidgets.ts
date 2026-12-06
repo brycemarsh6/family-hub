@@ -175,7 +175,13 @@ export const KITCHEN_WIDGET_WORDS = {
   mealsNextTitle: "Next meal",
   mealsToday: "Today",
   mealsTomorrow: "Tomorrow",
-  mealsDinners: "Dinners this week",
+  mealsDinners: "Dinners",
+  mealsThisWeek: "This week",
+  /** The Small tile's line over the next meal: "Dinner tonight", "Lunch today", "Breakfast tomorrow". */
+  mealsDinnerTonight: "Dinner tonight",
+  mealsAfterTodayName: "today",
+  mealsAfterTomorrowName: "tomorrow",
+  mealsRecipe: "Recipe",
   /** Shopping. */
   toBuy: "to buy",
   nothingToBuy: "Nothing to buy",

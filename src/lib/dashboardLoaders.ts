@@ -9,12 +9,11 @@ import { getTasksInDueRange } from "@/lib/calendarTaskQuery";
 import { loadPlannedHabitDays } from "@/lib/habitsStatsRead";
 import type { CalendarWidgetData } from "@/lib/calendarWidget";
 import type { HabitActor } from "@/lib/habits/types";
-import { isExpiringWithin, type Urgency } from "@/lib/expiring";
+import type { Urgency } from "@/lib/expiring";
 import { buildExpiringList } from "@/lib/expiringList";
 import { readToBuy, type ToBuyRow } from "@/lib/shoppingRead";
 import { householdStores } from "@/lib/householdSettingsRead";
 import { storeBreakdown, urgentLowItems, type StoreCount, type UrgentLowItems } from "@/lib/dashboard";
-import type { Category, Location } from "@/lib/constants";
 import type { MealPlanView } from "@/lib/types";
 import { loadListsForViewer, loadListTileItems, type ListSummary } from "@/lib/listsRead";
 import { loadTodoForViewer, type TodoScreen } from "@/lib/todoRead";
@@ -23,8 +22,9 @@ import { resolveTileList, TODO_CHOICE } from "@/lib/lists/listsTile";
 // The dashboard's kitchen reads, one function per widget kind, so the page can
 // load only the kinds a person's layout actually has. A kind with two widgets
 // is read once and shared. The Habits and Goals reads live in habitsRead.ts and
-// goalsRead.ts (no second habit reader). `now` is the server clock, used only
-// to bound queries and the expiring-soon count, never to decide which day it is.
+// goalsRead.ts (no second habit reader). `now` (the meal plans) is the server
+// clock, used only to bound the query, never to decide which day it is; the
+// expiring reads take the household's calendar date instead.
 
 // "Expiring soon" on the Inventory tile means today/tomorrow plus one extra
 // day of runway. The number is kept here rather than in a shared constant:
@@ -46,7 +46,8 @@ export type InventorySummary = {
   urgent: UrgentLowItems;
 };
 
-export async function loadInventorySummary(now: Date): Promise<InventorySummary> {
+/** `today` is the household's calendar date (the page decides it), never the server clock. */
+export async function loadInventorySummary(today: CalendarDate): Promise<InventorySummary> {
   const pantryItems = await db.pantryItem.findMany({
     select: {
       name: true,
@@ -65,19 +66,8 @@ export async function loadInventorySummary(now: Date): Promise<InventorySummary>
   // family scale (hundreds of rows, not thousands).
   const lowItems = pantryItems.filter((item) => isLow(item.quantity, item.lowThreshold));
 
-  const expiringSoonCount = pantryItems.filter((item) => {
-    return isExpiringWithin(
-      {
-        name: item.name,
-        category: item.category as Category,
-        location: item.location as Location,
-        expiresAt: item.expiresAt,
-        restockedAt: item.restockedAt,
-      },
-      EXPIRING_SOON_WINDOW_DAYS,
-      now,
-    );
-  }).length;
+  // The same household-date list the Expiring widget uses, so the two numbers agree.
+  const expiringSoonCount = buildExpiringList(pantryItems, today, HOUSEHOLD_TIME_ZONE, EXPIRING_SOON_WINDOW_DAYS).length;
 
   return {
     stocked: pantryItems.length,

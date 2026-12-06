@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Package, ShoppingCart, BookOpen, UtensilsCrossed } from "lucide-react";
+import { BookOpen } from "lucide-react";
 import DashboardTile from "@/components/DashboardTile";
 import ChoresTile from "@/components/ChoresTile";
 import { ChoreShoutOutCard } from "@/components/ChoreShoutOutCard";
@@ -8,10 +8,10 @@ import ListsWidgetTile from "@/components/ListsWidgetTile";
 import { NudgeCards } from "@/components/NudgeCard";
 import { PlanDayCard } from "@/components/PlanDayCard";
 import { PlannedTodayCard } from "@/components/PlannedTodayCard";
-import TodayMealsTile from "@/components/TodayMealsTile";
 import CalendarWidgetTile from "@/components/CalendarWidgetTile";
 import DashboardWidgetList from "@/components/DashboardWidgetList";
 import HabitsWidgetTile from "./HabitsWidgetTile";
+import { kitchenTileFor } from "./KitchenWidgetTile";
 import { SetupChecklistCard } from "@/components/SetupChecklistCard";
 import { requireVerifiedUser } from "@/lib/dal";
 import { widgetStyleOf, type DashboardWidget } from "@/lib/dashboardLayout";
@@ -25,13 +25,14 @@ import { loadCustomizeGate, loadDashboardLayoutText } from "@/lib/dashboardViewR
 import { dashboardWordsFor } from "@/lib/dashboardAudienceWords";
 import {
   loadCalendarWidget,
+  loadExpiringWidget,
   loadGrocerySummary,
   loadListsWidget,
   loadInventorySummary,
   loadMealPlans,
   loadRecipesSummary,
 } from "@/lib/dashboardLoaders";
-import { DASHBOARD_WIDGETS, DASHBOARD_WIDGET_WORDS } from "@/lib/dashboardWidgets";
+import { DASHBOARD_WIDGETS } from "@/lib/dashboardWidgets";
 import { householdToday } from "@/lib/assistant/today";
 import { goalsTileFor, loadGoalsTile } from "@/lib/goalsRead";
 import { loadDashboardHabits } from "@/lib/habitsRead";
@@ -101,10 +102,12 @@ export default async function DashboardPage() {
   // the tablet's Everyone view; the cards above the tiles (nudges and the rest) need them
   // for a person, with or without a Habits widget. Under a face the habits load
   // as the lens person with the Tablet's rights, and no card acts as them.
-  const [mealPlans, inventory, grocery, recipes, goalsData, habitsData, calendarData, lateStars, checklist, habitReport, listsData, customizeGate, shownLook] = await Promise.all([
+  const [mealPlans, inventory, grocery, expiring, recipes, goalsData, habitsData, calendarData, lateStars, checklist, habitReport, listsData, customizeGate, shownLook] = await Promise.all([
     kinds.has("todayMeals") ? loadMealPlans(serverNow) : null,
-    kinds.has("inventory") ? loadInventorySummary(serverNow) : null,
+    // The Inventory and Expiring counts are on the household (Denver) date, like the Expiring page.
+    kinds.has("inventory") ? loadInventorySummary(goalsToday) : null,
     kinds.has("grocery") ? loadGrocerySummary() : null,
+    kinds.has("expiring") ? loadExpiringWidget(goalsToday) : null,
     kinds.has("recipes") ? loadRecipesSummary() : null,
     loadGoalsTile(readers.goals, goalsToday),
     readers.habits ? loadDashboardHabits(readers.habits, goalsToday) : null,
@@ -160,15 +163,10 @@ export default async function DashboardPage() {
         return <ListsWidgetTile {...props} list={null} today={listsData.todo.today} groups={listsData.todo.groups} done={listsData.todo.done} items={[]} />;
       }
       case "todayMeals":
-        if (!mealPlans) return null;
-        return (
-          <TodayMealsTile
-            href="/kitchen/cooking/meal-plan"
-            icon={<UtensilsCrossed size={20} className="text-muted" />}
-            title={DASHBOARD_WIDGETS.todayMeals.label}
-            plans={mealPlans}
-          />
-        );
+      case "inventory":
+      case "grocery":
+      case "expiring":
+        return kitchenTileFor(widget, { mealPlans, inventory, grocery, expiring });
       case "calendar":
         if (!calendarData) return null;
         return <CalendarWidgetTile data={calendarData} size={widget.size} options={calendarOptionsOf(widget)} />;
@@ -177,49 +175,6 @@ export default async function DashboardPage() {
         const tile = goalsTileFor(goalsData, picks);
         return <GoalsTile done={tile.done} total={tile.total} todo={tile.todo} picked={tile.picked} />;
       }
-      case "inventory":
-        if (!inventory) return null;
-        return (
-          <DashboardTile
-            href="/kitchen/inventory"
-            icon={<Package size={20} className="text-muted" />}
-            title={DASHBOARD_WIDGETS.inventory.label}
-            badge={inventory.lowCount > 0 ? `${inventory.lowCount} low` : undefined}
-          >
-            <p className="text-lg font-semibold tabular-nums">
-              {inventory.stocked} stocked
-            </p>
-            {inventory.expiringSoonCount > 0 && (
-              <p className="text-sm text-muted">{inventory.expiringSoonCount} expiring</p>
-            )}
-            {inventory.urgent.names.length > 0 && (
-              <p className="mt-1 line-clamp-2 text-sm text-muted">
-                {inventory.urgent.names.join(", ")}
-                {inventory.urgent.more > 0 && ` ${DASHBOARD_WIDGET_WORDS.moreRows(inventory.urgent.more)}`}
-              </p>
-            )}
-          </DashboardTile>
-        );
-      case "grocery":
-        if (!grocery) return null;
-        return (
-          <DashboardTile
-            href="/kitchen/shopping"
-            icon={<ShoppingCart size={20} className="text-muted" />}
-            title={DASHBOARD_WIDGETS.grocery.label}
-            badge={grocery.toBuy > 0 ? `${grocery.toBuy} to buy` : undefined}
-          >
-            {grocery.toBuy === 0 ? (
-              <p className="text-sm text-muted">Nothing to buy</p>
-            ) : (
-              <p className="line-clamp-2 text-sm text-muted">
-                {/* Non-breaking space: a plain one let "Amazon 2" wrap between the
-                    store and its count, orphaning a bare "2" on the next line. */}
-                {grocery.breakdown.map((store) => `${store.label}\u00A0${store.count}`).join(" · ")}
-              </p>
-            )}
-          </DashboardTile>
-        );
       case "recipes":
         if (!recipes) return null;
         return (
