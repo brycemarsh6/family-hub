@@ -152,3 +152,28 @@ ring size; (3) Bars and Week unchanged; (4) chore chart 36px for everyone;
   (9 of 11, was 6), asked Bryce: let names wrap to two lines and line up
   picture-less rows (rec yes); Medium tiles at XXL are about 600px tall with
   3 rows (expected); a pre-existing Report Month stacked count offset.
+- 2026-12-05: Bryce's answer (via the planning chat, quoted "Yes tobuild
+  5"): yes to both chore chart changes. F1 written.
+
+### F1 - chore chart names wrap, picture-less rows line up
+
+- **Status:** DONE (Stark: tsc 0, eslint 0 errors, Denver 3115, UTC 3105 + 10 skipped, build 0; one file, 8 insertions, 6 deletions)
+- **Objective:** in narrow chore chart columns a chore's whole name shows on
+  up to two lines, and a chore with no picture starts its name where the
+  others do.
+- **Boundaries:**
+  - May touch: `src/components/ChoreChart.tsx`.
+  - Must not touch: everything else.
+- **Spec:**
+  1. The title span at all three sites (the Default week's link row, its
+     `new-` placeholder row, and `WeekRow`) changes `truncate` to
+     `line-clamp-2 break-words`.
+  2. The picture wrapper at all three picture sites (the Default week's link
+     row, its `new-` placeholder row, and `WeekRow`) is a 2.25rem slot
+     (`flex h-9 w-9 shrink-0 items-center justify-center`, keeping
+     `text-accent` where it has it), so the 18px outline icon centres in the
+     same 36px slot a picture fills. The placeholder row's picture gets the
+     wrapper too. Row heights stay `min-h-11`.
+- **Verification:** the gauntlet; no test count change.
+- **Evidence required:** gauntlet exit codes and counts, `git diff`.
+- **Done criteria:** only `ChoreChart.tsx` changed; Vision and Strange pass.
