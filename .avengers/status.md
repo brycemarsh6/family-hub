@@ -6,6 +6,16 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Big tiles (mission 124)**, about 3 minutes, on the wall tablet, then
+  your iPhone, once Vercel has deployed it. On the tablet: Settings, Habits
+  look, tap Ledger, pick Tiles (keep Large). Held sideways, Habits & Chores,
+  Whole family, Filter to Ledger only: his chores show as big squares, four
+  across, picture on top, name and stars under it, the check circle in each
+  square's top right corner. Tap a square anywhere: it checks; tap again:
+  it undoes. Turn the iPad upright: three across. Filter back to everyone:
+  his column shows two across, like before. On your iPhone, pick Tiles for
+  yourself and open Today: two across, sections one above another. Pick
+  List again after if you prefer it.
 - **Pictures everywhere else (habit pictures PR 5, mission 123)**, about 4
   minutes, on your iPhone, then the wall tablet, once Vercel has deployed it.
   On your iPhone, the dashboard: the Habits and Chores tiles show each

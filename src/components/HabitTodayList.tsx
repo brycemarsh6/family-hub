@@ -23,7 +23,7 @@ import type { HabitRowView } from "@/lib/habitsToday";
 import { doneCountLabel } from "@/lib/habitsFamily";
 import { groupRowsByTime } from "@/lib/habitsFamilyColumns";
 import { allRequiredDoneToday } from "@/lib/habitsToday";
-import { HABITS_DAY_GRID_BIG_CLASSES, HABITS_DAY_GRID_CLASSES, HABIT_BIG_LIST_CLASSES, HABIT_TILES_TODAY_CLASSES } from "@/lib/gridClasses";
+import { HABITS_DAY_GRID_BIG_CLASSES, HABITS_DAY_GRID_CLASSES, HABITS_DAY_GRID_TILES_CLASSES, HABIT_BIG_LIST_CLASSES, HABIT_TILES_TODAY_CLASSES } from "@/lib/gridClasses";
 import type { HabitLook } from "@/lib/habits/habitLook";
 import { formatShortCalendarDate, parseDateParam } from "@/lib/householdDate";
 import { useOptimisticRun } from "@/lib/useOptimisticRun";
@@ -197,14 +197,15 @@ export function HabitTodayList({
         </div>
       ) : (
         <div className="@container">
-          {shown.length === 0 && <p className="text-sm text-muted @min-[40rem]:hidden">{NOTHING_HERE_TODAY}</p>}
-          <div className={look.layout === "list" ? HABITS_DAY_GRID_CLASSES : HABITS_DAY_GRID_BIG_CLASSES}>
+          {/* Tiles stack at every width and hide empty sections, so its line shows at every width too (mission 124). */}
+          {shown.length === 0 && <p className={`text-sm text-muted ${look.layout === "tiles" ? "" : "@min-[40rem]:hidden"}`}>{NOTHING_HERE_TODAY}</p>}
+          <div className={look.layout === "list" ? HABITS_DAY_GRID_CLASSES : look.layout === "tiles" ? HABITS_DAY_GRID_TILES_CLASSES : HABITS_DAY_GRID_BIG_CLASSES}>
             {columns.map((column) => {
               const empty = column.items.length === 0;
               const Icon = column.key === "anytime" ? Clock : TIME_ICONS[column.key];
               return (
-                // A phone drops empty columns; from 40rem all four stay so the day reads as a whole.
-                <section key={column.key} data-time-column={column.key} className={`rounded-2xl bg-surface-2 p-3 ${empty ? "hidden @min-[40rem]:block" : ""}`}>
+                // A phone drops empty columns; from 40rem all four stay so the day reads as a whole. Tiles drops them at every width (mission 124).
+                <section key={column.key} data-time-column={column.key} className={`rounded-2xl bg-surface-2 p-3 ${empty ? (look.layout === "tiles" ? "hidden" : "hidden @min-[40rem]:block") : ""}`}>
                   <div className="mb-3 flex items-center gap-3">
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-surface text-muted-strong">
                       <Icon aria-hidden="true" size={22} />
