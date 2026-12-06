@@ -53,7 +53,7 @@ export function HabitFamilyWide({
       ) : (
         <div className={`flex min-h-0 flex-1 gap-3 pb-2 ${fits ? "" : "snap-x snap-mandatory overflow-x-auto"}`}>
           {page.columns.map((column) => (
-            <HabitFamilyWideColumn key={column.id} column={column} bank={banks[column.id] ?? 0} together={page.together} showStreaks={showStreaks} fits={fits} keep={keep} onToggle={onToggle} lateStars={lateStars} />
+            <HabitFamilyWideColumn key={column.id} column={column} bank={banks[column.id] ?? 0} together={page.together} showStreaks={showStreaks} fits={fits} alone={page.columns.length === 1} keep={keep} onToggle={onToggle} lateStars={lateStars} />
           ))}
         </div>
       )}

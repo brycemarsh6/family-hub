@@ -411,8 +411,9 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   (3.5, 5.25 and 7 rem), which live in `HabitPicture.tsx`'s `SQUARE_CLASSES`,
   `habitSkipActions.tsx` (the only builder of a Today row's swipe actions,
   List and Big list; none for hours rows), `CheckCircle` in `LogButton.tsx`
-  (the one 24px circle drawing) and the four grid constants in `gridClasses.ts`
-  (`HABITS_DAY_GRID_BIG_CLASSES`, `HABIT_TILES_CLASSES`,
+  (the one 24px circle drawing) and the grid constants in `gridClasses.ts`
+  (`HABITS_DAY_GRID_BIG_CLASSES`, `HABITS_DAY_GRID_TILES_CLASSES`,
+  `HABIT_TILES_CLASSES`, `HABIT_TILES_WIDE_CLASSES`,
   `HABIT_TILES_TODAY_CLASSES`, `HABIT_BIG_LIST_CLASSES`). The List look keeps
   `HabitRow` / `FamilyHabitRow`, drawn with the picture square.
   Below a 20rem Whole family column, Big list draws one tile per row (Bryce's
@@ -421,6 +422,16 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   card (`HabitFamilyColumn`) has none, because a container query measures
   inside its padding (a 375px phone card measures 313px), so Today and phones
   never switch; a 330px strip column stays rows.
+  **Big tiles (mission 124, Bryce's option A):** Tiles go 2, 3 or 4 across
+  by the tiles' own space (3 from a 30rem container, 4 from 52rem; never
+  more). Today in Tiles stacks its time sections full width and hides empty
+  ones (`HABITS_DAY_GRID_TILES_CLASSES`, `HABIT_TILES_TODAY_CLASSES` on the
+  Today `@container`). On Whole family only a column shown alone (the Filter
+  left one person, `alone` in `HabitFamilyWide`) uses
+  `HABIT_TILES_WIDE_CLASSES` on `@container/look`; a column beside other
+  people and the phone card stay 2 across (`HABIT_TILES_CLASSES`). A Large
+  picture fills its tile's width (`SQUARE_FILL_CLASSES.large`); Small and
+  Medium keep their caps.
   `FamilyHabitRow` keeps its own one-line meta because it shows the hours bar
   itself, which is why it does not call `habitLookNote`.
 

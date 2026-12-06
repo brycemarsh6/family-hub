@@ -56,7 +56,7 @@ function Segmented<T extends string>({
 
 /** A sample habit drawn the way the picked look draws it (decorative, except the heading). */
 function Preview({ look }: { look: HabitLook }) {
-  const square = <HabitPictureSquare picture="make-bed" title="Make Bed" icon={null} kind="chore" size={look.pictureSize} />;
+  const square = <HabitPictureSquare picture="make-bed" title="Make Bed" icon={null} kind="chore" size={look.pictureSize} fill={look.layout === "tiles"} />;
   return (
     <div className="mt-5">
       <h2 className={LABEL_CLASS}>{HABIT_LOOK_WORDS.preview}</h2>
