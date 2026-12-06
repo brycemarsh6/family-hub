@@ -170,7 +170,7 @@ export async function editPantryItem(
  * Log a leftover: name, how many portions, how many days it's good for.
  *
  * Deliberately never asks for a date — see LogLeftoverSheet for why that's
- * the whole point. "Days good" converts to a real `expiresAt` at local
+ * the whole point. "Days good" converts to a real `expiresAt` at household
  * midnight N days out (in pantryWrites.ts), the same convention the edit
  * sheet's date field uses — so a logged leftover and a hand-typed date
  * behave identically everywhere downstream.
@@ -185,7 +185,7 @@ export async function logLeftover(input: {
   const name = input.name.trim();
   if (!name) return;
 
-  // Quantity floor, days-good → expiresAt (server-local midnight) and the
+  // Quantity floor, days-good → expiresAt (household midnight) and the
   // Leftovers/Fridge defaults live in pantryWrites.ts.
   await writeLeftover({
     name,

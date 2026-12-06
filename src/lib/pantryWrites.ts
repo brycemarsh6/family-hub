@@ -243,7 +243,7 @@ export async function mergeIntoPantryItem(id: string, quantity: number) {
  * Log a leftover: name, how many portions, how many days it's good for.
  *
  * "Days good" converts to a real `expiresAt` at household-local midnight N
- * days out (`leftoverExpiry`, the rule the Assistant route also uses), never
+ * days out (`leftoverExpiry`, the same rule the Assistant route computes inline), never
  * the server's midnight: the server runs on UTC, which would land the date
  * a day early on the household's calendar. A caller that already has an
  * instant (the Assistant API) passes it as `expiresAt`.
