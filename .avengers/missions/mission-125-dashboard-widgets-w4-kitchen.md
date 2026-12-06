@@ -1,10 +1,11 @@
-# Mission 124: Dashboard widgets v2, step W4 (Kitchen widgets)
+# Mission 125: Dashboard widgets v2, step W4 (Kitchen widgets)
 
 **Project:** family-hub (Marshee)
 **Status:** DELIVERING (all gates PASS 2026-12-06: Vision 2, Strange 2, Captain 2)
 **Started:** 2026-12-06 · **Updated:** 2026-12-06
 **Branch:** `claude/dashboard-widgets-w4-kitchen-a75a0e` (from `origin/main` at `94635838`)
 **Plan:** `.avengers/plans/dashboard-widgets-v2.md`, step W4
+**Renumbered:** started as mission 124; main took 124 (big tiles) while this was at the gates, so it became 125 on 2026-12-06. Commits before the rename say "Mission 124".
 
 ## Brief
 

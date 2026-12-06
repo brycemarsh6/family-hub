@@ -44,7 +44,7 @@ The setup checklist card (mission-94) renders above `DashboardWidgetList`, outsi
   (`loadListTileItems` in `listsRead.ts`, filtered by `visibleListsWhere`).
   The tile's rules and components are in `lists.md`, "The dashboard tile
   (L4)".
-  **Kitchen (mission-124, W4):** `todayMeals` (label "Meal plan") and
+  **Kitchen (mission-125, W4):** `todayMeals` (label "Meal plan") and
   `grocery` (label "Shopping") keep their kind ids so saved layouts open
   unchanged; `expiring` is a new kind after `grocery`. `KITCHEN_WIDGET_WORDS`
   in `dashboardWidgets.ts` holds every Kitchen widget word. The registry's

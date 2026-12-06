@@ -239,7 +239,7 @@ browser-only reads use `useSyncExternalStore`.
 Replace this section, don't append. It lists only work that is **not merged
 yet** or is next. Everything merged is in its mission file.
 
-- **Dashboard widgets W5** (Goals) is next: `.avengers/plans/dashboard-widgets-v2.md`; W4 (Kitchen) is mission 124, and the habits carry-overs from W3 still wait in the mission-108 file.
+- **Dashboard widgets W5** (Goals) is next: `.avengers/plans/dashboard-widgets-v2.md`; W4 (Kitchen) is mission 125, and the habits carry-overs from W3 still wait in the mission-108 file.
 - **Tablet "Who's viewing"**: finished, all six builds (`.avengers/plans/tablet-whos-viewing-v1.md`); mission 39's C6 to C8 stay open in `.avengers/missions/mission-39-tablet-login.md`.
 - **Family copies** (a private copy of Marshee per relative): built (`.avengers/plans/family-copies-v1.md`); the dress rehearsal and the **Owner console** (PRs A to D, `.avengers/plans/owner-console-v1.md`) come before any invite. Owner-only features (Winnie, voice, Alexa, briefing) check `isOwnerCopy()` in `src/lib/copyConfig.ts` (on only with `MARSHEE_OWNER_COPY=1`, Bryce's Vercel Production); a new one must too. Every Anthropic call goes through `meteredCreate` in `src/lib/aiMeter.ts` (a relative's copy is capped by `AI_ALLOWANCE_CENTS`; rules in STRUCTURE.md "The AI meter").
 - **Winnie next:** calendar and tasks, then her replacing the app's Claude features (parked).
