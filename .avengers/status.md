@@ -6,6 +6,19 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Pictures everywhere else (habit pictures PR 5, mission 123)**, about 4
+  minutes, on your iPhone, then the wall tablet, once Vercel has deployed it.
+  On your iPhone, the dashboard: the Habits and Chores tiles show each
+  picture in a small rounded square (a little bigger than before). If your
+  Habits tile uses the Rings style, the pictures fill the middle of each
+  ring. Habits & Chores, chore chart: each chore has a bigger picture. Open
+  the Report: each habit's picture sits in a bigger square. Tap a habit's
+  name: the picture at the top of its page is bigger. On the tablet, tap
+  Ledger's face, then the dashboard: his Habits and Chores tiles show
+  medium-size pictures (his Large size, drawn as Medium so the tile fits).
+  Turn the iPad sideways and open the chore chart: long chore names wrap
+  onto a second line instead of being cut short, and a chore with no
+  picture lines up with the rest.
 - **Celebration sizes (habit pictures PR 4, mission 122)**, about 5 minutes,
   on your iPhone, then the wall tablet, once Vercel has deployed it. On your
   iPhone: Settings, Habits look. Tap Ledger: Celebration when done says Big;

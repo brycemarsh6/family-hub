@@ -1,7 +1,7 @@
 # Mission: Habit pictures PR 5, Everywhere else
 
 **Project:** family-hub (Marshee)
-**Status:** AT-THE-GATES
+**Status:** DELIVERING
 **Started:** 2026-12-05 · **Updated:** 2026-12-05
 
 ## Brief
@@ -177,3 +177,29 @@ ring size; (3) Bars and Week unchanged; (4) chore chart 36px for everyone;
 - **Verification:** the gauntlet; no test count change.
 - **Evidence required:** gauntlet exit codes and counts, `git diff`.
 - **Done criteria:** only `ChoreChart.tsx` changed; Vision and Strange pass.
+- 2026-12-05: gates, pass 2 on F1 (26c3b935). **Vision PASS** (own clean
+  copy, full gauntlet again: tsc 0, eslint 0 errors, Denver 3115, UTC 3105 +
+  10 skipped, build 0; boundary only `ChoreChart.tsx`). **Strange PASS**
+  (1180, 820, 375, light and dark, Normal and XXL: at most two lines, icons
+  centred in the 36px slot, one-line rows 44px, no overflow; harness
+  deleted, proxy reverted, `git status` clean). Notes: a single very long
+  word breaks mid-word with no hyphen (`hyphens-auto` would add one); the
+  "This week only" tag wraps to three short lines at 7 columns.
+
+## Delivery
+
+- Gates: Vision PASS (pass 1 and pass 2), Strange PASS (pass 1 and pass 2
+  spot check on F1). No Captain (no new files, small diff).
+- Bryce's choices: the six sizes ("go with your recs") and F1 ("Yes
+  tobuild 5"), both via the planning chat.
+- Migration: none. Test data: none; Strange's harness pages used made-up
+  people, were deleted each pass, and `src/proxy.ts` was never committed.
+- Bryce's check: top of `.avengers/status.md`, "Pictures everywhere else".
+- Left open (notes): the face's look query runs even with no Habits or
+  Chores widget; `bins-to-curb` touches the 56px ring track by 0.2px; long
+  single words break without a hyphen; "This week only" wraps at 7
+  columns; a pre-existing Report Month stacked count offset; Medium tiles
+  at XXL are about 600px tall with 3 rows (expected).
+- This is the last PR of `.avengers/plans/habit-pictures-v1.md`; no next build.
+- PR, merge and deploy: reported by the session after merge (this record
+  ships inside the PR).
