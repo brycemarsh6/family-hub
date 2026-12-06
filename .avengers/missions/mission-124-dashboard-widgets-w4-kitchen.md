@@ -1,7 +1,7 @@
 # Mission 124: Dashboard widgets v2, step W4 (Kitchen widgets)
 
 **Project:** family-hub (Marshee)
-**Status:** BUILDING (C1 DONE `fcf7c1c2`; C2 dispatched, 2026-12-06)
+**Status:** AT-THE-GATES (pass 1 all BLOCKED; F1 fix batch dispatched, 2026-12-06)
 **Started:** 2026-12-06 · **Updated:** 2026-12-06
 **Branch:** `claude/dashboard-widgets-w4-kitchen-a75a0e` (from `origin/main` at `94635838`)
 **Plan:** `.avengers/plans/dashboard-widgets-v2.md`, step W4
@@ -271,6 +271,54 @@ page now uses the household date and sorts ties by name. Expiring (Small)
 joins the default layout after Shopping (new and reset dashboards only;
 saved layouts and the frozen v1 upgrade unchanged).
 
+### F1 — gate pass 1 fixes
+
+- **Objective:** every pass-1 BLOCKER from Captain, Vision and Strange is
+  fixed, with the cheap NOTES named here.
+- **Work:**
+  1. Week order (Vision 1): Large Week and XL build the week as the Monday
+     week containing today (`mondayOf` + `mondayWeekViews` or
+     `stitchMealWeek` from `mealPlanMondayWeeks.ts`), drawn Monday to Sunday
+     through `TRACKING_WEEKDAYS` / `SHORT_DAY_NAMES`, today's index only
+     through existing helpers (no inline Monday offset). `todaysMeals` /
+     `nextMeal`'s Sunday-row lookup for tomorrow stays.
+  2. Leftovers (Vision 2): `logLeftover` in `src/lib/pantryWrites.ts`, when
+     given no `expiresAt`, stores household-local midnight of today + days
+     (`zoneMidnightInstant(addCalendarDays(calendarDateInZone(new Date(),
+     HOUSEHOLD_TIME_ZONE), days), HOUSEHOLD_TIME_ZONE)`, the rule the
+     Assistant's `leftovers/route.ts` uses). A TZ=UTC-safe test: logged at
+     Denver noon, `buildExpiringList` daysLeft equals days good.
+  3. Meal slots (Captain 2): `KitchenMealPlanTile.tsx` uses `MEAL_SLOTS` /
+     `MealSlot` from `constants.ts`; one `MAIN_MEALS` constant for the
+     three main meals; and `useNowMinute` instead of its own minute clock.
+  4. Dormant export (Captain 3): delete `isExpiringWithin` from
+     `src/lib/expiring.ts` and its tests in `src/lib/expiring.test.ts`
+     (keep `daysUntil`).
+  5. Contrast (Strange 1, 2): XL strip non-today day names and empty dashes
+     use `text-muted-strong`; the `later` pill in `KitchenExpiringTile.tsx`
+     and `ExpiringRow.tsx` line 11 become `bg-surface-2 text-muted-strong`.
+  6. Shopping Large rows (Strange 3): `min-h-14`, 6 rows kept; the cell grows.
+  7. Expiring Small (Strange 4): each of the two rows stacks the name (full
+     width, truncate) over its pill.
+  8. Meal plan Small placeholder `Bar` gets `block` (Strange note).
+- **Boundaries:**
+  - May touch: `src/components/KitchenMealPlanTile.tsx`,
+    `src/components/KitchenExpiringTile.tsx`,
+    `src/components/KitchenShoppingTile.tsx`, `src/components/ExpiringRow.tsx`
+    (line 11 only), `src/lib/pantryWrites.ts` (`logLeftover` only), a test
+    for it in `src/lib/` (new or existing pantry writes test),
+    `src/lib/expiring.ts`, `src/lib/expiring.test.ts`,
+    `src/components/DashboardWidgetPreview.tsx` (only if its week
+    placeholders label days).
+  - Must not touch: `prisma/`, `package.json`, docs, `CLAUDE.md`, any other
+    Server Action or Assistant route.
+- **Verification:** full Gauntlet (tsc, eslint, npm test, UTC command,
+  `npx next build`); `wc -l` of touched files.
+- **Evidence required:** command summaries; the new test names; a note per
+  numbered item.
+- **Done criteria:** green Gauntlet; one commit staged by path;
+  `git show --stat HEAD` pasted.
+
 ### C3 — docs (Fury)
 
 `docs/structure/dashboard.md` (registry, new kind, strip shape, Kitchen
@@ -282,6 +330,9 @@ Dashboard bullet if it names tiles.
 
 | Pass | Gate | Verdict | Blockers | Notes |
 |---|---|---|---|---|
+| 1 | Captain | BLOCKED | 3: (1) `dashboardGrid.ts` now value-imports the registry, against dashboard.md's "imports only types" line, and the doc's "read only by cellsOf" is false (Preview `shapeOf` reads it): docs amended by Fury; (2) `KitchenMealPlanTile` types meal slot names as strings instead of `MEAL_SLOTS` (constants.ts one source of truth); (3) `isExpiringWithin` lost its last app caller (dormant rule: delete with its tests) | second browser minute clock (use `useNowMinute`); urgency pill colors and group words copy ExpiringRow/ExpiringList (follow-up: one home); `sortToBuy` wording (Fury fixed); two older expiring window checks (named in doc); "Out" defined three times, Low includes Out on the dashboard but not in Winnie's summary; `loadGrocerySummary` reads twice; type-import clause (Fury added); Preview at 320 (split Kitchen bodies on next touch); `KitchenWidgetTile.tsx` exports no `KitchenWidgetTile`; TodayMealsTile still says "Today's meals"; dashboard.md size record (Fury added) |
+| 1 | Vision | BLOCKED | 2: (1) Large Week and XL draw Sun to Sat from `sundayOf`, against STRUCTURE.md's mission-99 rule (tracking week Mon to Sun) and the Meal Plan page; on a Wednesday the tile shows last Sunday and drops this Sunday; (2) `logLeftover` stores expiry at server-local (UTC) midnight, so on the household date in-app leftovers read one day early on the Expiring page, the widget and Inventory's count (repro under TZ=UTC) | frozen Shopping rows can toggle a stale row back (root cause: toggle flips, predates W4; follow-up "set checked" action); silent action failure still shows checked; `toBuy` and list from two reads; `sortToBuy` wording; nextMeal, Saturday rollover, strip container query, packer, layouts, tablet all checked clean |
+| 1 | Strange | BLOCKED | 4: (1) XL strip day names and empty dashes `text-muted` on `surface-2`/`accent-soft` 4.33:1 light (use `text-muted-strong`); (2) Expiring "Coming up" pill same pair 4.33:1 (also ExpiringRow's `later`, existing); (3) Shopping Large rows 44px, under the 48px list-row floor (Lists tile uses `min-h-14`); (4) Expiring Small names cut to "Stra..." with real data at 375 (stack name over pill) | no chevron on link-shape headers (consistent with DashboardTile, tell Bryce); strip shows 3 meals (matches mock); strip titles truncate at 820; Meal plan Small placeholder `Bar` inline with no height; long-word clip (synthetic only); real data "125 soon", mostly overdue guesses (wording for Bryce); badge amber vs red pills (matches mock); Inventory Low 20px bold passes large-text; Today vs Week previews look alike; week order note. Harness on real dev data (read only), stress and empty sets; 375/390/820/1180, light/dark, Largest text; harness and proxy change removed |
 
 ## Delivery
 
