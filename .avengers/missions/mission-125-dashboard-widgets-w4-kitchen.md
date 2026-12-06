@@ -340,4 +340,31 @@ Dashboard bullet if it names tiles.
 
 ## Delivery
 
-(pending)
+- All gates PASS on pass 2 (Vision, Strange, Captain). Main merged in once
+  (big tiles, PR #214) with no conflicts; Gauntlet on the merged branch:
+  tsc 0, eslint 0 errors (1 old warning), npm test 3139 pass, UTC 3129 pass
+  + 10 skipped, `next build` compiled. No migration.
+- Bryce's phone check is in `.avengers/status.md` ("Kitchen widgets").
+  It tells him the three departures from the mock: weeks run Monday to
+  Sunday (STRUCTURE.md mission-99 rule), no chevron on link-shape headers
+  (DashboardTile), and asks about "soon" for overdue guesses.
+- Side effects worth knowing: the Expiring page now counts days on the
+  household date and sorts ties by name; in-app leftovers now store
+  household midnight (leftovers logged before this read a day early until
+  used up, about a week, no backfill).
+- **Follow-ups (gate notes, not done here):**
+  - one home for urgency pill colors and group words (ExpiringRow,
+    ExpiringList, KitchenExpiringTile);
+  - `leftoverExpiry` takes a CalendarDate so the Assistant leftovers route
+    calls it too;
+  - "Out" defined three times; dashboard "Low" includes Out, Winnie's does not;
+  - `loadGrocerySummary` reads the to-buy rows twice;
+  - Shopping toggle flips rather than sets (a stale tile row can re-add an
+    item checked on another screen); a "set checked" action would fix both
+    screens;
+  - XL Meal plan placeholder is taller than the strip it becomes;
+  - fold Medium (`TodayMealsTile`, still says "Today's meals" in a comment)
+    into `KitchenMealPlanTile`; split Kitchen preview bodies out of
+    `DashboardWidgetPreview.tsx` (320); `KitchenWidgetTile.tsx` exports no
+    `KitchenWidgetTile`;
+  - `GroceryList` adopts `sortToBuy`.
