@@ -6,6 +6,23 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Kitchen widgets (Dashboard W4, mission 125)**, about 8 minutes, on
+  your iPhone, then the wall tablet, once Vercel has deployed it. On your
+  iPhone, the dashboard: "Today's meals" now says Meal plan and "Grocery"
+  says Shopping; nothing else moved. Customize, Add widget: add Meal plan
+  Small (it names the next meal: Breakfast until 10 AM, Lunch until 2 PM,
+  Dinner until 8 PM, then tomorrow's Breakfast), Meal plan Large (try Today,
+  then Week: the week runs Monday to Sunday, like the Meal Plan page, not
+  Sunday to Saturday as the mock drew), Shopping Large (tap an item: it
+  checks off at once and the count drops; tap again to undo; it drops off
+  the tile after a reload), Inventory Medium (Low, Out, Expiring) and the
+  new Expiring widget, Small and Large. Remove the ones you don't want.
+  Tile headers have no little arrow (same as every other dashboard tile).
+  Look at Expiring's count: on the dev copy it said "125 soon", mostly
+  guessed dates already past; tell me if "soon" is the wrong word for
+  those. Log a leftover "good 1 day": Expiring says Tomorrow, not Today. On
+  the tablet held sideways, Meal plan Extra large is one wide, short strip
+  of the week's meals.
 - **Big tiles (mission 124)**, about 3 minutes, on the wall tablet, then
   your iPhone, once Vercel has deployed it. On the tablet: Settings, Habits
   look, tap Ledger, pick Tiles (keep Large). Held sideways, Habits & Chores,
