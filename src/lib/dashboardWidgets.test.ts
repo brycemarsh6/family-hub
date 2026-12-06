@@ -10,6 +10,7 @@ import {
   DASHBOARD_WIDGETS,
   DASHBOARD_WIDGET_WORDS,
   DASHBOARD_WIDGET_KINDS,
+  KITCHEN_WIDGET_WORDS,
   WIDGET_SIZES,
   WIDGET_SIZE_LABELS,
   WIDGET_STYLES,
@@ -23,13 +24,15 @@ import {
 test("registry: labels, sizes (decision 200) and the tablet flag", () => {
   const sizes = (k: keyof typeof DASHBOARD_WIDGETS) => DASHBOARD_WIDGETS[k].sizes.join("");
   assert.equal(DASHBOARD_WIDGETS.calendar.label, "Calendar");
-  assert.equal(DASHBOARD_WIDGETS.todayMeals.label, "Today's meals");
+  assert.equal(DASHBOARD_WIDGETS.todayMeals.label, "Meal plan");
+  assert.equal(DASHBOARD_WIDGETS.grocery.label, "Shopping");
+  assert.equal(DASHBOARD_WIDGETS.expiring.label, "Expiring");
   assert.equal(DASHBOARD_WIDGETS.habits.label, "Habits");
   assert.equal(DASHBOARD_WIDGETS.chores.label, "Chores today");
   assert.equal(DASHBOARD_WIDGETS.goals.label, "Goals this week");
   assert.deepEqual(
-    ["inventory", "grocery", "recipes", "todayMeals", "goals", "habits", "chores", "calendar"].map((k) => sizes(k as never)),
-    ["sm", "sm", "sm", "m", "m", "smlxl", "ml", "smlxl"],
+    ["inventory", "grocery", "recipes", "todayMeals", "goals", "habits", "chores", "calendar", "expiring"].map((k) => sizes(k as never)),
+    ["sm", "sml", "sm", "smlxl", "m", "smlxl", "ml", "smlxl", "sl"],
   );
   assert.deepEqual([...DASHBOARD_WIDGET_KINDS], Object.keys(DASHBOARD_WIDGETS));
   const offTablet = DASHBOARD_WIDGET_KINDS.filter((k) => !DASHBOARD_WIDGETS[k].onTablet);
@@ -69,7 +72,7 @@ test("calendar words (decision 238): exact text, no em or en dashes", () => {
 });
 
 test("styles (W3, decision 289): every list non-empty and named, habits default List at Medium and Large", () => {
-  assert.deepEqual(Object.values(WIDGET_STYLE_LABELS), ["List", "Ring", "Rings", "Bars", "Week", "Bars grid", "Week report"]);
+  assert.deepEqual(Object.values(WIDGET_STYLE_LABELS), ["List", "Ring", "Rings", "Bars", "Week", "Bars grid", "Week report", "Today"]);
   assert.deepEqual([...WIDGET_STYLES], Object.keys(WIDGET_STYLE_LABELS));
   for (const kind of DASHBOARD_WIDGET_KINDS) {
     for (const [size, list] of Object.entries(DASHBOARD_WIDGETS[kind].styles ?? {})) {
@@ -86,7 +89,7 @@ test("styles (W3, decision 289): every list non-empty and named, habits default 
   assert.deepEqual(stylesFor("habits", "xl"), ["barsGrid", "weekReport"]);
   assert.equal(DASHBOARD_WIDGETS.habits.defaultSize, "l");
   assert.deepEqual([stylesFor("chores", "m"), stylesFor("chores", "l")], [["list"], ["list"]]);
-  for (const kind of ["calendar", "todayMeals", "goals", "inventory", "grocery", "recipes"] as const) {
+  for (const kind of ["calendar", "goals", "inventory", "grocery", "expiring", "recipes"] as const) {
     assert.equal(DASHBOARD_WIDGETS[kind].styles, undefined, kind);
     assert.deepEqual(stylesFor(kind, "m"), []);
     assert.equal(defaultStyle(kind, "m"), undefined);
@@ -102,4 +105,38 @@ test("kindHasStyles: Habits and Chores have styles, Calendar does not", () => {
   assert.equal(kindHasStyles("habits"), true);
   assert.equal(kindHasStyles("chores"), true);
   assert.equal(kindHasStyles("calendar"), false);
+});
+
+test("Kitchen kinds (W4, decisions 297 to 302): Meal plan, Shopping and the new Expiring", () => {
+  const { todayMeals, grocery, expiring } = DASHBOARD_WIDGETS;
+  assert.deepEqual([...todayMeals.sizes], ["s", "m", "l", "xl"]);
+  assert.equal(todayMeals.defaultSize, "m");
+  assert.deepEqual(stylesFor("todayMeals", "l"), ["today", "week"]);
+  assert.equal(defaultStyle("todayMeals", "l"), "today");
+  assert.deepEqual([stylesFor("todayMeals", "s"), stylesFor("todayMeals", "m"), stylesFor("todayMeals", "xl")], [[], [], []]);
+  assert.equal(WIDGET_STYLE_LABELS.today, "Today");
+  assert.equal(todayMeals.xlStrip, true);
+  assert.deepEqual([...grocery.sizes], ["s", "m", "l"]);
+  assert.equal(grocery.defaultSize, "s");
+  assert.deepEqual([...expiring.sizes], ["s", "l"]);
+  assert.equal(expiring.defaultSize, "s");
+  assert.equal(expiring.onTablet, true);
+  assert.equal(kindHasStyles("todayMeals"), true);
+  assert.equal(kindHasStyles("expiring"), false);
+  const others = DASHBOARD_WIDGET_KINDS.filter((k) => k !== "todayMeals");
+  assert.deepEqual(others.filter((k) => DASHBOARD_WIDGETS[k].xlStrip), []);
+  assert.deepEqual(DASHBOARD_WIDGET_KINDS.slice(6, 10), ["inventory", "grocery", "expiring", "recipes"]);
+});
+
+test("Kitchen words: exact text for the phrases a test can pin, no em or en dashes", () => {
+  assert.equal(KITCHEN_WIDGET_WORDS.nothingToBuy, "Nothing to buy");
+  assert.equal(KITCHEN_WIDGET_WORDS.toBuyBadge(3), "3 to buy");
+  assert.equal(KITCHEN_WIDGET_WORDS.lowBadge(2), "2 low");
+  assert.equal(KITCHEN_WIDGET_WORDS.eatNowBadge(4), "4 eat now");
+  assert.equal(KITCHEN_WIDGET_WORDS.pillDays(5), "5 days");
+  assert.equal(KITCHEN_WIDGET_WORDS.groupWeek, "This week");
+  for (const word of Object.values(KITCHEN_WIDGET_WORDS)) {
+    const text = typeof word === "function" ? word(2) : word;
+    assert.ok(!/[\u2013\u2014]/.test(text), text);
+  }
 });

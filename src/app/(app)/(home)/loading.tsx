@@ -19,7 +19,7 @@ import { DASHBOARD_CELL_CLASSES, DASHBOARD_GRID_CLASSES, gridAreaVars } from "@/
 // skeleton's shape matches the real tiles. A person's saved layout can differ
 // from the default; the grid still has the right shape. Re-check this if the grid's row height or gap changes.
 export default function Loading() {
-  const areas = gridAreaVars(DEFAULT_DASHBOARD_LAYOUT.widgets.map((widget) => widget.size));
+  const areas = gridAreaVars(DEFAULT_DASHBOARD_LAYOUT.widgets.map((widget) => ({ kind: widget.kind, size: widget.size })));
   return (
     <div data-page-width="wide" className="py-4" role="status" aria-label="Loading Dashboard">
       <div className="@container">

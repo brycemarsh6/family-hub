@@ -1,4 +1,4 @@
-import { BookOpen, CalendarDays, House, List, ListChecks, Package, ShoppingCart, Target, UtensilsCrossed } from "lucide-react";
+import { BookOpen, CalendarDays, Hourglass, House, List, ListChecks, Package, ShoppingCart, Target, UtensilsCrossed } from "lucide-react";
 import type { ComponentType } from "react";
 import { DASHBOARD_WIDGETS } from "@/lib/dashboardWidgets";
 import { HABIT_STYLE_ROWS } from "@/lib/habitsDashboard";
@@ -13,6 +13,7 @@ const KIND_ICONS: Record<DashboardWidgetKind, ComponentType<{ size?: number; cla
   goals: Target,
   inventory: Package,
   grocery: ShoppingCart,
+  expiring: Hourglass,
   recipes: BookOpen,
   lists: List,
 };

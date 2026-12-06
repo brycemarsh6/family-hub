@@ -36,11 +36,13 @@ test("addWidget: appends with the next free uid, snaps the size, does not mutate
   const before = JSON.stringify(DEFAULT_DASHBOARD_LAYOUT);
   const one = addWidget(DEFAULT_DASHBOARD_LAYOUT, "habits", "m");
   assert.equal(JSON.stringify(DEFAULT_DASHBOARD_LAYOUT), before);
-  assert.deepEqual(one.widgets[9], { uid: "habits-2", kind: "habits", size: "m" });
-  assert.equal(one.widgets.length, 10);
+  assert.deepEqual(one.widgets[10], { uid: "habits-2", kind: "habits", size: "m" });
+  assert.equal(one.widgets.length, 11);
   const two = addWidget(one, "chores", "xl");
-  assert.deepEqual(two.widgets[10], { uid: "chores-2", kind: "chores", size: "l" });
-  assert.equal(addWidget(DEFAULT_DASHBOARD_LAYOUT, "todayMeals", "s").widgets[9].size, "m");
+  assert.deepEqual(two.widgets[11], { uid: "chores-2", kind: "chores", size: "l" });
+  assert.equal(addWidget(DEFAULT_DASHBOARD_LAYOUT, "todayMeals", "s").widgets[10].size, "s");
+  assert.equal(addWidget(DEFAULT_DASHBOARD_LAYOUT, "grocery", "xl").widgets[10].size, "l");
+  assert.equal(addWidget(DEFAULT_DASHBOARD_LAYOUT, "inventory", "xl").widgets[10].size, "m");
 });
 
 test("addWidget: a no-op at the cap", () => {
@@ -54,7 +56,7 @@ test("addWidget: a no-op at the cap", () => {
 test("removeWidget: drops one instance by uid, leaves the rest, ignores an unknown uid", () => {
   const before = JSON.stringify(DEFAULT_DASHBOARD_LAYOUT);
   const out = removeWidget(addWidget(DEFAULT_DASHBOARD_LAYOUT, "habits", "m"), "habits");
-  assert.deepEqual(uids(out), ["calendar", "lists", "todayMeals", "chores", "goals", "inventory", "grocery", "recipes", "habits-2"]);
+  assert.deepEqual(uids(out), ["calendar", "lists", "todayMeals", "chores", "goals", "inventory", "grocery", "expiring", "recipes", "habits-2"]);
   assert.deepEqual(removeWidget(DEFAULT_DASHBOARD_LAYOUT, "nope"), DEFAULT_DASHBOARD_LAYOUT);
   assert.equal(JSON.stringify(DEFAULT_DASHBOARD_LAYOUT), before);
   assert.deepEqual(removeWidget({ version: 2, widgets: [{ uid: "a", kind: "recipes", size: "s" }] }, "a").widgets, []);
@@ -65,7 +67,7 @@ test("setWidgetLook at a new size: changes one instance, snaps, does not mutate"
   const out = setWidgetLook(DEFAULT_DASHBOARD_LAYOUT, "inventory", "m");
   assert.equal(JSON.stringify(DEFAULT_DASHBOARD_LAYOUT), before);
   assert.equal(out.widgets.find((w) => w.uid === "inventory")?.size, "m");
-  assert.equal(out.widgets.filter((w) => w.size === "s").length, 1);
+  assert.equal(out.widgets.filter((w) => w.size === "s").length, 2);
   assert.equal(setWidgetLook(DEFAULT_DASHBOARD_LAYOUT, "inventory", "xl").widgets[6].size, "m");
   assert.equal(setWidgetLook(DEFAULT_DASHBOARD_LAYOUT, "chores", "s").widgets[4].size, "m");
   assert.deepEqual(setWidgetLook(DEFAULT_DASHBOARD_LAYOUT, "nope", "m"), DEFAULT_DASHBOARD_LAYOUT);

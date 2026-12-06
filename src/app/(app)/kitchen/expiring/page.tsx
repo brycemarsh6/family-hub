@@ -1,10 +1,11 @@
 import { db } from "@/lib/db";
-import { effectiveExpiry, daysUntil, urgencyFor } from "@/lib/expiring";
+import { buildExpiringList } from "@/lib/expiringList";
+import { calendarDateInZone } from "@/lib/householdDate";
 import { ExpiringList, type ExpiringEntry } from "@/components/ExpiringList";
 import { LogLeftoverButton } from "@/components/LogLeftoverButton";
 import { requireVerifiedUser } from "@/lib/dal";
 import { householdStores } from "@/lib/householdSettingsRead";
-import { MANAGER_ROLES, type Category, type Location } from "@/lib/constants";
+import { HOUSEHOLD_TIME_ZONE, MANAGER_ROLES } from "@/lib/constants";
 import type { PantryItemView } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -58,52 +59,24 @@ export default async function ExpiringPage() {
     openGroceryLinks.map((link) => link.pantryItemId).filter(Boolean),
   );
 
-  const today = new Date();
+  // Days left count against the household's calendar date, not the server's
+  // clock (UTC on Vercel), the same list the Assistant API and the dashboard use.
+  const today = calendarDateInZone(new Date(), HOUSEHOLD_TIME_ZONE);
 
-  // Built with daysLeft attached so sorting doesn't have to re-derive the
-  // estimate a second time — the estimate is only computed once per item.
-  const withDays: (ExpiringEntry & { daysLeft: number })[] = [];
-
-  for (const raw of pantryItems) {
-    const expiry = effectiveExpiry({
-      name: raw.name,
-      category: raw.category as Category,
-      location: raw.location as Location,
-      expiresAt: raw.expiresAt,
-      restockedAt: raw.restockedAt,
-    });
-    if (expiry === null) continue; // nothing to estimate — doesn't belong on this page
-
-    const daysLeft = daysUntil(expiry.date, today);
-    if (daysLeft > WINDOW_DAYS) continue;
-
-    const item: PantryItemView = {
-      id: raw.id,
-      name: raw.name,
-      location: raw.location,
-      quantity: raw.quantity,
-      unit: raw.unit,
-      category: raw.category,
-      lowThreshold: raw.lowThreshold,
-      expiresAt: raw.expiresAt,
-      onList: onListIds.has(raw.id),
-    };
-
-    withDays.push({
-      item,
+  const entries: ExpiringEntry[] = buildExpiringList(pantryItems, today, HOUSEHOLD_TIME_ZONE, WINDOW_DAYS).map(
+    ({ row, daysLeft, urgency, isEstimate }) => ({
+      item: {
+        id: row.id,
+        name: row.name,
+        location: row.location,
+        quantity: row.quantity,
+        unit: row.unit,
+        category: row.category,
+        lowThreshold: row.lowThreshold,
+        expiresAt: row.expiresAt,
+        onList: onListIds.has(row.id),
+      } satisfies PantryItemView,
       label: labelFor(daysLeft),
-      urgency: urgencyFor(daysLeft),
-      isEstimate: expiry.isEstimate,
-      daysLeft,
-    });
-  }
-
-  // Soonest (or most overdue) first, within whichever section it lands in.
-  withDays.sort((a, b) => a.daysLeft - b.daysLeft);
-  const entries: ExpiringEntry[] = withDays.map(
-    ({ item, label, urgency, isEstimate }) => ({
-      item,
-      label,
       urgency,
       isEstimate,
     }),

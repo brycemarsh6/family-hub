@@ -9,7 +9,9 @@ import { getTasksInDueRange } from "@/lib/calendarTaskQuery";
 import { loadPlannedHabitDays } from "@/lib/habitsStatsRead";
 import type { CalendarWidgetData } from "@/lib/calendarWidget";
 import type { HabitActor } from "@/lib/habits/types";
-import { isExpiringWithin } from "@/lib/expiring";
+import { isExpiringWithin, type Urgency } from "@/lib/expiring";
+import { buildExpiringList } from "@/lib/expiringList";
+import { readToBuy, type ToBuyRow } from "@/lib/shoppingRead";
 import { householdStores } from "@/lib/householdSettingsRead";
 import { storeBreakdown, urgentLowItems, type StoreCount, type UrgentLowItems } from "@/lib/dashboard";
 import type { Category, Location } from "@/lib/constants";
@@ -38,6 +40,8 @@ const MAX_URGENT_LOW_ITEMS = 3;
 export type InventorySummary = {
   stocked: number;
   lowCount: number;
+  /** Rows with nothing left (quantity 0 or less); they are also counted in `lowCount`. */
+  outCount: number;
   expiringSoonCount: number;
   urgent: UrgentLowItems;
 };
@@ -78,19 +82,62 @@ export async function loadInventorySummary(now: Date): Promise<InventorySummary>
   return {
     stocked: pantryItems.length,
     lowCount: lowItems.length,
+    outCount: pantryItems.filter((item) => item.quantity <= 0).length,
     expiringSoonCount,
     urgent: urgentLowItems(lowItems, MAX_URGENT_LOW_ITEMS),
   };
 }
 
-export type GrocerySummary = { toBuy: number; breakdown: StoreCount[] };
+// How many rows the Shopping widget's Large size draws before "+N more".
+const SHOPPING_WIDGET_ROWS = 6;
+
+export type GrocerySummary = {
+  toBuy: number;
+  breakdown: StoreCount[];
+  /** The first rows of the to-buy list, in the Shopping page's aisle order (the Large size); `toBuy` is the total. */
+  list: ToBuyRow[];
+};
 
 export async function loadGrocerySummary(): Promise<GrocerySummary> {
-  const groceryItems = await db.groceryItem.findMany({
-    where: { checked: false },
-    select: { store: true },
+  const [groceryItems, stores, list] = await Promise.all([
+    db.groceryItem.findMany({ where: { checked: false }, select: { store: true } }),
+    householdStores(),
+    readToBuy(SHOPPING_WIDGET_ROWS),
+  ]);
+  return { toBuy: groceryItems.length, breakdown: storeBreakdown(groceryItems, stores), list: list.rows };
+}
+
+// What the Expiring widget looks at: the same 14 days as the Expiring page,
+// and how many rows its Large size draws before "+N more".
+const EXPIRING_WIDGET_WINDOW_DAYS = 14;
+const EXPIRING_WIDGET_ROWS = 6;
+
+export type ExpiringWidgetRow = { id: string; name: string; daysLeft: number; isEstimate: boolean; urgency: Urgency };
+export type ExpiringWidgetData = {
+  /** Everything inside the window. */
+  count: number;
+  /** How many of those are "now" (today, tomorrow or overdue). */
+  eatNow: number;
+  rows: ExpiringWidgetRow[];
+};
+
+/** `today` is the household's calendar date (the page decides it), never the server clock. */
+export async function loadExpiringWidget(today: CalendarDate): Promise<ExpiringWidgetData> {
+  const pantryItems = await db.pantryItem.findMany({
+    select: { id: true, name: true, category: true, location: true, expiresAt: true, restockedAt: true },
   });
-  return { toBuy: groceryItems.length, breakdown: storeBreakdown(groceryItems, await householdStores()) };
+  const list = buildExpiringList(pantryItems, today, HOUSEHOLD_TIME_ZONE, EXPIRING_WIDGET_WINDOW_DAYS);
+  return {
+    count: list.length,
+    eatNow: list.filter((entry) => entry.urgency === "now").length,
+    rows: list.slice(0, EXPIRING_WIDGET_ROWS).map(({ row, daysLeft, isEstimate, urgency }) => ({
+      id: row.id,
+      name: row.name,
+      daysLeft,
+      isEstimate,
+      urgency,
+    })),
+  };
 }
 
 export type RecipesSummary = { count: number; newestTitle: string | null };

@@ -15,6 +15,7 @@ export const DASHBOARD_WIDGET_KINDS = [
   "goals",
   "inventory",
   "grocery",
+  "expiring",
   "recipes",
 ] as const;
 
@@ -32,7 +33,7 @@ export const WIDGET_SIZE_LABELS: Record<WidgetSize, string> = {
 };
 
 /** How a widget draws at a size (W3, decision 289). Only kinds with `styles` have any. */
-export const WIDGET_STYLES = ["list", "ring", "rings", "bars", "week", "barsGrid", "weekReport"] as const;
+export const WIDGET_STYLES = ["list", "ring", "rings", "bars", "week", "barsGrid", "weekReport", "today"] as const;
 export type WidgetStyle = (typeof WIDGET_STYLES)[number];
 
 export const WIDGET_STYLE_LABELS: Record<WidgetStyle, string> = {
@@ -43,6 +44,7 @@ export const WIDGET_STYLE_LABELS: Record<WidgetStyle, string> = {
   week: "Week",
   barsGrid: "Bars grid",
   weekReport: "Week report",
+  today: "Today",
 };
 
 type DashboardWidgetDef = {
@@ -55,12 +57,21 @@ type DashboardWidgetDef = {
   onTablet: boolean;
   /** The styles each size can draw, each list non-empty and its first the size's default. A size or kind left out has none. */
   styles?: Partial<Record<WidgetSize, readonly WidgetStyle[]>>;
+  /** True when Extra large is one wide, short strip (4 by 1 on the iPad, like Large on a phone) instead of the full width by 2 (W4, decision 299). */
+  xlStrip?: boolean;
 };
 
 export const DASHBOARD_WIDGETS: Record<DashboardWidgetKind, DashboardWidgetDef> = {
   calendar: { label: "Calendar", sizes: ["s", "m", "l", "xl"], defaultSize: "l", onTablet: true },
   lists: { label: "Lists", sizes: ["s", "m", "l", "xl"], defaultSize: "l", onTablet: true },
-  todayMeals: { label: "Today's meals", sizes: ["m"], defaultSize: "m", onTablet: true },
+  todayMeals: {
+    label: "Meal plan",
+    sizes: ["s", "m", "l", "xl"],
+    defaultSize: "m",
+    onTablet: true,
+    styles: { l: ["today", "week"] },
+    xlStrip: true,
+  },
   habits: {
     label: "Habits",
     sizes: ["s", "m", "l", "xl"],
@@ -71,7 +82,8 @@ export const DASHBOARD_WIDGETS: Record<DashboardWidgetKind, DashboardWidgetDef> 
   chores: { label: "Chores today", sizes: ["m", "l"], defaultSize: "m", onTablet: false, styles: { m: ["list"], l: ["list"] } },
   goals: { label: "Goals this week", sizes: ["m"], defaultSize: "m", onTablet: true },
   inventory: { label: "Inventory", sizes: ["s", "m"], defaultSize: "s", onTablet: true },
-  grocery: { label: "Grocery", sizes: ["s", "m"], defaultSize: "s", onTablet: true },
+  grocery: { label: "Shopping", sizes: ["s", "m", "l"], defaultSize: "s", onTablet: true },
+  expiring: { label: "Expiring", sizes: ["s", "l"], defaultSize: "s", onTablet: true },
   recipes: { label: "Recipes", sizes: ["s", "m"], defaultSize: "m", onTablet: true },
 };
 
@@ -154,4 +166,37 @@ export const CALENDAR_WIDGET_WORDS = {
   today: "Today",
   tomorrow: "Tomorrow",
   allDay: "All day",
+} as const;
+
+/** The words the Kitchen widgets add in W4 (decisions 298 to 302); sizes and kind names live above. */
+export const KITCHEN_WIDGET_WORDS = {
+  /** Meal plan. */
+  mealsNothingPlanned: "Nothing planned",
+  mealsNextTitle: "Next meal",
+  mealsToday: "Today",
+  mealsTomorrow: "Tomorrow",
+  mealsDinners: "Dinners this week",
+  /** Shopping. */
+  toBuy: "to buy",
+  nothingToBuy: "Nothing to buy",
+  toBuyBadge: (n: number) => `${n} to buy`,
+  noStore: "No store",
+  /** Inventory. */
+  stocked: "stocked",
+  lowBadge: (n: number) => `${n} low`,
+  statLow: "Low",
+  statOut: "Out",
+  statExpiring: "Expiring",
+  lowNames: "Low:",
+  /** Expiring. */
+  expiringSoon: "soon",
+  expiringNothing: "Nothing needs eating soon",
+  eatNowBadge: (n: number) => `${n} eat now`,
+  groupNow: "Eat now",
+  groupWeek: "This week",
+  groupLater: "Coming up",
+  pillToday: "Today",
+  pillTomorrow: "Tomorrow",
+  pillDays: (n: number) => `${n} days`,
+  pillOverdue: "Overdue",
 } as const;

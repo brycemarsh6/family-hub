@@ -20,10 +20,10 @@ const off = (...ids: string[]): V1[] => allOn().map((w) => (ids.includes(w.id) ?
 const uids = (layout: DashboardLayout) => layout.widgets.map((w) => w.uid);
 const sizes = (layout: DashboardLayout) => layout.widgets.map((w) => `${w.kind}:${w.size}`);
 
-test("v1 default (everything on) upgrades to the v2 default without the Calendar or Lists (W2 and L4 never add them)", () => {
+test("v1 default (everything on) upgrades to the v2 default without the Calendar, Lists or Expiring (W2, L4 and W4 never add them)", () => {
   assert.deepEqual(parseDashboardLayout(v1(allOn())), {
     ...DEFAULT_DASHBOARD_LAYOUT,
-    widgets: DEFAULT_DASHBOARD_LAYOUT.widgets.filter((w) => w.kind !== "calendar" && w.kind !== "lists"),
+    widgets: DEFAULT_DASHBOARD_LAYOUT.widgets.filter((w) => w.kind !== "calendar" && w.kind !== "lists" && w.kind !== "expiring"),
   });
 });
 
