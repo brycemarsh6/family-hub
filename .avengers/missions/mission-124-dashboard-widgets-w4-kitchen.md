@@ -1,0 +1,270 @@
+# Mission 124: Dashboard widgets v2, step W4 (Kitchen widgets)
+
+**Project:** family-hub (Marshee)
+**Status:** INTERROGATING (mock out to Bryce, waiting for his yes)
+**Started:** 2026-12-06 · **Updated:** 2026-12-06
+**Branch:** `claude/dashboard-widgets-w4-kitchen-a75a0e` (from `origin/main` at `94635838`)
+**Plan:** `.avengers/plans/dashboard-widgets-v2.md`, step W4
+
+## Brief
+
+- **Goal:** the Kitchen gets real dashboard widgets in the sizes the plan
+  names: Meal plan (Small next meal, Medium and Large today, Large and Extra
+  large the week), Shopping (Small count, Medium stores to visit, Large the
+  full list with check-off), Inventory (Small and Medium stats) and Expiring
+  (Small count and top two, Large the full list by urgency). One
+  expiring-list helper is pulled out of the Expiring page and the Assistant
+  route; one shopping read is pulled out of `assistant/shoppingReads.ts`.
+- **Done means:** in Customize a person can add each Kitchen widget at each
+  of its sizes; each saves and survives a reload; each draws at 375, 390,
+  820 and 1180 wide in light and dark; saved layouts open unchanged;
+  Shopping Large checks an item off instantly; the Gauntlet passes (both
+  timezones); gates pass; PR merged; production deploy READY; phone test in
+  `.avengers/status.md`.
+- **Out of scope:** Goals (W5); Lists widgets; new Kitchen features (no new
+  fields, no quantity math, no migration); the habits carry-overs from
+  mission 108 (they are habit work, not Kitchen; they stay listed there).
+
+## Danger register
+
+From AGENTS.md, absolute for every agent:
+- Never `npm run db:seed` / `db:reset`; scoped `db:seed-*` / `db:clean-*` only.
+- Never a clean/reset script for `User`. Dev branch holds real family data: private.
+- No migration in this mission (none needed: layout is JSON text).
+- Never `git add -A` / `git add .`; stage by path; `git show --stat HEAD` after.
+- No direct push to `main`; branch, PR, Gauntlet green, merge.
+- Secrets never in git, chat or code.
+- Hill only in bypass permissions mode; otherwise ask Bryce.
+
+## Gauntlet
+
+- `npx tsc --noEmit`
+- `npx eslint .`
+- `npm test`
+- `TZ=UTC node --import tsx --test src/lib/*.test.ts src/lib/voice/*.test.ts src/lib/assistant/*.test.ts src/lib/habits/*.test.ts src/lib/google/*.test.ts src/lib/rewards/*.test.ts src/lib/lists/*.test.ts src/lib/ownerSupport/*.test.ts`
+- `npx next build`
+
+## Assembled
+
+- Stark + Vision (always).
+- Strange: every widget is new visible UI.
+- Captain: new files, two helper extractions, a likely large diff.
+- Banner: Kitchen code is spread across pages, assistant reads and the
+  dashboard; one brief before contracts.
+
+## Mock
+
+https://claude.ai/artifact/3gdNcUtbzhG8nN5VGnUsTg (version 1, 2026-12-06).
+Six questions, each with Fury's recommendation: (1) rename "Today's meals"
+to Meal plan and "Grocery" to Shopping; (2) next meal rule: Breakfast until
+10 AM, Lunch until 2 PM, Dinner until 8 PM, then tomorrow's Breakfast, skip
+empty slots, Snacks never next; (3) Large Meal plan has two looks, Today
+(today and tomorrow, default) and Week (dinners), Extra large = every meal
+for the week; (4) Shopping Large shows 6 in aisle order with store, tap
+checks off instantly, crossed out until reload; (5) Inventory Medium = Low,
+Out, Expiring (3 days) plus low names, Small = stocked plus a low badge;
+(6) Expiring = 14 days, tile opens the Expiring page, no buttons inside.
+
+Structure calls (Fury's, no Bryce needed): kind ids `todayMeals` and
+`grocery` stay (saved layouts keep working, only labels change); Expiring
+is a new kind `expiring` (S, L, on the tablet); the expiring list moves to
+one helper on the household date (the page's server-clock skew goes away);
+Shopping check-off reuses `toggleGroceryItem`.
+
+Version 2 (2026-12-06, Bryce via the planning chat): Extra large Meal plan
+becomes one wide, short strip on the iPad (4 wide by 1 tall, half the old
+height, day columns end under the three meals). On a phone it draws like
+Large Week. Build impact: the packer needs a per-kind shape for this size.
+
+Banner's brief (2026-12-06) is the source for file:line facts in the contracts.
+
+## Decisions (Bryce, 2026-12-06)
+
+Bryce, relayed word for word by the planning chat: "yes to all" (mock
+version 2). So these are Bryce's decisions, not Hill's.
+
+- **297:** the widgets are named **Meal plan** (kind id `todayMeals` kept)
+  and **Shopping** (kind id `grocery` kept), matching the menu.
+- **298:** the next meal: Breakfast until 10 AM, Lunch until 2 PM, Dinner
+  until 8 PM, after that tomorrow's Breakfast; empty slots are skipped (the
+  next planned slot after the current one, today then tomorrow); Snacks are
+  never "next". Time of day is the browser's clock, like `useToday`.
+- **299:** Meal plan sizes S (next meal), M (today, as now), L with two
+  styles **Today** (today and tomorrow, default) and **Week** (the week's
+  dinners), XL = every meal of the week as one wide, short strip on the
+  iPad (4 wide by 1 tall); on a phone XL draws like Large Week (2 by 2).
+- **300:** Shopping sizes S (the count), M (stores to visit, a chip per
+  store with its count), L (6 unchecked items in aisle order with their
+  store, tap checks off instantly, the row stays crossed out until reload,
+  "+N more"). Quantity and edit stay on the Shopping page.
+- **301:** Inventory S = stocked count with an "N low" badge; M = Low, Out,
+  Expiring (3 days) stat boxes, "N stocked" aside, the low names line.
+- **302:** a new **Expiring** widget: S (count "N soon" and the top two),
+  L (grouped Eat now, This week, Coming up, up to 6 rows, "+N more", badge
+  "N eat now"); window 14 days; "~" marks a guessed date; the tile opens
+  the Expiring page and has no buttons inside.
+
+## Contracts
+
+Sequential: C2 needs C1's lib pieces. Fury writes the docs (C3) himself.
+
+### C1 — Kitchen lib pieces (registry, grid strip, next meal, expiring list, shopping read)
+
+- **Objective:** every pure and read piece the Kitchen widgets need exists,
+  tested, with the Expiring page, the Assistant expiring route and the
+  Assistant shopping reads using the shared helpers, and no visible change
+  yet except the two renamed labels and the new kind in Customize's Add list.
+- **Work:**
+  1. `src/lib/dashboardWidgets.ts`: labels "Meal plan" and "Shopping"
+     (297); `todayMeals` sizes s, m, l, xl, default m, styles
+     `{ l: ["today", "week"] }`; `grocery` sizes s, m, l, default s;
+     new kind `expiring` (label "Expiring", sizes s, l, default s,
+     onTablet true) placed after `grocery` in `DASHBOARD_WIDGET_KINDS`;
+     add style `today` (label "Today") to `WIDGET_STYLES`. Add an
+     optional registry flag for the XL strip (e.g. `xlStrip: true` on
+     todayMeals) and a `KITCHEN_WIDGET_WORDS` block for every new
+     user-facing phrase (one source of truth).
+  2. `src/lib/dashboardGrid.ts`: the packer takes each widget's cells from
+     kind and size, so XL of a strip kind is `{w: 4, h: 1}` at 4 columns
+     and `{w: 2, h: 2}` at 2 columns; every other cell is unchanged. Update
+     its callers (`DashboardWidgetList.tsx`, `(home)/loading.tsx` if it
+     calls it) only as far as the signature needs.
+  3. New `src/lib/nextMeal.ts` (pure, no React): from today's and
+     tomorrow's `TodaySlot[]` (see `dashboard.ts` `slotsForDay`) and the
+     browser's hour and minute, return `{ day: "today" | "tomorrow", slot,
+     title, recipeId } | null` per decision 298. Tests in
+     `src/lib/nextMeal.test.ts` cover each boundary (9:59, 10:00, 13:59,
+     14:00, 19:59, 20:00), skipped empty slots, Snacks never next, nothing
+     planned = null.
+  4. New `src/lib/expiringList.ts`: one helper that builds the expiring
+     list from pantry rows: effective expiry (`expiring.ts`), days left
+     against a **household calendar date** (not the server clock), keep
+     within a window, urgency (`urgencyFor`), sort by days left then name.
+     Pure core plus tests (`expiringList.test.ts`, both timezones safe).
+     The Expiring page (`kitchen/expiring/page.tsx`, window 14) and the
+     Assistant route (`api/assistant/v1/inventory/expiring/route.ts`,
+     window from its query) both use it; each keeps its own output shape
+     and on-list lookup. The Assistant route's JSON response must not
+     change (same fields, same order).
+  5. Shopping read: move the read and sort of `listShoppingItems` into a
+     non-assistant lib file (e.g. `src/lib/shoppingRead.ts`) that
+     `assistant/shoppingReads.ts` calls; Assistant output unchanged. The
+     dashboard's Shopping loader uses it for the Large list (unchecked, in
+     the same aisle/category order the Shopping page groups by, first 6
+     plus a total count) and keeps the store breakdown for Medium.
+  6. `src/lib/dashboardLoaders.ts`: `loadInventorySummary` adds an `out`
+     count; a new `loadExpiringWidget(today)` (household date, 14 days,
+     count, eat-now count, first 6 rows with name, days left, isEstimate,
+     urgency); `loadGrocerySummary` adds the Large list. If the file
+     passes 300 lines, put the kitchen loaders in a new
+     `src/lib/dashboardKitchenLoaders.ts` instead.
+  7. Tests that pin kinds, sizes, labels and the default layout are
+     updated to the new truth (`dashboardWidgets.test.ts`,
+     `dashboardPicks.test.ts`, the layout and grid tests); add grid tests
+     for the strip (both column counts, and a Small after it fills the
+     right holes).
+- **Boundaries:**
+  - May touch: `src/lib/dashboardWidgets.ts`,
+  `src/lib/dashboardGrid.ts`, `src/lib/dashboardLoaders.ts`, new
+  `src/lib/dashboardKitchenLoaders.ts`, new `src/lib/nextMeal.ts` (+test),
+  new `src/lib/expiringList.ts` (+test), new `src/lib/shoppingRead.ts`
+  (+test if it has pure parts), `src/lib/expiring.ts`,
+  `src/lib/assistant/shoppingReads.ts`,
+  `src/app/api/assistant/v1/inventory/expiring/route.ts`,
+  `src/app/(app)/kitchen/expiring/page.tsx`,
+  `src/components/DashboardWidgetList.tsx` (packer call only),
+  `src/app/(app)/(home)/loading.tsx` (packer call only),
+  `src/components/DashboardWidgetPreview.tsx` (only the `KIND_ICONS`
+  entry for `expiring`, so tsc passes),
+  `src/app/(app)/(home)/page.tsx` (only what tsc forces), and the
+  dashboard test files under `src/lib/`.
+  - Must not touch: `prisma/`, `package.json`, `CLAUDE.md`,
+  `STRUCTURE.md`, `DESIGN.md`, `docs/`, `src/components/GroceryList.tsx`,
+  `src/components/ExpiringList.tsx`, `src/components/ExpiringRow.tsx`,
+  any Server Action file, any other Assistant route.
+- **Verification:** `npx tsc --noEmit` 0 errors; `npx eslint .` 0 errors;
+  `npm test` all pass; the UTC command from AGENTS.md all pass;
+  `git diff --stat`; `wc -l` of every touched file (none over 350 unless
+  it already was).
+- **Evidence required:** the commands and their summary lines; the test
+  names added; proof the Assistant expiring and shopping JSON shapes did
+  not change (a test or a before/after of the mapping code); line counts.
+- **Done criteria:** all of the above green; one commit, staged by path,
+  `git show --stat HEAD` pasted.
+
+### C2 — Kitchen widget tiles, previews and wiring
+
+- **Objective:** each Kitchen widget draws as decisions 297 to 302 and the
+  mock (version 2) describe, at every allowed size and style, live, with
+  Shopping Large checking off instantly.
+- **Work:**
+  1. Move the Kitchen cases out of `(home)/page.tsx` (301 lines) into a
+     new `src/app/(app)/(home)/KitchenWidgetTile.tsx` that picks the tile
+     by kind, size and style; page.tsx only loads (via C1's loaders) and
+     calls it. page.tsx must end at or under 300 lines.
+  2. Meal plan: Small (next meal via `nextMeal` and `useToday`-style
+     browser clock, recipe mark when `recipeId`); Medium (today's 4
+     slots, as now); Large Today (today and tomorrow, Tomorrow without
+     Snacks if room needs it, no inner scroll); Large Week (Sun to Sat
+     dinners, today marked); XL (7 day columns, every meal, today
+     highlighted, one row tall at 4 columns; at 2 columns it draws Large
+     Week). Data from `loadMealPlans` and `todaysMeals` / `slotsForDay`;
+     the week decision stays in the browser (see `TodayMealsTile.tsx`).
+     `WeekCard` is not reused: it is the editing card (slot taps); say so
+     in the report.
+  3. Shopping: Small (big count, "to buy", or "Nothing to buy"); Medium
+     (badge "N to buy", one chip per store with its count, chips wrap, no
+     scroll); Large (`panel` shape so rows keep their taps; 6 rows of at
+     least 44px, checkbox, name, store; tap calls `toggleGroceryItem`
+     through `useOptimistic` so the box and the badge count move at once;
+     a checked row stays crossed out until reload; "+N more").
+  4. Inventory: Small (big stocked number, "stocked", "N low" badge);
+     Medium (aside "N stocked", Low / Out / Expiring stat boxes, "Low:"
+     names line, one line, ellipsis).
+  5. Expiring: Small (count "N soon", top two with a pill: Today, Tomorrow
+     or "N days", "~" when estimated); Large (badge "N eat now" when over
+     0, groups Eat now / This week / Coming up from `urgencyFor`, up to 6
+     rows, "+N more"); empty state words from `KITCHEN_WIDGET_WORDS`.
+     Pill colors use the urgency colors the Expiring page already uses.
+  6. Customize previews: `DashboardWidgetPreview.tsx` draws the new
+     sizes and the Today / Week styles with placeholder shapes, and the
+     XL strip at its short shape.
+  7. Every size in rem (Text size setting), no px text, no inner scroll,
+     light and dark, Lucide icons (Timer or Hourglass for Expiring).
+- **Boundaries:**
+  - May touch: new `src/app/(app)/(home)/KitchenWidgetTile.tsx`,
+  new `src/components/KitchenMealPlanTile.tsx`, new
+  `src/components/KitchenShoppingTile.tsx`, new
+  `src/components/KitchenExpiringTile.tsx` (each under 350 lines; another
+  new kitchen tile file under `src/components/` only if one must split),
+  `src/components/TodayMealsTile.tsx`, `src/app/(app)/(home)/page.tsx`,
+  `src/components/DashboardWidgetPreview.tsx`,
+  `src/components/DashboardTile.tsx` (only if a size needs it),
+  `src/lib/dashboardWidgets.ts` (words only), C1's lib files only to fix
+  a bug found while wiring (say so).
+  - Must not touch: `prisma/`, `package.json`, `CLAUDE.md`,
+  `STRUCTURE.md`, `DESIGN.md`, `docs/`, `src/app/actions/groceries.ts`,
+  `src/components/GroceryList.tsx`, the Kitchen pages.
+- **Verification:** the full Gauntlet (tsc, eslint, npm test, the UTC
+  command, `npx next build`); `wc -l` of touched files.
+- **Evidence required:** command summaries; line counts; a list of each
+  kind, size and style and the component that draws it.
+- **Done criteria:** green Gauntlet; one commit staged by path;
+  `git show --stat HEAD` pasted. (Fury checks it in the browser at 375,
+  390, 820 and 1180 before the gates.)
+
+### C3 — docs (Fury)
+
+`docs/structure/dashboard.md` (registry, new kind, strip shape, Kitchen
+tile file), STRUCTURE.md registry lines if they name kinds or sizes,
+DESIGN.md only if a gate asks, CLAUDE.md Current status (W5 next) and the
+Dashboard bullet if it names tiles.
+
+## Gates
+
+| Pass | Gate | Verdict | Blockers | Notes |
+|---|---|---|---|---|
+
+## Delivery
+
+(pending)
