@@ -54,11 +54,11 @@ const SQUARE_CLASSES: Record<HabitPictureSize, string> = {
   large: "w-28 max-w-[38%] aspect-square",
 };
 
-/** The same sides as `w-full max-w-<side> aspect-square`, for a tile that must shrink rather than overflow. */
+/** For a tile that must shrink rather than overflow: small and medium are `w-full max-w-<side> aspect-square`; large fills the whole tile (mission 124). */
 const SQUARE_FILL_CLASSES: Record<HabitPictureSize, string> = {
   small: "w-full max-w-14 aspect-square",
   medium: "w-full max-w-[5.25rem] aspect-square",
-  large: "w-full max-w-28 aspect-square",
+  large: "w-full aspect-square",
 };
 
 /** Whole family Big list below a 20rem column (mission 119, option A): the square becomes the tile's, shrinking to the column. Added to the row shape's classes, so it needs the named `look` container. */
