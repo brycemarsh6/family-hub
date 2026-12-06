@@ -1,7 +1,7 @@
 # Mission 124: Dashboard widgets v2, step W4 (Kitchen widgets)
 
 **Project:** family-hub (Marshee)
-**Status:** INTERROGATING (mock out to Bryce, waiting for his yes)
+**Status:** BUILDING (C1 DONE `fcf7c1c2`; C2 dispatched, 2026-12-06)
 **Started:** 2026-12-06 · **Updated:** 2026-12-06
 **Branch:** `claude/dashboard-widgets-w4-kitchen-a75a0e` (from `origin/main` at `94635838`)
 **Plan:** `.avengers/plans/dashboard-widgets-v2.md`, step W4
@@ -252,6 +252,24 @@ Sequential: C2 needs C1's lib pieces. Fury writes the docs (C3) himself.
 - **Done criteria:** green Gauntlet; one commit staged by path;
   `git show --stat HEAD` pasted. (Fury checks it in the browser at 375,
   390, 820 and 1180 before the gates.)
+
+### C2 amendments (Fury, after C1's report)
+
+- Also may touch: new `src/lib/shoppingOrder.ts` (+ `shoppingOrder.test.ts`):
+  move the pure `sortToBuy` out of server-only `shoppingRead.ts` so it has
+  a test; `src/lib/shoppingRead.ts` and `src/lib/dashboardLoaders.ts`.
+- Inventory Medium's "Expiring" box counts on the household date: switch
+  `loadInventorySummary`'s expiring count to `buildExpiringList` (window 3)
+  so it agrees with the Expiring widget.
+
+### C1 result
+
+DONE, `fcf7c1c2`, 20 files. tsc 0, eslint 0 errors, npm test 3137 pass,
+UTC 3127 pass + 10 skipped. Assistant expiring JSON proven identical
+before/after (60 synthetic rows, windows 0/3/14/60, both TZs). The Expiring
+page now uses the household date and sorts ties by name. Expiring (Small)
+joins the default layout after Shopping (new and reset dashboards only;
+saved layouts and the frozen v1 upgrade unchanged).
 
 ### C3 — docs (Fury)
 
