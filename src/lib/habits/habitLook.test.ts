@@ -7,6 +7,7 @@ import {
   celebrationColumns,
   greatJobLine,
   startingHabitLook,
+  tilePictureSize,
   toHabitLook,
   type CelebrationSize,
 } from "./habitLook";
@@ -109,4 +110,10 @@ test("canChangeHabitLook: a kid changes nobody's look, not even their own", () =
 test("canChangeHabitLook: nobody changes a device's look", () => {
   for (const role of ROLES) assert.equal(canChangeHabitLook(person("x", role), { id: "t", role: "device" }), false, role);
   assert.equal(canChangeHabitLook(person("t", "device"), { id: "t", role: "device" }), false);
+});
+
+test("tilePictureSize: Large is drawn as Medium on a dashboard tile, Small and Medium stay", () => {
+  assert.equal(tilePictureSize("small"), "small");
+  assert.equal(tilePictureSize("medium"), "medium");
+  assert.equal(tilePictureSize("large"), "medium");
 });

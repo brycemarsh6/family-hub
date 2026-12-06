@@ -12,6 +12,7 @@ import type { HabitRowView } from "@/lib/habitsRead";
 import { DASHBOARD_WIDGET_WORDS } from "@/lib/dashboardWidgets";
 import { formatCalendarDate } from "@/lib/householdDate";
 import { checkedPeople, starPayments, takeBackPayments, uncheckedPeople } from "@/lib/starFlights";
+import type { HabitPictureSize } from "@/lib/habits/habitLook";
 import type { LateStars } from "@/lib/rewardVocabulary";
 
 /**
@@ -98,6 +99,7 @@ export function HabitTileRows({
   limit,
   lateStars,
   logFor,
+  pictureSize,
 }: {
   rows: HabitRowView[];
   /** The server's full Today rows for this tile's kind, for a shown row the tile filter drops. */
@@ -110,6 +112,8 @@ export function HabitTileRows({
   lateStars: LateStars;
   /** Under a face: whose habits these are, so a tap checks for them. Null or left out: the signed-in login's own. */
   logFor?: string | null;
+  /** Draw each row's picture in a square of this size; left out, the small outline-icon look. */
+  pictureSize?: HabitPictureSize;
 }) {
   const state = useHabitTileState({ rows, todayRows, empty });
   const { live, keep, error, fly, openLog, emptyLine } = state;
@@ -124,7 +128,7 @@ export function HabitTileRows({
         <ul className={`-mx-4 divide-y divide-line border-t border-line ${error || hidden > 0 ? "border-b" : "-mb-4"}`}>
           {shown.map((row) => (
             <li key={row.id}>
-              <HabitRow row={row} showStreaks={showStreaks} lateStars={lateStars} {...habitRowTaps(row, keep, openLog, { fly, lateStars }, logFor ?? undefined)} />
+              <HabitRow row={row} showStreaks={showStreaks} lateStars={lateStars} {...habitRowTaps(row, keep, openLog, { fly, lateStars }, logFor ?? undefined)} pictureSize={pictureSize} />
             </li>
           ))}
         </ul>
@@ -149,6 +153,7 @@ export default function HabitsTile({
   limit,
   lateStars,
   logFor,
+  pictureSize,
 }: {
   rows: HabitRowView[];
   todayRows: HabitRowView[];
@@ -160,6 +165,8 @@ export default function HabitsTile({
   lateStars: LateStars;
   /** Under a face: whose habits these are (see HabitTileRows). */
   logFor?: string | null;
+  /** The shown person's picture size, already tile-sized (see HabitTileRows). */
+  pictureSize?: HabitPictureSize;
 }) {
   return (
     <DashboardTile
@@ -169,7 +176,7 @@ export default function HabitsTile({
       title="Habits"
     >
       {label && <p className="mb-1 text-sm text-muted">{label}</p>}
-      <HabitTileRows rows={rows} todayRows={todayRows} empty={empty} showStreaks={showStreaks} limit={limit} lateStars={lateStars} logFor={logFor} />
+      <HabitTileRows rows={rows} todayRows={todayRows} empty={empty} showStreaks={showStreaks} limit={limit} lateStars={lateStars} logFor={logFor} pictureSize={pictureSize} />
     </DashboardTile>
   );
 }

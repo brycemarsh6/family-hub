@@ -17,6 +17,7 @@ export function HabitPicture({
   icon,
   kind,
   size = 22,
+  iconSize = size,
   muted = false,
 }: {
   picture: string | null;
@@ -24,11 +25,13 @@ export function HabitPicture({
   icon: string | null;
   kind: HabitKind;
   size?: number;
+  /** The outline icon's size when there is no picture; defaults to `size`, so a big picture can fall back to a small icon. */
+  iconSize?: number;
   /** A finished row: the picture is dimmed (the outline icon is greyed by its parent). */
   muted?: boolean;
 }) {
   const id = pictureFor({ picture, title });
-  if (id === null) return <HabitIcon name={icon} kind={kind} size={size} />;
+  if (id === null) return <HabitIcon name={icon} kind={kind} size={iconSize} />;
   const side = `${size / 16}rem`;
   return (
     // eslint-disable-next-line @next/next/no-img-element -- tiny fixed static files, already optimized; next/image would add nothing
