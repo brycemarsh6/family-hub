@@ -155,7 +155,7 @@ export default function DashboardWidgetList({
   }
 
   const { widgets } = optimisticLayout;
-  const areas = gridAreaVars(widgets.map((widget) => widget.size));
+  const areas = gridAreaVars(widgets.map((widget) => ({ kind: widget.kind, size: widget.size })));
 
   const headerSlot = useWordmarkHeaderActionsTarget();
 

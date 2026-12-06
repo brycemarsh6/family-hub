@@ -44,7 +44,7 @@ test("picksOf reads one widget's items, empty when it has none", () => {
 
 test("the tablet's layout leaves out habits and chores and keeps the rest in order", () => {
   const ids = layoutForViewer(DEFAULT_DASHBOARD_LAYOUT, "everyone").widgets.map((w) => w.uid);
-  assert.deepEqual(ids, ["calendar", "lists", "todayMeals", "goals", "inventory", "grocery", "recipes"]);
+  assert.deepEqual(ids, ["calendar", "lists", "todayMeals", "goals", "inventory", "grocery", "expiring", "recipes"]);
 });
 
 test("the tablet drops every instance of an off-tablet kind and keeps sizes", () => {
@@ -52,9 +52,9 @@ test("the tablet drops every instance of an off-tablet kind and keeps sizes", ()
   const out = layoutForViewer(two, "everyone");
   assert.equal(out.version, 2);
   assert.deepEqual(out.widgets.map((w) => `${w.uid}:${w.size}`), [
-    "calendar:l", "lists:l", "todayMeals:m", "goals:m", "inventory:s", "grocery:s", "recipes:m", "inventory-2:m",
+    "calendar:l", "lists:l", "todayMeals:m", "goals:m", "inventory:s", "grocery:s", "expiring:s", "recipes:m", "inventory-2:m",
   ]);
-  assert.equal(two.widgets.length, 11);
+  assert.equal(two.widgets.length, 12);
 });
 
 test("a person's layout is returned as it is", () => {

@@ -19,7 +19,8 @@ import "server-only";
 
 import { db } from "@/lib/db";
 import type { Prisma, PantryItem } from "@/generated/prisma/client";
-import { toCategory, toLocation } from "@/lib/constants";
+import { HOUSEHOLD_TIME_ZONE, toCategory, toLocation } from "@/lib/constants";
+import { leftoverExpiry } from "@/lib/expiring";
 import { isMissingRowError } from "@/lib/prismaErrors";
 import { findDuplicateMatches, type DuplicateMatch } from "@/lib/duplicates";
 
@@ -241,13 +242,11 @@ export async function mergeIntoPantryItem(id: string, quantity: number) {
 /**
  * Log a leftover: name, how many portions, how many days it's good for.
  *
- * "Days good" converts to a real `expiresAt` at local midnight N days out,
- * the same convention the edit sheet's date field uses — so a logged
- * leftover and a hand-typed date behave identically downstream. "Local" here
- * is the *server's* clock, which is what the in-app action has always used;
- * a caller with no browser behind it (the Assistant API) passes an explicit
- * `expiresAt` — a household-midnight instant — instead of inheriting the
- * server's zone.
+ * "Days good" converts to a real `expiresAt` at household-local midnight N
+ * days out (`leftoverExpiry`, the same rule the Assistant route computes inline), never
+ * the server's midnight: the server runs on UTC, which would land the date
+ * a day early on the household's calendar. A caller that already has an
+ * instant (the Assistant API) passes it as `expiresAt`.
  */
 export async function logLeftover(input: {
   name: string;
@@ -262,12 +261,7 @@ export async function logLeftover(input: {
   let expiresAt = input.expiresAt;
   if (!expiresAt) {
     const days = Math.max(1, Math.round(input.daysGood));
-    const today = new Date();
-    expiresAt = new Date(
-      today.getFullYear(),
-      today.getMonth(),
-      today.getDate() + days,
-    );
+    expiresAt = leftoverExpiry(days, new Date(), HOUSEHOLD_TIME_ZONE);
   }
 
   return db.pantryItem.create({

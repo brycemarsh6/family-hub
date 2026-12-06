@@ -7,7 +7,7 @@ import "server-only";
 
 import { db } from "@/lib/db";
 import type { GroceryItem } from "@/generated/prisma/client";
-import { categoryOrder } from "@/lib/constants";
+import { readShoppingRows } from "@/lib/shoppingRead";
 import { assistantCreatedIds } from "./audit";
 import { toShoppingItem } from "./serializeShopping";
 
@@ -41,19 +41,7 @@ export async function listShoppingItems(filter: {
   store?: string;
   checked?: boolean;
 }) {
-  const rows = await db.groceryItem.findMany({
-    where: {
-      ...(filter.store === undefined ? {} : { store: filter.store === "none" ? null : filter.store }),
-      ...(filter.checked === undefined ? {} : { checked: filter.checked }),
-    },
-  });
-  rows.sort(
-    (a, b) =>
-      Number(a.checked) - Number(b.checked) ||
-      categoryOrder(a.category) - categoryOrder(b.category) ||
-      a.name.localeCompare(b.name),
-  );
-  return toShoppingItems(rows);
+  return toShoppingItems(await readShoppingRows(filter));
 }
 
 /** One serialized row, or null when it doesn't exist. */

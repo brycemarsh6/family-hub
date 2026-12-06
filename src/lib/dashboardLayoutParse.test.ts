@@ -32,6 +32,7 @@ test("default layout: registry order, each kind at its default size, uid is the 
     { uid: "goals", kind: "goals", size: "m" },
     { uid: "inventory", kind: "inventory", size: "s" },
     { uid: "grocery", kind: "grocery", size: "s" },
+    { uid: "expiring", kind: "expiring", size: "s" },
     { uid: "recipes", kind: "recipes", size: "m" },
   ]);
 });
@@ -66,7 +67,7 @@ test("parse: the default is returned as a fresh copy", () => {
   a.widgets[0].size = "s";
   a.widgets.pop();
   assert.equal(DEFAULT_DASHBOARD_LAYOUT.widgets[0].size, "l");
-  assert.equal(parseDashboardLayout(null).widgets.length, 9);
+  assert.equal(parseDashboardLayout(null).widgets.length, 10);
 });
 
 // --- parseDashboardLayout: v2 ------------------------------------------
@@ -101,8 +102,11 @@ test("parse v2: a size the kind does not allow snaps to the nearest allowed one"
   assert.equal(sizeOf("chores", "xl"), "l");
   assert.equal(sizeOf("habits", "s"), "s");
   assert.equal(sizeOf("habits", "xl"), "xl");
-  assert.equal(sizeOf("todayMeals", "s"), "m");
-  assert.equal(sizeOf("todayMeals", "xl"), "m");
+  assert.equal(sizeOf("todayMeals", "s"), "s");
+  assert.equal(sizeOf("todayMeals", "xl"), "xl");
+  assert.equal(sizeOf("grocery", "xl"), "l");
+  assert.equal(sizeOf("expiring", "m"), "s");
+  assert.equal(sizeOf("expiring", "xl"), "l");
   assert.equal(sizeOf("recipes", "l"), "m");
 });
 
