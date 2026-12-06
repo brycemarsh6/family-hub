@@ -746,7 +746,7 @@ amendment id.
   long must my password be", shared by the actions that enforce it and
   the inputs that advertise it
 - `src/lib/dashboardWidgets.ts`: `DASHBOARD_WIDGETS`, the only widget registry
-  (per kind: label, allowed `sizes`, `defaultSize`, `onTablet`);
+  (per kind: label, allowed `sizes`, `defaultSize`, `onTablet`, `styles`, `xlStrip`);
   `DASHBOARD_WIDGET_KINDS` there is the one kind list and the default order (a
   test pins the record to it). The wall tablet's own layout (table
   `TabletDashboardLayout`, written only by `saveTabletLayout`) is ruled
