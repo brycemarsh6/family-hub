@@ -1,12 +1,15 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
 import { BookOpen, UtensilsCrossed } from "lucide-react";
 import DashboardTile from "./DashboardTile";
 import { useToday } from "@/lib/useToday";
+import { useNowMinute } from "@/lib/useNowMinute";
+import { MEAL_SLOTS, type MealSlot } from "@/lib/constants";
+import { TRACKING_WEEKDAYS } from "@/lib/householdDate";
+import { mondayWeekViews } from "@/lib/mealPlanMondayWeeks";
 import { slotsForDay, todaysMeals, type TodaySlot } from "@/lib/dashboard";
 import { nextMeal } from "@/lib/nextMeal";
-import { addDays, isSameDay, SHORT_DAY_NAMES, sundayOf } from "@/lib/mealPlanDates";
+import { addDays, isSameDay, mondayOf, SHORT_DAY_NAMES } from "@/lib/mealPlanDates";
 import { DASHBOARD_WIDGETS, KITCHEN_WIDGET_WORDS as WORDS } from "@/lib/dashboardWidgets";
 import type { WidgetSize, WidgetStyle } from "@/lib/dashboardWidgets";
 import type { MealPlanView } from "@/lib/types";
@@ -27,27 +30,25 @@ import type { MealPlanView } from "@/lib/types";
 
 const HREF = "/kitchen/cooking/meal-plan";
 
-// The browser's minute of the day (0 to 1439), a primitive so useSyncExternalStore can compare it; null on the server.
-function getMinuteOfDay(): number {
-  const now = new Date();
-  return now.getHours() * 60 + now.getMinutes();
-}
-function subscribeMinute(callback: () => void) {
-  const interval = setInterval(callback, 30_000);
-  return () => clearInterval(interval);
-}
-
 /** A planned-or-empty day: the four slots, or null when no plan covers the day's week. */
 type Day = TodaySlot[] | null;
 
-/** The week's seven days (Sunday first) from the plan covering `today`, or null when none does. */
+/**
+ * The week's seven days, Monday first (the Meal Plan page's week, mission 99:
+ * a Sunday belongs to the week before it), from the Monday week containing
+ * `today`, or null when no plan covers it. Index 0 is Monday, 6 is Sunday.
+ */
 function weekOf(plans: MealPlanView[], today: Date): TodaySlot[][] | null {
-  const plan = plans.find((p) => isSameDay(p.weekStart, sundayOf(today)));
-  if (!plan) return null;
-  return Array.from({ length: 7 }, (_, offset) => slotsForDay(plan.entries, offset));
+  const monday = mondayOf(today);
+  const view = mondayWeekViews(plans).find((v) => isSameDay(v.weekStart, monday));
+  if (!view) return null;
+  return Array.from({ length: 7 }, (_, offset) => slotsForDay(view.entries, offset));
 }
 
-function slotOf(day: Day, name: string): TodaySlot | undefined {
+/** The three main meals (Snacks are never shown in a short list). */
+const MAIN_MEALS: readonly MealSlot[] = MEAL_SLOTS.filter((slot) => slot !== "Snacks");
+
+function slotOf(day: Day, name: MealSlot): TodaySlot | undefined {
   return day?.find((s) => s.slot === name);
 }
 
@@ -57,11 +58,11 @@ function RecipeMark() {
 
 /** An inert bar standing in for text until the browser's day is known. */
 function Bar({ className = "w-28" }: { className?: string }) {
-  return <span aria-hidden="true" className={`h-4 rounded bg-surface-2 ${className}`} />;
+  return <span aria-hidden="true" className={`block h-4 rounded bg-surface-2 ${className}`} />;
 }
 
 /** One meal line: its name on the left, the title (or a muted dash) on the right. */
-function MealRow({ name, slot }: { name: string; slot: TodaySlot | undefined }) {
+function MealRow({ name, slot }: { name: MealSlot; slot: TodaySlot | undefined }) {
   return (
     <div className="flex h-6 items-center gap-2">
       <span className="w-20 shrink-0 text-xs font-medium uppercase tracking-wide text-muted">{name}</span>
@@ -79,15 +80,14 @@ function DayLabel({ children }: { children: string }) {
 
 /** Large, Today: today's four slots, then tomorrow's meals (no Snacks: they would not fit the tile). */
 function TodayBody({ today, tomorrow }: { today: Day; tomorrow: Day }) {
-  const names = ["Breakfast", "Lunch", "Dinner"];
   return (
     <div className="flex flex-col">
       <DayLabel>{WORDS.mealsToday}</DayLabel>
-      {[...names, "Snacks"].map((name) => (
+      {MEAL_SLOTS.map((name) => (
         <MealRow key={name} name={name} slot={slotOf(today, name)} />
       ))}
       <DayLabel>{WORDS.mealsTomorrow}</DayLabel>
-      {names.map((name) => (
+      {MAIN_MEALS.map((name) => (
         <MealRow key={name} name={name} slot={slotOf(tomorrow, name)} />
       ))}
     </div>
@@ -107,33 +107,34 @@ function DinnerRow({ dayName, slot, isToday }: { dayName: string; slot: TodaySlo
   );
 }
 
-/** Large, Week (also Extra large on a phone): Sunday to Saturday dinners. */
-function DinnersBody({ week, todayIndex }: { week: TodaySlot[][] | null; todayIndex: number }) {
+/** Large, Week (also Extra large on a phone): Monday to Sunday dinners. */
+function DinnersBody({ week, todayWeekday }: { week: TodaySlot[][] | null; todayWeekday: number }) {
   return (
     <div className="flex flex-col">
-      {SHORT_DAY_NAMES.map((dayName, i) => (
-        <DinnerRow key={dayName} dayName={dayName} slot={slotOf(week?.[i] ?? null, "Dinner")} isToday={i === todayIndex} />
+      {TRACKING_WEEKDAYS.map((weekday, i) => (
+        <DinnerRow key={weekday} dayName={SHORT_DAY_NAMES[weekday]} slot={slotOf(week?.[i] ?? null, "Dinner")} isToday={weekday === todayWeekday} />
       ))}
     </div>
   );
 }
 
 /** Extra large on the iPad: seven day columns, the three meals each, today lifted. */
-function StripBody({ week, todayIndex }: { week: TodaySlot[][] | null; todayIndex: number }) {
+function StripBody({ week, todayWeekday }: { week: TodaySlot[][] | null; todayWeekday: number }) {
   return (
     <div className="grid min-h-0 flex-1 grid-cols-7 gap-1.5">
-      {SHORT_DAY_NAMES.map((dayName, i) => {
-        const isToday = i === todayIndex;
+      {TRACKING_WEEKDAYS.map((weekday, i) => {
+        const isToday = weekday === todayWeekday;
+        const dayName = SHORT_DAY_NAMES[weekday];
         return (
           <div
-            key={dayName}
+            key={weekday}
             className={`flex min-w-0 flex-col gap-0.5 rounded-xl p-1.5 text-xs leading-tight ${isToday ? "bg-accent-soft ring-2 ring-accent" : "bg-surface-2"}`}
           >
-            <b className={isToday ? "text-accent" : "text-muted"}>{dayName}</b>
-            {["Breakfast", "Lunch", "Dinner"].map((name) => {
+            <b className={isToday ? "text-accent" : "text-muted-strong"}>{dayName}</b>
+            {MAIN_MEALS.map((name) => {
               const title = slotOf(week?.[i] ?? null, name)?.title;
               return (
-                <span key={name} className={`truncate ${title ? "" : "text-muted"}`}>
+                <span key={name} className={`truncate ${title ? "" : "text-muted-strong"}`}>
                   {title ?? "—"}
                 </span>
               );
@@ -191,31 +192,31 @@ export default function KitchenMealPlanTile({
   style: WidgetStyle | undefined;
 }) {
   const today = useToday();
-  const minute = useSyncExternalStore(subscribeMinute, getMinuteOfDay, () => null);
-  const ready = today !== null && minute !== null;
+  const now = useNowMinute();
+  const ready = today !== null && now !== null;
 
   const isWeekLook = size === "xl" || (size === "l" && style === "week");
   const week = today === null ? null : weekOf(plans, today);
-  const todayIndex = today === null ? -1 : today.getDay();
+  const todayWeekday = today === null ? -1 : today.getDay();
   const todayDay: Day = today === null ? null : todaysMeals(plans, today);
   const tomorrowDay: Day = today === null ? null : todaysMeals(plans, addDays(today, 1));
 
   let body;
   if (!ready) body = <Waiting size={size} style={style} />;
-  else if (size === "s") body = <SmallBody today={todayDay} tomorrow={tomorrowDay} minute={minute} />;
+  else if (size === "s") body = <SmallBody today={todayDay} tomorrow={tomorrowDay} minute={now.getHours() * 60 + now.getMinutes()} />;
   else if (size === "xl") {
     // One wide strip when the grid has four columns; at two columns the cell is Large's 2 by 2 and draws the Week list.
     body = (
       <>
         <div className="hidden min-h-0 flex-1 flex-col @min-[45rem]:flex">
-          <StripBody week={week} todayIndex={todayIndex} />
+          <StripBody week={week} todayWeekday={todayWeekday} />
         </div>
         <div className="@min-[45rem]:hidden">
-          <DinnersBody week={week} todayIndex={todayIndex} />
+          <DinnersBody week={week} todayWeekday={todayWeekday} />
         </div>
       </>
     );
-  } else if (isWeekLook) body = <DinnersBody week={week} todayIndex={todayIndex} />;
+  } else if (isWeekLook) body = <DinnersBody week={week} todayWeekday={todayWeekday} />;
   else body = <TodayBody today={todayDay} tomorrow={tomorrowDay} />;
 
   const aside = isWeekLook ? (

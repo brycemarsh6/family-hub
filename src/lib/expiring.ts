@@ -1,5 +1,6 @@
 import { estimateExpiryDate } from "@/lib/shelfLife";
 import type { Category, Location } from "@/lib/constants";
+import { addCalendarDays, calendarDateInZone, zoneMidnightInstant } from "@/lib/householdDate";
 
 // Small shared helpers for anywhere that needs "how many days until this
 // expires" — the Expiring page itself, and the Kitchen tile's badge count.
@@ -54,19 +55,10 @@ export function expiresWithin(daysLeft: number, withinDays: number): boolean {
 }
 
 /**
- * Whether an item expires within `withinDays` of `today` (already-expired
- * items count). Items with no real date and no estimate never match. This is
- * the process-local form, for the dashboard and the Kitchen tile. They run on
- * the SERVER's clock (UTC on Vercel), not the household's — a tolerated skew of
- * a few hours each evening (see CLAUDE.md). The Assistant API is stricter: it
- * computes `daysLeft` zone-aware (assistant/today.ts) and shares only the
- * comparison, `expiresWithin`, and the buckets, `urgencyFor`.
+ * The `expiresAt` for a leftover good for `days` more days: midnight at the
+ * start of the household date `days` from today, in the household's zone (not
+ * the server's, which is UTC on Vercel and would read a day early).
  */
-export function isExpiringWithin(
-  item: Parameters<typeof effectiveExpiry>[0],
-  withinDays: number,
-  today: Date,
-): boolean {
-  const expiry = effectiveExpiry(item);
-  return expiry !== null && expiresWithin(daysUntil(expiry.date, today), withinDays);
+export function leftoverExpiry(days: number, now: Date, timeZone: string): Date {
+  return zoneMidnightInstant(addCalendarDays(calendarDateInZone(now, timeZone), days), timeZone);
 }

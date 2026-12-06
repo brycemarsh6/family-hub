@@ -76,7 +76,7 @@ function LargeList({ toBuy, list }: { toBuy: number; list: ToBuyRow[] }) {
                 role="checkbox"
                 aria-checked={on}
                 onClick={() => toggle(row.id)}
-                className="flex min-h-11 w-full items-center gap-3 border-b border-line text-left text-sm transition-colors last:border-0 active:bg-surface-2"
+                className="flex min-h-14 w-full items-center gap-3 border-b border-line text-left text-sm transition-colors last:border-0 active:bg-surface-2"
               >
                 <span
                   aria-hidden="true"

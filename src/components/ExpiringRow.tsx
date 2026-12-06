@@ -8,7 +8,7 @@ import type { Urgency } from "@/lib/expiring";
 const URGENCY_STYLE: Record<Urgency, string> = {
   now: "bg-danger-soft text-danger",
   week: "bg-warn-soft text-warn",
-  later: "bg-surface-2 text-muted",
+  later: "bg-surface-2 text-muted-strong",
 };
 
 /**

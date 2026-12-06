@@ -16,7 +16,7 @@ import type { ExpiringWidgetData, ExpiringWidgetRow } from "@/lib/dashboardLoade
 const PILL_STYLE: Record<Urgency, string> = {
   now: "bg-danger-soft text-danger",
   week: "bg-warn-soft text-warn",
-  later: "bg-surface-2 text-muted",
+  later: "bg-surface-2 text-muted-strong",
 };
 
 const GROUPS: { urgency: Urgency; label: string }[] = [
@@ -29,6 +29,16 @@ function pillText(row: ExpiringWidgetRow): string {
   const text =
     row.daysLeft < 0 ? WORDS.pillOverdue : row.daysLeft === 0 ? WORDS.pillToday : row.daysLeft === 1 ? WORDS.pillTomorrow : WORDS.pillDays(row.daysLeft);
   return row.isEstimate ? `~${text}` : text;
+}
+
+/** Small: the name takes the full width (truncated) with its pill under it, so real names are not cut to a few letters. */
+function StackedRow({ row }: { row: ExpiringWidgetRow }) {
+  return (
+    <div className="flex min-w-0 flex-col items-start gap-0.5 text-sm">
+      <span className="w-full truncate">{row.name}</span>
+      <span className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${PILL_STYLE[row.urgency]}`}>{pillText(row)}</span>
+    </div>
+  );
 }
 
 function Row({ row }: { row: ExpiringWidgetRow }) {
@@ -81,7 +91,7 @@ export default function KitchenExpiringTile({ size, data }: { size: WidgetSize; 
             {data.count} {WORDS.expiringSoon}
           </p>
           {data.rows.slice(0, 2).map((row) => (
-            <Row key={row.id} row={row} />
+            <StackedRow key={row.id} row={row} />
           ))}
         </div>
       )}

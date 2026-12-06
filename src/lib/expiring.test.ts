@@ -1,40 +1,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { expiresWithin, isExpiringWithin, urgencyFor } from "./expiring";
-
-const today = new Date(2026, 5, 10, 12); // local noon, Jun 10 2026
-const base = {
-  name: "ZZZ Unmatched Thing",
-  category: "Other" as const,
-  location: "Pantry" as const,
-  expiresAt: null,
-  restockedAt: today,
-};
-const inDays = (n: number) => new Date(2026, 5, 10 + n, 9);
-
-test("isExpiringWithin: a real date wins, including the boundary", () => {
-  assert.equal(isExpiringWithin({ ...base, expiresAt: inDays(3) }, 3, today), true);
-  assert.equal(isExpiringWithin({ ...base, expiresAt: inDays(4) }, 3, today), false);
-  assert.equal(isExpiringWithin({ ...base, expiresAt: inDays(-2) }, 3, today), true);
-});
-
-test("isExpiringWithin: no date and no estimate never matches", () => {
-  assert.equal(isExpiringWithin(base, 3650, today), false);
-});
-
-test("isExpiringWithin: falls back to the shelf-life estimate", () => {
-  // Fresh produce in the fridge has a category estimate of about a week.
-  const produce = {
-    name: "ZZZ Unmatched Greens",
-    category: "Produce" as const,
-    location: "Fridge" as const,
-    expiresAt: null,
-    restockedAt: new Date(2026, 5, 3, 9), // restocked 7 days ago
-  };
-  assert.equal(isExpiringWithin(produce, 3, today), true);
-  const fresh = { ...produce, restockedAt: today };
-  assert.equal(isExpiringWithin(fresh, 1, today), false);
-});
+import { expiresWithin, leftoverExpiry, urgencyFor } from "./expiring";
+import { buildExpiringList } from "./expiringList";
+import { calendarDateInZone } from "./householdDate";
 
 test("urgencyFor: now through 1, week through 6, later after, overdue is now", () => {
   assert.equal(urgencyFor(-3), "now");
@@ -49,4 +17,29 @@ test("expiresWithin: inclusive at the window edge, overdue counts", () => {
   assert.equal(expiresWithin(7, 7), true);
   assert.equal(expiresWithin(8, 7), false);
   assert.equal(expiresWithin(-1, 7), true);
+});
+
+const DENVER = "America/Denver";
+const leftover = (expiresAt: Date, restockedAt: Date) => ({
+  name: "Chili",
+  category: "Leftovers",
+  location: "Fridge",
+  expiresAt,
+  restockedAt,
+});
+
+test("leftoverExpiry: logged at Denver noon, days left on the household date equal days good", () => {
+  const noon = new Date("2026-06-10T18:00:00Z"); // Wed Jun 10, 12:00 in Denver
+  const today = calendarDateInZone(noon, DENVER);
+  for (const days of [1, 3, 7]) {
+    const [entry] = buildExpiringList([leftover(leftoverExpiry(days, noon, DENVER), noon)], today, DENVER, 30);
+    assert.equal(entry.daysLeft, days);
+  }
+});
+
+test("leftoverExpiry: an evening log (already tomorrow in UTC) still counts from the household date", () => {
+  const evening = new Date("2026-06-11T03:30:00Z"); // Wed Jun 10, 21:30 in Denver
+  const today = calendarDateInZone(evening, DENVER);
+  const [entry] = buildExpiringList([leftover(leftoverExpiry(3, evening, DENVER), evening)], today, DENVER, 30);
+  assert.equal(entry.daysLeft, 3);
 });
