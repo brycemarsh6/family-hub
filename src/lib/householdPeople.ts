@@ -3,7 +3,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import { MANAGER_ROLES, toRole, type Role } from "@/lib/constants";
 import type { Prisma } from "@/generated/prisma/client";
-import { toHabitLook, type HabitLook } from "@/lib/habits/habitLook";
+import { startingHabitLook, toHabitLook, type HabitLook } from "@/lib/habits/habitLook";
 import { PERSON_SELECT, toPersonInfo, type PersonInfo } from "@/lib/personInfo";
 
 // The one rule for "the family": every active person who is not a shared
@@ -86,4 +86,14 @@ export async function loadHouseholdLooks(client: Prisma.TransactionClient = db):
     const role = toRole(row.role);
     return { id: row.id, displayName: row.displayName, avatarColor: row.avatarColor, role, look: toHabitLook(row.preferences, role) };
   });
+}
+
+/** One household person's Habits look, repaired. A missing person (unknown, deactivated, a device) gets the adult starting look. */
+export async function loadHouseholdPersonLook(personId: string, client: Prisma.TransactionClient = db): Promise<HabitLook> {
+  const row = await client.user.findFirst({
+    where: { AND: [HOUSEHOLD_PERSON_WHERE, { id: personId }] },
+    select: { role: true, preferences: { select: { habitLayout: true, habitPictureSize: true, celebrations: true, celebrationSize: true } } },
+  });
+  if (!row) return startingHabitLook("parent");
+  return toHabitLook(row.preferences, toRole(row.role));
 }

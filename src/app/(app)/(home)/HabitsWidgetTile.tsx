@@ -7,6 +7,7 @@ import { picksOf } from "@/lib/dashboardPicks";
 import { habitsTileFor, type DashboardHabits } from "@/lib/habitsRead";
 import { inPickedOrder } from "@/lib/habitsDashboard";
 import type { HabitReport, ReportWeekRow } from "@/lib/habitsReport";
+import type { HabitPictureSize } from "@/lib/habits/habitLook";
 import type { LateStars } from "@/lib/rewardVocabulary";
 
 /**
@@ -22,6 +23,7 @@ export default function HabitsWidgetTile({
   lateStars,
   limit,
   logFor,
+  pictureSize,
 }: {
   widget: DashboardWidget;
   habitsData: DashboardHabits;
@@ -32,6 +34,8 @@ export default function HabitsWidgetTile({
   limit: number | undefined;
   /** Under a face on the tablet: whose habits these are, so a tap checks for them; null on a phone. */
   logFor: string | null;
+  /** The shown person's picture size for the list style, already tile-sized (Large drawn as Medium). */
+  pictureSize: HabitPictureSize;
 }) {
   const picks = picksOf(widget);
   const { tile, todayRows, own, styleRows } = habitsTileFor(habitsData, picks);
@@ -69,6 +73,7 @@ export default function HabitsWidgetTile({
       limit={limit}
       lateStars={lateStars}
       logFor={logFor}
+      pictureSize={pictureSize}
     />
   );
 }

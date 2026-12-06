@@ -133,10 +133,10 @@ files named beside it.
   `/lists/todo` (L3) groups every open Task by due day, with a People filter (117). Rules
   `docs/structure/lists.md`, plan `.avengers/plans/quick-lists-v1.md` (finished; L4 is the dashboard tile).
 - **Habits & Chores** (`/habits`): Today, Manage, Whole family, chore chart,
-  streaks, nudges, vacation mode, plan the day, Report, stats, hours habits.
+  streaks, nudges, vacation mode, plan the day, Report, stats, hours habits;
+  a colorful picture on every habit and chore, and a per-person Habits look.
   Rules are pure code in `src/lib/habits/`, words in `habitVocabulary.ts`.
-  Settings: Show streaks, and Recompute streaks for admins. Plan:
-  `.avengers/plans/habits-chores-v1.md`.
+  Plans: `.avengers/plans/habits-chores-v1.md`, `habit-pictures-v1.md`.
 - **Rewards** (all 5 PRs, plan finished): checks pay stars into a star bank, flying there (Celebrations switch). `/rewards`: parents add and
   redeem rewards; kids and the Tablet redeem and add wishes behind a parent PIN (Settings); `/rewards/manage` gives or takes stars, wishes, recent redeems; history opens from a bank. Rules `docs/structure/rewards.md`, plan `.avengers/plans/rewards-v1.md`.
 - **Calendar**: Month, Year, Schedule and hour-timeline views, tasks (days
@@ -239,7 +239,6 @@ browser-only reads use `useSyncExternalStore`.
 Replace this section, don't append. It lists only work that is **not merged
 yet** or is next. Everything merged is in its mission file.
 
-- **Habit pictures** (`.avengers/plans/habit-pictures-v1.md`): PR 1, PR 3 (mission 119) and PR 2 (mission 120) and PR 4 (Celebration sizes, mission 122) shipped; PR 5, Everywhere else, is next.
 - **Dashboard widgets W4** (Kitchen widgets) is next: `.avengers/plans/dashboard-widgets-v2.md`; W3's notes for it are in the mission-108 file.
 - **Tablet "Who's viewing"**: finished, all six builds (`.avengers/plans/tablet-whos-viewing-v1.md`); mission 39's C6 to C8 stay open in `.avengers/missions/mission-39-tablet-login.md`.
 - **Family copies** (a private copy of Marshee per relative): built (`.avengers/plans/family-copies-v1.md`); the dress rehearsal and the **Owner console** (PRs A to D, `.avengers/plans/owner-console-v1.md`) come before any invite. Owner-only features (Winnie, voice, Alexa, briefing) check `isOwnerCopy()` in `src/lib/copyConfig.ts` (on only with `MARSHEE_OWNER_COPY=1`, Bryce's Vercel Production); a new one must too. Every Anthropic call goes through `meteredCreate` in `src/lib/aiMeter.ts` (a relative's copy is capped by `AI_ALLOWANCE_CENTS`; rules in STRUCTURE.md "The AI meter").

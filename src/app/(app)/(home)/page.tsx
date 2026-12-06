@@ -35,6 +35,8 @@ import { DASHBOARD_WIDGETS, DASHBOARD_WIDGET_WORDS } from "@/lib/dashboardWidget
 import { householdToday } from "@/lib/assistant/today";
 import { goalsTileFor, loadGoalsTile } from "@/lib/goalsRead";
 import { loadDashboardHabits } from "@/lib/habitsRead";
+import { loadHouseholdPersonLook } from "@/lib/householdPeople";
+import { tilePictureSize } from "@/lib/habits/habitLook";
 import { HABITS_TILE_DEFAULT_LIMIT } from "@/lib/habitVocabulary";
 import { parseReportParams } from "@/lib/habitsReportScope";
 import { loadHabitReport } from "@/lib/habitsStatsRead";
@@ -99,7 +101,7 @@ export default async function DashboardPage() {
   // the tablet's Everyone view; the cards above the tiles (nudges and the rest) need them
   // for a person, with or without a Habits widget. Under a face the habits load
   // as the lens person with the Tablet's rights, and no card acts as them.
-  const [mealPlans, inventory, grocery, recipes, goalsData, habitsData, calendarData, lateStars, checklist, habitReport, listsData, customizeGate] = await Promise.all([
+  const [mealPlans, inventory, grocery, recipes, goalsData, habitsData, calendarData, lateStars, checklist, habitReport, listsData, customizeGate, shownLook] = await Promise.all([
     kinds.has("todayMeals") ? loadMealPlans(serverNow) : null,
     kinds.has("inventory") ? loadInventorySummary(serverNow) : null,
     kinds.has("grocery") ? loadGrocerySummary() : null,
@@ -116,6 +118,8 @@ export default async function DashboardPage() {
     readers.habits || kinds.has("lists") ? loadListsWidget(readers.lists, listsChoices) : null,
     // Only the tablet's Customize can be asked for the parent PIN (mission 113); undefined for everyone else.
     loadCustomizeGate(user),
+    // The shown person's Habits look: a face's own under a face, else the login's.
+    lens ? loadHouseholdPersonLook(lens.id) : user.habitLook,
   ]);
 
   // One tile per widget, keyed by its uid. A widget whose data is missing
@@ -127,7 +131,7 @@ export default async function DashboardPage() {
     switch (widget.kind) {
       case "habits":
         if (!habitsData) return null;
-        return <HabitsWidgetTile widget={widget} habitsData={habitsData} habitReport={habitReport} showStreaks={user.showStreaks} lateStars={lateStars} limit={limit} logFor={readers.logFor} />;
+        return <HabitsWidgetTile widget={widget} habitsData={habitsData} habitReport={habitReport} showStreaks={user.showStreaks} lateStars={lateStars} limit={limit} logFor={readers.logFor} pictureSize={tilePictureSize(shownLook.pictureSize)} />;
       case "chores":
         if (!habitsData) return null;
         return (
@@ -140,6 +144,7 @@ export default async function DashboardPage() {
             limit={limit}
             lateStars={lateStars}
             logFor={readers.logFor}
+            pictureSize={tilePictureSize(shownLook.pictureSize)}
           />
         );
       case "lists": {

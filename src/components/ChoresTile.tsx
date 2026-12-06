@@ -5,6 +5,7 @@ import DashboardTile from "./DashboardTile";
 import { HabitTileRows } from "./HabitsTile";
 import type { HabitRowView } from "@/lib/habitsRead";
 import { streakLabel } from "@/lib/habitVocabulary";
+import type { HabitPictureSize } from "@/lib/habits/habitLook";
 import type { LateStars } from "@/lib/rewardVocabulary";
 
 /**
@@ -21,6 +22,7 @@ export default function ChoresTile({
   limit,
   lateStars,
   logFor,
+  pictureSize,
 }: {
   rows: HabitRowView[];
   todayRows: HabitRowView[];
@@ -32,6 +34,8 @@ export default function ChoresTile({
   lateStars: LateStars;
   /** Under a face: whose chores these are (see HabitTileRows). */
   logFor?: string | null;
+  /** The shown person's picture size, already tile-sized (see HabitTileRows). */
+  pictureSize?: HabitPictureSize;
 }) {
   return (
     <DashboardTile
@@ -48,7 +52,7 @@ export default function ChoresTile({
         ) : undefined
       }
     >
-      <HabitTileRows rows={rows} todayRows={todayRows} empty={empty} showStreaks={showStreaks} limit={limit} lateStars={lateStars} logFor={logFor} />
+      <HabitTileRows rows={rows} todayRows={todayRows} empty={empty} showStreaks={showStreaks} limit={limit} lateStars={lateStars} logFor={logFor} pictureSize={pictureSize} />
     </DashboardTile>
   );
 }

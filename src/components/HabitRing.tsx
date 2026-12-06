@@ -9,8 +9,10 @@ import { habitBarName, habitFill } from "@/lib/habitsDashboard";
 /** The ring's drawing size in px, the viewBox's units: the Small widget's ring and the Rings styles' ring (decision 285's tap target stays 56px or more). It is drawn in rem so Text size grows it. */
 export const RING_SIZES = { s: 76, m: 56 } as const;
 const STROKE = 6;
-/** The icon box inside a ring, in rem (28px and 22px); the icon fills it, so Text size grows it too. */
-const ICON_BOX = { s: "h-7 w-7", m: "h-[1.375rem] w-[1.375rem]" } as const;
+/** The picture box inside a ring, in rem (46px and 34px); the picture fills it, so Text size grows it too. */
+const ICON_BOX = { s: "h-[2.875rem] w-[2.875rem]", m: "h-[2.125rem] w-[2.125rem]" } as const;
+/** The full-ring Check's box, in rem (28px and 22px): it keeps the old icon size. */
+const CHECK_BOX = { s: "h-7 w-7", m: "h-[1.375rem] w-[1.375rem]" } as const;
 
 /** The habit's name, one line with an ellipsis. */
 export function RingName({ row }: { row: HabitRowView }) {
@@ -71,8 +73,14 @@ export function HabitRing({
             className="stroke-accent"
           />
         </svg>
-        <span className={`flex items-center justify-center [&>svg]:h-full [&>svg]:w-full ${ICON_BOX[size]}`}>
-          {fill === 1 ? <Check aria-hidden="true" className="text-accent" /> : <HabitPicture picture={row.picture} title={row.title} icon={row.icon} kind={row.kind} size={size === "s" ? 28 : 22} />}
+        <span className={`flex items-center justify-center ${ICON_BOX[size]}`}>
+          {fill === 1 ? (
+            <span className={`flex items-center justify-center [&>svg]:h-full [&>svg]:w-full ${CHECK_BOX[size]}`}>
+              <Check aria-hidden="true" className="text-accent" />
+            </span>
+          ) : (
+            <HabitPicture picture={row.picture} title={row.title} icon={row.icon} kind={row.kind} size={size === "s" ? 46 : 34} iconSize={size === "s" ? 28 : 22} />
+          )}
         </span>
       </button>
       {caption && (

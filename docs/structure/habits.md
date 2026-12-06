@@ -423,3 +423,21 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   never switch; a 330px strip column stays rows.
   `FamilyHabitRow` keeps its own one-line meta because it shows the hours bar
   itself, which is why it does not call `habitLookNote`.
+
+### Pictures outside Today and Whole family (mission-123)
+
+  Sizes Bryce chose for the last habit pictures PR. The dashboard's Habits
+  (list style) and Chores tiles draw `HabitRow` with the **shown person's**
+  Picture size through `tilePictureSize` in `habitLook.ts` (Large is drawn as
+  Medium, so a tile still fits its rows): the signed-in person's look on a
+  phone, the face's look under a face on the Tablet
+  (`loadHouseholdPersonLook` in `householdPeople.ts`, the one by-id look
+  read). The tile keeps the list layout whatever the person's layout is. The
+  Rings style draws the picture at 34px (46px in the Small widget's ring),
+  the ring size unchanged; Bars and Week stay at 18px. The chore chart draws
+  36px pictures, the Report a 40px box, the stats header the Small
+  `HabitPictureSquare`; these three are the same for everyone, not a
+  person's look. `HabitPicture`'s `iconSize` keeps the outline-icon fallback
+  at its old size where the picture grew. A second "Large becomes Medium"
+  rule, or a widget reading the device's look instead of the shown person's,
+  is a BLOCKER.

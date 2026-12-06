@@ -47,6 +47,11 @@ export function startingHabitLook(role: Role): HabitLook {
     : { layout: "list", pictureSize: "small", celebration: "small" };
 }
 
+/** The picture size a dashboard list tile draws: the tile's rows are tight, so Large is drawn as Medium (mission 123). */
+export function tilePictureSize(size: HabitPictureSize): HabitPictureSize {
+  return size === "large" ? "medium" : size;
+}
+
 /** Narrows a stored look to a real one. Each half is repaired on its own to the role's starting value. Never throws. */
 export function toHabitLook(
   stored:
