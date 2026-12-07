@@ -110,6 +110,30 @@ export const GOALS_TILE_PICKED_HEADING = "Still to do in the goals you picked:";
 /** The Goals tile's "Still to do" line when goals are picked and none of their habits has taps left (decision 136). */
 export const GOALS_TILE_PICKED_EMPTY = "Nothing left in the goals you picked";
 
+/** The words the Small and Large Goals widgets add (mission 126, decisions 304, 305). */
+export const GOALS_WIDGET_WORDS = {
+  /** The header of the Small and Large widgets (decision 308); Medium keeps "Goals this week". */
+  title: "Goals",
+  /** Under a week ring: what the count is of. */
+  thisWeek: "this week",
+  /** Under a ring, and in a Large row, for a goal with no number and no habits this week. */
+  noHabits: "No habits this week",
+  noHabitsShort: "No habits",
+  /** A Large row's right-hand label for a week count: "3 of 5 this wk". */
+  weekShort: "this wk",
+  behind: "behind",
+  /** Small's empty state, linking to Plans. */
+  empty: "No goals yet",
+  /** "62 lb of 165 lb": a number goal's current and target, already formatted. */
+  measure: (current: string, target: string) => `${current} of ${target}`,
+  /** "3 of 5": a week's check-offs. */
+  count: (done: number, total: number) => `${done} of ${total}`,
+  /** "of 5": under the done count inside a week ring. */
+  ofTotal: (total: number) => `of ${total}`,
+  /** The tile's screen-reader name for a goal's bar. */
+  barLabel: (title: string) => `${title} progress`,
+} as const;
+
 export const GOALS_PICKER_TITLE = "Goals on your dashboard";
 /** Shown when nothing is picked (decision 137). */
 export const GOALS_PICKER_NOTHING_PICKED = "Nothing picked yet. The tile shows up to three habits left this week.";

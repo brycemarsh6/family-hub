@@ -29,10 +29,10 @@ test("registry: labels, sizes (decision 200) and the tablet flag", () => {
   assert.equal(DASHBOARD_WIDGETS.expiring.label, "Expiring");
   assert.equal(DASHBOARD_WIDGETS.habits.label, "Habits");
   assert.equal(DASHBOARD_WIDGETS.chores.label, "Chores today");
-  assert.equal(DASHBOARD_WIDGETS.goals.label, "Goals this week");
+  assert.equal(DASHBOARD_WIDGETS.goals.label, "Goals");
   assert.deepEqual(
     ["inventory", "grocery", "recipes", "todayMeals", "goals", "habits", "chores", "calendar", "expiring"].map((k) => sizes(k as never)),
-    ["sm", "sml", "sm", "smlxl", "m", "smlxl", "ml", "smlxl", "sl"],
+    ["sm", "sml", "sm", "smlxl", "sml", "smlxl", "ml", "smlxl", "sl"],
   );
   assert.deepEqual([...DASHBOARD_WIDGET_KINDS], Object.keys(DASHBOARD_WIDGETS));
   const offTablet = DASHBOARD_WIDGET_KINDS.filter((k) => !DASHBOARD_WIDGETS[k].onTablet);
