@@ -1,7 +1,7 @@
 # Mission 127: Time habits (hours or minutes)
 
 **Project:** family-hub (Marshee)
-**Status:** AT-THE-GATES (fix pass 1, C5 dispatched)
+**Status:** AT-THE-GATES (pass 2)
 **Started:** 2026-12-07 · **Updated:** 2026-12-07
 **Branch:** `claude/habits-minutes-time-adjustment-8d6df0` (from `origin/main` at `8ac1d541`)
 **Mock:** https://claude.ai/artifact/ThKeSmNRmiwTBq3kSpyfc9 (Bryce confirmed 2026-12-07)
@@ -139,7 +139,7 @@ In `src/lib/habitHoursVocabulary.ts` (C1 adds them; later contracts use them, ne
 
 ### C5 — Gate fixes, pass 1 (Vision 1 and Captain 1 blockers, plus cheap notes)
 
-- **Status:** DISPATCHED
+- **Status:** DONE (committed)
 - **Boundaries:** may touch: `src/lib/assistant/schemasGoals.ts`, `src/lib/assistant/schemasHabits.ts`, `src/lib/assistant/serializeGoals.ts`, `src/lib/assistant/openapiGoalPaths.ts` (the plan-item `timeUnit` field only), `src/components/useHabitFormState.ts`, `src/components/PlanItemSheet.tsx`, `src/components/HabitHoursFields.tsx`, `src/components/WeeklyPlanTargetSheet.tsx`, `src/lib/habitsRead.ts` (`HabitForAction` and `loadHabitForAction` only), `src/app/actions/habits.ts`, `src/lib/habitTapWrites.ts`, `src/lib/habitTarget.ts`, `src/lib/weeklyPlanLinkVocabulary.ts` (the `hoursResultText` default only), new `src/lib/habitsHoursWords.test.ts`, and the `*.test.ts` of every file named. · must not touch: the schema, migrations, `package.json`, STRUCTURE.md and `docs/` (Fury moves the doc entry), everything else.
 - **What:**
   1. **Vision B1.** A plan-item PATCH on a linked minutes habit keeps its unit: in `patchedPlanItemRaw` the unit defaults to the item's stored unit (`current.hours?.unit`) when the body names none, and `timeGoalRefusal(body, storedUnit)` runs, so `weeklyHours` on a minutes item gets "A minutes habit takes weeklyMinutes, not weeklyHours." Tests: `{track:"hours", weeklyMinutes:120, paceDays:"monsat"}` on a minutes item stays minutes; `weeklyMinutes:150` on it is accepted as minutes (not refused with hours words). Create keeps its "hours" default, and with `track:"hours"` and no goal the refusal is the unit's goal sentence again (default the unit before the check; Vision note).
@@ -151,7 +151,7 @@ In `src/lib/habitHoursVocabulary.ts` (C1 adds them; later contracts use them, ne
 - **Verification:** tsc, eslint, both test commands, `npx next build`.
 - **Evidence required:** counts before (3176) and after; the new tests by name; `grep -n "findUnique" src/app/actions/habits.ts src/lib/habitTapWrites.ts`; `wc -l src/lib/habitsHours.test.ts`.
 - **Done criteria:** Fury re-runs; Vision pass 2 and Captain pass 2.
-- **Report:** —
+- **Report:** Stark DONE. Tests 3176 → 3183. Fury re-ran: tsc 0, eslint 0 errors, both test commands 3183 (UTC 10 skipped), `next build` 0. No Habit `findUnique` left in `actions/habits.ts` or `habitTapWrites.ts`. `habitsHours.test.ts` 368 → 328. New helpers in `habitTarget.ts`: `startingTarget`, `stepTarget`, `targetStepperValue`, `targetAfterUnitSwitch`. Not done (outside its files): the undo test for a pre-`timeUnit` Habit copy (a NOTE carried to Delivery). Fury moved the STRUCTURE.md entry to `docs/structure/habits.md` "Time habits" (Captain note).
 
 ## Gate ledger
 
@@ -169,6 +169,7 @@ In `src/lib/habitHoursVocabulary.ts` (C1 adds them; later contracts use them, ne
 - 2026-12-07 — C3 DONE, verified, committed. C4 dispatched (also: `serializeHabits.ts` must pass the unit to `hoursWeek`).
 - 2026-12-07 — C4 DONE, verified, committed. Fury updated STRUCTURE.md and `docs/structure/weekly-planning-make.md` to the new names (each name checked by grep). Vision, Captain and Strange dispatched on the whole branch.
 - 2026-12-07 — Vision 1 and Captain 1 BLOCKED (2 blockers each, all small, all accepted). Batched into C5 with the cheap notes. Strange held until C5 lands (B2 changes what the form shows; one dev server, one build at a time).
+- 2026-12-07 — C5 DONE, verified, committed; doc entry moved. Vision 2, Captain 2 and Strange 1 dispatched.
 
 ## Delivery
 
