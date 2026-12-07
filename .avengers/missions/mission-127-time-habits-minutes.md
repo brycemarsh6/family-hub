@@ -1,7 +1,7 @@
 # Mission 127: Time habits (hours or minutes)
 
 **Project:** family-hub (Marshee)
-**Status:** BUILDING (C3 dispatched)
+**Status:** BUILDING (C4 dispatched)
 **Started:** 2026-12-07 · **Updated:** 2026-12-07
 **Branch:** `claude/habits-minutes-time-adjustment-8d6df0` (from `origin/main` at `8ac1d541`)
 **Mock:** https://claude.ai/artifact/ThKeSmNRmiwTBq3kSpyfc9 (Bryce confirmed 2026-12-07)
@@ -119,17 +119,17 @@ In `src/lib/habitHoursVocabulary.ts` (C1 adds them; later contracts use them, ne
 
 ### C3 — The screens: Time on the form, Count in, the goal stepper and the log sheet
 
-- **Status:** DISPATCHED
+- **Status:** DONE (committed)
 - **Boundaries:** may touch: `src/components/HabitHoursFields.tsx`, `src/components/useHabitFormState.ts`, `src/components/HabitFormWhenWho.tsx`, `src/components/HabitForm.tsx`, `src/components/PlanItemSheet.tsx`, `src/components/WeeklyPlanTargetSheet.tsx`, `src/components/HoursLogSheet.tsx`, `src/lib/habitFormData.ts`, `src/lib/habitTarget.ts` (view fields only), `src/lib/weeklyPlanLinkVocabulary.ts` (target sheet label and stepper unit only), `src/lib/habitsHours.ts` (only to make the `unit` parameter of `formatAmount` and `hoursDoneText` required and fix their callers), and their `*.test.ts`. · must not touch: the schema, migrations, write rules, `src/lib/assistant/*`.
 - **What:** Track shows "Checks | Time". With Time lit, a **Count in** segmented field (Hours | Minutes, using the existing `Segmented`) sits right under Track, then the goal: hours "Hours a week" stepper in whole hours 1 to 80 (unchanged); minutes "Minutes a week" stepper in 15-min steps 15 to 600, default 60, reading "120 min". Switching unit keeps the same time where it fits: hours→minutes keeps the minutes (over 600 clamps to 600), minutes→hours rounds to the nearest whole hour (at least 1). Editing a 75-minute habit opens on 75 (never rounded). The plan sheet (goal page) gets the same fields. The Weekly Planning target sheet steps by the habit's unit. The Weekly Planning target sheet's "Was …" note uses `formatTime` with the habit's unit (today `formatHours`, line 45). The log sheet reads its limits and words from the row view's unit: minutes = − and + by 5, chips 15/30/45/60 min, starts on 30; hours unchanged. No new colors, Lucide icons only, 48px targets.
 - **Verification:** tsc, eslint, both test commands; `npx next build` → ok.
 - **Evidence required:** test counts; tests for the unit switch conversion (120→2 hours, 75→1 hour, 30→1 hour, 3 hours→180, 12 hours→600) as a pure function; build tail.
 - **Done criteria:** Fury re-runs; Strange screenshots the form, the log sheet, a Today row and the stats page for both units at 390 and 820, light and dark.
-- **Report:** —
+- **Report:** Stark DONE. 13 files, +164/−74, inside the boundary. Tests 3168 → 3169. `switchTimeUnit` in `habitTarget.ts`, tested (120→120, 75→60, 30→60, 15→60, 180→180, 720→600, 4800→600). Builder ran `next build` ok. Fury re-ran tsc 0, eslint 0 errors, both test commands 3169 pass. Not yet seen in a browser (Strange). Notes: STRUCTURE.md still names `HOURS_LIMITS`/`checkHoursTarget` (Fury, delivery).
 
 ### C4 — Winnie's API: create, edit and read a minutes habit
 
-- **Status:** PENDING (after C3)
+- **Status:** DISPATCHED
 - **Boundaries:** may touch: `src/lib/assistant/schemasHabits.ts`, `src/lib/assistant/schemasGoals.ts`, `src/lib/assistant/serializeHabits.ts`, `src/lib/assistant/openapiHabitPaths.ts`, `src/lib/assistant/openapiGoalPaths.ts`, `src/app/api/assistant/v1/habits/route.ts`, `src/app/api/assistant/v1/habits/[id]/route.ts`, `src/app/api/assistant/v1/habits/[id]/hours/route.ts` (comment), and their `*.test.ts`. · must not touch: everything else.
 - **What:** Create and patch accept optional `timeUnit` ("hours" | "minutes", default "hours") and optional `weeklyMinutes`; `weeklyHours` stays for hours habits (back-compatible). A minutes habit needs `weeklyMinutes`; giving both is refused. `habitInputFromRow` round-trips `weeklyMinutes` + `timeUnit`, so patching a 75-minute habit's title keeps 75. Habit JSON gains `timeUnit` (null on checks). The docs say the entry rule per unit (hours: 30 to 720 in 15s; minutes: 5 to 720 in 5s). No endpoint added or removed.
 - **Verification:** tsc, eslint, both test commands, `npx next build`.
@@ -148,6 +148,7 @@ In `src/lib/habitHoursVocabulary.ts` (C1 adds them; later contracts use them, ne
 - 2026-12-07 — Banner's brief in; C1 to C4 written. Preflight C1: 2 hard failures, both false (a code snippet read as a path; `prisma/schema.prisma` is exempt from the cap per STRUCTURE.md); its REVIEW lines found 6 callers outside C1, added to C1 as pass-through only. `.env` symlinked to the main checkout (dev host `ep-hidden-pine` checked). C1 dispatched.
 - 2026-12-07 — C1 DONE and verified by Fury; migration applied to dev; committed. C2 dispatched.
 - 2026-12-07 — C2 DONE, verified, committed. C3 widened by one file (habitsHours.ts, to drop the hidden "hours" default on two formatters). C3 dispatched.
+- 2026-12-07 — C3 DONE, verified, committed. C4 dispatched (also: `serializeHabits.ts` must pass the unit to `hoursWeek`).
 
 ## Delivery
 
