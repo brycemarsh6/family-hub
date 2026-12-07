@@ -821,8 +821,8 @@ A new one-off that duplicates one of these jobs is a design violation:
   server** instead of being optimistic, like the other destructive verbs.
   The Delete label names the value ("Delete 183 lb check-in from Nov 4"),
   because two rows can share a date
-- `ProgressBar`: the way to show a fraction (the one exception is `HabitRing`); `size="thick"` (h-3) is only for the Weekly Planning session's area sections (a sectioned progress row), everything else uses the default thin bar
-- `HabitRing`: the Habits widget's ring (decisions 284 to 286), the one other fraction drawing. Sage fill by this period's progress on the same `surface-2` track as `ProgressBar`; the habit's icon in the middle, or a check once full; the name and streak under it. The whole ring is one button of at least 56px that checks the habit off (an hours ring opens its log). Every other fraction is a `ProgressBar`.
+- `ProgressBar`: the way to show a fraction (the exceptions are `HabitRing` and the Small Goals widget's ring); `size="thick"` (h-3) is only for the Weekly Planning session's area sections (a sectioned progress row), everything else uses the default thin bar
+- `HabitRing`: the Habits widget's ring (decisions 284 to 286), one of the two other fraction drawings (the Small Goals widget's ring, mission 126, decision 304, is the other: sage fill by the goal's percent or this week's check-offs, `warn` when behind pace, the whole tile opens the goal). Sage fill by this period's progress on the same `surface-2` track as `ProgressBar`; the habit's icon in the middle, or a check once full; the name and streak under it. The whole ring is one button of at least 56px that checks the habit off (an hours ring opens its log). Every other fraction is a `ProgressBar`; a third ring means one shared `ProgressRing` first.
 - `ToggleSwitch`: the only on/off switch (`DashboardItemPicker`, `HabitForm`, `GoalForm` and `HabitsChoresSettings` use it)
 - `LogButton` — the round log/undo control for habits (a 24px circle in a 48px tap target, Bryce 2026-12-04, mission 119); `CheckMarker` is its read-only twin
 - `RoundCheck`: the one round check for list items and tasks (Quick Lists

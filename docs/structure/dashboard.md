@@ -67,6 +67,27 @@ The setup checklist card (mission-94) renders above `DashboardWidgetList`, outsi
   dashboard's aisle order (aisle, then the order added, matching
   `GroceryList`'s grouping, which should adopt it on its next touch). Shopping Large
   checks off through `toggleGroceryItem`, the Shopping page's action.
+  **Goals (mission-126, W5):** `goals` (label "Goals", sizes s, m, l,
+  default m, on the tablet; no Extra large, decision 306). Medium is
+  `GoalsTile` with its own title "Goals this week" (it never reads the
+  registry label, decision 308) and `goalsTileFor` its picks rule. Small
+  and Large draw through `GoalsWidgetTile.tsx` (server-safe, so in
+  `src/components/`); the Customize miniature's Goals body is
+  `GoalsWidgetPreview.tsx`. `src/lib/goalsWidget.ts` (pure) is their only
+  engine: `goalsWidgetFor` is the only rule for which goals they show (picks
+  still in scope in picked order through `inPickedOrder`, else in-scope
+  order), the limit and the "+N more" count; `goalWidgetView` is the only
+  goal-to-ring-or-row view (kind number, week or none; fraction; labels;
+  behind; Together through `goalOwnership`). It imports only
+  `dashboardPicks`, `habitsDashboard`, `goalsProgress`, `goals` and
+  `goalVocabulary`, never `db` or a `*Read.ts`; the page is its only
+  runtime caller. `GOALS_WIDGET_WORDS` in `goalVocabulary.ts` holds every
+  Small and Large Goals word (its `behind` is the widget's short form of
+  `PACE_LABELS.behind`, not a third wording); a Goals widget word typed in a
+  component is a BLOCKER. All three sizes read the one `loadGoalsTile`
+  reader, so the tablet sees exactly what Medium sees. The Small ring is a
+  second ring drawing beside `HabitRing`; a third pulls both into one
+  `ProgressRing`.
   **Page-private tiles:** a dashboard tile that is a server component and
   reads server-only modules lives beside the page in `src/app/(app)/(home)/`
   (`HabitsWidgetTile.tsx`, which takes `limit` from the page), never in
@@ -136,7 +157,7 @@ The setup checklist card (mission-94) renders above `DashboardWidgetList`, outsi
   instance's picks to its kind's single load; `isPickableWidget` / `PickableWidgetId` in
   `dashboardWidgets.ts` are the only "which widgets take picks" test; `src/lib/habitsDashboard.ts` the tile row rules (`habitsTileRows`, `choresTileRows`, `pickableHabits`,
   `keepShownRows` (decision 147) and `plannedTodayRows`, the only "which
-  rows go on Planned today" rule, which `habitsTileRows` leaves out), `habitStyleRows` (the style tiles' rows), `inPickedOrder` (the Habits tiles' one picked-order rule; `weekTodoForGoals` still orders Goals picks itself until W5 moves it onto this), `habitFill` (the only ring and bar fill, decision 286), `habitBarLabel`, `habitBarName` and `HABIT_STYLE_ROWS` (each style's row count); the
+  rows go on Planned today" rule, which `habitsTileRows` leaves out), `habitStyleRows` (the style tiles' rows), `inPickedOrder` (the one picked-order rule for the Habits tiles and the Small and Large Goals widgets; `weekTodoForGoals` keeps its own order because it returns nothing with no picks, while `inPickedOrder` returns everything; `inPickedOrder` moves to `dashboardPicks.ts` on its next touch), `habitFill` (the only ring and bar fill, decision 286), `habitBarLabel`, `habitBarName` and `HABIT_STYLE_ROWS` (each style's row count); the
   Goals tile's picked list is `weekTodoForGoals` beside `weekTodo` in
   `goalsProgress.ts`. The tiles' data comes from `loadDashboardHabits` in `habitsRead.ts` and `loadGoalsTile` in `goalsRead.ts`; the Habits Week and Week report styles read the Report's own week, `loadHabitReport(viewer, parseReportParams({}, today), today)` in `habitsStatsRead.ts`, loaded once and only when such a widget is on the layout and the viewer is not a device. No third habit reader. A tile with controls inside uses `DashboardTile shape="panel"`
   (DESIGN.md), or `shape="plain"` when it has no header (the Small Habits ring, mission-108: a card that is not a link, its ring button and its link side by side inside); never a link around a button. `habitRowTaps` (in `HabitsTile.tsx`) is the only mapping

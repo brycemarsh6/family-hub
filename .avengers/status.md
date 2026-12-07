@@ -6,6 +6,22 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Goals widgets (Dashboard W5, mission 126)**, about 5 minutes, on your
+  iPhone, then the iPad and the wall tablet, once Vercel has deployed it.
+  Your Goals tile looks the same (it is now the Medium size of "Goals").
+  Customize, Add widget, Goals: add a Small (one goal as a ring: a goal
+  with a number shows its percent, one without shows this week's
+  check-offs; behind pace turns it butter yellow and says "behind"; tap it
+  to open that goal) and a Large (up to 5 goals with bars, "+N more" past
+  that; tap a row to open the goal, the header opens Goals). Use Pick on
+  the Small to choose which goal it shows. Two things to tell me: (1) the
+  wall tablet shows every goal that isn't private, not only Together ones
+  as the mock said (that is how the Medium tile has always worked); keep
+  it, or Together only? (2) Pick's hint still says "The tile shows up to
+  three habits left this week", which is only true for Medium; want new
+  words? Large rows came out a bit taller than the mock (56px, like Lists
+  and Shopping), and a Small goal with no number and no habits this week
+  says "No habits" (the longer words got cut off on a phone).
 - **Kitchen widgets (Dashboard W4, mission 125)**, about 8 minutes, on
   your iPhone, then the wall tablet, once Vercel has deployed it. On your
   iPhone, the dashboard: "Today's meals" now says Meal plan and "Grocery"
