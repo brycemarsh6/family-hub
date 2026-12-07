@@ -49,7 +49,7 @@ export function timeUnitWord(minutes: number, unit: TimeUnit): string {
 }
 
 /** An amount to add or list: "30 min", "1 hour", "1½ hours", "2 hours"; a minutes habit is always "N min" ("90 min"). */
-export function formatAmount(minutes: number, unit: TimeUnit = "hours"): string {
+export function formatAmount(minutes: number, unit: TimeUnit): string {
   return unit === "minutes" || minutes < 60 ? `${minutes} min` : `${formatHours(minutes)} ${unitFor(minutes)}`;
 }
 
@@ -87,7 +87,7 @@ export type HoursRowView = {
 type RowContext = { lastWeek?: number; today?: string; unit: TimeUnit };
 
 /** "6½ of 10 hours this week" for the week now, or "... last week" for the recap. */
-export function hoursDoneText(done: number, target: number, when: "this week" | "last week" = "this week", unit: TimeUnit = "hours"): string {
+export function hoursDoneText(done: number, target: number, when: "this week" | "last week" = "this week", unit: TimeUnit): string {
   return `${formatTime(done, unit)} of ${formatTime(target, unit)} ${timeUnitWord(target, unit)} ${when}${done >= target ? HOURS_PHRASES.done : ""}`;
 }
 

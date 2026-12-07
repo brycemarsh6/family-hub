@@ -165,4 +165,6 @@ test("the target sheet's label and stepper unit name the period", () => {
   assert.equal(targetStepperUnit(4, { track: "checks", period: "month", times: 4 }), "times a month");
   assert.equal(targetStepperUnit(1, { track: "hours", timeUnit: "hours", weeklyMinutes: 60 }), "hour a week");
   assert.equal(targetStepperUnit(10, { track: "hours", timeUnit: "hours", weeklyMinutes: 600 }), "hours a week");
+  assert.equal(targetFieldLabel({ track: "hours", timeUnit: "minutes", weeklyMinutes: 120 }), "Minutes a week");
+  assert.equal(targetStepperUnit(120, { track: "hours", timeUnit: "minutes", weeklyMinutes: 120 }), "min a week");
 });

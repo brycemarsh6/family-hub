@@ -62,7 +62,7 @@ export function HabitFormWhenWho({
       )}
 
       {hours ? (
-        <HoursFields hours={f.weeklyHours} paceDays={f.paceDays} onHours={f.setWeeklyHours} onPaceDays={f.setPaceDays} />
+        <HoursFields minutes={f.weeklyMinutes} unit={f.timeUnit} paceDays={f.paceDays} onMinutes={f.setWeeklyMinutes} onPaceDays={f.setPaceDays} />
       ) : (
         <Field label="How often">
           <HabitScheduleField value={f.schedule} onChange={f.setSchedule} thisWeekStart={thisWeekStart} nextWeekStart={nextWeekStart} />

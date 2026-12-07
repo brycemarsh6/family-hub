@@ -71,3 +71,19 @@ export function weeklyTargetRange(unit: TimeUnit): { min: number; max: number; s
   const { targetMin, targetMax, targetStep } = TIME_LIMITS[unit];
   return { min: targetMin, max: targetMax, step: targetStep };
 }
+
+/**
+ * A weekly goal after the person flips "Count in" (mission 127), in minutes: the
+ * same time where it fits. Hours to minutes keeps the minutes (over the
+ * minutes ceiling it stops at 600); minutes to hours rounds to the nearest whole
+ * hour, at least 1 and at most 80. The form's stepper reads the answer in its unit.
+ */
+export function switchTimeUnit(weeklyMinutes: number, to: TimeUnit): number {
+  const { targetMin, targetMax, targetStep } = TIME_LIMITS[to];
+  if (to === "minutes") {
+    const snapped = Math.round(weeklyMinutes / targetStep) * targetStep;
+    return Math.min(Math.max(snapped, targetMin), targetMax);
+  }
+  const hours = Math.round(weeklyMinutes / 60);
+  return Math.min(Math.max(hours, targetMin / 60), targetMax / 60) * 60;
+}

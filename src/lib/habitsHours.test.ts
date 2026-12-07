@@ -53,11 +53,11 @@ test("formatHours: whole hours plus quarters, under an hour as the fraction alon
 });
 
 test("formatAmount: minutes under an hour, else hours with the right unit", () => {
-  assert.equal(formatAmount(30), "30 min");
-  assert.equal(formatAmount(60), "1 hour");
-  assert.equal(formatAmount(90), "1½ hours");
-  assert.equal(formatAmount(120), "2 hours");
-  assert.equal(formatAmount(720), "12 hours");
+  assert.equal(formatAmount(30, "hours"), "30 min");
+  assert.equal(formatAmount(60, "hours"), "1 hour");
+  assert.equal(formatAmount(90, "hours"), "1½ hours");
+  assert.equal(formatAmount(120, "hours"), "2 hours");
+  assert.equal(formatAmount(720, "hours"), "12 hours");
 });
 
 test("timeAWeek: Manage's line, singular at one hour (decision 199)", () => {
@@ -165,7 +165,7 @@ test("the row view: under an hour reads as the fraction, one person's entries on
   assert.equal(hoursViewFor(spec, "me", [entry(d(2026, 11, 3), 30)], friday, []).doneText, "½ of 10 hours this week");
   const mixed = [entry(d(2026, 11, 3), 120, "you"), entry(d(2026, 10, 30), 300), entry(d(2026, 11, 2), 60)];
   assert.equal(hoursViewFor(spec, "me", mixed, friday, []).doneText, "1 of 10 hours this week");
-  assert.equal(hoursDoneText(30, 60, "last week"), "½ of 1 hour last week");
+  assert.equal(hoursDoneText(30, 60, "last week", "hours"), "½ of 1 hour last week");
 });
 
 test("a vacation leaves its days out of the pace but the row still shows (time can be logged)", () => {

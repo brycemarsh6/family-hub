@@ -52,13 +52,14 @@ export function timesUnit(count: number): "time" | "times" {
   return count === 1 ? "time" : "times";
 }
 
-/** The label above the target sheet's stepper: "Times a week", "Times a month", "Hours a week". A daily habit has no stepper, so no label. */
+/** The label above the target sheet's stepper: "Times a week", "Times a month", "Hours a week", "Minutes a week". A daily habit has no stepper, so no label. */
 export function targetFieldLabel(target: HabitTargetView): string {
-  return target.track === "hours" ? `Hours ${PERIOD_LABELS.week}` : `Times ${PERIOD_LABELS[target.period]}`;
+  return target.track === "hours" ? `${target.timeUnit === "minutes" ? "Minutes" : "Hours"} ${PERIOD_LABELS.week}` : `Times ${PERIOD_LABELS[target.period]}`;
 }
 
-/** The stepper's unit as one phrase after the number, so "3 times a week" reads as one: "time a week", "times a month", "hours a week". */
+/** The stepper's unit as one phrase after the number, so "3 times a week" reads as one: "time a week", "times a month", "hours a week", "min a week". `value` is as the stepper shows it (whole hours, or minutes). */
 export function targetStepperUnit(value: number, target: HabitTargetView): string {
+  if (target.track === "hours" && target.timeUnit === "minutes") return `min ${PERIOD_LABELS.week}`;
   return target.track === "hours" ? `${unitFor(value * 60)} ${PERIOD_LABELS.week}` : `${timesUnit(value)} ${PERIOD_LABELS[target.period]}`;
 }
 

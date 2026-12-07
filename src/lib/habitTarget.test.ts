@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { HABIT_TIMES_LIMITS, timesRangeMessage } from "./habitVocabulary";
 import { HOURS_LIMITS, checkTimeTarget, checkWeeklyTarget } from "./habitHoursVocabulary";
-import { TARGET_INVALID, TARGET_NOT_CHANGEABLE, checkHabitTarget, habitTargetOf, weeklyTargetRange, type HabitTargetFacts } from "./habitTarget";
+import { TARGET_INVALID, TARGET_NOT_CHANGEABLE, checkHabitTarget, habitTargetOf, switchTimeUnit, weeklyTargetRange, type HabitTargetFacts } from "./habitTarget";
 
 const weekly: HabitTargetFacts = { track: "checks", spec: { schedule: "weekly", times: 3 } };
 const monthly: HabitTargetFacts = { track: "checks", spec: { schedule: "monthly", times: 2 } };
@@ -74,4 +74,16 @@ test("the weekly goal check stands alone and the pace check builds on it", () =>
   for (const bad of [0, 4860, 150, "360", null]) assert.deepEqual(checkWeeklyTarget(bad, "hours"), { error: "Pick 1 to 80 hours a week." }, String(bad));
   assert.deepEqual(checkTimeTarget(360, "hours", "every"), { weeklyMinutes: 360, timeUnit: "hours", paceDays: "every" });
   assert.deepEqual(checkTimeTarget(0, "hours", "daily"), { error: "Pick 1 to 80 hours a week." });
+});
+
+test("switching Count in keeps the same time where it fits", () => {
+  assert.equal(switchTimeUnit(120, "hours"), 120, "minutes to hours: 120 min is 2 hours");
+  assert.equal(switchTimeUnit(75, "hours"), 60, "75 min rounds to 1 hour");
+  assert.equal(switchTimeUnit(30, "hours"), 60, "30 min is at least 1 hour");
+  assert.equal(switchTimeUnit(15, "hours"), 60);
+  assert.equal(switchTimeUnit(600, "hours"), 600);
+  assert.equal(switchTimeUnit(180, "minutes"), 180, "3 hours is 180 min");
+  assert.equal(switchTimeUnit(720, "minutes"), 600, "12 hours stops at 600 min");
+  assert.equal(switchTimeUnit(4800, "minutes"), 600);
+  assert.equal(switchTimeUnit(60, "minutes"), 60);
 });

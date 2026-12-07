@@ -5,10 +5,10 @@ import { QuantityStepper } from "./QuantityStepper";
 import { StepFormSheet } from "./WeeklyPlanStepFormSheet";
 import { setHabitTarget } from "@/app/actions/habits";
 import { PERIOD_LABELS } from "@/lib/goalVocabulary";
-import { HOURS_LIMITS } from "@/lib/habitHoursVocabulary";
+import { TIME_LIMITS } from "@/lib/habitHoursVocabulary";
 import { HABIT_TIMES_LIMITS } from "@/lib/habitVocabulary";
 import type { HabitTargetView } from "@/lib/habitTarget";
-import { formatHours } from "@/lib/habitsHours";
+import { formatTime } from "@/lib/habitsHours";
 import { WEEKLY_PLAN_LINK_WORDS as WORDS, targetFieldLabel, targetStepperUnit, targetWas } from "@/lib/weeklyPlanLinkVocabulary";
 
 /**
@@ -36,19 +36,23 @@ export function WeeklyPlanTargetSheet({
   onEditEverything: () => void;
 }) {
   const hours = target.track === "hours";
-  // What is stored (a 6½ hours habit is 6.5); the stepper shows whole hours, so it starts at the nearest one.
-  const stored = target.track === "hours" ? target.weeklyMinutes / 60 : target.times;
-  const [value, setValue] = useState(target.track === "hours" ? Math.min(Math.max(Math.round(stored), HOURS_LIMITS.targetMinHours), HOURS_LIMITS.targetMaxHours) : stored);
+  const unit = target.track === "hours" ? target.timeUnit : "hours";
+  const limits = TIME_LIMITS[unit];
+  // What is stored (a 6½ hours habit is 6.5); the stepper shows whole hours, or minutes, so it starts at the nearest one.
+  const stored = target.track === "hours" ? (unit === "minutes" ? target.weeklyMinutes : target.weeklyMinutes / 60) : target.times;
+  const [value, setValue] = useState(
+    target.track === "hours" ? (unit === "minutes" ? Math.min(Math.max(stored, limits.targetMin), limits.targetMax) : Math.min(Math.max(Math.round(stored), limits.targetMin / 60), limits.targetMax / 60)) : stored,
+  );
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const daily = target.track === "checks" && target.period === "day";
-  const was = target.track === "hours" ? formatHours(target.weeklyMinutes) : String(target.times);
+  const was = target.track === "hours" ? formatTime(target.weeklyMinutes, unit) : String(target.times);
 
   function save() {
     setError(null);
     startTransition(async () => {
       try {
-        const result = await setHabitTarget(habitId, hours ? { weeklyMinutes: value * 60 } : { times: value });
+        const result = await setHabitTarget(habitId, hours ? { weeklyMinutes: unit === "minutes" ? value : value * 60 } : { times: value });
         if (result.error) return setError(result.error);
         onSaved();
       } catch {
@@ -57,8 +61,8 @@ export function WeeklyPlanTargetSheet({
     });
   }
 
-  const max = hours ? HOURS_LIMITS.targetMaxHours : target.track === "checks" && target.period === "month" ? HABIT_TIMES_LIMITS.monthly : HABIT_TIMES_LIMITS.weekly;
-  const min = hours ? HOURS_LIMITS.targetMinHours : 1;
+  const max = hours ? (unit === "minutes" ? limits.targetMax : limits.targetMax / 60) : target.track === "checks" && target.period === "month" ? HABIT_TIMES_LIMITS.monthly : HABIT_TIMES_LIMITS.weekly;
+  const min = hours ? (unit === "minutes" ? limits.targetMin : limits.targetMin / 60) : 1;
 
   return (
     <StepFormSheet title={title} onClose={onClose}>
@@ -67,7 +71,7 @@ export function WeeklyPlanTargetSheet({
       ) : (
         <>
           <span className="mb-2 block text-sm text-muted">{targetFieldLabel(target)}</span>
-          <QuantityStepper value={value} unit={targetStepperUnit(value, target)} min={min} max={max} onChange={setValue} label={title} />
+          <QuantityStepper value={value} unit={targetStepperUnit(value, target)} min={min} max={max} onChange={(next) => setValue(unit === "minutes" ? Math.min(Math.max(value + (next > value ? limits.targetStep : -limits.targetStep), min), max) : next)} label={title} />
           <p className="mt-3 text-sm text-muted">{targetWas(was, target.track === "checks" ? target.period : "week")}</p>
         </>
       )}
