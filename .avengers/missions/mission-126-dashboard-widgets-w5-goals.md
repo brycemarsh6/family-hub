@@ -78,7 +78,7 @@ version 1). So these are Bryce's decisions, not Hill's.
   opens `/plans`.
 - **306:** no Extra large for Goals.
 - **307:** all three sizes on the tablet, same reader as today (Together
-  goals only through `throughTablet`).
+  goals only through `throughTablet`). Wording corrected at Delivery: the Tablet's Everyone view shows every non-private goal (same reader as Medium).
 - **308:** the kind label is "Goals"; Medium keeps the title "Goals this
   week". Small and Large say "Goals". Kind id `goals` kept.
 
@@ -110,8 +110,8 @@ version 1). So these are Bryce's decisions, not Hill's.
      `goalVocabulary.ts`. Tests: pick order, stale picks dropped, no
      picks, limit and more, each kind, behind, a fraction past 1 clamps.
      Also move `weekTodoForGoals` onto `inPickedOrder` if it is a one-line
-     swap with its tests still green (docs/structure/dashboard.md line 139
-     says W5 does this); say so either way.
+     swap with its tests still green (the `inPickedOrder` line in
+     docs/structure/dashboard.md says W5 does this); say so either way.
   3. New `src/components/GoalsWidgetTile.tsx` (client only if needed;
      prefer server-safe): Small = `DashboardTile` link to
      `/plans/goals/{id}` (or `/plans` when no goal), a ring drawn in rem
