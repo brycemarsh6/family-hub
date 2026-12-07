@@ -1,7 +1,7 @@
 # Mission 127: Time habits (hours or minutes)
 
 **Project:** family-hub (Marshee)
-**Status:** BUILDING (C4 dispatched)
+**Status:** AT-THE-GATES
 **Started:** 2026-12-07 · **Updated:** 2026-12-07
 **Branch:** `claude/habits-minutes-time-adjustment-8d6df0` (from `origin/main` at `8ac1d541`)
 **Mock:** https://claude.ai/artifact/ThKeSmNRmiwTBq3kSpyfc9 (Bryce confirmed 2026-12-07)
@@ -129,13 +129,13 @@ In `src/lib/habitHoursVocabulary.ts` (C1 adds them; later contracts use them, ne
 
 ### C4 — Winnie's API: create, edit and read a minutes habit
 
-- **Status:** DISPATCHED
+- **Status:** DONE (committed)
 - **Boundaries:** may touch: `src/lib/assistant/schemasHabits.ts`, `src/lib/assistant/schemasGoals.ts`, `src/lib/assistant/serializeHabits.ts`, `src/lib/assistant/openapiHabitPaths.ts`, `src/lib/assistant/openapiGoalPaths.ts`, `src/app/api/assistant/v1/habits/route.ts`, `src/app/api/assistant/v1/habits/[id]/route.ts`, `src/app/api/assistant/v1/habits/[id]/hours/route.ts` (comment), and their `*.test.ts`. · must not touch: everything else.
 - **What:** Create and patch accept optional `timeUnit` ("hours" | "minutes", default "hours") and optional `weeklyMinutes`; `weeklyHours` stays for hours habits (back-compatible). A minutes habit needs `weeklyMinutes`; giving both is refused. `habitInputFromRow` round-trips `weeklyMinutes` + `timeUnit`, so patching a 75-minute habit's title keeps 75. Habit JSON gains `timeUnit` (null on checks). The docs say the entry rule per unit (hours: 30 to 720 in 15s; minutes: 5 to 720 in 5s). No endpoint added or removed.
 - **Verification:** tsc, eslint, both test commands, `npx next build`.
 - **Evidence required:** test counts; tests for create minutes, patch title on a 75-minute habit, both-fields refusal, JSON `timeUnit`.
 - **Done criteria:** Fury re-runs; Vision audits the whole branch.
-- **Report:** —
+- **Report:** Stark DONE. 10 files, +161/−20. Tests 3169 → 3176. Fury re-ran: tsc 0, eslint 0 errors, both test commands 3176 pass, `next build` ok. Refusals: "Send weeklyHours or weeklyMinutes, not both.", "A minutes habit takes weeklyMinutes, not weeklyHours." Plan-item bodies take the same fields (past the habit-only wording; same files, Fury accepts). Note: plan-item JSON in `serializeGoals.ts` has no `timeUnit` (outside C4; a fix contract after the gates).
 
 ## Gate ledger
 
@@ -149,6 +149,7 @@ In `src/lib/habitHoursVocabulary.ts` (C1 adds them; later contracts use them, ne
 - 2026-12-07 — C1 DONE and verified by Fury; migration applied to dev; committed. C2 dispatched.
 - 2026-12-07 — C2 DONE, verified, committed. C3 widened by one file (habitsHours.ts, to drop the hidden "hours" default on two formatters). C3 dispatched.
 - 2026-12-07 — C3 DONE, verified, committed. C4 dispatched (also: `serializeHabits.ts` must pass the unit to `hoursWeek`).
+- 2026-12-07 — C4 DONE, verified, committed. Fury updated STRUCTURE.md and `docs/structure/weekly-planning-make.md` to the new names (each name checked by grep). Vision, Captain and Strange dispatched on the whole branch.
 
 ## Delivery
 
