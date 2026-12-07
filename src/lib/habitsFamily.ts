@@ -30,7 +30,7 @@ import {
   type SideBySideRow,
   type StatsInput,
 } from "./habitsStats";
-import { buildHoursStats, hoursAWeek, hoursSpecOf, hoursStreakOf, type HoursStatsData, type StatsTimeEntry } from "./habitsHours";
+import { buildHoursStats, timeAWeek, hoursSpecOf, hoursStreakOf, type HoursStatsData, type StatsTimeEntry } from "./habitsHours";
 import type { HabitTrack } from "./habitHoursVocabulary";
 import {
   HABIT_SCHEDULE_LABELS,
@@ -328,7 +328,7 @@ export function buildStatsData(input: StatsBuildInput): HabitStatsData | null {
       sharing,
       isPrivate: habit.isPrivate,
       archived: habit.archivedAt !== null,
-      scheduleLabel: hoursSpec ? hoursAWeek(hoursSpec.targetMinutes) : HABIT_SCHEDULE_LABELS[toHabitSchedule(habit.schedule)],
+      scheduleLabel: hoursSpec ? timeAWeek(hoursSpec.targetMinutes, hoursSpec.timeUnit) : HABIT_SCHEDULE_LABELS[toHabitSchedule(habit.schedule)],
       whoLabel: habitWhoLabel({ people: members.length, everyone: habit.everyone, sharing: habit.sharing }),
     },
     today: formatCalendarDate(today),

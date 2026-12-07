@@ -97,6 +97,15 @@ test("results read 6½ of 10 hours and 3 of 3", () => {
   assert.equal(thisWeekText(hoursResultText(120, 600)), "2 of 10 hours this week");
 });
 
+test("a minutes habit reads in min: '120 min a week', '45 of 120 min', '45 of 120 min this week'", () => {
+  const base = { weeklyMinutes: 120, timesPerPeriod: 1, period: "day", timeUnit: "minutes" } as const;
+  assert.equal(habitTargetText(base), "120 min a week");
+  assert.equal(habitTargetText({ ...base, timeUnit: "hours" }), "2 hours a week");
+  assert.equal(hoursResultText(45, 120, "minutes"), "45 of 120 min");
+  assert.equal(thisWeekText(hoursResultText(45, 120, "minutes")), "45 of 120 min this week");
+  assert.equal(hoursResultText(20, 120, "minutes").includes("¼"), false);
+});
+
 test("last week shows its dates, even across a month or a year", () => {
   assert.equal(lastWeekLine({ year: 2026, month: 11, day: 22 }, 2026, "6½ of 10 hours"), "Last week (Nov 22 to 28): 6½ of 10 hours");
   assert.equal(lastWeekLine({ year: 2026, month: 11, day: 22 }, 2026, "3 of 3"), "Last week (Nov 22 to 28): 3 of 3");

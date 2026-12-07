@@ -15,7 +15,8 @@ import {
   formatHours,
   goalHoursLine,
   goalLeftLine,
-  hoursAWeek,
+  timeAWeek,
+  formatTime,
   hoursDoneText,
   hoursRowFields,
   hoursSpecOf,
@@ -59,9 +60,68 @@ test("formatAmount: minutes under an hour, else hours with the right unit", () =
   assert.equal(formatAmount(720), "12 hours");
 });
 
-test("hoursAWeek: Manage's line, singular at one hour (decision 199)", () => {
-  assert.equal(hoursAWeek(360), "6 hours a week");
-  assert.equal(hoursAWeek(60), "1 hour a week");
+test("timeAWeek: Manage's line, singular at one hour (decision 199)", () => {
+  assert.equal(timeAWeek(360, "hours"), "6 hours a week");
+  assert.equal(timeAWeek(60, "hours"), "1 hour a week");
+});
+
+// ---- Minutes habits (mission 127) ----
+
+const minutesSpec: HoursSpec = { targetMinutes: 120, paceDays: "monsat", timeUnit: "minutes", since: null };
+
+test("minutes words: '120 min a week', amounts always in min, never a quarter", () => {
+  assert.equal(timeAWeek(120, "minutes"), "120 min a week");
+  assert.equal(timeAWeek(15, "minutes"), "15 min a week");
+  assert.equal(formatAmount(20, "minutes"), "20 min");
+  assert.equal(formatAmount(90, "minutes"), "90 min");
+  assert.equal(formatAmount(720, "minutes"), "720 min");
+  assert.equal(formatTime(20, "minutes"), "20");
+  assert.notEqual(formatTime(20, "minutes"), "¼");
+  assert.equal(formatTime(20, "hours"), "¼", "an hours habit keeps its quarters");
+});
+
+test("minutes row view: '45 of 120 min this week', '75 min left · about 15 a day' and the unit survives a tap", () => {
+  const view = hoursViewFor(minutesSpec, "me", [entry(d(2026, 11, 9), 45)], d(2026, 11, 9), []);
+  assert.equal(view.doneText, "45 of 120 min this week");
+  assert.equal(view.leftShort, "75 min left");
+  assert.equal(view.leftText, "75 min left · about 15 a day"); // Mon to Sat is 6 days: 75 / 6 = 12.5, up to 15
+  assert.equal(view.unit, "minutes");
+  const tapped = addHoursMinutes(view, 20);
+  assert.equal(tapped.unit, "minutes");
+  assert.equal(tapped.doneText, "65 of 120 min this week");
+  assert.equal(tapped.leftShort, "55 min left");
+  assert.equal(addHoursMinutes(tapped, 55).doneText, "120 of 120 min this week · done");
+});
+
+test("minutes row view: the last counted day reads '· today' and the pace shows exact minutes", () => {
+  const view = hoursViewFor(minutesSpec, "me", [entry(d(2026, 11, 2), 50)], saturday, []);
+  assert.equal(view.leftText, "70 min left · today");
+  const odd = hoursViewFor({ ...minutesSpec, targetMinutes: 70 }, "me", [], friday, []);
+  assert.equal(odd.leftText, "70 min left · about 35 a day");
+  assert.equal(hoursViewFor({ ...minutesSpec, targetMinutes: 75 }, "me", [], d(2026, 11, 5), []).leftText, "75 min left · about 25 a day", "Thursday to Saturday: 3 days");
+});
+
+test("minutes row view: last week's line and goal lines read in min", () => {
+  const view = hoursViewFor(minutesSpec, "me", [entry(d(2026, 11, 2), 45)], d(2026, 11, 9), []);
+  assert.equal(lastWeekAfterText(view, 20), "65 of 120 min last week");
+  const plan = planHoursView({ targetMinutes: 120, paceDays: "monsat", timeUnit: "minutes", forUserId: "me", entries: [entry(d(2026, 11, 2), 45)] }, friday);
+  assert.equal(goalHoursLine("Guitar", plan), "Guitar · 45 of 120 min this week");
+  assert.equal(goalLeftLine("Guitar", plan), "Guitar · 75 min left");
+  assert.equal(hoursDoneText(45, 120, "last week", "minutes"), "45 of 120 min last week");
+  assert.equal(hoursDoneText(120, 120, "this week", "minutes"), "120 of 120 min this week · done");
+  assert.equal(managerHours({ track: "hours", weeklyMinutes: 120, paceDays: "monsat", timeUnit: "minutes", hoursSince: null })?.text, "120 min a week");
+});
+
+test("minutes stats: 'Thu · 20 min', totals and last weeks in minutes, 'Switched to time on'", () => {
+  const data = hoursStats([stored("a", d(2026, 11, 5), 20), stored("b", d(2026, 11, 2), 45), stored("c", d(2026, 10, 30), 30)], {
+    spec: { targetMinutes: 120, paceDays: "monsat", timeUnit: "minutes", since: friday },
+  });
+  assert.deepEqual(data.entries.thisWeek.map((e) => e.label), ["Thu · 20 min", "Mon · 45 min"]);
+  assert.equal(data.entries.thisWeek.some((e) => e.label.includes("¼")), false);
+  assert.equal(data.tiles.totalText, "95");
+  assert.equal(data.lastWeeksText, "Last 4 weeks: 0 · 0 · 30 · 65 so far");
+  assert.equal(data.view.doneText, "65 of 120 min this week");
+  assert.equal(data.switchedText, "Switched to time on Nov 6");
 });
 
 test("the row view: '6½ of 10 hours this week', '3½ hours left · about 1¾ a day' and the bar", () => {
@@ -226,8 +286,8 @@ test("hours stats: a viewer who may not log for the person cannot delete their e
   assert.equal(data.entries.thisWeek[0].canDelete, false);
 });
 
-test("hours stats: 'Switched to hours on Nov 6' only when the habit was a checks habit first", () => {
-  assert.equal(hoursStats([], { spec: { targetMinutes: 360, paceDays: "monsat", timeUnit: "hours", since: friday } }).switchedText, "Switched to hours on Nov 6");
+test("hours stats: 'Switched to time on Nov 6' only when the habit was a checks habit first", () => {
+  assert.equal(hoursStats([], { spec: { targetMinutes: 360, paceDays: "monsat", timeUnit: "hours", since: friday } }).switchedText, "Switched to time on Nov 6");
   assert.equal(hoursStats([], { spec: { targetMinutes: 360, paceDays: "monsat", timeUnit: "hours", since: d(2026, 1, 1) } }).switchedText, null, "made as hours");
   assert.equal(hoursStats([]).switchedText, null);
 });

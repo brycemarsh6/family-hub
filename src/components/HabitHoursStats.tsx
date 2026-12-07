@@ -4,7 +4,7 @@ import { Flame } from "lucide-react";
 import { AvatarBadge } from "./AvatarBadge";
 import { HoursEntryList } from "./HoursEntryList";
 import { ProgressBar } from "./ProgressBar";
-import { formatHours, type HoursStatsData } from "@/lib/habitsHours";
+import { formatTime, type HoursStatsData } from "@/lib/habitsHours";
 
 const SECTION_TITLE = "text-sm font-semibold uppercase tracking-wide text-muted";
 const CHART_HEIGHT = 96;
@@ -34,7 +34,7 @@ export function HabitHoursTiles({ hours }: { hours: HoursStatsData }) {
     <div className="flex gap-2">
       <Tile value={String(hours.tiles.current)} label="Current streak, weeks" flame />
       <Tile value={String(hours.tiles.best)} label="Best streak, weeks" />
-      <Tile value={hours.tiles.totalText} label="Total hours" />
+      <Tile value={hours.tiles.totalText} label={hours.view.unit === "minutes" ? "Total minutes" : "Total hours"} />
     </div>
   );
 }
@@ -42,7 +42,7 @@ export function HabitHoursTiles({ hours }: { hours: HoursStatsData }) {
 /**
  * "This week" with its bar and a Monday to Sunday chart drawn to scale (the
  * hours above each bar, blank over an empty day), the last four weeks, the
- * "Switched to hours" line, the entries to remove, and for Side by side one bar
+ * "Switched to time" line, the entries to remove, and for Side by side one bar
  * per person.
  */
 export function HabitHoursDetail({ hours }: { hours: HoursStatsData }) {
@@ -61,10 +61,10 @@ export function HabitHoursDetail({ hours }: { hours: HoursStatsData }) {
             {view.leftText.slice((view.leftShort ?? "").length)}
           </p>
         )}
-        <ul aria-label="Hours by day" className="mt-1 grid grid-cols-7 items-end gap-1.5">
+        <ul aria-label={view.unit === "minutes" ? "Minutes by day" : "Hours by day"} className="mt-1 grid grid-cols-7 items-end gap-1.5">
           {hours.chartDays.map((day) => (
             <li key={day.day} className="flex flex-col items-center justify-end gap-1" style={{ height: CHART_HEIGHT + 40 }}>
-              <span className="h-4 text-xs tabular-nums">{day.minutes > 0 ? formatHours(day.minutes) : ""}</span>
+              <span className="h-4 text-xs tabular-nums">{day.minutes > 0 ? formatTime(day.minutes, view.unit) : ""}</span>
               <span
                 aria-hidden="true"
                 className={`w-full rounded-t-md ${day.minutes > 0 ? "bg-accent" : "bg-surface-2"}`}
@@ -72,7 +72,7 @@ export function HabitHoursDetail({ hours }: { hours: HoursStatsData }) {
               />
               <span className="text-xs text-muted">
                 {day.label}
-                <span className="sr-only">: {day.minutes > 0 ? `${formatHours(day.minutes)} hours` : "no time"}</span>
+                <span className="sr-only">: {day.minutes > 0 ? `${formatTime(day.minutes, view.unit)} ${view.unit}` : "no time"}</span>
               </span>
             </li>
           ))}

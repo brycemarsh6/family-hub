@@ -80,6 +80,14 @@ test("an hours result equals weekTotals for the Habits week, and Monday's minute
   assert.equal(result.targetText, "10 hours a week");
 });
 
+test("a minutes habit's target and week read in min", () => {
+  const habit: PlanHabit = { ...hours([{ day: d(2026, 11, 30), minutes: 45, userId: "u1" }], "u1", 120), hours: { targetMinutes: 120, paceDays: "monsat", timeUnit: "minutes", entries: [{ day: d(2026, 11, 30), minutes: 45, userId: "u1" }], forUserId: "u1" } };
+  const result = planResult(item, habit, WEEK, WEEK);
+  assert.equal(result.targetText, "120 min a week");
+  assert.equal(result.lastWeek?.line, "Last week (Nov 23 to 29): 0 of 120 min");
+  assert.equal(result.thisWeek?.line, "45 of 120 min this week");
+});
+
 test("an hours habit with nobody to read shows only its target", () => {
   const entries: TimeEntry[] = [{ userId: "u1", day: d(2026, 11, 24), minutes: 300 }];
   const result = planResult(item, hours(entries, null), WEEK, WEEK);

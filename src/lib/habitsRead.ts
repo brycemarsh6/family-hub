@@ -121,7 +121,7 @@ export async function loadHabitsForPlan(
         streakAsOf: p.streakAsOf ? calendarDateFromUtcMidnight(p.streakAsOf) : null,
       })),
       logs: logsByHabit.get(habit.id) ?? [],
-      hours: hoursSpec ? { targetMinutes: hoursSpec.targetMinutes, paceDays: hoursSpec.paceDays, forUserId: null, entries: timeRows.filter((row) => row.habitId === habit.id).map(timeEntryFromRow) } : null,
+      hours: hoursSpec ? { targetMinutes: hoursSpec.targetMinutes, paceDays: hoursSpec.paceDays, timeUnit: hoursSpec.timeUnit, forUserId: null, entries: timeRows.filter((row) => row.habitId === habit.id).map(timeEntryFromRow) } : null,
     });
   }
   return result;
