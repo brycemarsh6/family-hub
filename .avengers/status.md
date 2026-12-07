@@ -14,12 +14,11 @@ it is done. The pre-cleanup text is in
   check-offs; behind pace turns it butter yellow and says "behind"; tap it
   to open that goal) and a Large (up to 5 goals with bars, "+N more" past
   that; tap a row to open the goal, the header opens Goals). Use Pick on
-  the Small to choose which goal it shows. Two things to tell me: (1) the
-  wall tablet shows every goal that isn't private, not only Together ones
-  as the mock said (that is how the Medium tile has always worked); keep
-  it, or Together only? (2) Pick's hint still says "The tile shows up to
-  three habits left this week", which is only true for Medium; want new
-  words? Large rows came out a bit taller than the mock (56px, like Lists
+  the Small to choose which goal it shows. The wall tablet shows every
+  goal that isn't private (you said keep it, 2026-12-06). Pick's hint
+  still says "The tile shows up to three habits left this week", which
+  is only true for Medium: while you test, note what Small and Large
+  should say, and a small fix follows. Large rows came out a bit taller than the mock (56px, like Lists
   and Shopping), and a Small goal with no number and no habits this week
   says "No habits" (the longer words got cut off on a phone).
 - **Kitchen widgets (Dashboard W4, mission 125)**, about 8 minutes, on
