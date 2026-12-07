@@ -1,7 +1,7 @@
 # Mission 127: Time habits (hours or minutes)
 
 **Project:** family-hub (Marshee)
-**Status:** AT-THE-GATES (pass 2)
+**Status:** AT-THE-GATES (Strange pass 2)
 **Started:** 2026-12-07 · **Updated:** 2026-12-07
 **Branch:** `claude/habits-minutes-time-adjustment-8d6df0` (from `origin/main` at `8ac1d541`)
 **Mock:** https://claude.ai/artifact/ThKeSmNRmiwTBq3kSpyfc9 (Bryce confirmed 2026-12-07)
@@ -30,6 +30,7 @@
 2. Log sheet for a minutes habit: − and + move 5 minutes; chips 15, 30, 45, 60 min; starts on 30 min as mocked. (Bryce, in chat: "the - and + should move in 5 but the preset chips can stay in 15 minutes increments until 60 min like in the mock")
 3. Minutes goal: 15-min steps, 15 to 600, default 60. (Claude's pick, told to Bryce; he can change it)
 4. Time stays habits-only; chores stay Checks. (Claude's pick, told to Bryce; he can change it)
+5. The mock's helper lines ("Steps of 15 minutes, from 15 to 600" and "− and + move 5 minutes") are notes only, not shown on screen. (Bryce, on the card: "No, notes only")
 
 ## Structure calls (Fury)
 
@@ -153,12 +154,24 @@ In `src/lib/habitHoursVocabulary.ts` (C1 adds them; later contracts use them, ne
 - **Done criteria:** Fury re-runs; Vision pass 2 and Captain pass 2.
 - **Report:** Stark DONE. Tests 3176 → 3183. Fury re-ran: tsc 0, eslint 0 errors, both test commands 3183 (UTC 10 skipped), `next build` 0. No Habit `findUnique` left in `actions/habits.ts` or `habitTapWrites.ts`. `habitsHours.test.ts` 368 → 328. New helpers in `habitTarget.ts`: `startingTarget`, `stepTarget`, `targetStepperValue`, `targetAfterUnitSwitch`. Not done (outside its files): the undo test for a pre-`timeUnit` Habit copy (a NOTE carried to Delivery). Fury moved the STRUCTURE.md entry to `docs/structure/habits.md` "Time habits" (Captain note).
 
+### C6 — Gate fixes, Captain pass 2
+
+- **Status:** DONE (committed `43e5bf58`)
+- **Boundaries:** may touch: `src/lib/habitsHours.test.ts` (header comment only), `src/lib/assistant/schemasGoals.ts` (imports and the `toTimeUnit` call only) · must not touch: everything else.
+- **What:** the test header names what it pins and its sibling `habitsHoursWords.test.ts` (Captain 2 BLOCKER); the two `habitHoursVocabulary` imports become one; drop the needless `toTimeUnit` on an already typed unit.
+- **Verification:** tsc, eslint, npm test.
+- **Report:** Stark DONE. tsc 0, eslint 0 errors, npm test 3183 pass. Fury re-ran tsc and eslint on both files. Fury committed it with the `docs/structure/habits.md` stepper rule (every time-goal stepper goes only through the `habitTarget.ts` helpers; Captain's wording note "time-goal" applied after).
+
 ## Gate ledger
 
 | Pass | Gate | Verdict | Blockers | Notes |
 |---|---|---|---|---|
 | 1 | Vision | BLOCKED | B1 plan-item PATCH defaults a minutes habit to hours; B2 picking Minutes starts at 300 min, not 60 | 7 notes: serializeGoals timeUnit; plan-item no-goal refusal words; legacy NULL backfilled on edit (harmless); undo test for pre-timeUnit copy; switched habit's old 5-min entries read as quarters; 75→hours→minutes lands on 60 (by rule); extra findUnique reads |
 | 1 | Captain | BLOCKED | B1 Server Action reads Habit directly (habits.md: a third reader is a BLOCKER); B2 `weeklyTargetRange` has no app caller | STRUCTURE.md entry over 15 lines (move to habits.md); start/step logic duplicated; weeklyHours conversion twice; old duplicate refusal words; label typed twice; hidden hours defaults; `unit` vs `timeUnit` naming; HOURS_LIMITS mostly test-only; habitsHours.test.ts over 350 |
+| 1 | Strange | BLOCKED-ON-ACCESS | could not sign in (refused real passwords and forging a session, correctly) | none |
+| 2 | Vision | PASS | none | label typed twice; hidden hours defaults (`hours.ts:62`, `HabitTargetFacts.timeUnit?`); undo test for a pre-timeUnit copy still unwritten |
+| 2 | Captain | BLOCKED | B1 `habitsHours.test.ts` header still claims the unit words and doesn't name its sibling | none new |
+| 3 | Captain | PASS | none | mission file behind the branch (fixed here); stepper rule read literally covered the Checks "Times" stepper, reworded to "time-goal"; undo test carried |
 
 ## Handoff log
 
@@ -170,6 +183,8 @@ In `src/lib/habitHoursVocabulary.ts` (C1 adds them; later contracts use them, ne
 - 2026-12-07 — C4 DONE, verified, committed. Fury updated STRUCTURE.md and `docs/structure/weekly-planning-make.md` to the new names (each name checked by grep). Vision, Captain and Strange dispatched on the whole branch.
 - 2026-12-07 — Vision 1 and Captain 1 BLOCKED (2 blockers each, all small, all accepted). Batched into C5 with the cheap notes. Strange held until C5 lands (B2 changes what the form shows; one dev server, one build at a time).
 - 2026-12-07 — C5 DONE, verified, committed; doc entry moved. Vision 2, Captain 2 and Strange 1 dispatched.
+- 2026-12-07 — Vision 2 PASS. Captain 2 BLOCKED (test header). Strange 1 could not sign in; Bryce away from the Mac window. C6 dispatched.
+- 2026-12-07 — C6 DONE, verified, committed with the stepper rule. Captain 3 PASS. Fury built a temporary, never-committed review page (`src/app/(app)/zz-strange-harness/`, plus one `/zz-strange-harness` entry in `src/proxy.ts` PUBLIC_ROUTES) rendering the real components with fake data, as in mission 122; `pageGuards.test.ts` correctly fails while it exists. Strange 2 dispatched against it.
 
 ## Delivery
 

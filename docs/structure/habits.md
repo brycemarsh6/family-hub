@@ -488,7 +488,7 @@ passed 15 lines.
   quarters, so a minutes amount through it is a BLOCKER). `HoursRowView`
   carries `unit`, and `addHoursMinutes` keeps it on every optimistic tap.
 - A goal changed outside the full editor goes through `habitTarget.ts`
-  (`checkHabitTarget`). Every goal stepper (habit form, plan sheet, Weekly
+  (`checkHabitTarget`). Every time-goal stepper (habit form, plan sheet, Weekly
   Planning target sheet) starts, steps, shows and switches units only
   through `startingTarget`, `stepTarget`, `targetStepperValue`,
   `targetAfterUnitSwitch` (`switchTimeUnit` beneath it) and
