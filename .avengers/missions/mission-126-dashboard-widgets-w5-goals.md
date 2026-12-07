@@ -227,7 +227,11 @@ the `inPickedOrder` line), CLAUDE.md Current status.
   Tablet's Everyone view shows every non-private goal (same reader as
   Medium, unchanged); Pick's hint describes Medium only.
 - **Follow-ups (gate notes, not done here):**
-  - Bryce's two answers above (tablet scope, Pick hint wording);
+  - Bryce answered both (2026-12-06, "I agree with your recs", relayed by
+    the planning chat): (1) tablet scope stays as built, every non-private
+    goal, no change; (2) Pick's hint gets per-size words for Small and
+    Large in a later small fix, after his phone check, so he can judge
+    them on the real screen;
   - one `ProgressRing` shared by `HabitRing` and the Goals ring on the next
     ring touch;
   - move `inPickedOrder` to `dashboardPicks.ts`;
