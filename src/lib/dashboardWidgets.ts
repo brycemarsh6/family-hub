@@ -80,7 +80,7 @@ export const DASHBOARD_WIDGETS: Record<DashboardWidgetKind, DashboardWidgetDef> 
     styles: { s: ["ring"], m: ["list", "rings", "bars"], l: ["list", "rings", "bars", "week"], xl: ["barsGrid", "weekReport"] },
   },
   chores: { label: "Chores today", sizes: ["m", "l"], defaultSize: "m", onTablet: false, styles: { m: ["list"], l: ["list"] } },
-  goals: { label: "Goals this week", sizes: ["m"], defaultSize: "m", onTablet: true },
+  goals: { label: "Goals", sizes: ["s", "m", "l"], defaultSize: "m", onTablet: true },
   inventory: { label: "Inventory", sizes: ["s", "m"], defaultSize: "s", onTablet: true },
   grocery: { label: "Shopping", sizes: ["s", "m", "l"], defaultSize: "s", onTablet: true },
   expiring: { label: "Expiring", sizes: ["s", "l"], defaultSize: "s", onTablet: true },

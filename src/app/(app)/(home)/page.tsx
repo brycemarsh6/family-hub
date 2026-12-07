@@ -4,6 +4,7 @@ import DashboardTile from "@/components/DashboardTile";
 import ChoresTile from "@/components/ChoresTile";
 import { ChoreShoutOutCard } from "@/components/ChoreShoutOutCard";
 import GoalsTile from "@/components/GoalsTile";
+import GoalsWidgetTile from "@/components/GoalsWidgetTile";
 import ListsWidgetTile from "@/components/ListsWidgetTile";
 import { NudgeCards } from "@/components/NudgeCard";
 import { PlanDayCard } from "@/components/PlanDayCard";
@@ -35,6 +36,7 @@ import {
 import { DASHBOARD_WIDGETS } from "@/lib/dashboardWidgets";
 import { householdToday } from "@/lib/assistant/today";
 import { goalsTileFor, loadGoalsTile } from "@/lib/goalsRead";
+import { goalsWidgetFor } from "@/lib/goalsWidget";
 import { loadDashboardHabits } from "@/lib/habitsRead";
 import { loadHouseholdPersonLook } from "@/lib/householdPeople";
 import { tilePictureSize } from "@/lib/habits/habitLook";
@@ -172,6 +174,11 @@ export default async function DashboardPage() {
         return <CalendarWidgetTile data={calendarData} size={widget.size} options={calendarOptionsOf(widget)} />;
       case "goals": {
         if (!goalsData) return null;
+        // Small shows one goal, Large up to five (decisions 303, 305); Medium is the original tile.
+        if (widget.size !== "m") {
+          const { goals, more } = goalsWidgetFor(goalsData.inScope, picks, widget.size === "s" ? 1 : 5);
+          return <GoalsWidgetTile size={widget.size === "s" ? "s" : "l"} goals={goals} more={more} />;
+        }
         const tile = goalsTileFor(goalsData, picks);
         return <GoalsTile done={tile.done} total={tile.total} todo={tile.todo} picked={tile.picked} />;
       }
