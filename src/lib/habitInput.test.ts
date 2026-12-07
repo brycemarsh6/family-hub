@@ -25,7 +25,8 @@ const base: HabitInput = {
   participantIds: ["a"],
   everyone: false,
   track: "checks",
-  weeklyHours: null,
+  weeklyMinutes: null,
+  timeUnit: null,
   paceDays: null,
 };
 
@@ -55,7 +56,7 @@ test("refusals: each message once", () => {
   assert.equal(refusal({ kind: "task" }), "Pick habit or chore.");
   assert.equal(refusal({ mode: "avoid" }), "Pick build or quit.");
   assert.equal(refusal({ sharing: "pair" }), "Pick who it is for.");
-  assert.equal(refusal({ track: "minutes" }), "Pick checks or hours.");
+  assert.equal(refusal({ track: "minutes" }), "Pick checks or time.");
   assert.equal(refusal({ schedule: "hourly" }), "Pick a schedule.");
   assert.equal(refusal({ icon: "Nope" }), "Pick an icon from the list.");
   assert.equal(refusal({ lifeArea: "nope" }), "Pick a life area from the list.");
@@ -73,11 +74,11 @@ test("refusals: each message once", () => {
 });
 
 test("hours refusals: chores, together, carry-over and the target", () => {
-  const hours = { track: "hours", weeklyHours: 5, paceDays: "monsat" };
-  assert.equal(refusal({ ...hours, kind: "chore" }), "Hours are for habits, not chores.");
-  assert.equal(refusal({ ...hours, sharing: "together", participantIds: ["a", "b"] }), "Hours habits are for one person each, not Together.");
-  assert.equal(refusal({ ...hours, carryOver: true }), "Hours habits don't carry over.");
-  assert.equal(refusal({ ...hours, weeklyHours: 0 }), "Pick 1 to 80 hours a week.");
+  const hours = { track: "hours", weeklyMinutes: 300, timeUnit: "hours", paceDays: "monsat" };
+  assert.equal(refusal({ ...hours, kind: "chore" }), "Time is for habits, not chores.");
+  assert.equal(refusal({ ...hours, sharing: "together", participantIds: ["a", "b"] }), "Time habits are for one person each, not Together.");
+  assert.equal(refusal({ ...hours, carryOver: true }), "Time habits don't carry over.");
+  assert.equal(refusal({ ...hours, weeklyMinutes: 0 }), "Pick 1 to 80 hours a week.");
   assert.equal(refusal({ ...hours, paceDays: "never" }), "Pick which days to count.");
 });
 
@@ -108,7 +109,7 @@ test("happy paths: one per schedule", () => {
 });
 
 test("hours shape: one weekly habit with minutes and pace, schedule fields ignored", () => {
-  const result = run({ track: "hours", weeklyHours: 5, paceDays: "every", schedule: "monthly", times: 99, weekdays: "bad" });
+  const result = run({ track: "hours", weeklyMinutes: 300, timeUnit: "hours", paceDays: "every", schedule: "monthly", times: 99, weekdays: "bad" });
   assert.ok(!("error" in result));
   assert.equal(result.fields.schedule, "weekly");
   assert.equal(result.fields.times, 1);
@@ -147,7 +148,7 @@ test("stars: undefined and null pass through, a listed value is kept, anything e
 });
 
 test("an hours habit's stars come out null even when some were sent", () => {
-  const result = run({ track: "hours", weeklyHours: 5, paceDays: "monsat", stars: 10 });
+  const result = run({ track: "hours", weeklyMinutes: 300, timeUnit: "hours", paceDays: "monsat", stars: 10 });
   assert.ok(!("error" in result));
   assert.equal(result.fields.stars, null);
 });

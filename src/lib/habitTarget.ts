@@ -1,4 +1,4 @@
-import { HOURS_LIMITS, checkWeeklyHours } from "./habitHoursVocabulary";
+import { TIME_LIMITS, checkWeeklyTarget, toTimeUnit, type TimeUnit } from "./habitHoursVocabulary";
 import { HABIT_TIMES_LIMITS, timesRangeMessage } from "./habitVocabulary";
 import type { HabitPeriod } from "./goalVocabulary";
 import type { ScheduleSpec } from "./habits/types";
@@ -7,20 +7,20 @@ import type { ScheduleSpec } from "./habits/types";
 // 100): the one rule for what may be set and what a step shows. Pure: no db, no
 // React. `setHabitTarget` (actions/habits.ts) judges a request with
 // `checkHabitTarget`; the Weekly Planning reader shows `habitTargetOf`. Only
-// the count of a weekly or monthly checks habit, or the weekly hours of an hours
+// the count of a weekly or monthly checks habit, or the weekly goal of a time
 // habit, can change here; anything with days to pick (every day, set weekdays,
 // every other week) is changed in the full editor.
 
-/** What the person asks for: a count for a checks habit, or whole weekly hours for an hours habit. */
-export type HabitTargetRequest = { times: number } | { weeklyHours: number };
+/** What the person asks for: a count for a checks habit, or the weekly minutes for a time habit (the unit is read from the stored habit). */
+export type HabitTargetRequest = { times: number } | { weeklyMinutes: number };
 
 /** What a habit's target is now, as a stepper starts from it. `track` tells which stepper to draw. */
 export type HabitTargetView =
   | { track: "checks"; period: HabitPeriod; times: number }
-  | { track: "hours"; weeklyHours: number };
+  | { track: "hours"; timeUnit: TimeUnit; weeklyMinutes: number };
 
 /** What the rule reads of a habit: how it is tracked and its schedule as the engine reads it. */
-export type HabitTargetFacts = { track: "checks" | "hours"; spec: ScheduleSpec | null };
+export type HabitTargetFacts = { track: "checks" | "hours"; timeUnit?: TimeUnit; spec: ScheduleSpec | null };
 
 /** The columns a checked request writes: a checks habit's `times` (the plan item's `timesPerPeriod` follows it), or an hours habit's `weeklyMinutes`. */
 export type CheckedHabitTarget = { times: number } | { weeklyMinutes: number };
@@ -35,15 +35,15 @@ function isRecord(raw: unknown): raw is Record<string, unknown> {
 /**
  * Judges a target request against the habit it is for. A checks habit takes
  * `{ times }` (a whole number from 1 to the schedule's limit, weekly or monthly
- * only); an hours habit takes `{ weeklyHours }` (the same whole-hour limits as
- * the habit form, through `checkWeeklyHours`). Anything else is refused in words.
+ * only); a time habit takes `{ weeklyMinutes }` (the same limits as
+ * the habit form for the habit's own unit, through `checkWeeklyTarget`). Anything else is refused in words.
  */
 export function checkHabitTarget(raw: unknown, habit: HabitTargetFacts): CheckedHabitTarget | { error: string } {
   if (!isRecord(raw)) return { error: TARGET_INVALID };
   if (habit.track === "hours") {
-    if (!("weeklyHours" in raw)) return { error: TARGET_INVALID };
-    // The pace is not changed here, so only the hours are checked.
-    const checked = checkWeeklyHours(raw.weeklyHours);
+    if (!("weeklyMinutes" in raw)) return { error: TARGET_INVALID };
+    // The pace is not changed here, so only the goal is checked.
+    const checked = checkWeeklyTarget(raw.weeklyMinutes, toTimeUnit(habit.timeUnit));
     return "error" in checked ? { error: checked.error } : { weeklyMinutes: checked.weeklyMinutes };
   }
   if (!("times" in raw)) return { error: TARGET_INVALID };
@@ -56,8 +56,8 @@ export function checkHabitTarget(raw: unknown, habit: HabitTargetFacts): Checked
 }
 
 /** The target a step's stepper starts from, or null when this habit's target cannot be changed by a number (set weekdays, every other week, an unreadable schedule). A daily habit is one check a day. */
-export function habitTargetOf(habit: { spec: ScheduleSpec | null; hours?: { targetMinutes: number } | null }): HabitTargetView | null {
-  if (habit.hours) return { track: "hours", weeklyHours: habit.hours.targetMinutes / 60 };
+export function habitTargetOf(habit: { spec: ScheduleSpec | null; hours?: { targetMinutes: number; timeUnit?: TimeUnit } | null }): HabitTargetView | null {
+  if (habit.hours) return { track: "hours", timeUnit: toTimeUnit(habit.hours.timeUnit), weeklyMinutes: habit.hours.targetMinutes };
   const spec = habit.spec;
   if (!spec) return null;
   if (spec.schedule === "daily") return { track: "checks", period: "day", times: 1 };
@@ -66,5 +66,8 @@ export function habitTargetOf(habit: { spec: ScheduleSpec | null; hours?: { targ
   return null;
 }
 
-/** The smallest and largest whole hours a weekly target takes (the stepper's own limits). */
-export const WEEKLY_HOURS_RANGE = { min: HOURS_LIMITS.targetMinHours, max: HOURS_LIMITS.targetMaxHours } as const;
+/** The smallest and largest weekly goal in minutes, and its step, for a unit (the stepper's own limits). */
+export function weeklyTargetRange(unit: TimeUnit): { min: number; max: number; step: number } {
+  const { targetMin, targetMax, targetStep } = TIME_LIMITS[unit];
+  return { min: targetMin, max: targetMax, step: targetStep };
+}

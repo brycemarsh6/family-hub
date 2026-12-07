@@ -7,7 +7,7 @@ import type { Person } from "./ParticipantPicker";
 import type { HabitInput } from "@/lib/habitInput";
 import { toLifeArea } from "@/lib/goalVocabulary";
 import { toStarValue } from "@/lib/rewardVocabulary";
-import { toHabitTrack, toPaceDays, type HabitTrack, type PaceDays } from "@/lib/habitHoursVocabulary";
+import { toHabitTrack, toPaceDays, toTimeUnit, type HabitTrack, type PaceDays } from "@/lib/habitHoursVocabulary";
 import {
   HABIT_WHO_CHOICES,
   canBePrivate as canBePrivateWith,
@@ -82,6 +82,8 @@ export function useHabitFormState({
   const [stars, setStars] = useState<number | null>(toStarValue(initial?.stars));
   const [track, setTrack] = useState<HabitTrack>(toHabitTrack(initial?.track));
   const [weeklyHours, setWeeklyHours] = useState(initialWeeklyHours(initial));
+  // The unit is kept as it was (a new habit counts in hours) until the form can change it.
+  const timeUnit = toTimeUnit(initial?.timeUnit);
   const [paceDays, setPaceDays] = useState<PaceDays>(toPaceDays(initial?.paceDays));
   const [schedule, setSchedule] = useState<ScheduleValue>({
     schedule: toHabitSchedule(initial?.schedule),
@@ -152,7 +154,8 @@ export function useHabitFormState({
       participantIds: who === "me" ? [soloId] : selectedIds,
       everyone: who !== "me" && everyone,
       track,
-      weeklyHours: hours ? weeklyHours : null,
+      weeklyMinutes: hours ? weeklyHours * 60 : null,
+      timeUnit: hours ? timeUnit : null,
       paceDays: hours ? paceDays : null,
       stars: canSetStars ? (hours ? null : stars) : undefined,
     };

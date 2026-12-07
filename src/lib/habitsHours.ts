@@ -1,4 +1,4 @@
-import { HOURS_LIMITS, HOURS_PHRASES, unitFor, type PaceDays } from "./habitHoursVocabulary";
+import { HOURS_LIMITS, HOURS_PHRASES, toTimeUnit, unitFor, type PaceDays, type TimeUnit } from "./habitHoursVocabulary";
 import { canLogFor } from "./habits/access";
 import { hoursFromRow, type StoredHoursFields } from "./habits/habitRows";
 import { countedDaysLeft, hoursStreakAfter, hoursWeek, paceMinutesPerDay, weekTotals, type HoursWeek } from "./habits/hours";
@@ -82,7 +82,7 @@ export function hoursDoneText(done: number, target: number, when: "this week" | 
 function viewOf(done: number, target: number, paceDays: PaceDays, daysLeft: number, context: RowContext): HoursRowView {
   const left = Math.max(0, target - done);
   const met = done >= target;
-  const perDay = met ? null : paceMinutesPerDay(left, daysLeft);
+  const perDay = met ? null : paceMinutesPerDay(left, daysLeft, "hours");
   const leftShort = met ? null : `${formatHours(left)} ${unitFor(left)} ${HOURS_PHRASES.left}`;
   const pace = perDay === null ? "" : daysLeft === 1 ? HOURS_PHRASES.today : HOURS_PHRASES.aboutADay(formatHours(perDay));
   return {
@@ -132,7 +132,7 @@ export function goalLeftLine(title: string, view: HoursRowView): string {
 
 // ---- Reading an hours habit off its row ----
 
-export type HoursSpec = { targetMinutes: number; paceDays: PaceDays; since: CalendarDate | null };
+export type HoursSpec = { targetMinutes: number; paceDays: PaceDays; timeUnit: TimeUnit; since: CalendarDate | null };
 
 /** The hours reading of a habit row, or null for a checks habit (or an hours one with no usable goal, which then acts as a plain weekly habit). The hours columns may be left off. */
 export function hoursSpecOf(habit: Partial<StoredHoursFields>): HoursSpec | null {
@@ -140,6 +140,7 @@ export function hoursSpecOf(habit: Partial<StoredHoursFields>): HoursSpec | null
     track: habit.track ?? "checks",
     weeklyMinutes: habit.weeklyMinutes ?? null,
     paceDays: habit.paceDays ?? null,
+    timeUnit: habit.timeUnit ?? null,
     hoursSince: habit.hoursSince ?? null,
   });
 }
@@ -153,7 +154,7 @@ export function hoursStreakOf(habit: Partial<StoredHoursFields>, cache: StreakCa
 /** One person's view for this week; `entries` may hold other people's too. */
 export function hoursViewFor(spec: HoursSpec, userId: string, entries: readonly TimeEntry[], today: CalendarDate, vacations: readonly Vacation[]): HoursRowView {
   const own = entries.filter((entry) => entry.userId === userId);
-  const week = hoursWeek({ entries: own, targetMinutes: spec.targetMinutes, paceDays: spec.paceDays, today, vacations });
+  const week = hoursWeek({ entries: own, targetMinutes: spec.targetMinutes, paceDays: spec.paceDays, unit: spec.timeUnit, today, vacations });
   return hoursRowView(week, spec.paceDays, countedDaysLeft(today, spec.paceDays, vacations), contextFor(own, today));
 }
 
@@ -191,11 +192,11 @@ export function hoursRowFields<M extends { userId: string; done: boolean; skippe
 }
 
 /** Manage and Edit read these (decision 199). */
-export type ManagerHours = { weeklyMinutes: number; paceDays: PaceDays; text: string; since: CalendarDate | null };
+export type ManagerHours = { weeklyMinutes: number; paceDays: PaceDays; timeUnit: TimeUnit; text: string; since: CalendarDate | null };
 
 export function managerHours(habit: Partial<StoredHoursFields>): ManagerHours | null {
   const spec = hoursSpecOf(habit);
-  return spec ? { weeklyMinutes: spec.targetMinutes, paceDays: spec.paceDays, text: hoursAWeek(spec.targetMinutes), since: spec.since } : null;
+  return spec ? { weeklyMinutes: spec.targetMinutes, paceDays: spec.paceDays, timeUnit: spec.timeUnit, text: hoursAWeek(spec.targetMinutes), since: spec.since } : null;
 }
 
 // ---- Goal plans ----
@@ -205,7 +206,7 @@ export function managerHours(habit: Partial<StoredHoursFields>): ManagerHours | 
  * entries, and `forUserId`, the one person the screen shows and logs for
  * (`habitCheckTarget`, when they are on the habit; null shows nobody's week).
  */
-export type PlanHours = { targetMinutes: number; paceDays: PaceDays; entries: TimeEntry[]; forUserId: string | null };
+export type PlanHours = { targetMinutes: number; paceDays: PaceDays; timeUnit?: TimeUnit; entries: TimeEntry[]; forUserId: string | null };
 
 /** An hours item's view: the week, and whose it is (null: no bar and no +). */
 export type PlanHoursView = HoursRowView & { forUserId: string | null };
@@ -213,7 +214,7 @@ export type PlanHoursView = HoursRowView & { forUserId: string | null };
 /** `forUserId`'s week holding `today` for a goal's habit item (no vacations are read there). */
 export function planHoursView(hours: PlanHours, today: CalendarDate): PlanHoursView {
   const own = hours.entries.filter((entry) => entry.userId === hours.forUserId);
-  const week = hoursWeek({ entries: own, targetMinutes: hours.targetMinutes, paceDays: hours.paceDays, today, vacations: [] });
+  const week = hoursWeek({ entries: own, targetMinutes: hours.targetMinutes, paceDays: hours.paceDays, unit: toTimeUnit(hours.timeUnit), today, vacations: [] });
   return { ...hoursRowView(week, hours.paceDays, countedDaysLeft(today, hours.paceDays), contextFor(own, today)), forUserId: hours.forUserId };
 }
 
@@ -262,7 +263,7 @@ export function buildHoursStats(input: HoursStatsInput): HoursStatsData {
   const { spec, today, subjectId } = input;
   const vacations = input.vacationsByUser.get(subjectId) ?? [];
   const mine = input.entries.filter((entry) => entry.userId === subjectId);
-  const week = hoursWeek({ entries: mine, targetMinutes: spec.targetMinutes, paceDays: spec.paceDays, today, vacations });
+  const week = hoursWeek({ entries: mine, targetMinutes: spec.targetMinutes, paceDays: spec.paceDays, unit: spec.timeUnit, today, vacations });
   const thisStart = startOfTrackingWeek(today);
   const listFor = (weeksBack: number): HoursEntryView[] =>
     mine

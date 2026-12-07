@@ -5,9 +5,9 @@ import { QuantityStepper } from "./QuantityStepper";
 import { StepFormSheet } from "./WeeklyPlanStepFormSheet";
 import { setHabitTarget } from "@/app/actions/habits";
 import { PERIOD_LABELS } from "@/lib/goalVocabulary";
-import { clampWeeklyHours } from "@/lib/habitHoursVocabulary";
+import { HOURS_LIMITS } from "@/lib/habitHoursVocabulary";
 import { HABIT_TIMES_LIMITS } from "@/lib/habitVocabulary";
-import { WEEKLY_HOURS_RANGE, type HabitTargetView } from "@/lib/habitTarget";
+import type { HabitTargetView } from "@/lib/habitTarget";
 import { formatHours } from "@/lib/habitsHours";
 import { WEEKLY_PLAN_LINK_WORDS as WORDS, targetFieldLabel, targetStepperUnit, targetWas } from "@/lib/weeklyPlanLinkVocabulary";
 
@@ -37,18 +37,18 @@ export function WeeklyPlanTargetSheet({
 }) {
   const hours = target.track === "hours";
   // What is stored (a 6½ hours habit is 6.5); the stepper shows whole hours, so it starts at the nearest one.
-  const stored = target.track === "hours" ? target.weeklyHours : target.times;
-  const [value, setValue] = useState(target.track === "hours" ? clampWeeklyHours(Math.round(stored)) : stored);
+  const stored = target.track === "hours" ? target.weeklyMinutes / 60 : target.times;
+  const [value, setValue] = useState(target.track === "hours" ? Math.min(Math.max(Math.round(stored), HOURS_LIMITS.targetMinHours), HOURS_LIMITS.targetMaxHours) : stored);
   const [error, setError] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const daily = target.track === "checks" && target.period === "day";
-  const was = target.track === "hours" ? formatHours(target.weeklyHours * 60) : String(target.times);
+  const was = target.track === "hours" ? formatHours(target.weeklyMinutes) : String(target.times);
 
   function save() {
     setError(null);
     startTransition(async () => {
       try {
-        const result = await setHabitTarget(habitId, hours ? { weeklyHours: value } : { times: value });
+        const result = await setHabitTarget(habitId, hours ? { weeklyMinutes: value * 60 } : { times: value });
         if (result.error) return setError(result.error);
         onSaved();
       } catch {
@@ -57,8 +57,8 @@ export function WeeklyPlanTargetSheet({
     });
   }
 
-  const max = hours ? WEEKLY_HOURS_RANGE.max : target.track === "checks" && target.period === "month" ? HABIT_TIMES_LIMITS.monthly : HABIT_TIMES_LIMITS.weekly;
-  const min = hours ? WEEKLY_HOURS_RANGE.min : 1;
+  const max = hours ? HOURS_LIMITS.targetMaxHours : target.track === "checks" && target.period === "month" ? HABIT_TIMES_LIMITS.monthly : HABIT_TIMES_LIMITS.weekly;
+  const min = hours ? HOURS_LIMITS.targetMinHours : 1;
 
   return (
     <StepFormSheet title={title} onClose={onClose}>

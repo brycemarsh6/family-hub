@@ -12,7 +12,7 @@ import {
   type HabitSharing,
 } from "../habitVocabulary";
 import { toStarValue } from "../rewardVocabulary";
-import { HOURS_LIMITS, toHabitTrack, toPaceDays, type HabitTrack, type PaceDays } from "../habitHoursVocabulary";
+import { TIME_LIMITS, toHabitTrack, toPaceDays, toTimeUnit, type HabitTrack, type PaceDays, type TimeUnit } from "../habitHoursVocabulary";
 import { calendarDateFromUtcMidnight, utcMidnightInstant, type CalendarDate } from "../householdDate";
 import { toHabitPicture } from "./habitPictures";
 import { scheduleFromRow } from "./schedule";
@@ -40,6 +40,8 @@ export type StoredHoursFields = {
   track: string;
   weeklyMinutes: number | null;
   paceDays: string | null;
+  /** "hours" | "minutes" on a time habit, null on checks (mission 127). Optional so a reader that never selected it reads "hours". */
+  timeUnit?: string | null;
   hoursSince: Date | null;
 };
 
@@ -54,11 +56,12 @@ export function timeEntryFromRow(row: StoredTimeEntry): TimeEntry {
 /** The engine's reading of an hours habit; null for a checks habit or one with no usable target. */
 export function hoursFromRow(
   row: StoredHoursFields,
-): { targetMinutes: number; paceDays: PaceDays; since: CalendarDate | null } | null {
+): { targetMinutes: number; paceDays: PaceDays; timeUnit: TimeUnit; since: CalendarDate | null } | null {
   if (toHabitTrack(row.track) !== "hours" || row.weeklyMinutes === null || !(row.weeklyMinutes > 0)) return null;
   return {
     targetMinutes: row.weeklyMinutes,
     paceDays: toPaceDays(row.paceDays),
+    timeUnit: toTimeUnit(row.timeUnit),
     since: row.hoursSince ? calendarDateFromUtcMidnight(row.hoursSince) : null,
   };
 }
@@ -138,6 +141,8 @@ export type HabitFields = {
   /** Hours habits only: the week's goal in minutes. */
   weeklyMinutes?: number | null;
   paceDays?: PaceDays | null;
+  /** Time habits only: how the habit counts. Only read when `track` is given. */
+  timeUnit?: TimeUnit | null;
   /** Stars a check pays; null clears. Hours habits never carry stars. */
   stars?: number | null;
 };
@@ -161,6 +166,7 @@ export type HabitColumns = {
   track?: string;
   weeklyMinutes?: number | null;
   paceDays?: string | null;
+  timeUnit?: string | null;
   stars?: number | null;
 };
 
@@ -171,7 +177,7 @@ export type HabitColumns = {
  * and update. Giving `track` is giving the whole hours shape: "hours" forces
  * schedule weekly, times 1, a build habit that is not a chore, each person's
  * own, no carry-over, with the goal clamped to the target limits (the default
- * when none is given) and the pace repaired; "checks" clears the goal and pace.
+ * when none is given, by the unit) and the pace repaired; "checks" clears the goal, unit and pace.
  */
 export function habitColumns(fields: HabitFields): HabitColumns {
   const out: HabitColumns = {};
@@ -200,9 +206,10 @@ export function habitColumns(fields: HabitFields): HabitColumns {
   if (fields.track !== undefined) {
     out.track = toHabitTrack(fields.track);
     if (out.track === "hours") {
-      const { targetMinHours, targetMaxHours, targetDefaultHours } = HOURS_LIMITS;
-      const given = fields.weeklyMinutes ?? targetDefaultHours * 60;
-      const minutes = Number.isFinite(given) ? Math.trunc(given) : targetDefaultHours * 60;
+      const timeUnit = toTimeUnit(fields.timeUnit);
+      const { targetMin, targetMax, targetStep, targetDefault } = TIME_LIMITS[timeUnit];
+      const given = fields.weeklyMinutes ?? targetDefault;
+      const minutes = Number.isFinite(given) ? Math.round(Math.trunc(given) / targetStep) * targetStep : targetDefault;
       Object.assign(out, {
         schedule: "weekly",
         times: 1,
@@ -213,12 +220,14 @@ export function habitColumns(fields: HabitFields): HabitColumns {
         sharing: "each",
         carryOver: false,
         stars: null,
-        weeklyMinutes: Math.min(Math.max(minutes, targetMinHours * 60), targetMaxHours * 60),
+        weeklyMinutes: Math.min(Math.max(minutes, targetMin), targetMax),
+        timeUnit,
         paceDays: toPaceDays(fields.paceDays),
       });
     } else {
       out.weeklyMinutes = null;
       out.paceDays = null;
+      out.timeUnit = null;
     }
   }
   return out;

@@ -4,8 +4,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { HABIT_TIMES_LIMITS, timesRangeMessage } from "./habitVocabulary";
-import { HOURS_LIMITS, checkHoursTarget, checkWeeklyHours, clampWeeklyHours } from "./habitHoursVocabulary";
-import { TARGET_INVALID, TARGET_NOT_CHANGEABLE, WEEKLY_HOURS_RANGE, checkHabitTarget, habitTargetOf, type HabitTargetFacts } from "./habitTarget";
+import { HOURS_LIMITS, checkTimeTarget, checkWeeklyTarget } from "./habitHoursVocabulary";
+import { TARGET_INVALID, TARGET_NOT_CHANGEABLE, checkHabitTarget, habitTargetOf, weeklyTargetRange, type HabitTargetFacts } from "./habitTarget";
 
 const weekly: HabitTargetFacts = { track: "checks", spec: { schedule: "weekly", times: 3 } };
 const monthly: HabitTargetFacts = { track: "checks", spec: { schedule: "monthly", times: 2 } };
@@ -29,13 +29,21 @@ test("a daily, weekdays, every-other-week or unreadable habit has no count to ch
 });
 
 test("an hours habit takes whole hours 1 to 80 as minutes and refuses the rest", () => {
-  assert.deepEqual(checkHabitTarget({ weeklyHours: 10 }, hours), { weeklyMinutes: 600 });
-  assert.deepEqual(checkHabitTarget({ weeklyHours: HOURS_LIMITS.targetMaxHours }, hours), { weeklyMinutes: 4800 });
-  for (const bad of [0, 81, 7.5, "5"]) assert.ok("error" in checkHabitTarget({ weeklyHours: bad }, hours), String(bad));
+  assert.deepEqual(checkHabitTarget({ weeklyMinutes: 600 }, hours), { weeklyMinutes: 600 });
+  assert.deepEqual(checkHabitTarget({ weeklyMinutes: HOURS_LIMITS.targetMaxHours * 60 }, hours), { weeklyMinutes: 4800 });
+  for (const bad of [0, 30, 90, 4860, 450.5, "300"]) assert.ok("error" in checkHabitTarget({ weeklyMinutes: bad }, hours), String(bad));
+});
+
+test("a minutes habit takes 15 to 600 in 15s, judged by its own unit", () => {
+  const minutes: HabitTargetFacts = { track: "hours", timeUnit: "minutes", spec: { schedule: "weekly", times: 1 } };
+  assert.deepEqual(checkHabitTarget({ weeklyMinutes: 45 }, minutes), { weeklyMinutes: 45 });
+  assert.deepEqual(checkHabitTarget({ weeklyMinutes: 600 }, minutes), { weeklyMinutes: 600 });
+  assert.deepEqual(checkHabitTarget({ weeklyMinutes: 7 }, minutes), { error: "Pick 15 to 600 minutes a week." });
+  assert.deepEqual(checkHabitTarget({ weeklyMinutes: 615 }, minutes), { error: "Pick 15 to 600 minutes a week." });
 });
 
 test("a request for the wrong kind of habit, or a non-object, is refused", () => {
-  assert.deepEqual(checkHabitTarget({ weeklyHours: 5 }, weekly), { error: TARGET_INVALID });
+  assert.deepEqual(checkHabitTarget({ weeklyMinutes: 300 }, weekly), { error: TARGET_INVALID });
   assert.deepEqual(checkHabitTarget({ times: 3 }, hours), { error: TARGET_INVALID });
   for (const raw of [null, undefined, 3, "x", [1]]) assert.deepEqual(checkHabitTarget(raw, weekly), { error: TARGET_INVALID });
 });
@@ -44,13 +52,15 @@ test("habitTargetOf reads the stepper's start from the schedule or the hours goa
   assert.deepEqual(habitTargetOf({ spec: { schedule: "weekly", times: 4 } }), { track: "checks", period: "week", times: 4 });
   assert.deepEqual(habitTargetOf({ spec: { schedule: "monthly", times: 2 } }), { track: "checks", period: "month", times: 2 });
   assert.deepEqual(habitTargetOf({ spec: { schedule: "daily" } }), { track: "checks", period: "day", times: 1 });
-  assert.deepEqual(habitTargetOf({ spec: { schedule: "weekly", times: 1 }, hours: { targetMinutes: 600 } }), { track: "hours", weeklyHours: 10 });
+  assert.deepEqual(habitTargetOf({ spec: { schedule: "weekly", times: 1 }, hours: { targetMinutes: 600 } }), { track: "hours", timeUnit: "hours", weeklyMinutes: 600 });
+  assert.deepEqual(habitTargetOf({ spec: null, hours: { targetMinutes: 75, timeUnit: "minutes" } }), { track: "hours", timeUnit: "minutes", weeklyMinutes: 75 });
   assert.equal(habitTargetOf({ spec: { schedule: "weekdays", days: [1] } }), null);
   assert.equal(habitTargetOf({ spec: null }), null);
 });
 
-test("the stepper range is the habit form's whole-hour range", () => {
-  assert.deepEqual(WEEKLY_HOURS_RANGE, { min: 1, max: 80 });
+test("the stepper range is the unit's goal range in minutes", () => {
+  assert.deepEqual(weeklyTargetRange("hours"), { min: 60, max: 4800, step: 60 });
+  assert.deepEqual(weeklyTargetRange("minutes"), { min: 15, max: 600, step: 15 });
 });
 
 test("the count's range message is one sentence for both rules", () => {
@@ -59,15 +69,9 @@ test("the count's range message is one sentence for both rules", () => {
   assert.deepEqual(checkHabitTarget({ times: 32 }, monthly), { error: timesRangeMessage(31) });
 });
 
-test("the weekly hours check stands alone and the pace check builds on it", () => {
-  assert.deepEqual(checkWeeklyHours(6), { weeklyMinutes: 360 });
-  for (const bad of [0, 81, 2.5, "6", null]) assert.deepEqual(checkWeeklyHours(bad), { error: "Pick 1 to 80 hours a week." }, String(bad));
-  assert.deepEqual(checkHoursTarget(6, "every"), { weeklyMinutes: 360, paceDays: "every" });
-  assert.deepEqual(checkHoursTarget(0, "daily"), { error: "Pick 1 to 80 hours a week." });
-});
-
-test("the hours clamp holds a number inside 1 to 80", () => {
-  assert.equal(clampWeeklyHours(0), 1);
-  assert.equal(clampWeeklyHours(6.5), 6.5);
-  assert.equal(clampWeeklyHours(100), 80);
+test("the weekly goal check stands alone and the pace check builds on it", () => {
+  assert.deepEqual(checkWeeklyTarget(360, "hours"), { weeklyMinutes: 360 });
+  for (const bad of [0, 4860, 150, "360", null]) assert.deepEqual(checkWeeklyTarget(bad, "hours"), { error: "Pick 1 to 80 hours a week." }, String(bad));
+  assert.deepEqual(checkTimeTarget(360, "hours", "every"), { weeklyMinutes: 360, timeUnit: "hours", paceDays: "every" });
+  assert.deepEqual(checkTimeTarget(0, "hours", "daily"), { error: "Pick 1 to 80 hours a week." });
 });

@@ -80,6 +80,12 @@ export const goalWeekQuery = z.object({ personId: z.string().min(1).optional() }
 
 export const checkInBody = z.object({ value: z.number() }).strict();
 
+/** The API's public `weeklyHours` as the app's checks read it (mission 127): `weeklyMinutes` and the "hours" unit. */
+function hoursToMinutes<T extends { weeklyHours?: number }>(body: T): Omit<T, "weeklyHours"> & { weeklyMinutes?: number; timeUnit?: "hours" } {
+  const { weeklyHours, ...rest } = body;
+  return weeklyHours === undefined ? rest : { ...rest, weeklyMinutes: weeklyHours * 60, timeUnit: "hours" };
+}
+
 export const planItemCreateBody = z
   .object({
     title: z.string(),
@@ -88,7 +94,8 @@ export const planItemCreateBody = z
     period: oneOf(HABIT_PERIODS).optional(),
     ...hoursFields,
   })
-  .strict();
+  .strict()
+  .transform(hoursToMinutes);
 
 export const planItemPatchBody = z
   .object({
@@ -188,7 +195,7 @@ export function editsGoalFields(body: GoalPatchBody): boolean {
  */
 export function patchedPlanItemRaw(current: Pick<PlanItemView, "title" | "kind" | "timesPerPeriod" | "period">, body: PlanItemPatchBody) {
   const kind = body.kind ?? current.kind;
-  const { done: _done, ...fields } = body;
+  const { done: _done, ...fields } = hoursToMinutes(body);
   void _done;
   const same = kind === "habit" && current.kind === "habit";
   return {

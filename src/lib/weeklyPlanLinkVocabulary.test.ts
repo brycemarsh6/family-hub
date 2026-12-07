@@ -150,10 +150,10 @@ test("the count's plural is one function", () => {
 test("the target sheet's label and stepper unit name the period", () => {
   assert.equal(targetFieldLabel({ track: "checks", period: "week", times: 3 }), "Times a week");
   assert.equal(targetFieldLabel({ track: "checks", period: "month", times: 4 }), "Times a month");
-  assert.equal(targetFieldLabel({ track: "hours", weeklyHours: 10 }), "Hours a week");
+  assert.equal(targetFieldLabel({ track: "hours", timeUnit: "hours", weeklyMinutes: 600 }), "Hours a week");
   assert.equal(targetStepperUnit(3, { track: "checks", period: "week", times: 3 }), "times a week");
   assert.equal(targetStepperUnit(1, { track: "checks", period: "week", times: 1 }), "time a week");
   assert.equal(targetStepperUnit(4, { track: "checks", period: "month", times: 4 }), "times a month");
-  assert.equal(targetStepperUnit(1, { track: "hours", weeklyHours: 1 }), "hour a week");
-  assert.equal(targetStepperUnit(10, { track: "hours", weeklyHours: 10 }), "hours a week");
+  assert.equal(targetStepperUnit(1, { track: "hours", timeUnit: "hours", weeklyMinutes: 60 }), "hour a week");
+  assert.equal(targetStepperUnit(10, { track: "hours", timeUnit: "hours", weeklyMinutes: 600 }), "hours a week");
 });

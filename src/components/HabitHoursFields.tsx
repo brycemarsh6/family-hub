@@ -2,14 +2,14 @@
 
 import { Field, Segmented } from "./HabitFormFields";
 import { QuantityStepper } from "./QuantityStepper";
-import { HABIT_TRACKS, HOURS_LIMITS, PACE_DAYS, PACE_LABELS, TRACK_LABELS, clampWeeklyHours, toHabitTrack, unitFor, type HabitTrack, type PaceDays } from "@/lib/habitHoursVocabulary";
+import { HABIT_TRACKS, HOURS_LIMITS, PACE_DAYS, PACE_LABELS, TRACK_LABELS, toHabitTrack, unitFor, type HabitTrack, type PaceDays } from "@/lib/habitHoursVocabulary";
 import type { HabitWho } from "@/lib/habitVocabulary";
 
 /**
  * What an editor needs to know about a habit's Track to start from it. A
  * habit that says nothing about its Track opens as Checks.
  */
-export type HoursInitial = { track?: string; weeklyMinutes?: number | null; paceDays?: string | null };
+export type HoursInitial = { track?: string; weeklyMinutes?: number | null; paceDays?: string | null; timeUnit?: string | null };
 
 /** Who the form starts on for a habit: Together has no hours form, so a habit switched to Hours starts side by side. */
 export function initialWho(initial: { participantIds: string[]; sharing: string; track?: string } | undefined): HabitWho {
@@ -19,7 +19,8 @@ export function initialWho(initial: { participantIds: string[]; sharing: string;
 
 /** The starting whole hours for the stepper: the habit's own goal, else the default. */
 export function initialWeeklyHours(initial: HoursInitial | undefined): number {
-  return clampWeeklyHours(initial?.weeklyMinutes ? Math.round(initial.weeklyMinutes / 60) : HOURS_LIMITS.targetDefaultHours);
+  const hours = initial?.weeklyMinutes ? Math.round(initial.weeklyMinutes / 60) : HOURS_LIMITS.targetDefaultHours;
+  return Math.min(Math.max(hours, HOURS_LIMITS.targetMinHours), HOURS_LIMITS.targetMaxHours);
 }
 
 /** "Track": Checks or Hours, one lit, with the words for the lit one under the label (decision 193). */

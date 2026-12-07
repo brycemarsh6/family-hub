@@ -142,7 +142,8 @@ export function newHabitInput(body: HabitCreateBody, household: readonly string[
     participantIds,
     everyone,
     track,
-    weeklyHours: body.weeklyHours ?? null,
+    weeklyMinutes: body.weeklyHours === undefined ? null : body.weeklyHours * 60,
+    timeUnit: hours ? "hours" : null,
     paceDays: hours ? body.paceDays ?? "monsat" : null,
     ...(body.stars !== undefined ? { stars: body.stars } : {}),
   };
@@ -176,14 +177,15 @@ export function patchedHabitInput(current: HabitInput, body: HabitPatchBody): Ha
     participantIds: body.participantIds ?? (body.everyone === true ? [] : current.participantIds),
     everyone,
     track,
-    weeklyHours: given(body.weeklyHours, current.weeklyHours),
+    weeklyMinutes: body.weeklyHours === undefined ? current.weeklyMinutes : body.weeklyHours * 60,
+    timeUnit: track === "hours" ? current.timeUnit ?? "hours" : null,
     paceDays: given(body.paceDays, current.paceDays) ?? (track === "hours" ? "monsat" : null),
     // Left out, the star value stays as it is (the column is not written).
     ...(body.stars !== undefined ? { stars: body.stars } : {}),
   };
 }
 
-/** An hours habit is measured in time, so a number of stars on one is refused (the app would quietly drop it). */
+/** A time habit is measured in time, so a number of stars on one is refused (the app would quietly drop it). */
 export function habitStarsRefusal(input: HabitInput): string | null {
   return input.track === "hours" && typeof input.stars === "number" ? HOURS_NO_STARS : null;
 }
@@ -208,6 +210,7 @@ export type StoredHabitFields = {
   track: string;
   weeklyMinutes: number | null;
   paceDays: string | null;
+  timeUnit?: string | null;
 };
 
 /** A stored habit as the form would send it back unchanged (the base of an edit). */
@@ -230,7 +233,8 @@ export function habitInputFromRow(row: StoredHabitFields, participantIds: readon
     participantIds: [...participantIds],
     everyone: row.everyone,
     track: row.track,
-    weeklyHours: row.weeklyMinutes === null ? null : row.weeklyMinutes / 60,
+    weeklyMinutes: row.weeklyMinutes,
+    timeUnit: row.timeUnit ?? null,
     paceDays: row.paceDays,
   };
 }

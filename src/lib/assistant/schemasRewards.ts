@@ -21,8 +21,8 @@ export const rewardsHistoryQuery = z.object({ personId: z.string().min(1) }).str
 export const REWARD_NOT_HERS = "Winnie can only delete a reward or wish she added herself.";
 /** 409: a redeemed reward is part of the family's history. */
 export const REWARD_REDEEMED = "That reward has already been redeemed, so it can't be deleted.";
-/** 400: an hours habit is measured in time, not checks. */
-export const HOURS_NO_STARS = "Hours habits don't pay stars.";
+/** 400: a time habit is measured in time, not checks. */
+export const HOURS_NO_STARS = "Time habits don't pay stars.";
 
 const emoji = z.string().max(100).nullable();
 

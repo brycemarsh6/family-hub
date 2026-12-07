@@ -118,7 +118,7 @@ test("newHabitInput: hours needs weeklyHours, counts monsat, and only the owner'
   assert.equal(two.input.isPrivate, false);
   assert.equal(create({ title: "Study", everyone: true, track: "hours", weeklyHours: 10 }).input.isPrivate, false);
   assert.deepEqual(create({ title: "Study", participantIds: ["bryce"], track: "hours", weeklyHours: 90 }).checked, { error: "Pick 1 to 80 hours a week." });
-  assert.deepEqual(create({ title: "Study", kind: "chore", participantIds: ["bryce"], track: "hours", weeklyHours: 5 }).checked, { error: "Hours are for habits, not chores." });
+  assert.deepEqual(create({ title: "Study", kind: "chore", participantIds: ["bryce"], track: "hours", weeklyHours: 5 }).checked, { error: "Time is for habits, not chores." });
 });
 
 test("newHabitInput: everyone takes the whole household and sets the flag; strangers and Together-for-one are refused", () => {
@@ -166,7 +166,8 @@ test("habitInputFromRow: an hours habit reads back in hours; an anchor week as a
     { ...stored, track: "hours", schedule: "weekly", times: 1, weeklyMinutes: 600, paceDays: "monsat", anchorWeek: new Date("2026-11-01T00:00:00Z") },
     ["bryce"],
   );
-  assert.equal(input.weeklyHours, 10);
+  assert.equal(input.weeklyMinutes, 600);
+  assert.equal(input.timeUnit, null);
   assert.equal(input.anchorWeek, "2026-11-01");
 });
 
@@ -246,7 +247,7 @@ test("patchedHabitInput: stars pass through, and left out the column is left alo
 
 test("habitStarsRefusal: a number of stars on an hours habit is refused, anything else is not", () => {
   const hours = create({ title: "Read", participantIds: ["bryce"], track: "hours", weeklyHours: 5, stars: 5 }).input;
-  assert.equal(habitStarsRefusal(hours), "Hours habits don't pay stars.");
+  assert.equal(habitStarsRefusal(hours), "Time habits don't pay stars.");
   assert.equal(habitStarsRefusal({ ...hours, stars: null }), null);
   assert.equal(habitStarsRefusal({ ...hours, stars: undefined }), null);
   assert.equal(habitStarsRefusal({ ...hours, track: "checks" }), null);

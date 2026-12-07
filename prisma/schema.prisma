@@ -1107,6 +1107,11 @@ model Habit {
   /// Hours habits only: "monsat" (the pace skips Sundays) | "every". Null for checks.
   paceDays String?
 
+  /// Time habits only (mission 127): "hours" | "minutes", how the habit counts
+  /// and reads. Null for checks; anything unknown reads as "hours". Entries
+  /// and the goal stay in minutes either way.
+  timeUnit String?
+
   /// Hours habits only: the household day it became an hours habit, UTC
   /// midnight. Weeks before it never count toward the weeks-hit streak.
   hoursSince DateTime?

@@ -83,7 +83,7 @@ export function PlanItemSheet({
       timesPerPeriod: kind === "habit" ? Math.min(times, maxTimes) : null,
       period: kind === "habit" ? period : null,
       ...(sendsTrack ? { track } : {}),
-      ...(hours ? { weeklyHours, paceDays } : {}),
+      ...(hours ? { weeklyMinutes: weeklyHours * 60, timeUnit: "hours", paceDays } : {}),
     };
     setError(null);
     startTransition(async () => {

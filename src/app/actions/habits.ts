@@ -14,6 +14,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getVerifiedUser, type VerifiedUser } from "@/lib/dal";
+import { db } from "@/lib/db";
 import { householdToday } from "@/lib/assistant/today";
 import { canEditHabit, canReorderListOf } from "@/lib/habits/access";
 import { canSetStars } from "@/lib/rewards/access";
@@ -26,6 +27,7 @@ import {
   HabitPrivateRefused,
   updateHabit as updateHabitRow,
 } from "@/lib/habits/habitWrites";
+import { toTimeUnit } from "@/lib/habitHoursVocabulary";
 import { checkHabitTarget } from "@/lib/habitTarget";
 import { setHabitTarget as setHabitTargetRow } from "@/lib/planItemWrites";
 import { buildHabitFormData } from "@/lib/habitFormData";
@@ -129,7 +131,7 @@ export async function updateHabit(habitId: string, input: HabitInput): Promise<H
 
 /**
  * Change only a habit's weekly target (the Weekly Planning step's target sheet):
- * `{ times }` or `{ weeklyHours }`, judged by `checkHabitTarget`. Guards: session,
+ * `{ times }` or `{ weeklyMinutes }` (in the habit's own unit, read from its row), judged by `checkHabitTarget`. Guards: session,
  * the tablet refused, the habit's row (an archived habit answers as missing), edit policy, then the request. A habit
  * under a goal's plan item moves the item's count in the same write.
  */
@@ -140,7 +142,8 @@ export async function setHabitTarget(habitId: string, raw: unknown): Promise<Hab
   if (typeof habitId !== "string") return { error: NOT_FOUND };
   const habit = await loadHabitForAction(habitId);
   if (!habit || habit.archived || !mayEditResult(user, habit.isPrivate, habit.participantIds)) return { error: NOT_FOUND };
-  const checked = checkHabitTarget(raw, habit);
+  const stored = await db.habit.findUnique({ where: { id: habitId }, select: { timeUnit: true } });
+  const checked = checkHabitTarget(raw, { ...habit, timeUnit: toTimeUnit(stored?.timeUnit) });
   if ("error" in checked) return checked;
   try {
     const result = await setHabitTargetRow(habitId, checked, householdToday(new Date())!);

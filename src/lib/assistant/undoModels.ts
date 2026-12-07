@@ -76,7 +76,7 @@ const MEAL_PLAN_ENTRY_COLUMNS: Record<keyof MealPlanEntry, ColumnKind> = {
 const HABIT_COLUMNS: Record<keyof Habit, ColumnKind> = {
   id: "value", title: "value", kind: "value", mode: "value", icon: "value", picture: "value", lifeArea: "value",
   timeOfDay: "value", schedule: "value", weekdays: "value", times: "value", anchorWeek: "date",
-  carryOver: "value", track: "value", weeklyMinutes: "value", paceDays: "value",
+  carryOver: "value", track: "value", weeklyMinutes: "value", paceDays: "value", timeUnit: "value",
   hoursSince: "date", sharing: "value", isPrivate: "value", everyone: "value",
   archivedAt: "date", createdById: "value", createdAt: "date", updatedAt: "date", stars: "value",
 };
@@ -161,7 +161,7 @@ export const MODELS: Record<UndoModel, { columns: readonly string[]; dates: read
  * undoable and reads the column as null (see `hasAllColumns` in undoPlan.ts).
  */
 export const LATE_COLUMNS: Partial<Record<UndoModel, readonly string[]>> = {
-  Habit: ["stars"],
+  Habit: ["stars", "timeUnit"],
   HabitLog: ["stars"],
 };
 

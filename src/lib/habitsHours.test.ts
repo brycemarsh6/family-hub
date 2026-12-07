@@ -36,7 +36,7 @@ const friday = d(2026, 11, 6);
 const saturday = d(2026, 11, 7);
 const sunday = d(2026, 11, 8);
 const monday = d(2026, 11, 9);
-const spec: HoursSpec = { targetMinutes: 600, paceDays: "monsat", since: null };
+const spec: HoursSpec = { targetMinutes: 600, paceDays: "monsat", timeUnit: "hours", since: null };
 const entry = (day: CalendarDate, minutes: number, userId = "me"): TimeEntry => ({ day, minutes, userId });
 
 test("formatHours: whole hours plus quarters, under an hour as the fraction alone", () => {
@@ -140,7 +140,7 @@ test("hoursSpecOf and managerHours: only a usable hours habit; the hours columns
   assert.equal(hoursSpecOf({}), null);
   assert.equal(hoursSpecOf({ track: "checks", weeklyMinutes: 300 }), null);
   assert.equal(hoursSpecOf({ track: "hours", weeklyMinutes: null }), null, "no goal: a plain weekly habit");
-  assert.deepEqual(hoursSpecOf({ track: "hours", weeklyMinutes: 300, paceDays: "every" }), { targetMinutes: 300, paceDays: "every", since: null });
+  assert.deepEqual(hoursSpecOf({ track: "hours", weeklyMinutes: 300, paceDays: "every" }), { targetMinutes: 300, paceDays: "every", timeUnit: "hours", since: null });
   assert.equal(managerHours({ track: "hours", weeklyMinutes: 360, paceDays: null })?.text, "6 hours a week");
   assert.equal(managerHours({ track: "checks" }), null);
 });
@@ -179,7 +179,7 @@ const everyone = [
 
 function hoursStats(entries: StatsTimeEntry[], extra: Partial<Parameters<typeof buildHoursStats>[0]> = {}) {
   return buildHoursStats({
-    spec: { targetMinutes: 360, paceDays: "monsat", since: null },
+    spec: { targetMinutes: 360, paceDays: "monsat", timeUnit: "hours", since: null },
     viewer: amy,
     access: { isPrivate: false, participantIds: ["amy", "ben"] },
     subjectId: "amy",
@@ -227,8 +227,8 @@ test("hours stats: a viewer who may not log for the person cannot delete their e
 });
 
 test("hours stats: 'Switched to hours on Nov 6' only when the habit was a checks habit first", () => {
-  assert.equal(hoursStats([], { spec: { targetMinutes: 360, paceDays: "monsat", since: friday } }).switchedText, "Switched to hours on Nov 6");
-  assert.equal(hoursStats([], { spec: { targetMinutes: 360, paceDays: "monsat", since: d(2026, 1, 1) } }).switchedText, null, "made as hours");
+  assert.equal(hoursStats([], { spec: { targetMinutes: 360, paceDays: "monsat", timeUnit: "hours", since: friday } }).switchedText, "Switched to hours on Nov 6");
+  assert.equal(hoursStats([], { spec: { targetMinutes: 360, paceDays: "monsat", timeUnit: "hours", since: d(2026, 1, 1) } }).switchedText, null, "made as hours");
   assert.equal(hoursStats([]).switchedText, null);
 });
 
