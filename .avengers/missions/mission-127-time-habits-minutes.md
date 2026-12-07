@@ -1,7 +1,7 @@
 # Mission 127: Time habits (hours or minutes)
 
 **Project:** family-hub (Marshee)
-**Status:** BUILDING (C2 dispatched)
+**Status:** BUILDING (C3 dispatched)
 **Started:** 2026-12-07 · **Updated:** 2026-12-07
 **Branch:** `claude/habits-minutes-time-adjustment-8d6df0` (from `origin/main` at `8ac1d541`)
 **Mock:** https://claude.ai/artifact/ThKeSmNRmiwTBq3kSpyfc9 (Bryce confirmed 2026-12-07)
@@ -109,19 +109,19 @@ In `src/lib/habitHoursVocabulary.ts` (C1 adds them; later contracts use them, ne
 
 ### C2 — Words and views: every place an hours habit is drawn reads its unit
 
-- **Status:** PENDING (after C1)
+- **Status:** DONE (committed)
 - **Boundaries:** may touch: `src/lib/habitsHours.ts`, `src/lib/habitHoursVocabulary.ts` (phrases only), `src/lib/habitChanges.ts`, `src/lib/goalsProgress.ts`, `src/lib/goalsRecap.ts`, `src/lib/weeklyPlanLinkVocabulary.ts`, `src/lib/weeklyPlanLinkResults.ts`, `src/lib/weeklyPlanLinkRead.ts`, `src/lib/habitsFamily.ts`, `src/lib/habitsToday.ts`, `src/lib/habitsRead.ts`, `src/lib/habitsStatsRead.ts`, `src/lib/goalsRead.ts`, `src/lib/habitLookNote.ts`, `src/components/HabitHoursStats.tsx` (its literal words only), `src/components/PlanItemRow.tsx` (its label only), and the matching `*.test.ts` files. · must not touch: the schema, migrations, any write or validation file from C1, other components, `src/lib/assistant/*`.
 - **What:** `formatHours` stays hours-only. Add one unit-aware formatter set (`formatTime(minutes, unit)`, the unit word, `formatAmount(minutes, unit)`, `timeAWeek(target, unit)`, done/left/pace/last-week text) used by every builder. `HoursRowView` gains `unit` and `viewOf`/`RowContext`/`addHoursMinutes` keep it. `HoursSpec`, `PlanHours`, `managerHours`, `buildHoursStats` carry it. Minutes words exactly as the shared definitions; the pace number shows exact minutes ("about 15 a day"). `HOURS_PHRASES.hoursHabit` becomes "Time habit". Stats on a minutes habit: "Total minutes", "Minutes by day", the bar's hidden word "minutes", "Switched to time on {date}" for both units. Weekly Planning texts ("45 of 120 min") and the goals recap's `hoursText` follow the unit.
 - **Verification:** tsc, eslint, both test commands, as C1.
 - **Evidence required:** test counts before and after; new tests pinning: "45 of 120 min this week", "75 min left · about 15 a day", "120 min a week", "Thu · 20 min" (a stats entry), a 20-minute minutes entry never reads "¼", and every existing hours string unchanged (the old tests still pass untouched except where a refusal or label word changed by design).
 - **Done criteria:** Fury re-runs; `grep -rn "formatHours(" src --include=*.ts*` shows no caller that can be handed a minutes habit.
-- **Report:** —
+- **Report:** Stark DONE. 12 files, +145/−55, inside the boundary. Tests 3161 → 3168. Fury re-ran: tsc 0, eslint 0 errors (1 old warning, WeeklyPlanSession.tsx), both test commands 3168 pass. `hoursAWeek` replaced by `timeAWeek(target, unit)`; new `formatTime`, `timeUnitWord`. HabitHoursStats.tsx chart labels moved to `formatTime` (past "literal words only", needed so 20 min never reads "¼"; Fury accepts). Handed to C3: `WeeklyPlanTargetSheet.tsx:45` still calls `formatHours`; `HoursLogSheet.tsx` must pass the unit to `formatAmount`; `formatAmount` and `hoursDoneText` default their unit to "hours" (C3 makes it required).
 
 ### C3 — The screens: Time on the form, Count in, the goal stepper and the log sheet
 
-- **Status:** PENDING (after C2)
-- **Boundaries:** may touch: `src/components/HabitHoursFields.tsx`, `src/components/useHabitFormState.ts`, `src/components/HabitFormWhenWho.tsx`, `src/components/HabitForm.tsx`, `src/components/PlanItemSheet.tsx`, `src/components/WeeklyPlanTargetSheet.tsx`, `src/components/HoursLogSheet.tsx`, `src/lib/habitFormData.ts`, `src/lib/habitTarget.ts` (view fields only), `src/lib/weeklyPlanLinkVocabulary.ts` (target sheet label and stepper unit only), and their `*.test.ts`. · must not touch: the schema, migrations, write rules, `src/lib/assistant/*`.
-- **What:** Track shows "Checks | Time". With Time lit, a **Count in** segmented field (Hours | Minutes, using the existing `Segmented`) sits right under Track, then the goal: hours "Hours a week" stepper in whole hours 1 to 80 (unchanged); minutes "Minutes a week" stepper in 15-min steps 15 to 600, default 60, reading "120 min". Switching unit keeps the same time where it fits: hours→minutes keeps the minutes (over 600 clamps to 600), minutes→hours rounds to the nearest whole hour (at least 1). Editing a 75-minute habit opens on 75 (never rounded). The plan sheet (goal page) gets the same fields. The Weekly Planning target sheet steps by the habit's unit. The log sheet reads its limits from the row view's unit: minutes = − and + by 5, chips 15/30/45/60 min, starts on 30; hours unchanged. No new colors, Lucide icons only, 48px targets.
+- **Status:** DISPATCHED
+- **Boundaries:** may touch: `src/components/HabitHoursFields.tsx`, `src/components/useHabitFormState.ts`, `src/components/HabitFormWhenWho.tsx`, `src/components/HabitForm.tsx`, `src/components/PlanItemSheet.tsx`, `src/components/WeeklyPlanTargetSheet.tsx`, `src/components/HoursLogSheet.tsx`, `src/lib/habitFormData.ts`, `src/lib/habitTarget.ts` (view fields only), `src/lib/weeklyPlanLinkVocabulary.ts` (target sheet label and stepper unit only), `src/lib/habitsHours.ts` (only to make the `unit` parameter of `formatAmount` and `hoursDoneText` required and fix their callers), and their `*.test.ts`. · must not touch: the schema, migrations, write rules, `src/lib/assistant/*`.
+- **What:** Track shows "Checks | Time". With Time lit, a **Count in** segmented field (Hours | Minutes, using the existing `Segmented`) sits right under Track, then the goal: hours "Hours a week" stepper in whole hours 1 to 80 (unchanged); minutes "Minutes a week" stepper in 15-min steps 15 to 600, default 60, reading "120 min". Switching unit keeps the same time where it fits: hours→minutes keeps the minutes (over 600 clamps to 600), minutes→hours rounds to the nearest whole hour (at least 1). Editing a 75-minute habit opens on 75 (never rounded). The plan sheet (goal page) gets the same fields. The Weekly Planning target sheet steps by the habit's unit. The Weekly Planning target sheet's "Was …" note uses `formatTime` with the habit's unit (today `formatHours`, line 45). The log sheet reads its limits and words from the row view's unit: minutes = − and + by 5, chips 15/30/45/60 min, starts on 30; hours unchanged. No new colors, Lucide icons only, 48px targets.
 - **Verification:** tsc, eslint, both test commands; `npx next build` → ok.
 - **Evidence required:** test counts; tests for the unit switch conversion (120→2 hours, 75→1 hour, 30→1 hour, 3 hours→180, 12 hours→600) as a pure function; build tail.
 - **Done criteria:** Fury re-runs; Strange screenshots the form, the log sheet, a Today row and the stats page for both units at 390 and 820, light and dark.
@@ -147,6 +147,7 @@ In `src/lib/habitHoursVocabulary.ts` (C1 adds them; later contracts use them, ne
 - 2026-12-07 — Mock confirmed by Bryce; mission file written; Banner dispatched to map every hours touchpoint.
 - 2026-12-07 — Banner's brief in; C1 to C4 written. Preflight C1: 2 hard failures, both false (a code snippet read as a path; `prisma/schema.prisma` is exempt from the cap per STRUCTURE.md); its REVIEW lines found 6 callers outside C1, added to C1 as pass-through only. `.env` symlinked to the main checkout (dev host `ep-hidden-pine` checked). C1 dispatched.
 - 2026-12-07 — C1 DONE and verified by Fury; migration applied to dev; committed. C2 dispatched.
+- 2026-12-07 — C2 DONE, verified, committed. C3 widened by one file (habitsHours.ts, to drop the hidden "hours" default on two formatters). C3 dispatched.
 
 ## Delivery
 
