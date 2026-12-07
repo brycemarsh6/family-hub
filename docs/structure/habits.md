@@ -488,5 +488,9 @@ passed 15 lines.
   quarters, so a minutes amount through it is a BLOCKER). `HoursRowView`
   carries `unit`, and `addHoursMinutes` keeps it on every optimistic tap.
 - A goal changed outside the full editor goes through `habitTarget.ts`
-  (`checkHabitTarget`, `switchTimeUnit` for a unit switch on the form, and
-  the stepper's range).
+  (`checkHabitTarget`). Every goal stepper (habit form, plan sheet, Weekly
+  Planning target sheet) starts, steps, shows and switches units only
+  through `startingTarget`, `stepTarget`, `targetStepperValue`,
+  `targetAfterUnitSwitch` (`switchTimeUnit` beneath it) and
+  `weeklyTargetRange`. Clamp or step math typed inline in a component is a
+  BLOCKER (mission-127, Captain).

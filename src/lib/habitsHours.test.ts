@@ -1,6 +1,7 @@
-// Pins habitsHours.ts: the hours words (decisions 187 to 199), the row view,
-// what an hours habit overrides on a Today row, the goal-plan view and the
-// stats page's hours data. "Today" is Friday 2026-11-06 unless said otherwise;
+// Pins habitsHours.ts: the row view, what an hours habit overrides on a Today
+// row, the goal-plan view and the stats page's hours data. The unit words
+// (formatHours, formatAmount, formatTime, timeAWeek) are pinned in the sibling
+// habitsHoursWords.test.ts. "Today" is Friday 2026-11-06 unless said otherwise;
 // days are plain calendar days, so the results are the same in every time zone.
 
 import { test } from "node:test";

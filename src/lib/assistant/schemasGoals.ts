@@ -3,10 +3,9 @@ import { calendarDateString } from "@/lib/assistant/schemas";
 import { GOAL_OWNERSHIPS, HABIT_PERIODS, LIFE_AREAS, PLAN_KINDS, VISION_HORIZONS } from "@/lib/goalVocabulary";
 import { isOngoingGoal, type PlanItemView } from "@/lib/goals";
 import { targetDateChips } from "@/lib/goalsProgress";
-import { HABIT_TRACKS, PACE_DAYS, TIME_UNITS } from "@/lib/habitHoursVocabulary";
+import { HABIT_TRACKS, PACE_DAYS, TIME_UNITS, type TimeUnit } from "@/lib/habitHoursVocabulary";
 import { refuseTimeGoal, timeGoalRefusal, weeklyMinutesOf } from "@/lib/assistant/schemasHabits";
 import { ApiError } from "@/lib/assistant/errors";
-import { toTimeUnit, type TimeUnit } from "@/lib/habitHoursVocabulary";
 import { calendarDateFromUtcMidnight, formatCalendarDate, type CalendarDate } from "@/lib/householdDate";
 
 // Request shapes for the Assistant API's goal, plan item and vision routes, and
@@ -220,7 +219,7 @@ export function patchedPlanItemRaw(
   body: PlanItemPatchBody,
 ) {
   const kind = body.kind ?? current.kind;
-  const storedUnit = current.hours ? toTimeUnit(current.hours.unit) : undefined;
+  const storedUnit = current.hours?.unit;
   const refusal = timeGoalRefusal(body, storedUnit);
   if (refusal) throw new ApiError(400, "validation", refusal);
   const { done: _done, ...fields } = hoursToMinutes(body, storedUnit);
