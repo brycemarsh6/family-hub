@@ -1,7 +1,7 @@
 # Mission 127: Time habits (hours or minutes)
 
 **Project:** family-hub (Marshee)
-**Status:** AT-THE-GATES (Strange pass 2)
+**Status:** DELIVERING
 **Started:** 2026-12-07 · **Updated:** 2026-12-07
 **Branch:** `claude/habits-minutes-time-adjustment-8d6df0` (from `origin/main` at `8ac1d541`)
 **Mock:** https://claude.ai/artifact/ThKeSmNRmiwTBq3kSpyfc9 (Bryce confirmed 2026-12-07)
@@ -171,6 +171,7 @@ In `src/lib/habitHoursVocabulary.ts` (C1 adds them; later contracts use them, ne
 | 1 | Strange | BLOCKED-ON-ACCESS | could not sign in (refused real passwords and forging a session, correctly) | none |
 | 2 | Vision | PASS | none | label typed twice; hidden hours defaults (`hours.ts:62`, `HabitTargetFacts.timeUnit?`); undo test for a pre-timeUnit copy still unwritten |
 | 2 | Captain | BLOCKED | B1 `habitsHours.test.ts` header still claims the unit words and doesn't name its sibling | none new |
+| 2 | Strange | PASS | none | Count in sits at the top while the goal it changes is under Who (as C3 asked; the mock had them together); on a phone the "60 min" chip wraps alone (`CHIP` px-5, px-4 would fit); 11 hours to Minutes clamps to 600 and loses the 11 silently (by rule); `Segmented` is 44px, not 48 (pre-existing); `PlanItemSheet` not rendered (Bryce's phone test covers it) |
 | 3 | Captain | PASS | none | mission file behind the branch (fixed here); stepper rule read literally covered the Checks "Times" stepper, reworded to "time-goal"; undo test carried |
 
 ## Handoff log
@@ -185,7 +186,17 @@ In `src/lib/habitHoursVocabulary.ts` (C1 adds them; later contracts use them, ne
 - 2026-12-07 — C5 DONE, verified, committed; doc entry moved. Vision 2, Captain 2 and Strange 1 dispatched.
 - 2026-12-07 — Vision 2 PASS. Captain 2 BLOCKED (test header). Strange 1 could not sign in; Bryce away from the Mac window. C6 dispatched.
 - 2026-12-07 — C6 DONE, verified, committed with the stepper rule. Captain 3 PASS. Fury built a temporary, never-committed review page (`src/app/(app)/zz-strange-harness/`, plus one `/zz-strange-harness` entry in `src/proxy.ts` PUBLIC_ROUTES) rendering the real components with fake data, as in mission 122; `pageGuards.test.ts` correctly fails while it exists. Strange 2 dispatched against it.
+- 2026-12-07 — Strange 2 PASS (no blockers; dark forcing verified; console clean on all 10 views). Review page and proxy line removed; `git diff origin/main -- src/proxy.ts` empty. Delivery.
 
 ## Delivery
 
-(Pending.)
+- **Gates:** Vision PASS (pass 2), Captain PASS (pass 3), Strange PASS (pass 2).
+- **Gauntlet at delivery (Fury):** tsc 0; eslint 0 errors (1 old warning, `WeeklyPlanSession.tsx:146`); `npm test` 3183 pass; UTC run 3173 pass + 10 skipped; `next build` ok.
+- **Migration:** `20261207000000_habit_time_unit` adds nullable `Habit.timeUnit` (additive; applied to dev; the Vercel build applies it to production).
+- **Bryce's phone checks:** in `.avengers/status.md` ("Time habits in minutes").
+- **Deliberate leftovers (NOTES, not this mission's job):**
+  - Undo test for a Habit audit copy saved before `timeUnit` existed (beside the stars one).
+  - A habit switched from hours to minutes keeps its old entries; any 5-minute entries logged before the switch would show as quarters if it switches back.
+  - The "Time habit" label is typed twice; hidden hours defaults remain at `hours.ts:62` and `HabitTargetFacts.timeUnit?`; `unit` vs `timeUnit` naming; `HOURS_LIMITS` mostly used by tests; old duplicate refusal words.
+  - Strange's polish: "60 min" chip wraps on phones; Count in far from the goal stepper; an 11-hour goal switched to Minutes clamps to 600 silently.
+  - CLAUDE.md is at 249 of 250 lines; it was not touched.

@@ -6,6 +6,19 @@ it is done. The pre-cleanup text is in
 `docs/history/claude-md-archive-2026-11-08.md`.
 
 **Bryce's checklist (never blocks work):**
+- **Time habits in minutes (mission 127)**, about 5 minutes, on your
+  iPhone, once Vercel has deployed it. Habits, Manage, add a habit: Track
+  now reads "Checks | Time". Pick Time, then "Count in: Minutes". The
+  goal ("Minutes a week", further down under Who) starts at 60 min and
+  moves 15 at a time, 15 to 600. Save "Guitar, 120 min". On Today, tap its
+  + : the sheet starts on 30 min, − and + move 5, chips 15/30/45/60 min.
+  The row then reads like "30 of 120 min this week". Open one of your
+  goals, add a plan item linked to the minutes habit, and check its sheet
+  reads minutes (the one screen the design check couldn't see). Your old
+  hours habits should look exactly as before. Two small things to judge:
+  on a phone the "60 min" chip wraps to its own line, and Count in sits
+  at the top while the goal it changes is lower down. Say if either
+  bothers you and a small fix follows.
 - **Goals widgets (Dashboard W5, mission 126)**, about 5 minutes, on your
   iPhone, then the iPad and the wall tablet, once Vercel has deployed it.
   Your Goals tile looks the same (it is now the Medium size of "Goals").
