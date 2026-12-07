@@ -14,6 +14,7 @@ import {
   habitStarsRefusal,
   newHabitInput,
   patchedHabitInput,
+  timeGoalRefusal,
 } from "./schemasHabits";
 
 const ok = (r: { success: boolean }) => r.success;
@@ -255,4 +256,72 @@ test("habitStarsRefusal: a number of stars on an hours habit is refused, anythin
 
 test("habit pictures: a stored picture no longer in the library reads back as null", () => {
   assert.equal(habitInputFromRow({ ...stored, picture: "removed-picture" }, ["bryce"]).picture, null);
+});
+
+test("minutes habit: create takes timeUnit minutes with weeklyMinutes (15 to 600, steps of 15)", () => {
+  const made = create({ title: "Guitar", participantIds: ["bryce"], track: "hours", timeUnit: "minutes", weeklyMinutes: 120 });
+  assert.equal(made.input.weeklyMinutes, 120);
+  assert.equal(made.input.timeUnit, "minutes");
+  assert.ok(!("error" in made.checked));
+  const odd = create({ title: "Guitar", participantIds: ["bryce"], track: "hours", timeUnit: "minutes", weeklyMinutes: 20 });
+  assert.deepEqual(odd.checked, { error: "Pick 15 to 600 minutes a week." });
+  assert.deepEqual(
+    create({ title: "Guitar", participantIds: ["bryce"], track: "hours", timeUnit: "minutes", weeklyMinutes: 615 }).checked,
+    { error: "Pick 15 to 600 minutes a week." },
+  );
+  // Left out, the unit is hours and weeklyHours behaves as before.
+  const hours = create({ title: "Study", participantIds: ["bryce"], track: "hours", weeklyHours: 2 });
+  assert.equal(hours.input.timeUnit, "hours");
+  assert.equal(hours.input.weeklyMinutes, 120);
+  assert.deepEqual(
+    create({ title: "Study", participantIds: ["bryce"], track: "hours", weeklyMinutes: 45 }).checked,
+    { error: "Pick 1 to 80 hours a week." },
+  );
+});
+
+test("minutes habit: weeklyHours with weeklyMinutes, or with timeUnit minutes, is refused in plain words", () => {
+  const both = habitCreateBody.safeParse({ title: "Guitar", everyone: true, track: "hours", weeklyHours: 2, weeklyMinutes: 120 });
+  assert.ok(!both.success);
+  assert.equal(both.error.issues[0].message, "Send weeklyHours or weeklyMinutes, not both.");
+  const wrong = habitCreateBody.safeParse({ title: "Guitar", everyone: true, track: "hours", timeUnit: "minutes", weeklyHours: 2 });
+  assert.ok(!wrong.success);
+  assert.equal(wrong.error.issues[0].message, "A minutes habit takes weeklyMinutes, not weeklyHours.");
+  assert.ok(!ok(habitPatchBody.safeParse({ weeklyHours: 2, weeklyMinutes: 120 })));
+  assert.ok(!ok(habitPatchBody.safeParse({ timeUnit: "minutes", weeklyHours: 2 })));
+  assert.ok(!ok(habitCreateBody.safeParse({ title: "x", everyone: true, timeUnit: "days" })));
+  // A stored minutes habit refuses a patch in hours too.
+  assert.equal(timeGoalRefusal({ weeklyHours: 2 }, "minutes"), "A minutes habit takes weeklyMinutes, not weeklyHours.");
+  assert.equal(timeGoalRefusal({ weeklyHours: 2 }, "hours"), null);
+  assert.equal(timeGoalRefusal({ weeklyMinutes: 90 }, "minutes"), null);
+});
+
+test("patchedHabitInput: a title patch keeps a 75-minute habit's 75 and its unit", () => {
+  const current = habitInputFromRow(
+    { ...stored, track: "hours", schedule: "weekly", times: 1, weeklyMinutes: 75, paceDays: "monsat", timeUnit: "minutes" },
+    ["bryce"],
+  );
+  const next = patchedHabitInput(current, habitPatchBody.parse({ title: "Guitar" }));
+  assert.equal(next.weeklyMinutes, 75);
+  assert.equal(next.timeUnit, "minutes");
+  assert.ok(!("error" in checkHabitInput(next, HOUSEHOLD, ["bryce"])));
+});
+
+test("patchedHabitInput: only timeUnit keeps the minutes when they fit, else refuses with the unit's words", () => {
+  const sixty = habitInputFromRow(
+    { ...stored, track: "hours", schedule: "weekly", times: 1, weeklyMinutes: 120, paceDays: "monsat", timeUnit: "minutes" },
+    ["bryce"],
+  );
+  const toHours = patchedHabitInput(sixty, habitPatchBody.parse({ timeUnit: "hours" }));
+  assert.equal(toHours.weeklyMinutes, 120);
+  assert.ok(!("error" in checkHabitInput(toHours, HOUSEHOLD, ["bryce"])));
+  const seventyFive = { ...sixty, weeklyMinutes: 75 };
+  assert.deepEqual(
+    checkHabitInput(patchedHabitInput(seventyFive, habitPatchBody.parse({ timeUnit: "hours" })), HOUSEHOLD, ["bryce"]),
+    { error: "Pick 1 to 80 hours a week." },
+  );
+  const hours = { ...sixty, timeUnit: "hours", weeklyMinutes: 900 };
+  assert.deepEqual(
+    checkHabitInput(patchedHabitInput(hours, habitPatchBody.parse({ timeUnit: "minutes" })), HOUSEHOLD, ["bryce"]),
+    { error: "Pick 15 to 600 minutes a week." },
+  );
 });

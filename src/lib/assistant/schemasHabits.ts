@@ -2,7 +2,7 @@ import { z } from "zod";
 import { calendarDateString } from "@/lib/assistant/schemas";
 import { LIFE_AREAS } from "@/lib/goalVocabulary";
 import { HABIT_NO_PICTURE, HABIT_PICTURE_IDS, toHabitPicture } from "@/lib/habits/habitPictures";
-import { HABIT_TRACKS, PACE_DAYS } from "@/lib/habitHoursVocabulary";
+import { HABIT_TRACKS, PACE_DAYS, TIME_UNITS } from "@/lib/habitHoursVocabulary";
 import {
   HABIT_ICONS,
   HABIT_KINDS,
@@ -40,10 +40,26 @@ const optionalFields = {
   sharing: oneOf(HABIT_SHARING).optional(),
   track: oneOf(HABIT_TRACKS).optional(),
   weeklyHours: z.number().int().optional(),
+  // A minutes habit's goal (mission 127); `timeUnit` left out is hours.
+  weeklyMinutes: z.number().int().optional(),
+  timeUnit: oneOf(TIME_UNITS).optional(),
   paceDays: oneOf(PACE_DAYS).optional(),
   // What one check pays; `checkHabitInput` refuses a value off the star list.
   stars: z.number().int().nullable().optional(),
 };
+
+/** The two goal fields are one goal said two ways: send one. A minutes habit is given minutes. */
+export const BOTH_TIME_GOALS = "Send weeklyHours or weeklyMinutes, not both.";
+export const MINUTES_NEED_MINUTES = "A minutes habit takes weeklyMinutes, not weeklyHours.";
+
+type TimeGoalFields = { weeklyHours?: number; weeklyMinutes?: number; timeUnit?: string };
+
+/** The refusal for a body that names the goal both ways, or in hours for a minutes habit; null when fine. */
+export function timeGoalRefusal(body: TimeGoalFields, unit: string | null | undefined): string | null {
+  if (body.weeklyHours === undefined) return null;
+  if (body.weeklyMinutes !== undefined) return BOTH_TIME_GOALS;
+  return (body.timeUnit ?? unit) === "minutes" ? MINUTES_NEED_MINUTES : null;
+}
 
 const personIds = z.array(z.string().min(1)).max(50);
 
@@ -58,6 +74,10 @@ export const habitCreateBody = z
   .refine((body) => (body.participantIds !== undefined) !== (body.everyone === true), {
     message: "Send participantIds or everyone: true (one of the two).",
     path: ["participantIds"],
+  })
+  .superRefine((body, ctx) => {
+    const message = timeGoalRefusal(body, null);
+    if (message) ctx.addIssue({ code: "custom", message, path: ["weeklyHours"] });
   });
 
 export const habitPatchBody = z
@@ -73,6 +93,10 @@ export const habitPatchBody = z
   .refine((body) => body.participantIds === undefined || body.everyone === undefined, {
     message: "Send participantIds or everyone: true, not both.",
     path: ["participantIds"],
+  })
+  .superRefine((body, ctx) => {
+    const message = timeGoalRefusal(body, null);
+    if (message) ctx.addIssue({ code: "custom", message, path: ["weeklyHours"] });
   });
 
 export const habitListQuery = z
@@ -142,8 +166,8 @@ export function newHabitInput(body: HabitCreateBody, household: readonly string[
     participantIds,
     everyone,
     track,
-    weeklyMinutes: body.weeklyHours === undefined ? null : body.weeklyHours * 60,
-    timeUnit: hours ? "hours" : null,
+    weeklyMinutes: body.weeklyMinutes ?? (body.weeklyHours === undefined ? null : body.weeklyHours * 60),
+    timeUnit: hours ? body.timeUnit ?? "hours" : null,
     paceDays: hours ? body.paceDays ?? "monsat" : null,
     ...(body.stars !== undefined ? { stars: body.stars } : {}),
   };
@@ -177,8 +201,9 @@ export function patchedHabitInput(current: HabitInput, body: HabitPatchBody): Ha
     participantIds: body.participantIds ?? (body.everyone === true ? [] : current.participantIds),
     everyone,
     track,
-    weeklyMinutes: body.weeklyHours === undefined ? current.weeklyMinutes : body.weeklyHours * 60,
-    timeUnit: track === "hours" ? current.timeUnit ?? "hours" : null,
+    weeklyMinutes: body.weeklyMinutes ?? (body.weeklyHours === undefined ? current.weeklyMinutes : body.weeklyHours * 60),
+    // Only the unit changes, never a silent conversion: `checkHabitInput` keeps the same minutes or refuses.
+    timeUnit: track === "hours" ? body.timeUnit ?? current.timeUnit ?? "hours" : null,
     paceDays: given(body.paceDays, current.paceDays) ?? (track === "hours" ? "monsat" : null),
     // Left out, the star value stays as it is (the column is not written).
     ...(body.stars !== undefined ? { stars: body.stars } : {}),

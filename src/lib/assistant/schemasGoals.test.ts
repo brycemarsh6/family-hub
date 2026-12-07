@@ -144,3 +144,16 @@ test("editsPlanItemFields: done alone is not an edit of the item", () => {
   assert.equal(editsPlanItemFields(planItemPatchBody.parse({ done: true })), false);
   assert.equal(editsPlanItemFields(planItemPatchBody.parse({ done: true, title: "x" })), true);
 });
+
+test("planItem bodies: weeklyHours is hours, weeklyMinutes takes its unit, both together are refused", () => {
+  const hours = planItemCreateBody.parse({ title: "Study", kind: "habit", track: "hours", weeklyHours: 3, paceDays: "monsat" });
+  assert.equal(hours.weeklyMinutes, 180);
+  assert.equal(hours.timeUnit, "hours");
+  const minutes = planItemCreateBody.parse({ title: "Guitar", kind: "habit", track: "hours", timeUnit: "minutes", weeklyMinutes: 90, paceDays: "monsat" });
+  assert.equal(minutes.weeklyMinutes, 90);
+  assert.equal(minutes.timeUnit, "minutes");
+  assert.equal(planItemCreateBody.parse({ title: "Guitar", kind: "habit", track: "hours", weeklyMinutes: 120 }).timeUnit, "hours");
+  assert.ok(!planItemCreateBody.safeParse({ title: "x", kind: "habit", weeklyHours: 2, weeklyMinutes: 120 }).success);
+  assert.ok(!planItemCreateBody.safeParse({ title: "x", kind: "habit", timeUnit: "minutes", weeklyHours: 2 }).success);
+  assert.ok(!planItemPatchBody.safeParse({ weeklyHours: 2, weeklyMinutes: 120 }).success);
+});

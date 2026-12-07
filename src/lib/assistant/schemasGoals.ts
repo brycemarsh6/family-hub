@@ -3,7 +3,8 @@ import { calendarDateString } from "@/lib/assistant/schemas";
 import { GOAL_OWNERSHIPS, HABIT_PERIODS, LIFE_AREAS, PLAN_KINDS, VISION_HORIZONS } from "@/lib/goalVocabulary";
 import { isOngoingGoal, type PlanItemView } from "@/lib/goals";
 import { targetDateChips } from "@/lib/goalsProgress";
-import { HABIT_TRACKS, PACE_DAYS } from "@/lib/habitHoursVocabulary";
+import { HABIT_TRACKS, PACE_DAYS, TIME_UNITS } from "@/lib/habitHoursVocabulary";
+import { timeGoalRefusal } from "@/lib/assistant/schemasHabits";
 import { calendarDateFromUtcMidnight, formatCalendarDate, type CalendarDate } from "@/lib/householdDate";
 
 // Request shapes for the Assistant API's goal, plan item and vision routes, and
@@ -26,6 +27,8 @@ const numberFields = {
 const hoursFields = {
   track: oneOf(HABIT_TRACKS).optional(),
   weeklyHours: z.number().optional(),
+  weeklyMinutes: z.number().optional(),
+  timeUnit: oneOf(TIME_UNITS).optional(),
   paceDays: oneOf(PACE_DAYS).optional(),
 };
 
@@ -80,11 +83,22 @@ export const goalWeekQuery = z.object({ personId: z.string().min(1).optional() }
 
 export const checkInBody = z.object({ value: z.number() }).strict();
 
-/** The API's public `weeklyHours` as the app's checks read it (mission 127): `weeklyMinutes` and the "hours" unit. */
-function hoursToMinutes<T extends { weeklyHours?: number }>(body: T): Omit<T, "weeklyHours"> & { weeklyMinutes?: number; timeUnit?: "hours" } {
+/**
+ * The API's public `weeklyHours` as the app's checks read it (mission 127): `weeklyMinutes` and the "hours" unit.
+ * A body that names `weeklyMinutes` keeps its `timeUnit` (hours when left out).
+ */
+function hoursToMinutes<T extends { weeklyHours?: number; weeklyMinutes?: number; timeUnit?: string }>(
+  body: T,
+): Omit<T, "weeklyHours"> & { weeklyMinutes?: number; timeUnit?: string } {
   const { weeklyHours, ...rest } = body;
-  return weeklyHours === undefined ? rest : { ...rest, weeklyMinutes: weeklyHours * 60, timeUnit: "hours" };
+  if (weeklyHours !== undefined) return { ...rest, weeklyMinutes: weeklyHours * 60, timeUnit: rest.timeUnit ?? "hours" };
+  return rest.weeklyMinutes !== undefined && rest.timeUnit === undefined ? { ...rest, timeUnit: "hours" } : rest;
 }
+
+const refuseTimeGoal = (body: Parameters<typeof timeGoalRefusal>[0], ctx: z.RefinementCtx) => {
+  const message = timeGoalRefusal(body, null);
+  if (message) ctx.addIssue({ code: "custom", message, path: ["weeklyHours"] });
+};
 
 export const planItemCreateBody = z
   .object({
@@ -95,6 +109,7 @@ export const planItemCreateBody = z
     ...hoursFields,
   })
   .strict()
+  .superRefine(refuseTimeGoal)
   .transform(hoursToMinutes);
 
 export const planItemPatchBody = z
@@ -107,7 +122,8 @@ export const planItemPatchBody = z
     done: z.boolean().optional(),
   })
   .strict()
-  .refine((body) => Object.keys(body).length > 0, { message: "Send at least one field to change." });
+  .refine((body) => Object.keys(body).length > 0, { message: "Send at least one field to change." })
+  .superRefine(refuseTimeGoal);
 
 /** `text` is any string here: empty is refused with Winnie's words, and the length with the app's. */
 export const visionBody = z.object({ text: z.string() }).strict();

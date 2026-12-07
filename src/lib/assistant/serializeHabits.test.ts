@@ -58,7 +58,7 @@ test("toHabit: exact key set, deactivated people left out, createdById never sho
   const out = toHabit(row, ctx);
   assert.deepEqual(Object.keys(out).sort(), [
     "anchorWeek", "archived", "carryOver", "everyone", "icon", "id", "isPrivate", "kind", "lifeArea", "mode",
-    "paceDays", "participants", "picture", "schedule", "sharing", "stars", "timeOfDay", "times", "title", "track", "weekdays", "weeklyMinutes",
+    "paceDays", "participants", "picture", "schedule", "sharing", "stars", "timeOfDay", "timeUnit", "times", "title", "track", "weekdays", "weeklyMinutes",
   ]);
   assert.deepEqual(out.participants, [{ personId: "a", streak: 3, bestStreak: 5 }]);
   assert.equal(out.stars, 5);
@@ -91,6 +91,20 @@ const hoursRow: HabitRow = {
   hoursSince: new Date("2026-10-01T00:00:00Z"),
   participants: [part("a", { currentStreak: 2, bestStreak: 2, streakAsOf: new Date("2026-11-06T00:00:00Z") })],
 };
+
+test("toHabit: timeUnit is null on checks, hours when unset on a time habit, minutes when stored", () => {
+  assert.equal(toHabit(row, ctx).timeUnit, null);
+  assert.equal(toHabit(hoursRow, ctx).timeUnit, "hours");
+  assert.equal(toHabit({ ...hoursRow, timeUnit: "minutes", weeklyMinutes: 75 }, ctx).timeUnit, "minutes");
+});
+
+test("toHabitDetail: a minutes habit's pace is in 5-minute steps (70 min left over the days)", () => {
+  const minutes: HabitRow = { ...hoursRow, timeUnit: "minutes", weeklyMinutes: 75, paceDays: "every" };
+  const out = toHabitDetail(minutes, { entries: [], madeByAssistant: new Set(), logs: [], createdByAssistant: false }, ctx);
+  const week = out.hoursWeek?.[0];
+  assert.equal(week?.targetMinutes, 75);
+  assert.equal(week?.perDayMinutes !== null && (week?.perDayMinutes ?? 1) % 5, 0);
+});
 
 test("toHabitDetail: an hours habit's week per person with this week's entries; checks habit is null", () => {
   const extras = {

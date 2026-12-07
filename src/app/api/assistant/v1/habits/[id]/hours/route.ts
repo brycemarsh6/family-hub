@@ -17,7 +17,7 @@ export const POST = assistantRoute<{ id: string }, z.output<typeof habitHoursBod
     const today = requireHouseholdToday(now);
     await requireHouseholdPerson(body.personId);
     const day = body.day ? parseDateParam(body.day) : today;
-    // The shared rule decides the minutes (whole, 30 to 720, quarter hours) and the day window.
+    // The shared rule decides the minutes by the habit's unit (hours: 30 to 720 in quarter hours; minutes: 5 to 720 in 5s) and the day window.
     const result = await logHours((h) => canLogFor(assistantHabitActor(), body.personId, h), { habitId: params.id, forUserId: body.personId, day, minutes: body.minutes, loggedById: null }, today);
     if ("error" in result) throw toWriteFailure(result);
     changes.push(timeEntryChange("create", result.entry));

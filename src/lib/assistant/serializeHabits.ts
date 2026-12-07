@@ -1,7 +1,7 @@
 import type { ChoreChartData } from "@/lib/choreChart";
 import { hoursStreakOf } from "@/lib/habitsHours";
 import type { HabitRowView } from "@/lib/habitsToday";
-import { toHabitTrack, toPaceDays } from "@/lib/habitHoursVocabulary";
+import { toHabitTrack, toPaceDays, toTimeUnit } from "@/lib/habitHoursVocabulary";
 import { toHabitKind } from "@/lib/habitVocabulary";
 import { hoursFromRow, specFromRow, timeEntryFromRow, type StoredHoursFields, type StoredScheduleFields } from "@/lib/habits/habitRows";
 import { hoursWeek } from "@/lib/habits/hours";
@@ -84,6 +84,7 @@ export function toHabit(row: HabitRow, ctx: StreakContext) {
     stars: row.stars,
     archived: row.archivedAt !== null,
     track: toHabitTrack(row.track),
+    timeUnit: row.track === "hours" ? toTimeUnit(row.timeUnit) : null,
     weeklyMinutes: row.weeklyMinutes,
     paceDays: row.paceDays === null ? null : toPaceDays(row.paceDays),
     participants: row.participants
@@ -106,6 +107,7 @@ export function toHoursWeeks(row: HabitRow, entries: readonly EntryRow[], madeBy
         entries: mine.map(timeEntryFromRow),
         targetMinutes: spec.targetMinutes,
         paceDays: spec.paceDays,
+        unit: spec.timeUnit,
         today: ctx.today,
         vacations: ctx.vacationsOf(part.userId),
       });
