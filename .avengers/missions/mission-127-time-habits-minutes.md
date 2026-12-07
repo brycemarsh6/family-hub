@@ -1,0 +1,152 @@
+# Mission 127: Time habits (hours or minutes)
+
+**Project:** family-hub (Marshee)
+**Status:** BUILDING (C1 dispatched)
+**Started:** 2026-12-07 · **Updated:** 2026-12-07
+**Branch:** `claude/habits-minutes-time-adjustment-8d6df0` (from `origin/main` at `8ac1d541`)
+**Mock:** https://claude.ai/artifact/ThKeSmNRmiwTBq3kSpyfc9 (Bryce confirmed 2026-12-07)
+
+## Brief
+
+- **Goal:** An hours habit (mission 37) becomes a **Time** habit that
+  counts in **Hours** (today's behaviour, unchanged) or **Minutes**, chosen
+  on the habit form. A minutes habit like "Guitar, 120 min a week" logs
+  15 or 30 minutes at a time and reads in minutes everywhere.
+- **Done means:** on the habit form, Track reads "Checks | Time"; picking
+  Time shows "Count in: Hours | Minutes"; a Minutes habit saves its goal
+  (15 to 600 min, 15-min steps, default 60) and every surface that shows
+  it (Today, Whole family, Manage, goal page, This week, dashboard tiles,
+  stats, the log sheet, Winnie's API) reads minutes; the log sheet for it
+  has − / + in 5-min steps, chips 15/30/45/60 min, starts at 30; an
+  existing hours habit looks and behaves exactly as before; the Gauntlet
+  passes in both timezones; gates pass; PR merged; production deploy READY.
+- **Out of scope:** Time on chores (stays Checks only); changing hours
+  habits' limits (30-min steps, 1 to 80 hours); converting existing habits;
+  a per-day (not weekly) goal.
+
+## Bryce's decisions (2026-12-07)
+
+1. Wording as mocked: Track "Checks | Time"; "Count in: Hours | Minutes". (Bryce, on the card)
+2. Log sheet for a minutes habit: − and + move 5 minutes; chips 15, 30, 45, 60 min; starts on 30 min as mocked. (Bryce, in chat: "the - and + should move in 5 but the preset chips can stay in 15 minutes increments until 60 min like in the mock")
+3. Minutes goal: 15-min steps, 15 to 600, default 60. (Claude's pick, told to Bryce; he can change it)
+4. Time stays habits-only; chores stay Checks. (Claude's pick, told to Bryce; he can change it)
+
+## Structure calls (Fury)
+
+- **New nullable column `Habit.timeUnit`** ("hours" | "minutes"; null on a
+  checks habit; anything unknown reads as "hours"). Additive migration.
+  Chosen over a third `track` value so every existing `track === "hours"`
+  rule (always open, never required, weeks streak, pace) keeps working
+  untouched; only limits and words branch on the unit.
+- Entries and goals stay stored in minutes (they already are), so no data
+  changes. Switching an existing habit's unit keeps the same amount of time
+  (2 hours becomes 120 min).
+
+## Danger register
+
+From AGENTS.md, absolute for every agent:
+- Never `npm run db:seed` / `db:reset`; scoped `db:seed-*` / `db:clean-*` only.
+- Never a clean/reset script for `User`. Dev branch holds real family data: private.
+- The migration is additive only (one nullable column); review the SQL before applying. Applied to dev by `prisma migrate dev` only on the Neon dev branch; production gets it from the Vercel build hook on merge.
+- Never `git add -A` / `git add .`; stage by path; `git show --stat HEAD` after.
+- No direct push to `main`; branch, PR, Gauntlet green, merge.
+- Secrets never in git, chat or code.
+- Hill only in bypass permissions mode; otherwise ask Bryce.
+
+## Gauntlet
+
+- `npx tsc --noEmit`
+- `npx eslint .`
+- `npm test`
+- `TZ=UTC node --import tsx --test src/lib/*.test.ts src/lib/voice/*.test.ts src/lib/assistant/*.test.ts src/lib/habits/*.test.ts src/lib/google/*.test.ts src/lib/rewards/*.test.ts src/lib/lists/*.test.ts src/lib/ownerSupport/*.test.ts`
+- `npx next build`
+
+## Assembled
+
+- Stark + Vision (always).
+- Strange: the form, log sheet and rows change words people see.
+- Captain: touches many files across lib, components and the API; a migration.
+- Banner: the hours feature spans dozens of files; a touchpoint map before contracts.
+
+## Contracts
+
+Banner's brief (2026-12-07) mapped every touchpoint; its traps are folded
+into the contracts below. Run **sequentially** (C1 → C2 → C3 → C4): each
+builds on the one before, and parallel builders in one worktree would see
+each other's half-done edits. Every contract keeps the Gauntlet green at its
+end; a contract may touch a caller outside its main area **only** to pass a
+changed type through mechanically (no new behaviour, no new words there).
+
+### Shared definitions (all contracts)
+
+In `src/lib/habitHoursVocabulary.ts` (C1 adds them; later contracts use them, never restate them):
+
+- `TIME_UNITS = ["hours", "minutes"]`, `type TimeUnit`, `toTimeUnit(raw)`: anything unknown is `"hours"`.
+- `TIME_LIMITS: Record<TimeUnit, …>`, all in minutes:
+  - hours: entryStep 30, entryGrain 15, entryMin 30, entryMax 720, entryDefault 60, chips [30, 60, 120], targetStep 60, targetMin 60, targetMax 4800, targetDefault 300, paceStep 15 (today's numbers, unchanged).
+  - minutes: entryStep 5, entryGrain 5, entryMin 5, entryMax 720, entryDefault 30, chips [15, 30, 45, 60], targetStep 15, targetMin 15, targetMax 600, targetDefault 60, paceStep 5.
+  - `HOURS_LIMITS` stays only if still needed, and then its numbers are read from `TIME_LIMITS.hours` (one source of truth).
+- Words for a minutes habit: amounts "5 min" … "720 min" (always "min", never "hour"); "45 of 120 min this week"; "75 min left · about 15 a day"; "120 min a week". Hours habits keep every word they have today.
+- Track label "Hours" becomes **"Time"** (key stays `"hours"`; no data change). New field label **"Count in"**, options **"Hours" | "Minutes"**.
+- Refusal words (exact): "Pick checks or time." · "Time is for habits, not chores." · "Time habits are for one person each, not Together." · "Time habits don't carry over." · "That habit tracks time." · "That habit doesn't track time." · "Time habits don't pay stars." · weekly goal: hours "Pick 1 to 80 hours a week.", minutes "Pick 15 to 600 minutes a week." · entry: hours "Pick a time from half an hour to 12 hours, in quarter hours." (unchanged), minutes "Pick a time from 5 minutes to 12 hours, in 5-minute steps."
+
+### C1 — Data and rules: store a habit's time unit and check goals and entries by it
+
+- **Status:** PENDING
+- **Boundaries:** may touch: `prisma/schema.prisma` (one nullable column `Habit.timeUnit String?` with a comment), new `prisma/migrations/20261207000000_habit_time_unit/migration.sql` (exactly `ALTER TABLE "Habit" ADD COLUMN "timeUnit" TEXT;`), `src/lib/habitHoursVocabulary.ts`, `src/lib/habits/habitRows.ts`, `src/lib/habits/hours.ts`, `src/lib/habits/habitWrites.ts`, `src/lib/habits/streakWrites.ts`, `src/lib/habitTapWrites.ts`, `src/lib/habitInput.ts`, `src/lib/habitTarget.ts`, `src/lib/goals.ts`, `src/lib/planItemWrites.ts`, `src/lib/weeklyPlanLinkRead.ts`, `src/lib/assistant/habitReads.ts`, `src/lib/assistant/undoModels.ts`, `src/lib/assistant/schemasHabits.ts` and `src/lib/assistant/schemasGoals.ts` (mechanical only: map today's `weeklyHours` to `weeklyMinutes = weeklyHours * 60, timeUnit: "hours"`), `src/lib/assistant/schemasRewards.ts` (the one star refusal word), `src/app/actions/habits.ts`, `src/app/actions/habitHours.ts`, `src/app/actions/planItems.ts`, `src/components/useHabitFormState.ts`, `src/components/PlanItemSheet.tsx`, `src/components/WeeklyPlanTargetSheet.tsx`, `src/components/HabitHoursFields.tsx`, `src/components/HabitFormWhenWho.tsx`, `src/lib/habitFormData.ts`, `src/lib/habitsHours.ts`, `src/lib/weeklyPlanLinkVocabulary.ts` (all six mechanical only: pass the new types and the unit through where C1 renamed or re-signed a function they call; no new words, no look change; preflight 2026-12-07 found they call `clampWeeklyHours`, `hoursInitialOf`, `paceMinutesPerDay`, `HabitTargetView` or send `weeklyHours`), and the matching `*.test.ts` files of every lib file named here. · must not touch: any other component, `src/lib/assistant/openapi*.ts`, `src/lib/assistant/serializeHabits.ts` (C4), `package.json`, `.env`, any other migration.
+- **What:**
+  1. Shared definitions above, in the vocabulary file. `checkEntryMinutes(minutes, unit)`; `checkWeeklyTarget(weeklyMinutes, unit)` (whole minutes, a multiple of targetStep, inside the range) and `checkTimeTarget(weeklyMinutesRaw, unitRaw, paceRaw)` replace `checkWeeklyHours`/`checkHoursTarget`/`clampWeeklyHours` (delete the old ones once unused). `TRACK_LABELS.hours.label` = "Time". New `TIME_UNIT_LABELS` = Hours / Minutes. `hoursInitialOf` carries `timeUnit`.
+  2. Habit and plan-item inputs carry `weeklyMinutes` + `timeUnit` (not `weeklyHours`) through `checkHabitInput`, `validatePlanItemInput`, `habitInputFromPlan`, `PlanItemInput`, `planItemWrites`. `HabitTargetRequest` becomes `{ weeklyMinutes }`; the unit is read from the stored habit on the server. `HabitTargetView` gains `timeUnit` and `weeklyMinutes`.
+  3. `StoredHoursFields` and `hoursFromRow` carry `timeUnit`. `habitColumns`: a checks habit stores `timeUnit: null`; a time habit stores `toTimeUnit(input)`, with its goal snapped to the unit's step and clamped to the unit's range (default by unit). `scheduleChanged` does **not** compare the unit (the stored minutes don't change).
+  4. `paceMinutesPerDay` rounds up to the unit's paceStep (hours 15, minutes 5); `hoursWeek` takes the unit.
+  5. `logHours` and `addHabitTime` check and clamp by the stored habit's unit (select `timeUnit` in the guard), so a 5-minute entry on a minutes habit saves as 5, and on an hours habit is refused as today.
+  6. Every explicit Prisma `select` naming hours fields adds `timeUnit` (Banner: `streakWrites.ts` SCHEDULE_SELECT, `weeklyPlanLinkRead.ts` habits select, `assistant/habitReads.ts` HABIT_SELECT, the `addHabitTime` guard). `HABIT_COLUMNS` in `undoModels.ts` gains `timeUnit` like `paceDays`.
+  7. The refusal words above, wherever today's hours refusals live.
+- **Verification:** `npx prisma generate` → ok; `npx tsc --noEmit` → 0 errors; `npx eslint .` → 0 errors; `npm test` → all pass; the `TZ=UTC` test command in the Gauntlet → all pass. Do **not** run any `prisma migrate` command (Fury applies the migration to the dev branch after reviewing it).
+- **Evidence required:** the migration SQL in full; test counts before and after for both test commands; the tail of tsc and eslint output; new tests proving: a minutes habit accepts a 5-minute entry and 45-minute goal, refuses 0, 7 and 610; an hours habit still refuses 15 and 45-minute goals and accepts 30/45-minute entries in quarter hours; `toTimeUnit(null)` is hours; `habitColumns` clears the unit on checks; pace for 75 min over 5 days on minutes is 15, on hours is 15, for 70 min over 3 days on minutes is 25.
+- **Done criteria:** Fury re-runs the Gauntlet's tsc and both test commands; `git diff --stat` stays inside the boundaries; `grep -rn "weeklyHours" src` shows only the Assistant API's public field and its mechanical mapping.
+- **Report:** —
+
+### C2 — Words and views: every place an hours habit is drawn reads its unit
+
+- **Status:** PENDING (after C1)
+- **Boundaries:** may touch: `src/lib/habitsHours.ts`, `src/lib/habitHoursVocabulary.ts` (phrases only), `src/lib/habitChanges.ts`, `src/lib/goalsProgress.ts`, `src/lib/goalsRecap.ts`, `src/lib/weeklyPlanLinkVocabulary.ts`, `src/lib/weeklyPlanLinkResults.ts`, `src/lib/weeklyPlanLinkRead.ts`, `src/lib/habitsFamily.ts`, `src/lib/habitsToday.ts`, `src/lib/habitsRead.ts`, `src/lib/habitsStatsRead.ts`, `src/lib/goalsRead.ts`, `src/lib/habitLookNote.ts`, `src/components/HabitHoursStats.tsx` (its literal words only), `src/components/PlanItemRow.tsx` (its label only), and the matching `*.test.ts` files. · must not touch: the schema, migrations, any write or validation file from C1, other components, `src/lib/assistant/*`.
+- **What:** `formatHours` stays hours-only. Add one unit-aware formatter set (`formatTime(minutes, unit)`, the unit word, `formatAmount(minutes, unit)`, `timeAWeek(target, unit)`, done/left/pace/last-week text) used by every builder. `HoursRowView` gains `unit` and `viewOf`/`RowContext`/`addHoursMinutes` keep it. `HoursSpec`, `PlanHours`, `managerHours`, `buildHoursStats` carry it. Minutes words exactly as the shared definitions; the pace number shows exact minutes ("about 15 a day"). `HOURS_PHRASES.hoursHabit` becomes "Time habit". Stats on a minutes habit: "Total minutes", "Minutes by day", the bar's hidden word "minutes", "Switched to time on {date}" for both units. Weekly Planning texts ("45 of 120 min") and the goals recap's `hoursText` follow the unit.
+- **Verification:** tsc, eslint, both test commands, as C1.
+- **Evidence required:** test counts before and after; new tests pinning: "45 of 120 min this week", "75 min left · about 15 a day", "120 min a week", "Thu · 20 min" (a stats entry), a 20-minute minutes entry never reads "¼", and every existing hours string unchanged (the old tests still pass untouched except where a refusal or label word changed by design).
+- **Done criteria:** Fury re-runs; `grep -rn "formatHours(" src --include=*.ts*` shows no caller that can be handed a minutes habit.
+- **Report:** —
+
+### C3 — The screens: Time on the form, Count in, the goal stepper and the log sheet
+
+- **Status:** PENDING (after C2)
+- **Boundaries:** may touch: `src/components/HabitHoursFields.tsx`, `src/components/useHabitFormState.ts`, `src/components/HabitFormWhenWho.tsx`, `src/components/HabitForm.tsx`, `src/components/PlanItemSheet.tsx`, `src/components/WeeklyPlanTargetSheet.tsx`, `src/components/HoursLogSheet.tsx`, `src/lib/habitFormData.ts`, `src/lib/habitTarget.ts` (view fields only), `src/lib/weeklyPlanLinkVocabulary.ts` (target sheet label and stepper unit only), and their `*.test.ts`. · must not touch: the schema, migrations, write rules, `src/lib/assistant/*`.
+- **What:** Track shows "Checks | Time". With Time lit, a **Count in** segmented field (Hours | Minutes, using the existing `Segmented`) sits right under Track, then the goal: hours "Hours a week" stepper in whole hours 1 to 80 (unchanged); minutes "Minutes a week" stepper in 15-min steps 15 to 600, default 60, reading "120 min". Switching unit keeps the same time where it fits: hours→minutes keeps the minutes (over 600 clamps to 600), minutes→hours rounds to the nearest whole hour (at least 1). Editing a 75-minute habit opens on 75 (never rounded). The plan sheet (goal page) gets the same fields. The Weekly Planning target sheet steps by the habit's unit. The log sheet reads its limits from the row view's unit: minutes = − and + by 5, chips 15/30/45/60 min, starts on 30; hours unchanged. No new colors, Lucide icons only, 48px targets.
+- **Verification:** tsc, eslint, both test commands; `npx next build` → ok.
+- **Evidence required:** test counts; tests for the unit switch conversion (120→2 hours, 75→1 hour, 30→1 hour, 3 hours→180, 12 hours→600) as a pure function; build tail.
+- **Done criteria:** Fury re-runs; Strange screenshots the form, the log sheet, a Today row and the stats page for both units at 390 and 820, light and dark.
+- **Report:** —
+
+### C4 — Winnie's API: create, edit and read a minutes habit
+
+- **Status:** PENDING (after C3)
+- **Boundaries:** may touch: `src/lib/assistant/schemasHabits.ts`, `src/lib/assistant/schemasGoals.ts`, `src/lib/assistant/serializeHabits.ts`, `src/lib/assistant/openapiHabitPaths.ts`, `src/lib/assistant/openapiGoalPaths.ts`, `src/app/api/assistant/v1/habits/route.ts`, `src/app/api/assistant/v1/habits/[id]/route.ts`, `src/app/api/assistant/v1/habits/[id]/hours/route.ts` (comment), and their `*.test.ts`. · must not touch: everything else.
+- **What:** Create and patch accept optional `timeUnit` ("hours" | "minutes", default "hours") and optional `weeklyMinutes`; `weeklyHours` stays for hours habits (back-compatible). A minutes habit needs `weeklyMinutes`; giving both is refused. `habitInputFromRow` round-trips `weeklyMinutes` + `timeUnit`, so patching a 75-minute habit's title keeps 75. Habit JSON gains `timeUnit` (null on checks). The docs say the entry rule per unit (hours: 30 to 720 in 15s; minutes: 5 to 720 in 5s). No endpoint added or removed.
+- **Verification:** tsc, eslint, both test commands, `npx next build`.
+- **Evidence required:** test counts; tests for create minutes, patch title on a 75-minute habit, both-fields refusal, JSON `timeUnit`.
+- **Done criteria:** Fury re-runs; Vision audits the whole branch.
+- **Report:** —
+
+## Gate ledger
+
+| Pass | Gate | Verdict | Blockers | Notes |
+|---|---|---|---|---|
+
+## Handoff log
+
+- 2026-12-07 — Mock confirmed by Bryce; mission file written; Banner dispatched to map every hours touchpoint.
+- 2026-12-07 — Banner's brief in; C1 to C4 written. Preflight C1: 2 hard failures, both false (a code snippet read as a path; `prisma/schema.prisma` is exempt from the cap per STRUCTURE.md); its REVIEW lines found 6 callers outside C1, added to C1 as pass-through only. `.env` symlinked to the main checkout (dev host `ep-hidden-pine` checked). C1 dispatched.
+
+## Delivery
+
+(Pending.)
