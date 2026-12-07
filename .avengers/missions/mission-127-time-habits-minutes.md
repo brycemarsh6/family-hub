@@ -1,7 +1,7 @@
 # Mission 127: Time habits (hours or minutes)
 
 **Project:** family-hub (Marshee)
-**Status:** AT-THE-GATES
+**Status:** AT-THE-GATES (fix pass 1, C5 dispatched)
 **Started:** 2026-12-07 · **Updated:** 2026-12-07
 **Branch:** `claude/habits-minutes-time-adjustment-8d6df0` (from `origin/main` at `8ac1d541`)
 **Mock:** https://claude.ai/artifact/ThKeSmNRmiwTBq3kSpyfc9 (Bryce confirmed 2026-12-07)
@@ -137,10 +137,28 @@ In `src/lib/habitHoursVocabulary.ts` (C1 adds them; later contracts use them, ne
 - **Done criteria:** Fury re-runs; Vision audits the whole branch.
 - **Report:** Stark DONE. 10 files, +161/−20. Tests 3169 → 3176. Fury re-ran: tsc 0, eslint 0 errors, both test commands 3176 pass, `next build` ok. Refusals: "Send weeklyHours or weeklyMinutes, not both.", "A minutes habit takes weeklyMinutes, not weeklyHours." Plan-item bodies take the same fields (past the habit-only wording; same files, Fury accepts). Note: plan-item JSON in `serializeGoals.ts` has no `timeUnit` (outside C4; a fix contract after the gates).
 
+### C5 — Gate fixes, pass 1 (Vision 1 and Captain 1 blockers, plus cheap notes)
+
+- **Status:** DISPATCHED
+- **Boundaries:** may touch: `src/lib/assistant/schemasGoals.ts`, `src/lib/assistant/schemasHabits.ts`, `src/lib/assistant/serializeGoals.ts`, `src/lib/assistant/openapiGoalPaths.ts` (the plan-item `timeUnit` field only), `src/components/useHabitFormState.ts`, `src/components/PlanItemSheet.tsx`, `src/components/HabitHoursFields.tsx`, `src/components/WeeklyPlanTargetSheet.tsx`, `src/lib/habitsRead.ts` (`HabitForAction` and `loadHabitForAction` only), `src/app/actions/habits.ts`, `src/lib/habitTapWrites.ts`, `src/lib/habitTarget.ts`, `src/lib/weeklyPlanLinkVocabulary.ts` (the `hoursResultText` default only), new `src/lib/habitsHoursWords.test.ts`, and the `*.test.ts` of every file named. · must not touch: the schema, migrations, `package.json`, STRUCTURE.md and `docs/` (Fury moves the doc entry), everything else.
+- **What:**
+  1. **Vision B1.** A plan-item PATCH on a linked minutes habit keeps its unit: in `patchedPlanItemRaw` the unit defaults to the item's stored unit (`current.hours?.unit`) when the body names none, and `timeGoalRefusal(body, storedUnit)` runs, so `weeklyHours` on a minutes item gets "A minutes habit takes weeklyMinutes, not weeklyHours." Tests: `{track:"hours", weeklyMinutes:120, paceDays:"monsat"}` on a minutes item stays minutes; `weeklyMinutes:150` on it is accepted as minutes (not refused with hours words). Create keeps its "hours" default, and with `track:"hours"` and no goal the refusal is the unit's goal sentence again (default the unit before the check; Vision note).
+  2. **Plan-item JSON** (`serializeGoals.ts`) gains `timeUnit` on its `hours` object, documented in `openapiGoalPaths.ts`. No endpoint added or removed.
+  3. **Vision B2.** On the habit form and the plan sheet, picking Minutes starts the goal at 60 (Hours at 5 hours) unless the goal is the person's own (a stored time habit's goal, or the stepper has been tapped); then `switchTimeUnit` converts as today. A stored 2-hour habit switched to Minutes still reads 120 min.
+  4. **Captain B1.** `HabitForAction` gains `timeUnit: TimeUnit` (set in `loadHabitForAction` from the row it already loads). Delete the extra `findUnique` in `actions/habits.ts` `setHabitTarget` (and its `db` import) and in `habitTapWrites.ts` `logHours`; both use `habit.timeUnit`.
+  5. **Captain B2 + note.** Pure helpers in `habitTarget.ts` beside `switchTimeUnit`: where a goal stepper starts for a stored goal and unit, and how one tap moves it (clamped, by the unit's step). `weeklyTargetRange(unit)` is used by `WeeklyPlanTargetSheet.tsx`; both the sheet and `HabitHoursFields.tsx` use the shared helpers instead of inline math.
+  6. **Notes, cheap:** drop the `unit = "hours"` default on `hoursResultText`; one `weeklyHours`→minutes conversion and one refine exported from `schemasHabits.ts` and used by `schemasGoals.ts`; move the unit-word tests out of `habitsHours.test.ts` into new `habitsHoursWords.test.ts` (header names its module and sibling) so it falls back under 350 lines; add one undo test naming a Habit audit copy saved before `timeUnit` existed (beside the stars one), if it fits the files above, else note it.
+- **Verification:** tsc, eslint, both test commands, `npx next build`.
+- **Evidence required:** counts before (3176) and after; the new tests by name; `grep -n "findUnique" src/app/actions/habits.ts src/lib/habitTapWrites.ts`; `wc -l src/lib/habitsHours.test.ts`.
+- **Done criteria:** Fury re-runs; Vision pass 2 and Captain pass 2.
+- **Report:** —
+
 ## Gate ledger
 
 | Pass | Gate | Verdict | Blockers | Notes |
 |---|---|---|---|---|
+| 1 | Vision | BLOCKED | B1 plan-item PATCH defaults a minutes habit to hours; B2 picking Minutes starts at 300 min, not 60 | 7 notes: serializeGoals timeUnit; plan-item no-goal refusal words; legacy NULL backfilled on edit (harmless); undo test for pre-timeUnit copy; switched habit's old 5-min entries read as quarters; 75→hours→minutes lands on 60 (by rule); extra findUnique reads |
+| 1 | Captain | BLOCKED | B1 Server Action reads Habit directly (habits.md: a third reader is a BLOCKER); B2 `weeklyTargetRange` has no app caller | STRUCTURE.md entry over 15 lines (move to habits.md); start/step logic duplicated; weeklyHours conversion twice; old duplicate refusal words; label typed twice; hidden hours defaults; `unit` vs `timeUnit` naming; HOURS_LIMITS mostly test-only; habitsHours.test.ts over 350 |
 
 ## Handoff log
 
@@ -150,6 +168,7 @@ In `src/lib/habitHoursVocabulary.ts` (C1 adds them; later contracts use them, ne
 - 2026-12-07 — C2 DONE, verified, committed. C3 widened by one file (habitsHours.ts, to drop the hidden "hours" default on two formatters). C3 dispatched.
 - 2026-12-07 — C3 DONE, verified, committed. C4 dispatched (also: `serializeHabits.ts` must pass the unit to `hoursWeek`).
 - 2026-12-07 — C4 DONE, verified, committed. Fury updated STRUCTURE.md and `docs/structure/weekly-planning-make.md` to the new names (each name checked by grep). Vision, Captain and Strange dispatched on the whole branch.
+- 2026-12-07 — Vision 1 and Captain 1 BLOCKED (2 blockers each, all small, all accepted). Batched into C5 with the cheap notes. Strange held until C5 lands (B2 changes what the form shows; one dev server, one build at a time).
 
 ## Delivery
 
