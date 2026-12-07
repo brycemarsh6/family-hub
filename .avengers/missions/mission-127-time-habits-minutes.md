@@ -1,7 +1,7 @@
 # Mission 127: Time habits (hours or minutes)
 
 **Project:** family-hub (Marshee)
-**Status:** BUILDING (C1 dispatched)
+**Status:** BUILDING (C2 dispatched)
 **Started:** 2026-12-07 · **Updated:** 2026-12-07
 **Branch:** `claude/habits-minutes-time-adjustment-8d6df0` (from `origin/main` at `8ac1d541`)
 **Mock:** https://claude.ai/artifact/ThKeSmNRmiwTBq3kSpyfc9 (Bryce confirmed 2026-12-07)
@@ -92,7 +92,7 @@ In `src/lib/habitHoursVocabulary.ts` (C1 adds them; later contracts use them, ne
 
 ### C1 — Data and rules: store a habit's time unit and check goals and entries by it
 
-- **Status:** PENDING
+- **Status:** DONE (committed)
 - **Boundaries:** may touch: `prisma/schema.prisma` (one nullable column `Habit.timeUnit String?` with a comment), new `prisma/migrations/20261207000000_habit_time_unit/migration.sql` (exactly `ALTER TABLE "Habit" ADD COLUMN "timeUnit" TEXT;`), `src/lib/habitHoursVocabulary.ts`, `src/lib/habits/habitRows.ts`, `src/lib/habits/hours.ts`, `src/lib/habits/habitWrites.ts`, `src/lib/habits/streakWrites.ts`, `src/lib/habitTapWrites.ts`, `src/lib/habitInput.ts`, `src/lib/habitTarget.ts`, `src/lib/goals.ts`, `src/lib/planItemWrites.ts`, `src/lib/weeklyPlanLinkRead.ts`, `src/lib/assistant/habitReads.ts`, `src/lib/assistant/undoModels.ts`, `src/lib/assistant/schemasHabits.ts` and `src/lib/assistant/schemasGoals.ts` (mechanical only: map today's `weeklyHours` to `weeklyMinutes = weeklyHours * 60, timeUnit: "hours"`), `src/lib/assistant/schemasRewards.ts` (the one star refusal word), `src/app/actions/habits.ts`, `src/app/actions/habitHours.ts`, `src/app/actions/planItems.ts`, `src/components/useHabitFormState.ts`, `src/components/PlanItemSheet.tsx`, `src/components/WeeklyPlanTargetSheet.tsx`, `src/components/HabitHoursFields.tsx`, `src/components/HabitFormWhenWho.tsx`, `src/lib/habitFormData.ts`, `src/lib/habitsHours.ts`, `src/lib/weeklyPlanLinkVocabulary.ts` (all six mechanical only: pass the new types and the unit through where C1 renamed or re-signed a function they call; no new words, no look change; preflight 2026-12-07 found they call `clampWeeklyHours`, `hoursInitialOf`, `paceMinutesPerDay`, `HabitTargetView` or send `weeklyHours`), and the matching `*.test.ts` files of every lib file named here. · must not touch: any other component, `src/lib/assistant/openapi*.ts`, `src/lib/assistant/serializeHabits.ts` (C4), `package.json`, `.env`, any other migration.
 - **What:**
   1. Shared definitions above, in the vocabulary file. `checkEntryMinutes(minutes, unit)`; `checkWeeklyTarget(weeklyMinutes, unit)` (whole minutes, a multiple of targetStep, inside the range) and `checkTimeTarget(weeklyMinutesRaw, unitRaw, paceRaw)` replace `checkWeeklyHours`/`checkHoursTarget`/`clampWeeklyHours` (delete the old ones once unused). `TRACK_LABELS.hours.label` = "Time". New `TIME_UNIT_LABELS` = Hours / Minutes. `hoursInitialOf` carries `timeUnit`.
@@ -105,7 +105,7 @@ In `src/lib/habitHoursVocabulary.ts` (C1 adds them; later contracts use them, ne
 - **Verification:** `npx prisma generate` → ok; `npx tsc --noEmit` → 0 errors; `npx eslint .` → 0 errors; `npm test` → all pass; the `TZ=UTC` test command in the Gauntlet → all pass. Do **not** run any `prisma migrate` command (Fury applies the migration to the dev branch after reviewing it).
 - **Evidence required:** the migration SQL in full; test counts before and after for both test commands; the tail of tsc and eslint output; new tests proving: a minutes habit accepts a 5-minute entry and 45-minute goal, refuses 0, 7 and 610; an hours habit still refuses 15 and 45-minute goals and accepts 30/45-minute entries in quarter hours; `toTimeUnit(null)` is hours; `habitColumns` clears the unit on checks; pace for 75 min over 5 days on minutes is 15, on hours is 15, for 70 min over 3 days on minutes is 25.
 - **Done criteria:** Fury re-runs the Gauntlet's tsc and both test commands; `git diff --stat` stays inside the boundaries; `grep -rn "weeklyHours" src` shows only the Assistant API's public field and its mechanical mapping.
-- **Report:** —
+- **Report:** Stark DONE. 35 files, +383/−199. Migration is the one ALTER above. Tests 3151 → 3161 both timezones. Fury re-ran: tsc 0 (after `npm ci`: the worktree's node_modules dated 2026-09-05 lacked canvas-confetti, @dnd-kit, html-to-image, @vercel/blob), eslint 0, `npm test` 3161/3161, TZ=UTC 3161 (3151 pass, 10 skipped). Migration reviewed and applied to dev (`ep-hidden-pine`, `prisma migrate deploy`). Builder notes carried to C2/C4: `habitsRead.ts` builds `PlanHours` without `timeUnit` (C2); `viewOf` passes `"hours"` to the pace on purpose (C2); `serializeHabits.ts` calls `hoursWeek` without a unit (C4); `logHours` and `setHabitTarget` each read `timeUnit` with one extra `findUnique` because `HabitForAction` lives in `habitsRead.ts` (C2 may fold it in); `LATE_COLUMNS.Habit` gained `timeUnit` so older audit copies stay undoable.
 
 ### C2 — Words and views: every place an hours habit is drawn reads its unit
 
@@ -146,6 +146,7 @@ In `src/lib/habitHoursVocabulary.ts` (C1 adds them; later contracts use them, ne
 
 - 2026-12-07 — Mock confirmed by Bryce; mission file written; Banner dispatched to map every hours touchpoint.
 - 2026-12-07 — Banner's brief in; C1 to C4 written. Preflight C1: 2 hard failures, both false (a code snippet read as a path; `prisma/schema.prisma` is exempt from the cap per STRUCTURE.md); its REVIEW lines found 6 callers outside C1, added to C1 as pass-through only. `.env` symlinked to the main checkout (dev host `ep-hidden-pine` checked). C1 dispatched.
+- 2026-12-07 — C1 DONE and verified by Fury; migration applied to dev; committed. C2 dispatched.
 
 ## Delivery
 
