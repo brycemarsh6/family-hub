@@ -5,7 +5,7 @@ import { HoursFields, TrackField, initialWeeklyMinutes, type HoursInitial } from
 import { IdeaChips } from "./IdeaChips";
 import { QuantityStepper } from "./QuantityStepper";
 import { hoursInitialOf, toHabitTrack, toPaceDays, toTimeUnit, type HabitTrack, type PaceDays } from "@/lib/habitHoursVocabulary";
-import { switchTimeUnit } from "@/lib/habitTarget";
+import { targetAfterUnitSwitch } from "@/lib/habitTarget";
 import { PLAN_IDEAS } from "@/lib/goalPrompts";
 import { GOAL_TITLE_MAX, HABIT_TIMES_MAX, type PlanItemView } from "@/lib/goals";
 import {
@@ -61,6 +61,8 @@ export function PlanItemSheet({
   const [trackTouched, setTrackTouched] = useState(false);
   const [weeklyMinutes, setWeeklyMinutes] = useState(initialWeeklyMinutes(start));
   const [timeUnit, setTimeUnit] = useState(toTimeUnit(start?.timeUnit));
+  // The goal is the person's own once a time item is stored with one, or the stepper has been tapped; until then a unit switch starts the new unit at its default.
+  const [goalIsOwn, setGoalIsOwn] = useState(toHabitTrack(start?.track) === "hours" && !!start?.weeklyMinutes);
   const [paceDays, setPaceDays] = useState<PaceDays>(toPaceDays(start?.paceDays));
   const hours = kind === "habit" && track === "hours";
   const [error, setError] = useState<string | null>(null);
@@ -197,12 +199,15 @@ export function PlanItemSheet({
               unit={timeUnit}
               onUnit={(next) => {
                 setTimeUnit(next);
-                setWeeklyMinutes(switchTimeUnit(weeklyMinutes, next));
+                setWeeklyMinutes(targetAfterUnitSwitch(weeklyMinutes, next, goalIsOwn));
               }}
             />
           )}
 
-          {hours && <HoursFields minutes={weeklyMinutes} unit={timeUnit} paceDays={paceDays} onMinutes={setWeeklyMinutes} onPaceDays={setPaceDays} />}
+          {hours && <HoursFields minutes={weeklyMinutes} unit={timeUnit} paceDays={paceDays} onMinutes={(next) => {
+            setGoalIsOwn(true);
+            setWeeklyMinutes(next);
+          }} onPaceDays={setPaceDays} />}
 
           {kind === "habit" && !hours && (
             <div role="group" aria-label="How often">

@@ -11,12 +11,8 @@ import {
   addHoursMinutes,
   lastWeekAfterText,
   buildHoursStats,
-  formatAmount,
-  formatHours,
   goalHoursLine,
   goalLeftLine,
-  timeAWeek,
-  formatTime,
   hoursDoneText,
   hoursRowFields,
   hoursSpecOf,
@@ -40,45 +36,9 @@ const monday = d(2026, 11, 9);
 const spec: HoursSpec = { targetMinutes: 600, paceDays: "monsat", timeUnit: "hours", since: null };
 const entry = (day: CalendarDate, minutes: number, userId = "me"): TimeEntry => ({ day, minutes, userId });
 
-test("formatHours: whole hours plus quarters, under an hour as the fraction alone", () => {
-  assert.equal(formatHours(0), "0");
-  assert.equal(formatHours(15), "¼");
-  assert.equal(formatHours(30), "½");
-  assert.equal(formatHours(45), "¾");
-  assert.equal(formatHours(60), "1");
-  assert.equal(formatHours(90), "1½");
-  assert.equal(formatHours(105), "1¾");
-  assert.equal(formatHours(600), "10");
-  assert.equal(formatHours(690), "11½");
-});
-
-test("formatAmount: minutes under an hour, else hours with the right unit", () => {
-  assert.equal(formatAmount(30, "hours"), "30 min");
-  assert.equal(formatAmount(60, "hours"), "1 hour");
-  assert.equal(formatAmount(90, "hours"), "1½ hours");
-  assert.equal(formatAmount(120, "hours"), "2 hours");
-  assert.equal(formatAmount(720, "hours"), "12 hours");
-});
-
-test("timeAWeek: Manage's line, singular at one hour (decision 199)", () => {
-  assert.equal(timeAWeek(360, "hours"), "6 hours a week");
-  assert.equal(timeAWeek(60, "hours"), "1 hour a week");
-});
-
 // ---- Minutes habits (mission 127) ----
 
 const minutesSpec: HoursSpec = { targetMinutes: 120, paceDays: "monsat", timeUnit: "minutes", since: null };
-
-test("minutes words: '120 min a week', amounts always in min, never a quarter", () => {
-  assert.equal(timeAWeek(120, "minutes"), "120 min a week");
-  assert.equal(timeAWeek(15, "minutes"), "15 min a week");
-  assert.equal(formatAmount(20, "minutes"), "20 min");
-  assert.equal(formatAmount(90, "minutes"), "90 min");
-  assert.equal(formatAmount(720, "minutes"), "720 min");
-  assert.equal(formatTime(20, "minutes"), "20");
-  assert.notEqual(formatTime(20, "minutes"), "¼");
-  assert.equal(formatTime(20, "hours"), "¼", "an hours habit keeps its quarters");
-});
 
 test("minutes row view: '45 of 120 min this week', '75 min left · about 15 a day' and the unit survives a tap", () => {
   const view = hoursViewFor(minutesSpec, "me", [entry(d(2026, 11, 9), 45)], d(2026, 11, 9), []);

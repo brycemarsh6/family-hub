@@ -69,7 +69,7 @@ export function toPlanItem(item: PlanItemView) {
     doneToday: item.doneToday,
     doneAt: item.doneAt ? instant(item.doneAt) : null,
     hours: item.hours
-      ? { doneMinutes: item.hours.done, targetMinutes: item.hours.target, met: item.hours.met, forPersonId: item.hours.forUserId }
+      ? { timeUnit: item.hours.unit, doneMinutes: item.hours.done, targetMinutes: item.hours.target, met: item.hours.met, forPersonId: item.hours.forUserId }
       : null,
   };
 }

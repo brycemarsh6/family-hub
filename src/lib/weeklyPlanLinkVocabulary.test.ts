@@ -91,10 +91,10 @@ test("a habit's target reuses the hours and period words", () => {
 });
 
 test("results read 6½ of 10 hours and 3 of 3", () => {
-  assert.equal(hoursResultText(390, 600), "6½ of 10 hours");
-  assert.equal(hoursResultText(0, 60), "0 of 1 hour");
+  assert.equal(hoursResultText(390, 600, "hours"), "6½ of 10 hours");
+  assert.equal(hoursResultText(0, 60, "hours"), "0 of 1 hour");
   assert.equal(checksResultText(3, 3), "3 of 3");
-  assert.equal(thisWeekText(hoursResultText(120, 600)), "2 of 10 hours this week");
+  assert.equal(thisWeekText(hoursResultText(120, 600, "hours")), "2 of 10 hours this week");
 });
 
 test("a minutes habit reads in min: '120 min a week', '45 of 120 min', '45 of 120 min this week'", () => {
@@ -115,7 +115,7 @@ test("last week shows its dates, even across a month or a year", () => {
 
 test("the month, summary, under-goal and picker lines", () => {
   assert.equal(thisMonthLine(2, 4), "2 of 4 this month");
-  assert.equal(summaryLine("Follow up calls", thisWeekText(hoursResultText(120, 600))), "Follow up calls: 2 of 10 hours this week");
+  assert.equal(summaryLine("Follow up calls", thisWeekText(hoursResultText(120, 600, "hours"))), "Follow up calls: 2 of 10 hours this week");
   assert.equal(summaryLine("Update the CRM", thisWeekText(checksResultText(1, 3))), "Update the CRM: 1 of 3 this week");
   assert.equal(underGoalLine("3 sales this month"), 'Under "3 sales this month"');
   assert.equal(pickerAreaLine("Health", "4 times a week"), "Health · 4 times a week");

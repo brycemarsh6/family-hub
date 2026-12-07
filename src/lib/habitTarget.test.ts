@@ -5,7 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { HABIT_TIMES_LIMITS, timesRangeMessage } from "./habitVocabulary";
 import { HOURS_LIMITS, checkTimeTarget, checkWeeklyTarget } from "./habitHoursVocabulary";
-import { TARGET_INVALID, TARGET_NOT_CHANGEABLE, checkHabitTarget, habitTargetOf, switchTimeUnit, weeklyTargetRange, type HabitTargetFacts } from "./habitTarget";
+import { TARGET_INVALID, TARGET_NOT_CHANGEABLE, checkHabitTarget, habitTargetOf, startingTarget, stepTarget, switchTimeUnit, targetAfterUnitSwitch, targetStepperValue, weeklyTargetRange, type HabitTargetFacts } from "./habitTarget";
 
 const weekly: HabitTargetFacts = { track: "checks", spec: { schedule: "weekly", times: 3 } };
 const monthly: HabitTargetFacts = { track: "checks", spec: { schedule: "monthly", times: 2 } };
@@ -86,4 +86,34 @@ test("switching Count in keeps the same time where it fits", () => {
   assert.equal(switchTimeUnit(720, "minutes"), 600, "12 hours stops at 600 min");
   assert.equal(switchTimeUnit(4800, "minutes"), 600);
   assert.equal(switchTimeUnit(60, "minutes"), 60);
+});
+
+test("startingTarget: the unit's default with no goal, else the goal (whole hours for hours, exact for minutes)", () => {
+  assert.equal(startingTarget(null, "hours"), 300);
+  assert.equal(startingTarget(undefined, "minutes"), 60);
+  assert.equal(startingTarget(390, "hours"), 420, "6½ hours opens on the nearest whole hour");
+  assert.equal(startingTarget(75, "minutes"), 75, "a 75-minute goal is never rounded");
+  assert.equal(startingTarget(9000, "hours"), 4800);
+  assert.equal(startingTarget(5, "minutes"), 15);
+});
+
+test("stepTarget: one tap moves by the unit's step and stops at its ends", () => {
+  assert.equal(stepTarget(300, 1, "hours"), 360);
+  assert.equal(stepTarget(60, -1, "hours"), 60);
+  assert.equal(stepTarget(4800, 1, "hours"), 4800);
+  assert.equal(stepTarget(75, 1, "minutes"), 90);
+  assert.equal(stepTarget(15, -1, "minutes"), 15);
+  assert.equal(stepTarget(600, 1, "minutes"), 600);
+});
+
+test("targetStepperValue: whole hours for hours, the minutes themselves for minutes", () => {
+  assert.equal(targetStepperValue(300, "hours"), 5);
+  assert.equal(targetStepperValue(75, "minutes"), 75);
+});
+
+test("targetAfterUnitSwitch: a goal nobody chose starts at the new unit's default, the person's own converts", () => {
+  assert.equal(targetAfterUnitSwitch(300, "minutes", false), 60, "a new habit's first default 300 does not become 300 minutes");
+  assert.equal(targetAfterUnitSwitch(60, "hours", false), 300);
+  assert.equal(targetAfterUnitSwitch(120, "minutes", true), 120, "a stored 2-hour habit reads 120 min");
+  assert.equal(targetAfterUnitSwitch(75, "hours", true), 60);
 });

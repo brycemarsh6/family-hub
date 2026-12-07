@@ -22,7 +22,7 @@ const GOAL =
 
 const ITEM =
   "{ id, goalId, title, kind (habit | step | reminder), habitId | null, timesPerPeriod, period (day | week | month) | null, count, target, window (this week | this month) | null, " +
-  "done, doneToday, doneAt | null, hours: { doneMinutes, targetMinutes, met, forPersonId } | null }";
+  "done, doneToday, doneAt | null, hours: { timeUnit (hours | minutes), doneMinutes, targetMinutes, met, forPersonId } | null }";
 
 const WHO =
   "Winnie sees every goal that is not private, plus the private ones of the household owner; other people's private goals answer 404 like a missing one. " +

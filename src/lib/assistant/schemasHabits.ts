@@ -61,6 +61,17 @@ export function timeGoalRefusal(body: TimeGoalFields, unit: string | null | unde
   return (body.timeUnit ?? unit) === "minutes" ? MINUTES_NEED_MINUTES : null;
 }
 
+/** The goal in minutes: `weeklyMinutes` as sent, else `weeklyHours` times 60, else undefined. The one place hours become minutes. */
+export function weeklyMinutesOf(body: TimeGoalFields): number | undefined {
+  return body.weeklyMinutes ?? (body.weeklyHours === undefined ? undefined : body.weeklyHours * 60);
+}
+
+/** The one `superRefine` for every body that can name a time goal (habits and plan items): a body on its own knows no stored unit. */
+export function refuseTimeGoal(body: TimeGoalFields, ctx: z.RefinementCtx): void {
+  const message = timeGoalRefusal(body, null);
+  if (message) ctx.addIssue({ code: "custom", message, path: ["weeklyHours"] });
+}
+
 const personIds = z.array(z.string().min(1)).max(50);
 
 export const habitCreateBody = z
@@ -75,10 +86,7 @@ export const habitCreateBody = z
     message: "Send participantIds or everyone: true (one of the two).",
     path: ["participantIds"],
   })
-  .superRefine((body, ctx) => {
-    const message = timeGoalRefusal(body, null);
-    if (message) ctx.addIssue({ code: "custom", message, path: ["weeklyHours"] });
-  });
+  .superRefine(refuseTimeGoal);
 
 export const habitPatchBody = z
   .object({
@@ -94,10 +102,7 @@ export const habitPatchBody = z
     message: "Send participantIds or everyone: true, not both.",
     path: ["participantIds"],
   })
-  .superRefine((body, ctx) => {
-    const message = timeGoalRefusal(body, null);
-    if (message) ctx.addIssue({ code: "custom", message, path: ["weeklyHours"] });
-  });
+  .superRefine(refuseTimeGoal);
 
 export const habitListQuery = z
   .object({
@@ -166,7 +171,7 @@ export function newHabitInput(body: HabitCreateBody, household: readonly string[
     participantIds,
     everyone,
     track,
-    weeklyMinutes: body.weeklyMinutes ?? (body.weeklyHours === undefined ? null : body.weeklyHours * 60),
+    weeklyMinutes: weeklyMinutesOf(body) ?? null,
     timeUnit: hours ? body.timeUnit ?? "hours" : null,
     paceDays: hours ? body.paceDays ?? "monsat" : null,
     ...(body.stars !== undefined ? { stars: body.stars } : {}),
@@ -201,7 +206,7 @@ export function patchedHabitInput(current: HabitInput, body: HabitPatchBody): Ha
     participantIds: body.participantIds ?? (body.everyone === true ? [] : current.participantIds),
     everyone,
     track,
-    weeklyMinutes: body.weeklyMinutes ?? (body.weeklyHours === undefined ? current.weeklyMinutes : body.weeklyHours * 60),
+    weeklyMinutes: weeklyMinutesOf(body) ?? current.weeklyMinutes,
     // Only the unit changes, never a silent conversion: `checkHabitInput` keeps the same minutes or refuses.
     timeUnit: track === "hours" ? body.timeUnit ?? current.timeUnit ?? "hours" : null,
     paceDays: given(body.paceDays, current.paceDays) ?? (track === "hours" ? "monsat" : null),

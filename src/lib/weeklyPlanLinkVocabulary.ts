@@ -99,7 +99,7 @@ export function habitTargetText(target: { weeklyMinutes: number | null; timeUnit
 }
 
 /** A time habit's result with no "this week" or "last week" after it: "6½ of 10 hours", "45 of 120 min". */
-export function hoursResultText(doneMinutes: number, targetMinutes: number, unit: TimeUnit = "hours"): string {
+export function hoursResultText(doneMinutes: number, targetMinutes: number, unit: TimeUnit): string {
   return `${formatTime(doneMinutes, unit)} of ${formatTime(targetMinutes, unit)} ${timeUnitWord(targetMinutes, unit)}`;
 }
 

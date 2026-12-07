@@ -23,7 +23,7 @@ import type { TodayPrompt } from "./habitsPrompts";
 import { buildManageLists, buildTodayPage, managerItem, todayLogsFrom, type HabitManagerItem, type HabitRowView, type TodayNudge, type TodayPage } from "./habitsToday";
 import { loadHouseholdPeople, type HouseholdPerson } from "./householdPeople";
 import { toHabitKind, toHabitSharing, type HabitKind, type HabitSharing } from "./habitVocabulary";
-import { toHabitTrack, type HabitTrack } from "./habitHoursVocabulary";
+import { toHabitTrack, toTimeUnit, type HabitTrack, type TimeUnit } from "./habitHoursVocabulary";
 
 // The reader for habit rows, so pages never query the habit tables directly.
 // It holds the Plans & Goals, Today, Manage, roster and tap loaders; a new reader goes
@@ -332,6 +332,8 @@ export type HabitForAction = HabitAccess & {
   archived: boolean;
   carryOver: boolean;
   track: HabitTrack;
+  /** The unit a time habit counts in (hours for any habit that says nothing). */
+  timeUnit: TimeUnit;
   spec: ScheduleSpec | null;
   startDay: CalendarDate;
 };
@@ -379,6 +381,7 @@ export async function loadHabitForAction(habitId: string): Promise<HabitForActio
     archived: habit.archivedAt !== null,
     carryOver: habit.carryOver,
     track: toHabitTrack(habit.track),
+    timeUnit: toTimeUnit(habit.timeUnit),
     spec: specFromRow(habit),
     startDay: habitStartDay(habit.createdAt),
   };

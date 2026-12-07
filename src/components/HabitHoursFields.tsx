@@ -2,7 +2,8 @@
 
 import { Field, Segmented } from "./HabitFormFields";
 import { QuantityStepper } from "./QuantityStepper";
-import { HABIT_TRACKS, PACE_DAYS, PACE_LABELS, TIME_LIMITS, TIME_UNITS, TIME_UNIT_LABELS, TRACK_LABELS, toHabitTrack, toTimeUnit, unitFor, type HabitTrack, type PaceDays, type TimeUnit } from "@/lib/habitHoursVocabulary";
+import { HABIT_TRACKS, PACE_DAYS, PACE_LABELS, TIME_UNITS, TIME_UNIT_LABELS, TRACK_LABELS, toHabitTrack, toTimeUnit, unitFor, type HabitTrack, type PaceDays, type TimeUnit } from "@/lib/habitHoursVocabulary";
+import { startingTarget, stepTarget, targetStepperValue, weeklyTargetRange } from "@/lib/habitTarget";
 import type { HabitWho } from "@/lib/habitVocabulary";
 
 /**
@@ -17,13 +18,9 @@ export function initialWho(initial: { participantIds: string[]; sharing: string;
   return initial.sharing === "together" && toHabitTrack(initial.track) !== "hours" ? "together" : "each";
 }
 
-/** The starting goal in minutes: the habit's own (an hours habit's to the nearest whole hour, a minutes habit's exactly, so 75 stays 75), else the unit's default. */
+/** The starting goal in minutes: the habit's own, else the unit's default (`startingTarget`). */
 export function initialWeeklyMinutes(initial: HoursInitial | undefined): number {
-  const unit = toTimeUnit(initial?.timeUnit);
-  const { targetMin, targetMax, targetDefault } = TIME_LIMITS[unit];
-  const stored = initial?.weeklyMinutes;
-  const minutes = !stored ? targetDefault : unit === "hours" ? Math.round(stored / 60) * 60 : stored;
-  return Math.min(Math.max(minutes, targetMin), targetMax);
+  return startingTarget(initial?.weeklyMinutes, toTimeUnit(initial?.timeUnit));
 }
 
 /** "Track": Checks or Time, one lit, with the words for the lit one under the label (decision 193). With Time lit, "Count in" (Hours or Minutes) sits right under it. */
@@ -76,32 +73,21 @@ export function HoursFields({
   onMinutes: (next: number) => void;
   onPaceDays: (next: PaceDays) => void;
 }) {
-  const { targetMin, targetMax, targetStep } = TIME_LIMITS[unit];
+  const { min, max } = weeklyTargetRange(unit);
   const label = unit === "minutes" ? "Minutes a week" : "Hours a week";
   return (
     <>
       <Field label={label}>
         <div className="self-start">
-          {unit === "minutes" ? (
-            // The stepper steps by one; a tap up or down becomes one 15-minute step.
-            <QuantityStepper
-              value={minutes}
-              unit="min"
-              min={targetMin}
-              max={targetMax}
-              onChange={(next) => onMinutes(Math.min(Math.max(minutes + (next > minutes ? targetStep : -targetStep), targetMin), targetMax))}
-              label={label}
-            />
-          ) : (
-            <QuantityStepper
-              value={minutes / 60}
-              unit={unitFor(minutes)}
-              min={targetMin / 60}
-              max={targetMax / 60}
-              onChange={(next) => onMinutes(next * 60)}
-              label={label}
-            />
-          )}
+          {/* The stepper steps by one; a tap up or down becomes one step of the unit (an hour, or 15 minutes). */}
+          <QuantityStepper
+            value={targetStepperValue(minutes, unit)}
+            unit={unit === "minutes" ? "min" : unitFor(minutes)}
+            min={targetStepperValue(min, unit)}
+            max={targetStepperValue(max, unit)}
+            onChange={(next) => onMinutes(stepTarget(minutes, next > targetStepperValue(minutes, unit) ? 1 : -1, unit))}
+            label={label}
+          />
         </div>
       </Field>
       <Field label="Count days left as" hint={PACE_LABELS[paceDays].hint}>

@@ -87,3 +87,34 @@ export function switchTimeUnit(weeklyMinutes: number, to: TimeUnit): number {
   const hours = Math.round(weeklyMinutes / 60);
   return Math.min(Math.max(hours, targetMin / 60), targetMax / 60) * 60;
 }
+
+/**
+ * Where a goal stepper starts, in minutes, for a stored goal: the unit's default when there is none, else the goal
+ * itself (an hours habit's to the nearest whole hour, since its stepper shows whole hours; a minutes habit's exactly,
+ * so 75 stays 75), kept inside the unit's range.
+ */
+export function startingTarget(stored: number | null | undefined, unit: TimeUnit): number {
+  const { targetMin, targetMax, targetDefault } = TIME_LIMITS[unit];
+  const minutes = !stored ? targetDefault : unit === "hours" ? Math.round(stored / 60) * 60 : stored;
+  return Math.min(Math.max(minutes, targetMin), targetMax);
+}
+
+/** One tap on a goal stepper: the goal in minutes moved up (1) or down (-1) by the unit's step, kept inside the unit's range. */
+export function stepTarget(weeklyMinutes: number, direction: 1 | -1, unit: TimeUnit): number {
+  const { min, max, step } = weeklyTargetRange(unit);
+  return Math.min(Math.max(weeklyMinutes + direction * step, min), max);
+}
+
+/** What a goal stepper shows for a goal in minutes: whole hours for an hours habit, the minutes themselves for a minutes habit. */
+export function targetStepperValue(weeklyMinutes: number, unit: TimeUnit): number {
+  return unit === "minutes" ? weeklyMinutes : weeklyMinutes / 60;
+}
+
+/**
+ * The goal after "Count in" flips to `to`. A goal that is the person's own (a stored time habit's, or one they
+ * have tapped) converts with `switchTimeUnit`; one nobody chose (a new habit still on the form's first default) starts
+ * at the new unit's own default (60 minutes, 5 hours).
+ */
+export function targetAfterUnitSwitch(weeklyMinutes: number, to: TimeUnit, own: boolean): number {
+  return own ? switchTimeUnit(weeklyMinutes, to) : TIME_LIMITS[to].targetDefault;
+}

@@ -23,7 +23,7 @@ import "server-only";
 
 import { db } from "@/lib/db";
 import type { HabitLog, HabitTimeEntry, Prisma } from "@/generated/prisma/client";
-import { checkEntryMinutes, entryRefusal, toTimeUnit } from "./habitHoursVocabulary";
+import { checkEntryMinutes, entryRefusal } from "./habitHoursVocabulary";
 import { calendarDaysBetween, utcMidnightInstant, type CalendarDate } from "./householdDate";
 import { loadCarriedDay, loadHabitForAction, loadLogStatus, type HabitForAction } from "./habitsRead";
 import { invalid, missing, type WriteError } from "./writeError";
@@ -172,8 +172,7 @@ export async function logHours(
   const habit = await loadHabitForAction(input.habitId);
   if (!habit || !guard(habit)) return missing(HABIT_NOT_FOUND);
   if (habit.archived) return invalid(HABIT_ARCHIVED);
-  const unit = toTimeUnit((await client.habit.findUnique({ where: { id: input.habitId }, select: { timeUnit: true } }))?.timeUnit);
-  if (!checkEntryMinutes(input.minutes, unit)) return invalid(entryRefusal(unit));
+  if (!checkEntryMinutes(input.minutes, habit.timeUnit)) return invalid(entryRefusal(habit.timeUnit));
   if (!input.day || !isTapDayAllowed(input.day, today, null)) return invalid(HOURS_DAY_REFUSED);
   const entry = await addHabitTimeRow(
     { habitId: input.habitId, userId: input.forUserId, day: input.day, minutes: input.minutes, loggedById: input.loggedById },
