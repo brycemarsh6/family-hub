@@ -8,11 +8,11 @@ const ROW_FILLS = ["w-3/4", "w-1/2", "w-full", "w-1/3", "w-2/3"];
  * Large a few rows of a name line over a bar. Medium keeps the neutral lines,
  * so this returns null for it.
  */
-export function GoalsBody({ size }: { size: WidgetSize }) {
+export function GoalsWidgetPreview({ size }: { size: WidgetSize }) {
   if (size === "s") {
     return (
       <div className="flex flex-1 items-center justify-center">
-        <div className="h-9 w-9 shrink-0 rounded-full border-4 border-accent" />
+        <div className="h-6 w-6 shrink-0 rounded-full border-[3px] border-accent" />
       </div>
     );
   }

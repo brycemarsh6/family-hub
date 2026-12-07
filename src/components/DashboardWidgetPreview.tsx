@@ -1,6 +1,6 @@
 import { BookOpen, CalendarDays, Hourglass, House, List, ListChecks, Package, ShoppingCart, Target, UtensilsCrossed } from "lucide-react";
 import type { ComponentType } from "react";
-import { GoalsBody } from "./GoalsWidgetPreview";
+import { GoalsWidgetPreview } from "./GoalsWidgetPreview";
 import { DASHBOARD_WIDGETS } from "@/lib/dashboardWidgets";
 import { HABIT_STYLE_ROWS } from "@/lib/habitsDashboard";
 import type { DashboardWidgetKind, WidgetSize, WidgetStyle } from "@/lib/dashboardWidgets";
@@ -315,7 +315,7 @@ export default function DashboardWidgetPreview({
         <Icon aria-hidden="true" size={14} className="shrink-0" />
         <span className="truncate text-xs font-semibold">{DASHBOARD_WIDGETS[kind].label}</span>
       </div>
-      {kind === "lists" ? <ListsBody size={size} /> : ((kind === "goals" ? GoalsBody({ size }) : null) ?? KitchenBody({ kind, size, style }) ?? <StyleBody size={size} style={style} />)}
+      {kind === "lists" ? <ListsBody size={size} /> : ((kind === "goals" ? GoalsWidgetPreview({ size }) : null) ?? KitchenBody({ kind, size, style }) ?? <StyleBody size={size} style={style} />)}
     </div>
   );
 }

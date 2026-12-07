@@ -1,5 +1,6 @@
 import { keepOwnPicks } from "./dashboardPicks";
 import { inPickedOrder } from "./habitsDashboard";
+import { goalOwnership } from "./goals";
 import { formatMeasure, weekSummary, type PlanItemView } from "./goalsProgress";
 import { GOALS_WIDGET_WORDS as WORDS } from "./goalVocabulary";
 import type { PaceStatus } from "./goalsProgress";
@@ -31,6 +32,9 @@ export type GoalWidgetView = {
   kind: "number" | "week" | "none";
   /** In the middle of the ring: "62%" for a number, "3 of 5" for a week, "" for none. */
   percentLabel: string;
+  /** A week goal's check-offs done and planned, so the ring can draw them on two lines; 0 and 0 for the other kinds. */
+  done: number;
+  total: number;
   /** Under the ring: "62 lb of 165 lb", "this week" or "No habits this week". */
   detail: string;
   /** A Large row's right-hand label: "62%", "3 of 5 this wk" or "No habits". */
@@ -42,7 +46,7 @@ const clamp01 = (value: number): number => Math.min(1, Math.max(0, value));
 
 /** One goal as the widgets draw it. */
 export function goalWidgetView(goal: GoalWidgetInput): GoalWidgetView {
-  const base = { id: goal.id, title: goal.title, together: goal.ownerId === null, behind: goal.pace === "behind" };
+  const base = { id: goal.id, title: goal.title, together: goalOwnership(goal) === "together", behind: goal.pace === "behind" };
   const { measureUnit: unit, targetValue: target, currentValue: current } = goal;
   // A goal's number is all or nothing: unit, target and current are set together.
   if (unit !== null && target !== null && current !== null) {
@@ -52,16 +56,18 @@ export function goalWidgetView(goal: GoalWidgetInput): GoalWidgetView {
       fraction: clamp01(goal.progress),
       kind: "number",
       percentLabel,
-      detail: `${formatMeasure(current, unit)} of ${formatMeasure(target, unit)}`,
+      done: 0,
+      total: 0,
+      detail: WORDS.measure(formatMeasure(current, unit), formatMeasure(target, unit)),
       rowLabel: percentLabel,
     };
   }
   const { done, total } = weekSummary([goal]);
   if (total > 0) {
-    const percentLabel = `${done} of ${total}`;
-    return { ...base, fraction: clamp01(done / total), kind: "week", percentLabel, detail: WORDS.thisWeek, rowLabel: `${percentLabel} ${WORDS.weekShort}` };
+    const percentLabel = WORDS.count(done, total);
+    return { ...base, fraction: clamp01(done / total), kind: "week", percentLabel, done, total, detail: WORDS.thisWeek, rowLabel: `${percentLabel} ${WORDS.weekShort}` };
   }
-  return { ...base, fraction: 0, kind: "none", percentLabel: "", detail: WORDS.noHabits, rowLabel: WORDS.noHabitsShort };
+  return { ...base, fraction: 0, kind: "none", percentLabel: "", done: 0, total: 0, detail: WORDS.noHabits, rowLabel: WORDS.noHabitsShort };
 }
 
 /**
@@ -69,7 +75,7 @@ export function goalWidgetView(goal: GoalWidgetInput): GoalWidgetView {
  * order, else every in-scope goal as given (soonest target date first); at
  * most `limit`, and how many more there were.
  */
-export function goalsWidgetFor<T extends GoalWidgetInput & { id: string }>(
+export function goalsWidgetFor<T extends GoalWidgetInput>(
   inScope: T[],
   picks: string[],
   limit: number,

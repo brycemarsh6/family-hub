@@ -13,9 +13,14 @@ import type { GoalWidgetView } from "@/lib/goalsWidget";
  * unchanged. Sizes are in rem so Text size grows them.
  */
 
-/** The ring's drawing size in px, the viewBox's units (84px at the default text size); drawn in rem. */
-const RING = 84;
-const STROKE = 8;
+/**
+ * The ring's drawing size in px, the viewBox's units (72px at the default text size); drawn in rem, as
+ * are the labels, so Text size grows both together. The hole inside the stroke is 72 - 2 * 7 = 58px
+ * wide: "100%" at 16px bold is about 43px (7px a side), "10" over "of 14" about 28px wide at the
+ * lines' height from the centre (about 10px a side).
+ */
+const RING = 72;
+const STROKE = 7;
 
 /** The ring: `surface-2` track, accent fill (`warn` when behind), the percent or "N of M" in the middle. */
 function GoalRing({ goal }: { goal: GoalWidgetView }) {
@@ -37,9 +42,14 @@ function GoalRing({ goal }: { goal: GoalWidgetView }) {
           className={goal.behind ? "stroke-warn" : "stroke-accent"}
         />
       </svg>
-      <span className={`absolute inset-0 flex items-center justify-center font-bold tabular-nums ${goal.kind === "week" ? "text-base" : "text-lg"}`}>
-        {goal.percentLabel}
-      </span>
+      {goal.kind === "week" ? (
+        <span className="absolute inset-0 flex flex-col items-center justify-center font-bold tabular-nums leading-tight">
+          <span className="text-base">{goal.done}</span>
+          <span className="text-xs font-medium text-muted">{WORDS.ofTotal(goal.total)}</span>
+        </span>
+      ) : (
+        <span className="absolute inset-0 flex items-center justify-center text-base font-bold tabular-nums">{goal.percentLabel}</span>
+      )}
     </div>
   );
 }
@@ -51,13 +61,13 @@ function SmallGoal({ goal }: { goal: GoalWidgetView }) {
         <GoalRing goal={goal} />
         <span className="block w-full truncate text-sm font-medium">{goal.title}</span>
         <span className="block w-full truncate text-sm text-muted">
-          {goal.detail}
           {goal.behind && (
             <>
-              {" · "}
               <span className="font-semibold text-warn">{WORDS.behind}</span>
+              {" · "}
             </>
           )}
+          {goal.kind === "none" ? WORDS.noHabitsShort : goal.detail}
         </span>
       </div>
     </DashboardTile>
@@ -68,7 +78,7 @@ function LargeRow({ goal }: { goal: GoalWidgetView }) {
   return (
     <Link
       href={`/plans/goals/${goal.id}`}
-      className="flex min-h-12 flex-col justify-center gap-1 border-t border-line py-1 first:border-t-0 active:bg-surface-2"
+      className="flex min-h-14 flex-col justify-center gap-1 border-t border-line py-1 first:border-t-0 active:bg-surface-2"
     >
       <span className="flex items-center justify-between gap-2 text-sm">
         <span className="flex min-w-0 items-center gap-1.5">

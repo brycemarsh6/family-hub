@@ -5,6 +5,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { goalWidgetView, goalsWidgetFor, type GoalWidgetInput } from "./goalsWidget";
 import type { PlanItemView } from "./goalsProgress";
+import { GOALS_WIDGET_WORDS } from "./goalVocabulary";
 
 function habit(count: number, target: number, over: Record<string, unknown> = {}): PlanItemView {
   return { id: `h${count}${target}`, kind: "habit", windowLabel: "this week", count, target, ...over } as unknown as PlanItemView;
@@ -51,6 +52,7 @@ test("goalWidgetView: a goal with a number fills by its progress and words the n
   assert.equal(view.percentLabel, "50%");
   assert.equal(view.rowLabel, "50%");
   assert.equal(view.detail, "177 lb of 165 lb");
+  assert.deepEqual([view.done, view.total], [0, 0]);
   assert.equal(goalWidgetView(goal("a", { ...NUMBER, measureUnit: "$", currentValue: 1200, targetValue: 5000, progress: 0.24 })).detail, "$1.2K of $5K");
 });
 
@@ -59,6 +61,7 @@ test("goalWidgetView: a goal without a number fills by this week's check-offs", 
   assert.equal(view.kind, "week");
   assert.equal(view.fraction, 0.75);
   assert.equal(view.percentLabel, "3 of 4");
+  assert.deepEqual([view.done, view.total], [3, 4]);
   assert.equal(view.detail, "this week");
   assert.equal(view.rowLabel, "3 of 4 this wk");
 });
@@ -72,6 +75,7 @@ test("goalWidgetView: no number and no habits this week is an empty ring", () =>
   const view = goalWidgetView(goal("a"));
   assert.deepEqual([view.kind, view.fraction, view.percentLabel, view.detail], ["none", 0, "", "No habits this week"]);
   assert.equal(view.rowLabel, "No habits");
+  assert.deepEqual([view.done, view.total], [0, 0]);
 });
 
 test("goalWidgetView: behind pace sets behind, any other pace does not", () => {
@@ -90,4 +94,10 @@ test("goalWidgetView: a fraction past 1 or below 0 clamps", () => {
 test("goalWidgetView: a goal with no owner is Together", () => {
   assert.equal(goalWidgetView(goal("a", { ownerId: null })).together, true);
   assert.equal(goalWidgetView(goal("a")).together, false);
+});
+
+test("GOALS_WIDGET_WORDS: the phrase helpers", () => {
+  assert.equal(GOALS_WIDGET_WORDS.measure("4.2 mi", "13.1 mi"), "4.2 mi of 13.1 mi");
+  assert.equal(GOALS_WIDGET_WORDS.count(10, 14), "10 of 14");
+  assert.equal(GOALS_WIDGET_WORDS.ofTotal(14), "of 14");
 });

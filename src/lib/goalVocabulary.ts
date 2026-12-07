@@ -124,6 +124,12 @@ export const GOALS_WIDGET_WORDS = {
   behind: "behind",
   /** Small's empty state, linking to Plans. */
   empty: "No goals yet",
+  /** "62 lb of 165 lb": a number goal's current and target, already formatted. */
+  measure: (current: string, target: string) => `${current} of ${target}`,
+  /** "3 of 5": a week's check-offs. */
+  count: (done: number, total: number) => `${done} of ${total}`,
+  /** "of 5": under the done count inside a week ring. */
+  ofTotal: (total: number) => `of ${total}`,
   /** The tile's screen-reader name for a goal's bar. */
   barLabel: (title: string) => `${title} progress`,
 } as const;
