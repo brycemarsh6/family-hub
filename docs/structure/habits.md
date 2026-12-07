@@ -452,3 +452,41 @@ BLOCKER. Each entry continues the headline kept in STRUCTURE.md.
   at its old size where the picture grew. A second "Large becomes Medium"
   rule, or a widget reading the device's look instead of the shown person's,
   is a BLOCKER.
+
+### Time habits (mission-37, units mission-127)
+
+Moved from STRUCTURE.md's One source of truth on mission-127, when the entry
+passed 15 lines.
+
+- `src/lib/habitHoursVocabulary.ts` holds the time habit's vocabulary. The
+  Track key stays `"hours"`; the form says "Time". It has `HABIT_TRACKS`,
+  `PACE_DAYS`, `TIME_UNITS` with `toTimeUnit` (a habit counts in hours or
+  minutes, `Habit.timeUnit`; null on checks, unknown reads as hours),
+  `TIME_UNIT_LABELS` ("Hours" / "Minutes"), `TIME_LIMITS` per unit (entry
+  step, grain, range, default and chips; goal step, range and default;
+  `paceStep`; `HOURS_LIMITS` is read from its hours entry), the
+  `toHabitTrack` / `toPaceDays` repairers, the hour/hours rule `unitFor`,
+  `HOURS_PHRASES`, and the checks: `checkEntryMinutes` (one entry, for its
+  unit), `checkWeeklyTarget` (the goal alone, used by `habitTarget.ts`) and
+  `checkTimeTarget` (goal, unit and pace together, used by `habitInput.ts`
+  and `goals.ts`). `entryRefusal` / `targetRefusal` are the one home of the
+  entry and goal refusal words. It has **no imports**, and sits beside
+  `habitVocabulary.ts` (past its soft cap) because new habit words go in a
+  new file by concern.
+- Entries and goals are stored in minutes for both units. Entries live in
+  `HabitTimeEntry`, written only by `addHabitTime` / `removeHabitTime` in
+  `habits/habitWrites.ts`; `addHabitTime` clamps by the stored habit's unit. A time
+  habit is stored in one forced shape (weekly, once, `build`, `each`, no
+  carry-over), set only by `habitColumns` in `habits/habitRows.ts`, which
+  also snaps the goal to its unit and clears the unit on a checks habit.
+- The one pace formula is `paceMinutesPerDay` in `habits/hours.ts` (time
+  left over counted days left, rounded up to the unit's `paceStep`); the
+  weeks streak lives in the `HabitParticipant` cache and is aged by
+  `hoursStreakAfter`. A unit change never rebuilds the streak.
+- Screens shape answers in `src/lib/habitsHours.ts`: `formatTime` and
+  `timeAWeek` take the unit; `formatHours` is hours-only (it rounds to
+  quarters, so a minutes amount through it is a BLOCKER). `HoursRowView`
+  carries `unit`, and `addHoursMinutes` keeps it on every optimistic tap.
+- A goal changed outside the full editor goes through `habitTarget.ts`
+  (`checkHabitTarget`, `switchTimeUnit` for a unit switch on the form, and
+  the stepper's range).

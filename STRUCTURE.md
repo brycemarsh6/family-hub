@@ -469,26 +469,11 @@ amendment id.
   `goalVocabulary.ts`, beside `HABIT_PERIODS`. These are two different
   vocabularies (`HabitPeriod` on a goal's plan, `HabitSchedule` on a habit)
   and stay apart on purpose. (Added mission-30.)
-- `src/lib/habitHoursVocabulary.ts` holds the time habit's vocabulary (the
-  Track key stays `"hours"`; the form says "Time"): `HABIT_TRACKS`,
-  `PACE_DAYS`, `TIME_UNITS` with `toTimeUnit` (a habit counts in hours or
-  minutes, `Habit.timeUnit`; unknown reads as hours, mission 127),
-  `TIME_LIMITS` per unit (entry step, grain and chips, goal step and range,
-  `paceStep`; `HOURS_LIMITS` is its hours entry), the `toHabitTrack` /
-  `toPaceDays` repairers, the hour/hours rule `unitFor`, `HOURS_PHRASES`,
-  `checkEntryMinutes` and `checkTimeTarget`, the one check of a weekly goal
-  in minutes for its unit (used by `habitInput.ts` and `goals.ts`). Words
-  for a minutes habit come from `formatTime` / `timeAWeek` in
-  `habitsHours.ts`; `formatHours` is hours-only (it rounds to quarters). It has **no imports**, and sits beside
-  `habitVocabulary.ts` (past its soft cap) because new habit words go in a
-  new file by concern. Entries live in `HabitTimeEntry`, written only by
-  `addHabitTime` / `removeHabitTime` in `habits/habitWrites.ts`. An hours
-  habit is stored in one forced shape (weekly, once, `build`, `each`, no
-  carry-over), set only by `habitColumns` in `habits/habitRows.ts`. The one
-  pace formula is `paceMinutesPerDay` in `habits/hours.ts` (hours left over
-  counted days left, rounded up to the unit's `paceStep`); the weeks streak lives in
-  the `HabitParticipant` cache and is aged by `hoursStreakAfter`. Screens
-  shape hours answers in `src/lib/habitsHours.ts`. (Added mission-37.)
+- `src/lib/habitHoursVocabulary.ts` is the time habit's one vocabulary
+  (Track, pace, hours or minutes, limits, refusal words); it has **no
+  imports**. Screens shape hours and minutes answers in
+  `src/lib/habitsHours.ts`. (Added mission-37, units mission-127. Rules:
+  docs/structure/habits.md, "Time habits".)
 - `src/lib/habits/` is the habit engine, a domain subdirectory under the
   `src/lib/voice/` precedent. (Rules: docs/structure/habits.md, "The habit
   engine".)
