@@ -6,7 +6,7 @@
 import { STAR_REFUSAL, STAR_STEPS } from "./rewardVocabulary";
 import { toHabitPicture } from "./habits/habitPictures";
 import { toLifeArea } from "./goalVocabulary";
-import { HABIT_TRACKS, checkHoursTarget, toHabitTrack, toPaceDays } from "./habitHoursVocabulary";
+import { HABIT_TRACKS, checkTimeTarget, toHabitTrack, toPaceDays, type TimeUnit } from "./habitHoursVocabulary";
 import {
   HABIT_ICONS,
   HABIT_TIMES_LIMITS,
@@ -48,10 +48,12 @@ export type HabitInput = {
   participantIds: string[];
   /** The Everyone button was used: the habit follows the whole family (decision 87). */
   everyone: boolean;
-  /** "checks" or "hours". An hours habit ignores the schedule fields and is stored as one weekly habit (decisions 193, 194). */
+  /** "checks" or "hours" (shown as Time). An hours habit ignores the schedule fields and is stored as one weekly habit (decisions 193, 194). */
   track: string;
-  /** Hours only: the week's goal in whole hours. */
-  weeklyHours: number | null;
+  /** Time only: the week's goal in whole minutes, a multiple of the unit's step. */
+  weeklyMinutes: number | null;
+  /** Time only: how the habit counts, "hours" or "minutes". */
+  timeUnit: string | null;
   /** Hours only: "monsat" or "every". */
   paceDays: string | null;
   /** Stars a check pays: null is none, undefined leaves it as is (a kid's save never sends it on). */
@@ -76,7 +78,7 @@ export function checkHabitInput(input: HabitInput, household: readonly string[],
   if (toHabitKind(input.kind) !== input.kind) return { error: "Pick habit or chore." };
   if (toHabitMode(input.mode) !== input.mode) return { error: "Pick build or quit." };
   if (toHabitSharing(input.sharing) !== input.sharing) return { error: "Pick who it is for." };
-  if (!(HABIT_TRACKS as readonly unknown[]).includes(input.track)) return { error: "Pick checks or hours." };
+  if (!(HABIT_TRACKS as readonly unknown[]).includes(input.track)) return { error: "Pick checks or time." };
   const hours = toHabitTrack(input.track) === "hours";
   if (!hours && toHabitSchedule(input.schedule) !== input.schedule) return { error: "Pick a schedule." };
   if (input.icon !== null && !(HABIT_ICONS as readonly unknown[]).includes(input.icon)) return { error: "Pick an icon from the list." };
@@ -89,13 +91,15 @@ export function checkHabitInput(input: HabitInput, household: readonly string[],
   const schedule = hours ? "weekly" : toHabitSchedule(input.schedule);
 
   let weeklyMinutes: number | undefined;
+  let timeUnit: TimeUnit | undefined;
   if (hours) {
-    if (input.kind !== "habit") return { error: "Hours are for habits, not chores." };
-    if (input.sharing === "together") return { error: "Hours habits are for one person each, not Together." };
-    if (input.carryOver === true) return { error: "Hours habits don't carry over." };
-    const target = checkHoursTarget(input.weeklyHours, input.paceDays);
+    if (input.kind !== "habit") return { error: "Time is for habits, not chores." };
+    if (input.sharing === "together") return { error: "Time habits are for one person each, not Together." };
+    if (input.carryOver === true) return { error: "Time habits don't carry over." };
+    const target = checkTimeTarget(input.weeklyMinutes, input.timeUnit, input.paceDays);
     if ("error" in target) return { error: target.error };
     weeklyMinutes = target.weeklyMinutes;
+    timeUnit = target.timeUnit;
   }
 
   let weekdays: string | null = null;
@@ -148,7 +152,7 @@ export function checkHabitInput(input: HabitInput, household: readonly string[],
       isPrivate: input.isPrivate === true,
       track: toHabitTrack(input.track),
       ...(hours ? { stars: null } : input.stars !== undefined ? { stars: input.stars } : {}),
-      ...(hours ? { weeklyMinutes, paceDays: toPaceDays(input.paceDays) } : {}),
+      ...(hours ? { weeklyMinutes, timeUnit, paceDays: toPaceDays(input.paceDays) } : {}),
     },
     participantIds,
     everyone,

@@ -1,15 +1,15 @@
 import { ONGOING_LABEL, PERIOD_LABELS, type HabitPeriod, type LifeArea } from "./goalVocabulary";
 import { formatMeasure } from "./goalsProgress";
-import { unitFor } from "./habitHoursVocabulary";
+import { toTimeUnit, unitFor, type TimeUnit } from "./habitHoursVocabulary";
 import type { HabitTargetView } from "./habitTarget";
-import { formatHours, hoursAWeek } from "./habitsHours";
+import { formatTime, timeAWeek, timeUnitWord } from "./habitsHours";
 import { formatShortCalendarDate, formatWeekTitle, type CalendarDate } from "./householdDate";
 import { WEEKLY_PLAN_AREA_ORDER } from "./weeklyPlanVocabulary";
 
 // The words Weekly Planning build 3 shows when a step links goals and habits
 // (mission 97). Pure: no db, no React, so a client component may import it.
 // Target and number wording is reused from Plans & Goals and Habits & Chores
-// (`hoursAWeek`, `PERIOD_LABELS`, `formatMeasure`, `formatWeekTitle`); only the
+// (`timeAWeek`, `PERIOD_LABELS`, `formatMeasure`, `formatWeekTitle`); only the
 // joins between them are written here. No word uses a gendered pronoun.
 
 /** Plain words. The "+" on the add buttons is a Lucide Plus icon beside the word, not part of it (DESIGN.md: icons are Lucide only). */
@@ -52,13 +52,14 @@ export function timesUnit(count: number): "time" | "times" {
   return count === 1 ? "time" : "times";
 }
 
-/** The label above the target sheet's stepper: "Times a week", "Times a month", "Hours a week". A daily habit has no stepper, so no label. */
+/** The label above the target sheet's stepper: "Times a week", "Times a month", "Hours a week", "Minutes a week". A daily habit has no stepper, so no label. */
 export function targetFieldLabel(target: HabitTargetView): string {
-  return target.track === "hours" ? `Hours ${PERIOD_LABELS.week}` : `Times ${PERIOD_LABELS[target.period]}`;
+  return target.track === "hours" ? `${target.timeUnit === "minutes" ? "Minutes" : "Hours"} ${PERIOD_LABELS.week}` : `Times ${PERIOD_LABELS[target.period]}`;
 }
 
-/** The stepper's unit as one phrase after the number, so "3 times a week" reads as one: "time a week", "times a month", "hours a week". */
+/** The stepper's unit as one phrase after the number, so "3 times a week" reads as one: "time a week", "times a month", "hours a week", "min a week". `value` is as the stepper shows it (whole hours, or minutes). */
 export function targetStepperUnit(value: number, target: HabitTargetView): string {
+  if (target.track === "hours" && target.timeUnit === "minutes") return `min ${PERIOD_LABELS.week}`;
   return target.track === "hours" ? `${unitFor(value * 60)} ${PERIOD_LABELS.week}` : `${timesUnit(value)} ${PERIOD_LABELS[target.period]}`;
 }
 
@@ -90,16 +91,16 @@ export function goalNumberLine(start: number, current: number, target: number, u
   return `${bare} of ${formatMeasure(target, unit)}`;
 }
 
-/** What a habit asks for: "10 hours a week" (hours habit), "Every day", "3 times a week", "1 time a month". */
-export function habitTargetText(target: { weeklyMinutes: number | null; timesPerPeriod: number; period: HabitPeriod }): string {
-  if (target.weeklyMinutes !== null) return hoursAWeek(target.weeklyMinutes);
+/** What a habit asks for: "10 hours a week" (hours habit), "120 min a week" (minutes habit; `timeUnit` left off reads as hours), "Every day", "3 times a week", "1 time a month". */
+export function habitTargetText(target: { weeklyMinutes: number | null; timeUnit?: TimeUnit; timesPerPeriod: number; period: HabitPeriod }): string {
+  if (target.weeklyMinutes !== null) return timeAWeek(target.weeklyMinutes, toTimeUnit(target.timeUnit));
   if (target.period === "day") return PERIOD_LABELS.day;
   return `${target.timesPerPeriod} ${timesUnit(target.timesPerPeriod)} ${PERIOD_LABELS[target.period]}`;
 }
 
-/** An hours habit's result with no "this week" or "last week" after it: "6½ of 10 hours". */
-export function hoursResultText(doneMinutes: number, targetMinutes: number): string {
-  return `${formatHours(doneMinutes)} of ${formatHours(targetMinutes)} ${unitFor(targetMinutes)}`;
+/** A time habit's result with no "this week" or "last week" after it: "6½ of 10 hours", "45 of 120 min". */
+export function hoursResultText(doneMinutes: number, targetMinutes: number, unit: TimeUnit): string {
+  return `${formatTime(doneMinutes, unit)} of ${formatTime(targetMinutes, unit)} ${timeUnitWord(targetMinutes, unit)}`;
 }
 
 /** A checks habit's result: "3 of 3". */

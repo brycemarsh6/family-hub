@@ -16,7 +16,7 @@ import { STAR_STEPS } from "@/lib/rewardVocabulary";
 
 const HABIT =
   "{ id, title, kind, mode, icon, picture (a library id, none, or null), lifeArea, timeOfDay, schedule, weekdays, times, anchorWeek, carryOver, sharing, isPrivate, everyone, archived, stars (what one check pays, or null), " +
-  "track, weeklyMinutes, paceDays, participants: [{ personId, streak, bestStreak }] }";
+  "track, timeUnit (hours or minutes; null on a checks habit), weeklyMinutes, paceDays, participants: [{ personId, streak, bestStreak }] }";
 
 const WHO =
   "Winnie sees and changes the habits that are not private, plus the private ones of the household owner; other people's private habits answer 404 like a missing one. " +
@@ -79,7 +79,7 @@ export const habitOperations: Operation[] = [
     summary:
       "Add a habit or chore. Send title and who it is for: participantIds, or everyone: true (the whole household, and later joiners). " +
       "Defaults: kind habit, mode build, schedule daily (a chore: weekdays, which needs weekdays), sharing each, track checks, no carry-over, times 1 for weekly and monthly, " +
-      `hours counted monsat. stars is what one check pays (${STAR_STEPS.slice(0, -1).join(", ")} or ${STAR_STEPS[STAR_STEPS.length - 1]}, or null for none; left out is none); an hours habit pays no stars (400). weekdays is seven 0/1 characters, Sunday first; biweekly needs a Monday anchorWeek; track hours needs weeklyHours (1 to 80), is for one person each, habits only. ` +
+      `hours counted monsat. stars is what one check pays (${STAR_STEPS.slice(0, -1).join(", ")} or ${STAR_STEPS[STAR_STEPS.length - 1]}, or null for none; left out is none); an hours habit pays no stars (400). weekdays is seven 0/1 characters, Sunday first; biweekly needs a Monday anchorWeek; track hours needs a weekly goal, is for one person each, habits only. A time habit counts in timeUnit hours (the default: send weeklyHours, 1 to 80) or minutes (send weeklyMinutes, 15 to 600 in steps of 15, and not weeklyHours); sending both goals is 400. ` +
       "The app's own rules and sentences refuse the rest (400). isPrivate is not accepted: an hours habit for one person is private by rule, so it is visible to Winnie only when it is the owner's. Undoable.",
     body: habitCreateBody,
     response: `201 { habit: ${HABIT} }. 400 for anything the habit form would refuse.`,
@@ -90,7 +90,7 @@ export const habitOperations: Operation[] = [
     action: "habits.update",
     summary:
       "Change any of the create fields (what is left out stays as it is) and the people (participantIds replaces them). archived: true archives it and archived: false brings it back, " +
-      "stars sets or clears what one check pays (same list; an hours habit can't have it, 400); " +
+      "timeUnit changes how a time habit counts and keeps its stored minutes when they fit the new unit, else 400 (nothing is converted for you; send the goal too). stars sets or clears what one check pays (same list; an hours habit can't have it, 400); " +
       "history kept; there is no delete. A change that changes nothing answers 200 and records nothing. isPrivate cannot be changed. Undoable.",
     body: habitPatchBody,
     response: `{ habit: ${HABIT} }. 400 for anything the habit form would refuse. 404 if missing or private to someone else.`,
@@ -136,7 +136,7 @@ export const habitOperations: Operation[] = [
     path: "/habits/{id}/hours",
     action: "habits.logHours",
     summary:
-      "Log time on an hours habit for a person. minutes is a whole number from 30 to 720 in steps of 15, else 400. " + DAYS +
+      "Log time on a time habit for a person. minutes is a whole number: on an hours habit from 30 to 720 in steps of 15, on a minutes habit from 5 to 720 in steps of 5, else 400. " + DAYS +
       "Several entries may share a day. Not for a habit that tracks checks (400). " + WHO + " Undoable.",
     body: habitHoursBody,
     response: "201 { entry: { id, habitId, personId, day, minutes }, week: the person's week as in GET /habits/{id} (hoursWeek item) }.",

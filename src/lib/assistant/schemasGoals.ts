@@ -3,7 +3,9 @@ import { calendarDateString } from "@/lib/assistant/schemas";
 import { GOAL_OWNERSHIPS, HABIT_PERIODS, LIFE_AREAS, PLAN_KINDS, VISION_HORIZONS } from "@/lib/goalVocabulary";
 import { isOngoingGoal, type PlanItemView } from "@/lib/goals";
 import { targetDateChips } from "@/lib/goalsProgress";
-import { HABIT_TRACKS, PACE_DAYS } from "@/lib/habitHoursVocabulary";
+import { HABIT_TRACKS, PACE_DAYS, TIME_UNITS, type TimeUnit } from "@/lib/habitHoursVocabulary";
+import { refuseTimeGoal, timeGoalRefusal, weeklyMinutesOf } from "@/lib/assistant/schemasHabits";
+import { ApiError } from "@/lib/assistant/errors";
 import { calendarDateFromUtcMidnight, formatCalendarDate, type CalendarDate } from "@/lib/householdDate";
 
 // Request shapes for the Assistant API's goal, plan item and vision routes, and
@@ -26,6 +28,8 @@ const numberFields = {
 const hoursFields = {
   track: oneOf(HABIT_TRACKS).optional(),
   weeklyHours: z.number().optional(),
+  weeklyMinutes: z.number().optional(),
+  timeUnit: oneOf(TIME_UNITS).optional(),
   paceDays: oneOf(PACE_DAYS).optional(),
 };
 
@@ -80,6 +84,26 @@ export const goalWeekQuery = z.object({ personId: z.string().min(1).optional() }
 
 export const checkInBody = z.object({ value: z.number() }).strict();
 
+/**
+ * The API's public `weeklyHours` as the app's checks read it (mission 127): `weeklyMinutes` and a unit.
+ * The unit is the body's, else the stored item's (`storedUnit`, a patch), else hours; it is set whenever the body
+ * names a goal or the hours Track, so a create with no goal is refused in the unit's own words.
+ */
+function hoursToMinutes<T extends { weeklyHours?: number; weeklyMinutes?: number; timeUnit?: string; track?: string }>(
+  body: T,
+  storedUnit?: TimeUnit,
+): Omit<T, "weeklyHours"> & { weeklyMinutes?: number; timeUnit?: string } {
+  const { weeklyHours: _weeklyHours, ...rest } = body;
+  void _weeklyHours;
+  const weeklyMinutes = weeklyMinutesOf(body);
+  const names = weeklyMinutes !== undefined || rest.track === "hours";
+  return {
+    ...rest,
+    ...(weeklyMinutes === undefined ? {} : { weeklyMinutes }),
+    ...(names ? { timeUnit: rest.timeUnit ?? storedUnit ?? "hours" } : {}),
+  };
+}
+
 export const planItemCreateBody = z
   .object({
     title: z.string(),
@@ -88,7 +112,9 @@ export const planItemCreateBody = z
     period: oneOf(HABIT_PERIODS).optional(),
     ...hoursFields,
   })
-  .strict();
+  .strict()
+  .superRefine(refuseTimeGoal)
+  .transform((body) => hoursToMinutes(body));
 
 export const planItemPatchBody = z
   .object({
@@ -100,7 +126,8 @@ export const planItemPatchBody = z
     done: z.boolean().optional(),
   })
   .strict()
-  .refine((body) => Object.keys(body).length > 0, { message: "Send at least one field to change." });
+  .refine((body) => Object.keys(body).length > 0, { message: "Send at least one field to change." })
+  .superRefine(refuseTimeGoal);
 
 /** `text` is any string here: empty is refused with Winnie's words, and the length with the app's. */
 export const visionBody = z.object({ text: z.string() }).strict();
@@ -184,11 +211,18 @@ export function editsGoalFields(body: GoalPatchBody): boolean {
  * The edit body laid over the item as it is now. A habit keeps its repeat
  * (`timesPerPeriod`, `period`) unless the body names them; any other kind
  * sends only what the body says, so a stray repeat is refused in the app's
- * words ("Only a habit repeats.").
+ * words ("Only a habit repeats."). A time habit keeps its unit (`current.hours.unit`)
+ * when the body names none, and `weeklyHours` on a minutes item is refused.
  */
-export function patchedPlanItemRaw(current: Pick<PlanItemView, "title" | "kind" | "timesPerPeriod" | "period">, body: PlanItemPatchBody) {
+export function patchedPlanItemRaw(
+  current: Pick<PlanItemView, "title" | "kind" | "timesPerPeriod" | "period"> & { hours?: { unit: TimeUnit } | null },
+  body: PlanItemPatchBody,
+) {
   const kind = body.kind ?? current.kind;
-  const { done: _done, ...fields } = body;
+  const storedUnit = current.hours?.unit;
+  const refusal = timeGoalRefusal(body, storedUnit);
+  if (refusal) throw new ApiError(400, "validation", refusal);
+  const { done: _done, ...fields } = hoursToMinutes(body, storedUnit);
   void _done;
   const same = kind === "habit" && current.kind === "habit";
   return {

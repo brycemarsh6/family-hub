@@ -1,13 +1,14 @@
 "use client";
 
 import { useState } from "react";
-import { initialWeeklyHours, initialWho, type HoursInitial } from "./HabitHoursFields";
+import { initialWeeklyMinutes, initialWho, type HoursInitial } from "./HabitHoursFields";
 import type { ScheduleValue } from "./HabitScheduleField";
 import type { Person } from "./ParticipantPicker";
 import type { HabitInput } from "@/lib/habitInput";
 import { toLifeArea } from "@/lib/goalVocabulary";
 import { toStarValue } from "@/lib/rewardVocabulary";
-import { toHabitTrack, toPaceDays, type HabitTrack, type PaceDays } from "@/lib/habitHoursVocabulary";
+import { toHabitTrack, toPaceDays, toTimeUnit, type HabitTrack, type PaceDays, type TimeUnit } from "@/lib/habitHoursVocabulary";
+import { targetAfterUnitSwitch } from "@/lib/habitTarget";
 import {
   HABIT_WHO_CHOICES,
   canBePrivate as canBePrivateWith,
@@ -81,7 +82,10 @@ export function useHabitFormState({
   const [isPrivate, setIsPrivate] = useState(initial?.isPrivate ?? false);
   const [stars, setStars] = useState<number | null>(toStarValue(initial?.stars));
   const [track, setTrack] = useState<HabitTrack>(toHabitTrack(initial?.track));
-  const [weeklyHours, setWeeklyHours] = useState(initialWeeklyHours(initial));
+  const [weeklyMinutes, setWeeklyMinutes] = useState(initialWeeklyMinutes(initial));
+  const [timeUnit, setTimeUnit] = useState(toTimeUnit(initial?.timeUnit));
+  // The goal is the person's own once a time habit is stored with one, or the stepper has been tapped; until then a unit switch starts the new unit at its default.
+  const [goalIsOwn, setGoalIsOwn] = useState(toHabitTrack(initial?.track) === "hours" && !!initial?.weeklyMinutes);
   const [paceDays, setPaceDays] = useState<PaceDays>(toPaceDays(initial?.paceDays));
   const [schedule, setSchedule] = useState<ScheduleValue>({
     schedule: toHabitSchedule(initial?.schedule),
@@ -112,6 +116,18 @@ export function useHabitFormState({
     if (who === "together") setWho("each");
     if (who === "me") setIsPrivate(soloId === viewerId);
     if (who === "each") setIsPrivate(false);
+  }
+
+  /** "Count in": the person's own goal keeps the same time where it fits (2 hours is 120 min; 75 min is 1 hour); a goal nobody chose starts at the unit's default. */
+  function pickTimeUnit(next: TimeUnit) {
+    setTimeUnit(next);
+    setWeeklyMinutes(targetAfterUnitSwitch(weeklyMinutes, next, goalIsOwn));
+  }
+
+  /** A tap on the goal stepper makes the goal the person's own. */
+  function tapWeeklyMinutes(next: number) {
+    setGoalIsOwn(true);
+    setWeeklyMinutes(next);
   }
 
   function pickKind(next: HabitKind) {
@@ -152,7 +168,8 @@ export function useHabitFormState({
       participantIds: who === "me" ? [soloId] : selectedIds,
       everyone: who !== "me" && everyone,
       track,
-      weeklyHours: hours ? weeklyHours : null,
+      weeklyMinutes: hours ? weeklyMinutes : null,
+      timeUnit: hours ? timeUnit : null,
       paceDays: hours ? paceDays : null,
       stars: canSetStars ? (hours ? null : stars) : undefined,
     };
@@ -161,7 +178,7 @@ export function useHabitFormState({
   return {
     kind, title, setTitle, icon, picture, setPicture, mode, setMode, who, whoChoices, selectedIds, setSelectedIds,
     everyone, setEveryone, timeOfDay, setTimeOfDay, lifeArea, setLifeArea, carryOver, setCarryOver,
-    isPrivate, setIsPrivate, stars, setStars, track, weeklyHours, setWeeklyHours, paceDays, setPaceDays,
+    isPrivate, setIsPrivate, stars, setStars, track, weeklyMinutes, setWeeklyMinutes: tapWeeklyMinutes, timeUnit, pickTimeUnit, paceDays, setPaceDays,
     schedule, setSchedule, ideaArea, peopleCount, hours, canCarry, canBePrivate, savesPrivate,
     pickWho, pickTrack, pickKind, pickIdea, toInput,
   };

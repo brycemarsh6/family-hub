@@ -152,7 +152,7 @@ export async function loadWeeklyPlanPickables(viewer: LinkViewer, today: Calenda
       orderBy: { createdAt: "asc" },
       select: {
         id: true, title: true, lifeArea: true, isPrivate: true, archivedAt: true,
-        schedule: true, weekdays: true, times: true, anchorWeek: true, track: true, weeklyMinutes: true, paceDays: true, hoursSince: true,
+        schedule: true, weekdays: true, times: true, anchorWeek: true, track: true, weeklyMinutes: true, paceDays: true, timeUnit: true, hoursSince: true,
         participants: { select: { userId: true } },
       },
     }),
@@ -178,7 +178,7 @@ export async function loadWeeklyPlanPickables(viewer: LinkViewer, today: Calenda
           spec: specFromRow(habit),
           schedule: { schedule: habit.schedule, times: habit.times },
           logs: [],
-          hours: hours ? { targetMinutes: hours.targetMinutes, paceDays: hours.paceDays, entries: [], forUserId: null } : null,
+          hours: hours ? { targetMinutes: hours.targetMinutes, paceDays: hours.paceDays, timeUnit: hours.timeUnit, entries: [], forUserId: null } : null,
         };
         const target = planResult(habitPlanItem(habit), shape, mondayOf(today), today).targetText;
         const under = goalTitleOf.get(habit.id);

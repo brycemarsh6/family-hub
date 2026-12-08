@@ -11,6 +11,7 @@ import {
   planItemUpdateChanges,
   toGoalDetail,
   toGoalSummary,
+  toPlanItem,
   toVisionBoards,
   toWeek,
   visionChange,
@@ -198,4 +199,10 @@ test("visionChange: a create has no before copy, a replace has both", () => {
   assert.equal(replaced.action, "update");
   assert.equal((replaced.before as Record<string, unknown>).text, "Strong");
   assert.equal((replaced.after as Record<string, unknown>).text, "Stronger");
+});
+
+test("toPlanItem: a time item's hours carry the unit it counts in; a checks item has none", () => {
+  const week = { done: 45, target: 120, met: false, forUserId: "u1", unit: "minutes" } as unknown as NonNullable<PlanItemView["hours"]>;
+  assert.deepEqual(toPlanItem(item({ hours: week })).hours, { timeUnit: "minutes", doneMinutes: 45, targetMinutes: 120, met: false, forPersonId: "u1" });
+  assert.equal(toPlanItem(item()).hours, null);
 });

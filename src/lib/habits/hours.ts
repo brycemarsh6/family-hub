@@ -1,4 +1,4 @@
-import { HOURS_LIMITS, type PaceDays } from "../habitHoursVocabulary";
+import { TIME_LIMITS, type PaceDays, type TimeUnit } from "../habitHoursVocabulary";
 import { addCalendarDays, calendarDaysBetween, dayOfWeek, startOfTrackingWeek, type CalendarDate } from "../householdDate";
 import { compareDays, dayInVacation } from "./schedule";
 import type { StreakCache, StreakResult } from "./streaks";
@@ -14,17 +14,18 @@ export type HoursWeek = {
   doneMinutes: number;
   targetMinutes: number;
   leftMinutes: number;
-  /** Minutes a day still needed, rounded up to the next 15; null when met or no counted day is left. */
+  /** Minutes a day still needed, rounded up to the next pace step of its unit (15 for hours, 5 for minutes); null when met or no counted day is left. */
   perDayMinutes: number | null;
   met: boolean;
   /** Minutes per day of the week, Monday first. */
   byDay: number[];
 };
 
-/** Minutes a day still needed: what is `left` over the `daysLeft` counted days, rounded up to the next pace step. Null when nothing is left or no counted day is. */
-export function paceMinutesPerDay(left: number, daysLeft: number): number | null {
+/** Minutes a day still needed: what is `left` over the `daysLeft` counted days, rounded up to the next pace step of the unit. Null when nothing is left or no counted day is. */
+export function paceMinutesPerDay(left: number, daysLeft: number, unit: TimeUnit): number | null {
   if (left <= 0 || daysLeft <= 0) return null;
-  return Math.ceil(left / daysLeft / HOURS_LIMITS.paceStep) * HOURS_LIMITS.paceStep;
+  const { paceStep } = TIME_LIMITS[unit];
+  return Math.ceil(left / daysLeft / paceStep) * paceStep;
 }
 
 /** Days from `today` to the week's Sunday inclusive that the pace counts; "monsat" leaves out Sundays, vacation days are left out too. */
@@ -43,6 +44,8 @@ export function hoursWeek(input: {
   entries: readonly TimeEntry[];
   targetMinutes: number;
   paceDays: PaceDays;
+  /** How the habit counts; sets the pace step. Left off, it counts in hours. */
+  unit?: TimeUnit;
   today: CalendarDate;
   vacations: readonly Vacation[];
 }): HoursWeek {
@@ -56,7 +59,7 @@ export function hoursWeek(input: {
   const leftMinutes = Math.max(0, input.targetMinutes - doneMinutes);
   const met = doneMinutes >= input.targetMinutes;
   const days = countedDaysLeft(input.today, input.paceDays, input.vacations);
-  const perDayMinutes = met ? null : paceMinutesPerDay(leftMinutes, days);
+  const perDayMinutes = met ? null : paceMinutesPerDay(leftMinutes, days, input.unit ?? "hours");
   return { weekStart, doneMinutes, targetMinutes: input.targetMinutes, leftMinutes, perDayMinutes, met, byDay };
 }
 

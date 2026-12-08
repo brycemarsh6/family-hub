@@ -52,11 +52,14 @@ test("habitInputFromPlan: an item with no Track says nothing about it; checks sa
 });
 
 test("validatePlanItemInput: hours reads whole hours, forces one time a week, and refuses bad numbers", () => {
-  const hours = { title: "Calling", kind: "habit", track: "hours", weeklyHours: 10, paceDays: "monsat", timesPerPeriod: 5, period: "day" };
+  const hours = { title: "Calling", kind: "habit", track: "hours", weeklyMinutes: 600, timeUnit: "hours", paceDays: "monsat", timesPerPeriod: 5, period: "day" };
   assert.deepEqual(validatePlanItemInput(hours), {
-    ok: { title: "Calling", kind: "habit", timesPerPeriod: 1, period: "week", track: "hours", weeklyMinutes: 600, paceDays: "monsat" },
+    ok: { title: "Calling", kind: "habit", timesPerPeriod: 1, period: "week", track: "hours", weeklyMinutes: 600, timeUnit: "hours", paceDays: "monsat" },
   });
-  for (const weeklyHours of [0, 81, 2.5, "5", null]) assert.ok("error" in validatePlanItemInput({ ...hours, weeklyHours }));
+  for (const weeklyMinutes of [0, 30, 90, 4860, 150.5, "300", null]) assert.ok("error" in validatePlanItemInput({ ...hours, weeklyMinutes }), String(weeklyMinutes));
+  const minutes = validatePlanItemInput({ ...hours, weeklyMinutes: 45, timeUnit: "minutes" });
+  assert.ok("ok" in minutes && minutes.ok.weeklyMinutes === 45 && minutes.ok.timeUnit === "minutes");
+  assert.ok("error" in validatePlanItemInput({ ...hours, timeUnit: "days" }));
   assert.ok("error" in validatePlanItemInput({ ...hours, paceDays: "never" }));
   assert.ok("error" in validatePlanItemInput({ ...hours, track: "minutes" }));
 });
@@ -66,7 +69,7 @@ test("validatePlanItemInput: no track stays out of the result; only a habit may 
   assert.equal("ok" in habit && "track" in habit.ok, false);
   const checks = validatePlanItemInput({ title: "Run", kind: "habit", timesPerPeriod: 3, period: "week", track: "checks" });
   assert.equal("ok" in checks && checks.ok.track, "checks");
-  assert.ok("error" in validatePlanItemInput({ title: "Call", kind: "step", track: "hours", weeklyHours: 5, paceDays: "monsat" }));
+  assert.ok("error" in validatePlanItemInput({ title: "Call", kind: "step", track: "hours", weeklyMinutes: 300, timeUnit: "hours", paceDays: "monsat" }));
 });
 
 test("hoursSubject: a Mine goal names its owner, a Together goal the tapper or else the first person on the habit", () => {

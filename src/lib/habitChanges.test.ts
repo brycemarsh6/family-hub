@@ -97,7 +97,7 @@ test("skipCarried on a row that is not carried changes nothing", () => {
 
 // --- Hours habits ---
 
-const hoursView = (done: number) => addHoursMinutes({ done, target: 600, doneText: "", leftText: null, leftShort: null, met: false, fraction: 0, paceDays: "monsat", daysLeft: 2 }, 0);
+const hoursView = (done: number) => addHoursMinutes({ done, target: 600, doneText: "", leftText: null, leftShort: null, met: false, unit: "hours", fraction: 0, paceDays: "monsat", daysLeft: 2 }, 0);
 
 test("addTime redraws the viewer's bar and marks the row done when the goal is reached", () => {
   const hours = hoursView(540);

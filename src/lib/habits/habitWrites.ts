@@ -19,7 +19,7 @@ import "server-only";
 import { db } from "@/lib/db";
 import type { Habit, HabitTimeEntry, Prisma } from "@/generated/prisma/client";
 import { calendarDateFromUtcMidnight, utcMidnightInstant, type CalendarDate } from "../householdDate";
-import { HOURS_LIMITS, toHabitTrack } from "../habitHoursVocabulary";
+import { TIME_LIMITS, toHabitTrack, toTimeUnit } from "../habitHoursVocabulary";
 import { toHabitLogStatus, toHabitSchedule, type HabitLogStatus } from "../habitVocabulary";
 import { HABIT_SHARED_GOAL_PRIVATE } from "../habitGoalFiling";
 import { loadHabitGoalPrivacy } from "../habitsRead";
@@ -309,16 +309,17 @@ export async function addHabitTime(
   return atomically(client, async (tx) => {
     const habit = await tx.habit.findUnique({
       where: { id: input.habitId },
-      select: { track: true, participants: { where: { userId: input.userId }, select: { userId: true } } },
+      select: { track: true, timeUnit: true, participants: { where: { userId: input.userId }, select: { userId: true } } },
     });
     if (!habit || toHabitTrack(habit.track) !== "hours" || habit.participants.length === 0) return null;
-    const whole = Number.isFinite(input.minutes) ? Math.trunc(input.minutes) : HOURS_LIMITS.entryDefault;
+    const limits = TIME_LIMITS[toTimeUnit(habit.timeUnit)];
+    const whole = Number.isFinite(input.minutes) ? Math.trunc(input.minutes) : limits.entryDefault;
     const entry = await tx.habitTimeEntry.create({
       data: {
         habitId: input.habitId,
         userId: input.userId,
         day: utcMidnightInstant(input.day),
-        minutes: Math.min(Math.max(whole, HOURS_LIMITS.entryMin), HOURS_LIMITS.entryMax),
+        minutes: Math.min(Math.max(whole, limits.entryMin), limits.entryMax),
         loggedById: input.loggedById,
       },
     });

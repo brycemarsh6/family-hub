@@ -76,9 +76,9 @@ async function updateLinkedHabit(
   today: CalendarDate,
   keepsHours: boolean,
 ) {
-  const { title, schedule, times, track, weeklyMinutes, paceDays } = habitInputFromPlan(input, goal);
+  const { title, schedule, times, track, weeklyMinutes, timeUnit, paceDays } = habitInputFromPlan(input, goal);
   if (keepsHours) return updateHabit(habitId, { title }, today, tx);
-  return updateHabit(habitId, { title, schedule, times, track, weeklyMinutes, paceDays }, today, tx);
+  return updateHabit(habitId, { title, schedule, times, track, weeklyMinutes, timeUnit, paceDays }, today, tx);
 }
 
 async function habitsAndPeople(tx: Client, habitIds: string[]): Promise<{ habits: Habit[]; participants: HabitParticipant[] }> {

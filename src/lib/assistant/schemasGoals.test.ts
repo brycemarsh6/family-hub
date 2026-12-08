@@ -144,3 +144,37 @@ test("editsPlanItemFields: done alone is not an edit of the item", () => {
   assert.equal(editsPlanItemFields(planItemPatchBody.parse({ done: true })), false);
   assert.equal(editsPlanItemFields(planItemPatchBody.parse({ done: true, title: "x" })), true);
 });
+
+test("planItem bodies: weeklyHours is hours, weeklyMinutes takes its unit, both together are refused", () => {
+  const hours = planItemCreateBody.parse({ title: "Study", kind: "habit", track: "hours", weeklyHours: 3, paceDays: "monsat" });
+  assert.equal(hours.weeklyMinutes, 180);
+  assert.equal(hours.timeUnit, "hours");
+  const minutes = planItemCreateBody.parse({ title: "Guitar", kind: "habit", track: "hours", timeUnit: "minutes", weeklyMinutes: 90, paceDays: "monsat" });
+  assert.equal(minutes.weeklyMinutes, 90);
+  assert.equal(minutes.timeUnit, "minutes");
+  assert.equal(planItemCreateBody.parse({ title: "Guitar", kind: "habit", track: "hours", weeklyMinutes: 120 }).timeUnit, "hours");
+  assert.ok(!planItemCreateBody.safeParse({ title: "x", kind: "habit", weeklyHours: 2, weeklyMinutes: 120 }).success);
+  assert.ok(!planItemCreateBody.safeParse({ title: "x", kind: "habit", timeUnit: "minutes", weeklyHours: 2 }).success);
+  assert.ok(!planItemPatchBody.safeParse({ weeklyHours: 2, weeklyMinutes: 120 }).success);
+});
+
+test("patchedPlanItemRaw: a minutes item keeps its unit when the body names none (Vision B1)", () => {
+  const minutesItem = { title: "Guitar", kind: "habit" as const, timesPerPeriod: 1, period: "week" as const, hours: { unit: "minutes" as const } };
+  const paced = patchedPlanItemRaw(minutesItem, planItemPatchBody.parse({ track: "hours", weeklyMinutes: 120, paceDays: "monsat" }));
+  assert.equal(paced.timeUnit, "minutes");
+  assert.deepEqual(validatePlanItemInput(paced), { ok: { title: "Guitar", kind: "habit", timesPerPeriod: 1, period: "week", track: "hours", weeklyMinutes: 120, timeUnit: "minutes", paceDays: "monsat" } });
+  const odd = patchedPlanItemRaw(minutesItem, planItemPatchBody.parse({ track: "hours", weeklyMinutes: 150, paceDays: "monsat" }));
+  assert.ok("ok" in validatePlanItemInput(odd), "150 is a fine minutes goal, not refused with hours words");
+  assert.throws(() => patchedPlanItemRaw(minutesItem, planItemPatchBody.parse({ weeklyHours: 2 })), /A minutes habit takes weeklyMinutes, not weeklyHours\./);
+  const hoursItem = { ...minutesItem, hours: { unit: "hours" as const } };
+  assert.equal(patchedPlanItemRaw(hoursItem, planItemPatchBody.parse({ weeklyHours: 2 })).timeUnit, "hours");
+  assert.equal(patchedPlanItemRaw(minutesItem, planItemPatchBody.parse({ timeUnit: "hours", weeklyHours: 2 })).weeklyMinutes, 120, "naming the unit switches it");
+});
+
+test("planItem create: track hours with no goal is refused in the unit's own words", () => {
+  const raw = planItemCreateBody.parse({ title: "Study", kind: "habit", track: "hours", paceDays: "monsat" });
+  assert.equal(raw.timeUnit, "hours");
+  assert.deepEqual(validatePlanItemInput(raw), { error: "Pick 1 to 80 hours a week." });
+  const minutes = planItemCreateBody.parse({ title: "Study", kind: "habit", track: "hours", timeUnit: "minutes", paceDays: "monsat" });
+  assert.deepEqual(validatePlanItemInput(minutes), { error: "Pick 15 to 600 minutes a week." });
+});

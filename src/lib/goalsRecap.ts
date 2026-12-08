@@ -85,7 +85,7 @@ export function weekRecap(input: RecapGoalInput[], weekStart: CalendarDate): Wee
     total += sum.total;
     for (const view of habitViews) {
       const count = Math.min(view.count, view.target);
-      habits.push({ title: view.title, count, target: view.target, met: view.done, ...(view.hours ? { hoursText: hoursDoneText(view.hours.done, view.hours.target, "last week") } : {}) });
+      habits.push({ title: view.title, count, target: view.target, met: view.done, ...(view.hours ? { hoursText: hoursDoneText(view.hours.done, view.hours.target, "last week", view.hours.unit) } : {}) });
     }
 
     const { measureUnit: unit, startValue, targetValue } = goal;

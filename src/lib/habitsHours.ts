@@ -1,4 +1,4 @@
-import { HOURS_LIMITS, HOURS_PHRASES, unitFor, type PaceDays } from "./habitHoursVocabulary";
+import { HOURS_LIMITS, HOURS_PHRASES, toTimeUnit, unitFor, type PaceDays, type TimeUnit } from "./habitHoursVocabulary";
 import { canLogFor } from "./habits/access";
 import { hoursFromRow, type StoredHoursFields } from "./habits/habitRows";
 import { countedDaysLeft, hoursStreakAfter, hoursWeek, paceMinutesPerDay, weekTotals, type HoursWeek } from "./habits/hours";
@@ -38,14 +38,24 @@ export function formatHours(minutes: number): string {
   return whole === 0 ? part || "0" : `${whole}${part}`;
 }
 
-/** An amount to add or list: "30 min", "1 hour", "1½ hours", "2 hours". */
-export function formatAmount(minutes: number): string {
-  return minutes < 60 ? `${minutes} min` : `${formatHours(minutes)} ${unitFor(minutes)}`;
+/** The number of a time in its habit's unit: hours go through `formatHours` ("1½"), minutes are the whole number ("20"). A minutes habit must never reach `formatHours`, which would round 20 to "¼". */
+export function formatTime(minutes: number, unit: TimeUnit): string {
+  return unit === "minutes" ? String(Math.max(0, Math.round(minutes))) : formatHours(minutes);
 }
 
-/** Manage's line (decision 199): "6 hours a week", "1 hour a week". */
-export function hoursAWeek(targetMinutes: number): string {
-  return `${formatHours(targetMinutes)} ${unitFor(targetMinutes)} a week`;
+/** The word after a time's number: "min" for a minutes habit, "hour" or "hours" for an hours one. */
+export function timeUnitWord(minutes: number, unit: TimeUnit): string {
+  return unit === "minutes" ? "min" : unitFor(minutes);
+}
+
+/** An amount to add or list: "30 min", "1 hour", "1½ hours", "2 hours"; a minutes habit is always "N min" ("90 min"). */
+export function formatAmount(minutes: number, unit: TimeUnit): string {
+  return unit === "minutes" || minutes < 60 ? `${minutes} min` : `${formatHours(minutes)} ${unitFor(minutes)}`;
+}
+
+/** Manage's line (decision 199): "6 hours a week", "1 hour a week", "120 min a week". */
+export function timeAWeek(targetMinutes: number, unit: TimeUnit): string {
+  return `${formatTime(targetMinutes, unit)} ${timeUnitWord(targetMinutes, unit)} a week`;
 }
 
 /** The hours behind a habit row: all plain numbers and words, so a row can be redrawn without the server. */
@@ -60,6 +70,8 @@ export type HoursRowView = {
   /** "3½ hours left" alone, for the dashboard tile and the Goals tile; null when met. */
   leftShort: string | null;
   met: boolean;
+  /** How the habit counts and reads; every builder sets it, and `addHoursMinutes` keeps it. */
+  unit: TimeUnit;
   /** 0 to 1, for the bar. */
   fraction: number;
   paceDays: PaceDays;
@@ -72,26 +84,27 @@ export type HoursRowView = {
 };
 
 /** What a row view needs beyond the week itself. */
-type RowContext = { lastWeek?: number; today?: string };
+type RowContext = { lastWeek?: number; today?: string; unit: TimeUnit };
 
 /** "6½ of 10 hours this week" for the week now, or "... last week" for the recap. */
-export function hoursDoneText(done: number, target: number, when: "this week" | "last week" = "this week"): string {
-  return `${formatHours(done)} of ${formatHours(target)} ${unitFor(target)} ${when}${done >= target ? HOURS_PHRASES.done : ""}`;
+export function hoursDoneText(done: number, target: number, when: "this week" | "last week" = "this week", unit: TimeUnit): string {
+  return `${formatTime(done, unit)} of ${formatTime(target, unit)} ${timeUnitWord(target, unit)} ${when}${done >= target ? HOURS_PHRASES.done : ""}`;
 }
 
 function viewOf(done: number, target: number, paceDays: PaceDays, daysLeft: number, context: RowContext): HoursRowView {
   const left = Math.max(0, target - done);
   const met = done >= target;
-  const perDay = met ? null : paceMinutesPerDay(left, daysLeft);
-  const leftShort = met ? null : `${formatHours(left)} ${unitFor(left)} ${HOURS_PHRASES.left}`;
-  const pace = perDay === null ? "" : daysLeft === 1 ? HOURS_PHRASES.today : HOURS_PHRASES.aboutADay(formatHours(perDay));
+  const perDay = met ? null : paceMinutesPerDay(left, daysLeft, context.unit);
+  const leftShort = met ? null : `${formatTime(left, context.unit)} ${timeUnitWord(left, context.unit)} ${HOURS_PHRASES.left}`;
+  const pace = perDay === null ? "" : daysLeft === 1 ? HOURS_PHRASES.today : HOURS_PHRASES.aboutADay(formatTime(perDay, context.unit));
   return {
     done,
     target,
-    doneText: hoursDoneText(done, target),
+    doneText: hoursDoneText(done, target, "this week", context.unit),
     leftText: leftShort === null ? null : `${leftShort}${pace}`,
     leftShort,
     met,
+    unit: context.unit,
     fraction: target > 0 ? Math.min(1, done / target) : 0,
     paceDays,
     daysLeft,
@@ -106,8 +119,8 @@ export function hoursRowView(week: Pick<HoursWeek, "doneMinutes" | "targetMinute
 }
 
 /** What `hoursRowView` needs of the days: last week's minutes from `entries` (one person's), and `today` written as "YYYY-MM-DD". */
-function contextFor(entries: readonly TimeEntry[], today: CalendarDate): RowContext {
-  return { lastWeek: weekTotals(entries, today, 2)[0], today: formatCalendarDate(today) };
+function contextFor(entries: readonly TimeEntry[], today: CalendarDate, unit: TimeUnit): RowContext {
+  return { lastWeek: weekTotals(entries, today, 2)[0], today: formatCalendarDate(today), unit };
 }
 
 /** The view after `minutes` more are logged this week (the optimistic tap); the same words the server would send. */
@@ -117,7 +130,7 @@ export function addHoursMinutes(view: HoursRowView, minutes: number): HoursRowVi
 
 /** Decision 191's line for a day in last week: "7 of 6 hours last week", once `minutes` more are counted. */
 export function lastWeekAfterText(view: HoursRowView, minutes: number): string {
-  return `${formatHours((view.lastWeek ?? 0) + minutes)} of ${formatHours(view.target)} ${unitFor(view.target)} last week`;
+  return `${formatTime((view.lastWeek ?? 0) + minutes, view.unit)} of ${formatTime(view.target, view.unit)} ${timeUnitWord(view.target, view.unit)} last week`;
 }
 
 /** "Calling · 6½ of 10 hours this week" (the goal page and This week, decision 198). */
@@ -132,7 +145,7 @@ export function goalLeftLine(title: string, view: HoursRowView): string {
 
 // ---- Reading an hours habit off its row ----
 
-export type HoursSpec = { targetMinutes: number; paceDays: PaceDays; since: CalendarDate | null };
+export type HoursSpec = { targetMinutes: number; paceDays: PaceDays; timeUnit: TimeUnit; since: CalendarDate | null };
 
 /** The hours reading of a habit row, or null for a checks habit (or an hours one with no usable goal, which then acts as a plain weekly habit). The hours columns may be left off. */
 export function hoursSpecOf(habit: Partial<StoredHoursFields>): HoursSpec | null {
@@ -140,6 +153,7 @@ export function hoursSpecOf(habit: Partial<StoredHoursFields>): HoursSpec | null
     track: habit.track ?? "checks",
     weeklyMinutes: habit.weeklyMinutes ?? null,
     paceDays: habit.paceDays ?? null,
+    timeUnit: habit.timeUnit ?? null,
     hoursSince: habit.hoursSince ?? null,
   });
 }
@@ -153,8 +167,8 @@ export function hoursStreakOf(habit: Partial<StoredHoursFields>, cache: StreakCa
 /** One person's view for this week; `entries` may hold other people's too. */
 export function hoursViewFor(spec: HoursSpec, userId: string, entries: readonly TimeEntry[], today: CalendarDate, vacations: readonly Vacation[]): HoursRowView {
   const own = entries.filter((entry) => entry.userId === userId);
-  const week = hoursWeek({ entries: own, targetMinutes: spec.targetMinutes, paceDays: spec.paceDays, today, vacations });
-  return hoursRowView(week, spec.paceDays, countedDaysLeft(today, spec.paceDays, vacations), contextFor(own, today));
+  const week = hoursWeek({ entries: own, targetMinutes: spec.targetMinutes, paceDays: spec.paceDays, unit: spec.timeUnit, today, vacations });
+  return hoursRowView(week, spec.paceDays, countedDaysLeft(today, spec.paceDays, vacations), contextFor(own, today, spec.timeUnit));
 }
 
 /**
@@ -191,11 +205,11 @@ export function hoursRowFields<M extends { userId: string; done: boolean; skippe
 }
 
 /** Manage and Edit read these (decision 199). */
-export type ManagerHours = { weeklyMinutes: number; paceDays: PaceDays; text: string; since: CalendarDate | null };
+export type ManagerHours = { weeklyMinutes: number; paceDays: PaceDays; timeUnit: TimeUnit; text: string; since: CalendarDate | null };
 
 export function managerHours(habit: Partial<StoredHoursFields>): ManagerHours | null {
   const spec = hoursSpecOf(habit);
-  return spec ? { weeklyMinutes: spec.targetMinutes, paceDays: spec.paceDays, text: hoursAWeek(spec.targetMinutes), since: spec.since } : null;
+  return spec ? { weeklyMinutes: spec.targetMinutes, paceDays: spec.paceDays, timeUnit: spec.timeUnit, text: timeAWeek(spec.targetMinutes, spec.timeUnit), since: spec.since } : null;
 }
 
 // ---- Goal plans ----
@@ -205,7 +219,7 @@ export function managerHours(habit: Partial<StoredHoursFields>): ManagerHours | 
  * entries, and `forUserId`, the one person the screen shows and logs for
  * (`habitCheckTarget`, when they are on the habit; null shows nobody's week).
  */
-export type PlanHours = { targetMinutes: number; paceDays: PaceDays; entries: TimeEntry[]; forUserId: string | null };
+export type PlanHours = { targetMinutes: number; paceDays: PaceDays; timeUnit?: TimeUnit; entries: TimeEntry[]; forUserId: string | null };
 
 /** An hours item's view: the week, and whose it is (null: no bar and no +). */
 export type PlanHoursView = HoursRowView & { forUserId: string | null };
@@ -213,8 +227,8 @@ export type PlanHoursView = HoursRowView & { forUserId: string | null };
 /** `forUserId`'s week holding `today` for a goal's habit item (no vacations are read there). */
 export function planHoursView(hours: PlanHours, today: CalendarDate): PlanHoursView {
   const own = hours.entries.filter((entry) => entry.userId === hours.forUserId);
-  const week = hoursWeek({ entries: own, targetMinutes: hours.targetMinutes, paceDays: hours.paceDays, today, vacations: [] });
-  return { ...hoursRowView(week, hours.paceDays, countedDaysLeft(today, hours.paceDays), contextFor(own, today)), forUserId: hours.forUserId };
+  const week = hoursWeek({ entries: own, targetMinutes: hours.targetMinutes, paceDays: hours.paceDays, unit: toTimeUnit(hours.timeUnit), today, vacations: [] });
+  return { ...hoursRowView(week, hours.paceDays, countedDaysLeft(today, hours.paceDays), contextFor(own, today, toTimeUnit(hours.timeUnit))), forUserId: hours.forUserId };
 }
 
 // ---- The stats page ----
@@ -229,14 +243,14 @@ export type HoursStatsData = {
   /** The subject's bar and words for this week. */
   view: HoursRowView;
   week: HoursWeek;
-  /** "Current streak" and "Best streak" in weeks, and "Total hours" (decision 195). */
+  /** "Current streak" and "Best streak" in weeks, and "Total hours" or "Total minutes" (decision 195). */
   tiles: { current: number; best: number; totalText: string };
   /** Monday to Sunday, minutes each. */
   chartDays: { day: string; label: string; minutes: number }[];
   /** "Last 4 weeks: 6 · 7 · 6½ · 2 so far". */
   lastWeeksText: string;
   entries: { thisWeek: HoursEntryView[]; lastWeek: HoursEntryView[] };
-  /** "Switched to hours on Nov 6" when the habit was a checks habit first (decision 198), else null. */
+  /** "Switched to time on Nov 6" when the habit was a checks habit first (decision 198), else null. */
   switchedText: string | null;
   /** One bar per active person for Side by side (decision 196), else null. */
   perPerson: { userId: string; displayName: string; avatarColor: string; view: HoursRowView }[] | null;
@@ -262,7 +276,7 @@ export function buildHoursStats(input: HoursStatsInput): HoursStatsData {
   const { spec, today, subjectId } = input;
   const vacations = input.vacationsByUser.get(subjectId) ?? [];
   const mine = input.entries.filter((entry) => entry.userId === subjectId);
-  const week = hoursWeek({ entries: mine, targetMinutes: spec.targetMinutes, paceDays: spec.paceDays, today, vacations });
+  const week = hoursWeek({ entries: mine, targetMinutes: spec.targetMinutes, paceDays: spec.paceDays, unit: spec.timeUnit, today, vacations });
   const thisStart = startOfTrackingWeek(today);
   const listFor = (weeksBack: number): HoursEntryView[] =>
     mine
@@ -271,19 +285,19 @@ export function buildHoursStats(input: HoursStatsInput): HoursStatsData {
       .map((entry) => ({
         id: entry.id,
         day: formatCalendarDate(entry.day),
-        label: `${SHORT_DAY_NAMES[dayOfWeek(entry.day)]} · ${formatAmount(entry.minutes)}`,
+        label: `${SHORT_DAY_NAMES[dayOfWeek(entry.day)]} · ${formatAmount(entry.minutes, spec.timeUnit)}`,
         canDelete: canLogFor(input.viewer, entry.userId, input.access),
       }));
-  const recent = weekTotals(mine, today, 4).map(formatHours);
+  const recent = weekTotals(mine, today, 4).map((minutes) => formatTime(minutes, spec.timeUnit));
   const since = spec.since;
   return {
-    view: hoursRowView(week, spec.paceDays, countedDaysLeft(today, spec.paceDays, vacations), contextFor(mine, today)),
+    view: hoursRowView(week, spec.paceDays, countedDaysLeft(today, spec.paceDays, vacations), contextFor(mine, today, spec.timeUnit)),
     week,
-    tiles: { current: input.streak.current, best: input.streak.best, totalText: formatHours(mine.reduce((sum, entry) => sum + entry.minutes, 0)) },
+    tiles: { current: input.streak.current, best: input.streak.best, totalText: formatTime(mine.reduce((sum, entry) => sum + entry.minutes, 0), spec.timeUnit) },
     chartDays: week.byDay.map((minutes, index) => ({ day: formatCalendarDate(addCalendarDays(week.weekStart, index)), label: SHORT_DAY_NAMES[dayOfWeek(addCalendarDays(week.weekStart, index))], minutes })),
     lastWeeksText: `Last 4 weeks: ${[...recent.slice(0, 3), `${recent[3]} so far`].join(" · ")}`,
     entries: { thisWeek: listFor(0), lastWeek: listFor(1) },
-    switchedText: since && compareDays(since, input.startDay) > 0 ? `Switched to hours on ${formatShortCalendarDate(since)}` : null,
+    switchedText: since && compareDays(since, input.startDay) > 0 ? `Switched to time on ${formatShortCalendarDate(since)}` : null,
     perPerson: input.sideBySide
       ? input.people.filter((p) => !p.deactivated).map((p) => ({ userId: p.userId, displayName: p.displayName, avatarColor: p.avatarColor, view: hoursViewFor(spec, p.userId, input.entries, today, input.vacationsByUser.get(p.userId) ?? []) }))
       : null,

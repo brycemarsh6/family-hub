@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Minus, Plus, X } from "lucide-react";
 import { addHabitTime } from "@/app/actions/habitHours";
-import { HOURS_LIMITS, LOG_SHEET_WORDS } from "@/lib/habitHoursVocabulary";
+import { LOG_SHEET_WORDS, TIME_LIMITS } from "@/lib/habitHoursVocabulary";
 import type { HabitChange } from "@/lib/habitChanges";
 import { addHoursMinutes, formatAmount, lastWeekAfterText, sheetToday, type HoursRowView } from "@/lib/habitsHours";
 import { HOUSEHOLD_TIME_ZONE } from "@/lib/constants";
@@ -20,8 +20,9 @@ const CHIP = "flex min-h-12 items-center rounded-full border px-5 text-base";
 const chipClass = (lit: boolean) => `${CHIP} ${lit ? "border-accent bg-accent-soft font-semibold text-accent" : "border-line bg-surface font-semibold"}`;
 
 /**
- * "Add time to Calling" (decision 191): a stepper in half-hour steps (never
- * typed), the chips 30 min, 1 hour and 2 hours, Today / Yesterday / Other day
+ * "Add time to Calling" (decision 191): a stepper in half-hour steps (5 minutes
+ * for a minutes habit; never typed), the chips 30 min, 1 hour and 2 hours (15,
+ * 30, 45 and 60 min for a minutes habit), all read from the row's unit, Today / Yesterday / Other day
  * (the last 7 days, as a late check), what the week reads after this, and a
  * button that says what it adds. The bar behind moves at once through `run`
  * (the caller's optimistic wrapper); the sheet stays open while it saves, shows
@@ -62,7 +63,7 @@ export function HoursLogSheet({
   // The week as it was when the sheet opened: the bar behind moves as soon as Add is tapped, and "after this" must not count the entry twice.
   const [before] = useState(hours);
   const [today] = useState(() => sheetToday(before.today, calendarDateInZone(new Date(), HOUSEHOLD_TIME_ZONE)));
-  const [minutes, setMinutes] = useState<number>(HOURS_LIMITS.entryDefault);
+  const [minutes, setMinutes] = useState<number>(TIME_LIMITS[before.unit].entryDefault);
   const [day, setDay] = useState(today);
   const [other, setOther] = useState(false);
 
@@ -74,12 +75,12 @@ export function HoursLogSheet({
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, [onClose]);
 
-  const { entryStep, entryMin, entryMax } = HOURS_LIMITS;
+  const { entryStep, entryMin, entryMax, chips } = TIME_LIMITS[before.unit];
   const yesterday = addCalendarDays(today, -1);
   const litToday = !other && calendarDaysBetween(day, today) === 0;
   const litYesterday = !other && calendarDaysBetween(day, yesterday) === 0;
   const thisWeek = calendarDaysBetween(startOfTrackingWeek(today), day) >= 0;
-  const amount = formatAmount(minutes);
+  const amount = formatAmount(minutes, before.unit);
   const inWindow = calendarDaysBetween(day, today) >= 0 && calendarDaysBetween(day, today) <= DAYS_BACK;
   const after = !inWindow ? null : LOG_SHEET_WORDS.afterThis(thisWeek ? addHoursMinutes(before, minutes).doneText : lastWeekAfterText(before, minutes));
   const dayIso = formatCalendarDate(day);
@@ -139,9 +140,9 @@ export function HoursLogSheet({
         </div>
 
         <div className="flex flex-wrap gap-2">
-          {HOURS_LIMITS.chips.map((chip) => (
+          {chips.map((chip) => (
             <button key={chip} type="button" onClick={() => pickMinutes(chip)} aria-pressed={minutes === chip} className={chipClass(minutes === chip)}>
-              {formatAmount(chip)}
+              {formatAmount(chip, before.unit)}
             </button>
           ))}
         </div>

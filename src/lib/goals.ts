@@ -1,5 +1,5 @@
 import { HABIT_TIMES_LIMITS, timesRangeMessage } from "./habitVocabulary";
-import { HABIT_TRACKS, checkHoursTarget, type HabitTrack, type PaceDays } from "./habitHoursVocabulary";
+import { HABIT_TRACKS, checkTimeTarget, type HabitTrack, type PaceDays, type TimeUnit } from "./habitHoursVocabulary";
 import {
   GOAL_OWNERSHIPS,
   GOAL_OWNERSHIP_LABELS,
@@ -167,6 +167,7 @@ export type PlanItemInput = {
   period: HabitPeriod | null;
   track?: HabitTrack;
   weeklyMinutes?: number;
+  timeUnit?: TimeUnit;
   paceDays?: PaceDays;
 };
 
@@ -248,11 +249,11 @@ export function validatePlanItemInput(raw: unknown): { ok: PlanItemInput } | { e
     if (times !== null || period !== null || track !== undefined) return { error: "Only a habit repeats." };
     return { ok: { title, kind, timesPerPeriod: null, period: null } };
   }
-  if (track !== undefined && !(HABIT_TRACKS as readonly unknown[]).includes(track)) return { error: "Pick checks or hours." };
+  if (track !== undefined && !(HABIT_TRACKS as readonly unknown[]).includes(track)) return { error: "Pick checks or time." };
   if (track === "hours") {
-    const target = checkHoursTarget(raw.weeklyHours, raw.paceDays);
+    const target = checkTimeTarget(raw.weeklyMinutes, raw.timeUnit, raw.paceDays);
     if ("error" in target) return target;
-    return { ok: { title, kind, timesPerPeriod: 1, period: "week", track, weeklyMinutes: target.weeklyMinutes, paceDays: target.paceDays } };
+    return { ok: { title, kind, timesPerPeriod: 1, period: "week", track, weeklyMinutes: target.weeklyMinutes, timeUnit: target.timeUnit, paceDays: target.paceDays } };
   }
   const habitPeriod = toHabitPeriod(period);
   if (!habitPeriod) return { error: "Pick every day, a week, or a month." };
@@ -266,8 +267,8 @@ export function validatePlanItemInput(raw: unknown): { ok: PlanItemInput } | { e
 /**
  * The Habit fields a habit plan item stands for: every day, N a week or N a
  * month; "build" mode, the goal's life area, one shared check for a Together
- * goal and one each for a Mine goal (private when the goal is). An hours item
- * carries its Track and the whole hours shape (one time a week, each person's
+ * goal and one each for a Mine goal (private when the goal is). A time item
+ * carries its Track, unit and the whole hours shape (one time a week, each person's
  * own, even under a Together goal); an item with no Track says nothing about it.
  */
 export function habitInputFromPlan(
@@ -286,7 +287,7 @@ export function habitInputFromPlan(
     sharing: goal.ownerId === null && !hours ? "together" : "each",
     isPrivate: toGoalVisibility(goal.visibility) === "private",
     ...(input.track === undefined ? {} : { track: input.track }),
-    ...(hours ? { weeklyMinutes: input.weeklyMinutes, paceDays: input.paceDays } : {}),
+    ...(hours ? { weeklyMinutes: input.weeklyMinutes, timeUnit: input.timeUnit, paceDays: input.paceDays } : {}),
   };
 }
 

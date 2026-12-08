@@ -50,6 +50,7 @@ const HABIT_SELECT = {
   track: true,
   weeklyMinutes: true,
   paceDays: true,
+  timeUnit: true,
   hoursSince: true,
   sharing: true,
   isPrivate: true,

@@ -469,21 +469,11 @@ amendment id.
   `goalVocabulary.ts`, beside `HABIT_PERIODS`. These are two different
   vocabularies (`HabitPeriod` on a goal's plan, `HabitSchedule` on a habit)
   and stay apart on purpose. (Added mission-30.)
-- `src/lib/habitHoursVocabulary.ts` holds the hours habit's vocabulary:
-  `HABIT_TRACKS`, `PACE_DAYS`, `HOURS_LIMITS` (with `paceStep` and the
-  sheet's `chips`), the `toHabitTrack` / `toPaceDays` repairers, the
-  hour/hours rule `unitFor`, `HOURS_PHRASES` and `checkHoursTarget`, the one
-  check of a typed weekly target (used by `actions/habits.ts` and
-  `goals.ts`). It has **no imports**, and sits beside
-  `habitVocabulary.ts` (past its soft cap) because new habit words go in a
-  new file by concern. Entries live in `HabitTimeEntry`, written only by
-  `addHabitTime` / `removeHabitTime` in `habits/habitWrites.ts`. An hours
-  habit is stored in one forced shape (weekly, once, `build`, `each`, no
-  carry-over), set only by `habitColumns` in `habits/habitRows.ts`. The one
-  pace formula is `paceMinutesPerDay` in `habits/hours.ts` (hours left over
-  counted days left, rounded up to `paceStep`); the weeks streak lives in
-  the `HabitParticipant` cache and is aged by `hoursStreakAfter`. Screens
-  shape hours answers in `src/lib/habitsHours.ts`. (Added mission-37.)
+- `src/lib/habitHoursVocabulary.ts` is the time habit's one vocabulary
+  (Track, pace, hours or minutes, limits, refusal words); it has **no
+  imports**. Screens shape hours and minutes answers in
+  `src/lib/habitsHours.ts`. (Added mission-37, units mission-127. Rules:
+  docs/structure/habits.md, "Time habits".)
 - `src/lib/habits/` is the habit engine, a domain subdirectory under the
   `src/lib/voice/` precedent. (Rules: docs/structure/habits.md, "The habit
   engine".)

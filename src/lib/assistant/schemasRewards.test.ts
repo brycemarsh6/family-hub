@@ -65,7 +65,7 @@ test("adjustmentBody: direction is give or take, amount a whole number, note a s
 test("the three Winnie-only sentences are the ones Bryce approved", () => {
   assert.equal(REWARD_NOT_HERS, "Winnie can only delete a reward or wish she added herself.");
   assert.equal(REWARD_REDEEMED, "That reward has already been redeemed, so it can't be deleted.");
-  assert.equal(HOURS_NO_STARS, "Hours habits don't pay stars.");
+  assert.equal(HOURS_NO_STARS, "Time habits don't pay stars.");
 });
 
 const create = (body: Record<string, unknown>) => newRewardInput(rewardCreateBody.parse({ personId: "a", title: "Movie", ...body }));

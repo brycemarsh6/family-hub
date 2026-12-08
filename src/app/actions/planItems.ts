@@ -34,7 +34,7 @@ const NOT_SIGNED_IN = "Not signed in.";
 const DEVICE_REFUSED = "A shared device can't change goals.";
 const NOT_ALLOWED = GOAL_NOT_ALLOWED;
 const GONE = PLAN_ITEM_GONE;
-const TRACKS_HOURS = "That habit tracks hours.";
+const TRACKS_HOURS = "That habit tracks time.";
 const NOT_LINKED = "This habit needs to be saved once more before it can be checked. Tap Edit, then Save.";
 
 function refreshPlansViews() {

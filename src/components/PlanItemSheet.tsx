@@ -1,10 +1,11 @@
 "use client";
 
 import { useEffect, useState, useTransition, type ReactNode } from "react";
-import { HoursFields, TrackField, initialWeeklyHours, type HoursInitial } from "./HabitHoursFields";
+import { HoursFields, TrackField, initialWeeklyMinutes, type HoursInitial } from "./HabitHoursFields";
 import { IdeaChips } from "./IdeaChips";
 import { QuantityStepper } from "./QuantityStepper";
-import { hoursInitialOf, toHabitTrack, toPaceDays, type HabitTrack, type PaceDays } from "@/lib/habitHoursVocabulary";
+import { hoursInitialOf, toHabitTrack, toPaceDays, toTimeUnit, type HabitTrack, type PaceDays } from "@/lib/habitHoursVocabulary";
+import { targetAfterUnitSwitch } from "@/lib/habitTarget";
 import { PLAN_IDEAS } from "@/lib/goalPrompts";
 import { GOAL_TITLE_MAX, HABIT_TIMES_MAX, type PlanItemView } from "@/lib/goals";
 import {
@@ -50,7 +51,7 @@ export function PlanItemSheet({
   onSaved: () => void;
 }) {
   // An hours item opens as Hours with its own goal and pace; anything else opens as Checks (decision 198).
-  const start: HoursInitial | undefined = initial && hoursInitialOf(initial.hours ? { weeklyMinutes: initial.hours.target, paceDays: initial.hours.paceDays } : null);
+  const start: HoursInitial | undefined = initial && hoursInitialOf(initial.hours ? { weeklyMinutes: initial.hours.target, paceDays: initial.hours.paceDays, timeUnit: initial.hours.unit } : null);
   const [title, setTitle] = useState(initial?.title ?? "");
   const [kind, setKind] = useState<PlanKind>(initial?.kind ?? "habit");
   const [times, setTimes] = useState(initial?.timesPerPeriod ?? 3);
@@ -58,7 +59,10 @@ export function PlanItemSheet({
   const maxTimes = HABIT_TIMES_MAX[period];
   const [track, setTrack] = useState<HabitTrack>(toHabitTrack(start?.track));
   const [trackTouched, setTrackTouched] = useState(false);
-  const [weeklyHours, setWeeklyHours] = useState(initialWeeklyHours(start));
+  const [weeklyMinutes, setWeeklyMinutes] = useState(initialWeeklyMinutes(start));
+  const [timeUnit, setTimeUnit] = useState(toTimeUnit(start?.timeUnit));
+  // The goal is the person's own once a time item is stored with one, or the stepper has been tapped; until then a unit switch starts the new unit at its default.
+  const [goalIsOwn, setGoalIsOwn] = useState(toHabitTrack(start?.track) === "hours" && !!start?.weeklyMinutes);
   const [paceDays, setPaceDays] = useState<PaceDays>(toPaceDays(start?.paceDays));
   const hours = kind === "habit" && track === "hours";
   const [error, setError] = useState<string | null>(null);
@@ -83,7 +87,7 @@ export function PlanItemSheet({
       timesPerPeriod: kind === "habit" ? Math.min(times, maxTimes) : null,
       period: kind === "habit" ? period : null,
       ...(sendsTrack ? { track } : {}),
-      ...(hours ? { weeklyHours, paceDays } : {}),
+      ...(hours ? { weeklyMinutes, timeUnit, paceDays } : {}),
     };
     setError(null);
     startTransition(async () => {
@@ -192,10 +196,18 @@ export function PlanItemSheet({
                 setTrack(next);
                 setTrackTouched(true);
               }}
+              unit={timeUnit}
+              onUnit={(next) => {
+                setTimeUnit(next);
+                setWeeklyMinutes(targetAfterUnitSwitch(weeklyMinutes, next, goalIsOwn));
+              }}
             />
           )}
 
-          {hours && <HoursFields hours={weeklyHours} paceDays={paceDays} onHours={setWeeklyHours} onPaceDays={setPaceDays} />}
+          {hours && <HoursFields minutes={weeklyMinutes} unit={timeUnit} paceDays={paceDays} onMinutes={(next) => {
+            setGoalIsOwn(true);
+            setWeeklyMinutes(next);
+          }} onPaceDays={setPaceDays} />}
 
           {kind === "habit" && !hours && (
             <div role="group" aria-label="How often">

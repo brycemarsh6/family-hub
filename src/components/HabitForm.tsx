@@ -173,7 +173,7 @@ export function HabitForm({
             onChange={f.pickKind}
           />
 
-          {kind === "habit" && <TrackField value={f.track} onChange={f.pickTrack} />}
+          {kind === "habit" && <TrackField value={f.track} onChange={f.pickTrack} unit={f.timeUnit} onUnit={f.pickTimeUnit} />}
 
           <label className="flex flex-col gap-2">
             <span className="text-sm font-semibold">Name</span>

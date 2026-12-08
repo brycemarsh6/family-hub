@@ -27,6 +27,7 @@ export const SCHEDULE_SELECT = {
   track: true,
   weeklyMinutes: true,
   paceDays: true,
+  timeUnit: true,
   hoursSince: true,
   createdAt: true,
 } as const;
@@ -104,6 +105,7 @@ type StreakJob = {
     track: string;
     weeklyMinutes: number | null;
     paceDays: string | null;
+    timeUnit: string | null;
     hoursSince: Date | null;
     createdAt: Date;
   };

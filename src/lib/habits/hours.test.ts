@@ -41,12 +41,19 @@ test("countedDaysLeft: vacation days today or later are not counted", () => {
   assert.equal(countedDaysLeft(MONDAY, "monsat", away), 4);
 });
 
-test("paceMinutesPerDay: rounds up to the next 15 minutes; nothing left or no day left is null", () => {
-  assert.equal(paceMinutesPerDay(4 * H, 3), 90);
-  assert.equal(paceMinutesPerDay(4 * H, 4), 60);
-  assert.equal(paceMinutesPerDay(1, 6), 15);
-  assert.equal(paceMinutesPerDay(0, 3), null);
-  assert.equal(paceMinutesPerDay(H, 0), null);
+test("paceMinutesPerDay: rounds up to the unit's pace step (15 for hours, 5 for minutes); nothing left or no day left is null", () => {
+  assert.equal(paceMinutesPerDay(4 * H, 3, "hours"), 90);
+  assert.equal(paceMinutesPerDay(4 * H, 4, "hours"), 60);
+  assert.equal(paceMinutesPerDay(1, 6, "hours"), 15);
+  assert.equal(paceMinutesPerDay(0, 3, "hours"), null);
+  assert.equal(paceMinutesPerDay(H, 0, "hours"), null);
+});
+
+test("paceMinutesPerDay: 75 minutes over 5 days is 15 either way; 70 over 3 days is 25 on minutes", () => {
+  assert.equal(paceMinutesPerDay(75, 5, "minutes"), 15);
+  assert.equal(paceMinutesPerDay(75, 5, "hours"), 15);
+  assert.equal(paceMinutesPerDay(70, 3, "minutes"), 25);
+  assert.equal(paceMinutesPerDay(70, 3, "hours"), 30);
 });
 
 test("hoursWeek: 4 hours left over 3 days rounds the pace up to 1 h 30 min", () => {

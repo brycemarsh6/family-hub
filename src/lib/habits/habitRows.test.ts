@@ -126,6 +126,7 @@ test("habitColumns forces the hours storage shape whatever else was given", () =
     track: "hours",
     weeklyMinutes: 600,
     paceDays: "every",
+    timeUnit: "hours",
     schedule: "weekly",
     times: 1,
     weekdays: null,
@@ -152,6 +153,7 @@ test("habitColumns: checks clears the hours goal and pace and leaves the schedul
     track: "checks",
     weeklyMinutes: null,
     paceDays: null,
+    timeUnit: null,
     schedule: "daily",
   });
   assert.equal(habitColumns({ track: "weird" } as unknown as HabitFields).track, "checks");
@@ -165,9 +167,42 @@ test("scheduleChanged treats a change of track, goal or pace as a schedule chang
   assert.equal(scheduleChanged(base, { ...base, paceDays: "every" }), true);
 });
 
+test("habitColumns stores the unit on a time habit and clears it on checks", () => {
+  assert.equal(habitColumns({ track: "hours" }).timeUnit, "hours");
+  assert.equal(habitColumns({ track: "hours", timeUnit: "bogus" as never }).timeUnit, "hours");
+  assert.equal(habitColumns({ track: "checks", timeUnit: "minutes" }).timeUnit, null);
+});
+
+test("habitColumns snaps and clamps a minutes goal by its own unit, defaulting to 60", () => {
+  const minutes = (weeklyMinutes?: number) => habitColumns({ track: "hours", timeUnit: "minutes", weeklyMinutes }).weeklyMinutes;
+  assert.equal(minutes(), 60);
+  assert.equal(minutes(45), 45);
+  assert.equal(minutes(75), 75);
+  assert.equal(minutes(10), 15);
+  assert.equal(minutes(50), 45);
+  assert.equal(minutes(99999), 600);
+});
+
+test("habitColumns leaves an hours goal alone when it is a whole hour, and a unit left off is hours", () => {
+  assert.equal(habitColumns({ track: "hours", weeklyMinutes: 360 }).weeklyMinutes, 360);
+  assert.equal(habitColumns({ track: "hours", weeklyMinutes: 360 }).timeUnit, "hours");
+});
+
+test("scheduleChanged does not compare the unit (the stored minutes are the same)", () => {
+  const base = { schedule: "weekly", weekdays: null, times: 1, anchorWeek: null, track: "hours", weeklyMinutes: 120, paceDays: "monsat" };
+  assert.equal(scheduleChanged({ ...base, timeUnit: "hours" }, { ...base, timeUnit: "minutes" }), false);
+});
+
+test("hoursFromRow reads the unit, and anything unknown or missing reads as hours", () => {
+  const row = { track: "hours", weeklyMinutes: 75, paceDays: "monsat", hoursSince: null };
+  assert.equal(hoursFromRow({ ...row, timeUnit: "minutes" })?.timeUnit, "minutes");
+  assert.equal(hoursFromRow({ ...row, timeUnit: "weird" })?.timeUnit, "hours");
+  assert.equal(hoursFromRow(row)?.timeUnit, "hours");
+});
+
 test("hoursFromRow reads an hours habit and gives null for checks or a missing goal", () => {
   const row = { track: "hours", weeklyMinutes: 300, paceDays: "every", hoursSince: utc(2026, 11, 3) };
-  assert.deepEqual(hoursFromRow(row), { targetMinutes: 300, paceDays: "every", since: { year: 2026, month: 11, day: 3 } });
+  assert.deepEqual(hoursFromRow(row), { targetMinutes: 300, paceDays: "every", timeUnit: "hours", since: { year: 2026, month: 11, day: 3 } });
   assert.equal(hoursFromRow({ ...row, hoursSince: null })?.since, null);
   assert.equal(hoursFromRow({ ...row, paceDays: "weird" })?.paceDays, "monsat");
   assert.equal(hoursFromRow({ ...row, track: "checks" }), null);

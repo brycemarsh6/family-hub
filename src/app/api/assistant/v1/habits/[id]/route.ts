@@ -3,7 +3,7 @@ import type { ChangeInput } from "@/lib/assistant/audit";
 import { notFound, toWriteFailure } from "@/lib/assistant/errors";
 import { assistantHabitActor } from "@/lib/assistant/habitActorEnv";
 import { getHabit, getHabitDetail, habitSnapshot } from "@/lib/assistant/habitReads";
-import { habitInputFromRow, habitPatchBody, habitStarsRefusal, patchedHabitInput } from "@/lib/assistant/schemasHabits";
+import { habitInputFromRow, habitPatchBody, habitStarsRefusal, patchedHabitInput, timeGoalRefusal } from "@/lib/assistant/schemasHabits";
 import { habitChanges } from "@/lib/assistant/serializeHabits";
 import { requireHouseholdToday } from "@/lib/assistant/today";
 import { db } from "@/lib/db";
@@ -52,6 +52,8 @@ export const PATCH = assistantRoute<{ id: string }, z.output<typeof habitPatchBo
           if (!canEditHabit(actor, { isPrivate: before.habit.isPrivate, participantIds: ids })) throw notFound();
           if (Object.keys(edit).length > 0) {
             const current = habitInputFromRow(await tx.habit.findUniqueOrThrow({ where: { id: params.id } }), ids);
+            const wrongGoal = timeGoalRefusal(edit, current.timeUnit);
+            if (wrongGoal) throw toWriteFailure(invalid(wrongGoal));
             const input = patchedHabitInput(current, edit);
             const noStars = habitStarsRefusal(input);
             if (noStars) throw toWriteFailure(invalid(noStars));

@@ -66,7 +66,7 @@ function fractionOf(count: number, target: number): number {
 function weekResult(view: PlanItemView): { text: string; fraction: number; met: boolean } | null {
   if (view.hours) {
     if (view.hours.forUserId === null) return null;
-    return { text: hoursResultText(view.hours.done, view.hours.target), fraction: view.hours.fraction, met: view.hours.met };
+    return { text: hoursResultText(view.hours.done, view.hours.target, view.hours.unit), fraction: view.hours.fraction, met: view.hours.met };
   }
   if (view.windowLabel === null || view.target === 0) return null;
   return { text: checksResultText(view.count, view.target), fraction: fractionOf(view.count, view.target), met: view.done };
@@ -83,7 +83,7 @@ export function planResult(item: PlanItemRow, habit: PlanHabit | null, week: Cal
   const targetText =
     now.period === null
       ? ""
-      : habitTargetText({ weeklyMinutes: habit?.hours?.targetMinutes ?? null, timesPerPeriod: now.timesPerPeriod ?? 1, period: now.period });
+      : habitTargetText({ weeklyMinutes: habit?.hours?.targetMinutes ?? null, timeUnit: habit?.hours?.timeUnit, timesPerPeriod: now.timesPerPeriod ?? 1, period: now.period });
   if (!habit || !habit.spec) return { targetText, lastWeek: null, thisMonth: null, thisWeek: null, isNew: false };
 
   const lastDay = previousWeek(week);

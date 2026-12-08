@@ -91,10 +91,19 @@ test("a habit's target reuses the hours and period words", () => {
 });
 
 test("results read 6½ of 10 hours and 3 of 3", () => {
-  assert.equal(hoursResultText(390, 600), "6½ of 10 hours");
-  assert.equal(hoursResultText(0, 60), "0 of 1 hour");
+  assert.equal(hoursResultText(390, 600, "hours"), "6½ of 10 hours");
+  assert.equal(hoursResultText(0, 60, "hours"), "0 of 1 hour");
   assert.equal(checksResultText(3, 3), "3 of 3");
-  assert.equal(thisWeekText(hoursResultText(120, 600)), "2 of 10 hours this week");
+  assert.equal(thisWeekText(hoursResultText(120, 600, "hours")), "2 of 10 hours this week");
+});
+
+test("a minutes habit reads in min: '120 min a week', '45 of 120 min', '45 of 120 min this week'", () => {
+  const base = { weeklyMinutes: 120, timesPerPeriod: 1, period: "day", timeUnit: "minutes" } as const;
+  assert.equal(habitTargetText(base), "120 min a week");
+  assert.equal(habitTargetText({ ...base, timeUnit: "hours" }), "2 hours a week");
+  assert.equal(hoursResultText(45, 120, "minutes"), "45 of 120 min");
+  assert.equal(thisWeekText(hoursResultText(45, 120, "minutes")), "45 of 120 min this week");
+  assert.equal(hoursResultText(20, 120, "minutes").includes("¼"), false);
 });
 
 test("last week shows its dates, even across a month or a year", () => {
@@ -106,7 +115,7 @@ test("last week shows its dates, even across a month or a year", () => {
 
 test("the month, summary, under-goal and picker lines", () => {
   assert.equal(thisMonthLine(2, 4), "2 of 4 this month");
-  assert.equal(summaryLine("Follow up calls", thisWeekText(hoursResultText(120, 600))), "Follow up calls: 2 of 10 hours this week");
+  assert.equal(summaryLine("Follow up calls", thisWeekText(hoursResultText(120, 600, "hours"))), "Follow up calls: 2 of 10 hours this week");
   assert.equal(summaryLine("Update the CRM", thisWeekText(checksResultText(1, 3))), "Update the CRM: 1 of 3 this week");
   assert.equal(underGoalLine("3 sales this month"), 'Under "3 sales this month"');
   assert.equal(pickerAreaLine("Health", "4 times a week"), "Health · 4 times a week");
@@ -150,10 +159,12 @@ test("the count's plural is one function", () => {
 test("the target sheet's label and stepper unit name the period", () => {
   assert.equal(targetFieldLabel({ track: "checks", period: "week", times: 3 }), "Times a week");
   assert.equal(targetFieldLabel({ track: "checks", period: "month", times: 4 }), "Times a month");
-  assert.equal(targetFieldLabel({ track: "hours", weeklyHours: 10 }), "Hours a week");
+  assert.equal(targetFieldLabel({ track: "hours", timeUnit: "hours", weeklyMinutes: 600 }), "Hours a week");
   assert.equal(targetStepperUnit(3, { track: "checks", period: "week", times: 3 }), "times a week");
   assert.equal(targetStepperUnit(1, { track: "checks", period: "week", times: 1 }), "time a week");
   assert.equal(targetStepperUnit(4, { track: "checks", period: "month", times: 4 }), "times a month");
-  assert.equal(targetStepperUnit(1, { track: "hours", weeklyHours: 1 }), "hour a week");
-  assert.equal(targetStepperUnit(10, { track: "hours", weeklyHours: 10 }), "hours a week");
+  assert.equal(targetStepperUnit(1, { track: "hours", timeUnit: "hours", weeklyMinutes: 60 }), "hour a week");
+  assert.equal(targetStepperUnit(10, { track: "hours", timeUnit: "hours", weeklyMinutes: 600 }), "hours a week");
+  assert.equal(targetFieldLabel({ track: "hours", timeUnit: "minutes", weeklyMinutes: 120 }), "Minutes a week");
+  assert.equal(targetStepperUnit(120, { track: "hours", timeUnit: "minutes", weeklyMinutes: 120 }), "min a week");
 });

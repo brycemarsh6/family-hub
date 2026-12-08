@@ -30,8 +30,9 @@ server side (the sheets are in `WeeklyPlanStepSheets` and friends):
 - **One rule for a changed target:** `src/lib/habitTarget.ts`
   (`checkHabitTarget`, `habitTargetOf`, pure, tested). A checks habit takes
   `{ times }` (weekly or monthly only; every day, set weekdays and every other
-  week are changed in the full editor), an hours habit `{ weeklyHours }` (the
-  habit form's whole 1 to 80 hours, through `checkHoursTarget`).
+  week are changed in the full editor), a time habit `{ weeklyMinutes }` (judged by the
+  stored habit's unit through `checkWeeklyTarget`: whole hours 1 to 80, or
+  15 to 600 minutes in 15s; mission 127).
   `setHabitTarget` (`actions/habits.ts`) guards like `updateHabit`, then
   `setHabitTarget` in `planItemWrites.ts` writes it in one transaction:
   `updateHabit` with that one column, plus `timesPerPeriod` on every plan item
@@ -100,8 +101,9 @@ or "+ New plan" closes the picker and opens the form).
   thrown call shows `loadError` ("Couldn't load that. Try again."), each with one
   Close in the title row.
 - **One rule each:** the "Pick how many times" sentence is `timesRangeMessage`
-  (`habitVocabulary.ts`); the hours limits are `checkWeeklyHours` (hours alone) and
-  `clampWeeklyHours`, used by the target sheet and the habit form; "time" or "times"
+  (`habitVocabulary.ts`); the time limits are `TIME_LIMITS` and
+  `checkWeeklyTarget` (`habitHoursVocabulary.ts`), and a unit switch on the
+  form is `switchTimeUnit` (`habitTarget.ts`); "time" or "times"
   is `timesUnit`, hours' "hour" or "hours" is `unitFor`. A habit's count is stored on
   the habit and on its plan item; `setHabitTarget` and `updateLinkedHabit` (both in
   `planItemWrites.ts`) carry cross comments, so change both together.

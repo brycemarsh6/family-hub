@@ -22,7 +22,7 @@ const GOAL =
 
 const ITEM =
   "{ id, goalId, title, kind (habit | step | reminder), habitId | null, timesPerPeriod, period (day | week | month) | null, count, target, window (this week | this month) | null, " +
-  "done, doneToday, doneAt | null, hours: { doneMinutes, targetMinutes, met, forPersonId } | null }";
+  "done, doneToday, doneAt | null, hours: { timeUnit (hours | minutes), doneMinutes, targetMinutes, met, forPersonId } | null }";
 
 const WHO =
   "Winnie sees every goal that is not private, plus the private ones of the household owner; other people's private goals answer 404 like a missing one. " +
@@ -120,7 +120,7 @@ export const goalOperations: Operation[] = [
     action: "goals.addPlanItem",
     summary:
       "Add a plan item under a goal, last in its list. kind is habit, step or reminder. A habit needs period (day, week or month) and timesPerPeriod (a day takes 1, a week 1 to 7, a month 1 to 31), " +
-      "or track: hours with weeklyHours (whole hours) and paceDays (monsat or every) for a weekly hours target. Only a habit repeats. A habit makes its Habit (the goal owner's, or everyone's on a Together goal; private under a private goal): " +
+      "or track: hours with weeklyHours (whole hours) or, for a minutes habit, timeUnit: minutes with weeklyMinutes (15 to 600 in steps of 15), and paceDays (monsat or every) for a weekly time target. Only a habit repeats. A habit makes its Habit (the goal owner's, or everyone's on a Together goal; private under a private goal): " +
       "check it with POST /habits/{habitId}/check. " + WHO + " Undoable (undo removes the habit too).",
     body: planItemCreateBody,
     response: `201 { item: ${ITEM} }. 400 for anything the plan form would refuse.`,
@@ -131,7 +131,7 @@ export const goalOperations: Operation[] = [
     action: "planItems.update",
     summary:
       "Change a plan item's title, kind or repeat (what is left out stays as it is), and/or done: true / false to tick or untick a step (only a step can be checked off, else 400). " +
-      "A step and a reminder can swap, and become a habit; a habit can't become a step or a reminder here (400: ask the owner). An hours habit keeps its hours unless track is named. " +
+      "A step and a reminder can swap, and become a habit; a habit can't become a step or a reminder here (400: ask the owner). A time habit keeps its time unless track is named. " +
       "A change that changes nothing answers 200 and records nothing. " + WHO + " Undoable.",
     body: planItemPatchBody,
     response: `{ item: ${ITEM} }. 400 for anything the plan form would refuse. 404 if the item is missing or its goal is not hers to change.`,

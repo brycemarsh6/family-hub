@@ -129,7 +129,7 @@ export async function updateHabit(habitId: string, input: HabitInput): Promise<H
 
 /**
  * Change only a habit's weekly target (the Weekly Planning step's target sheet):
- * `{ times }` or `{ weeklyHours }`, judged by `checkHabitTarget`. Guards: session,
+ * `{ times }` or `{ weeklyMinutes }` (in the habit's own unit, read from its row), judged by `checkHabitTarget`. Guards: session,
  * the tablet refused, the habit's row (an archived habit answers as missing), edit policy, then the request. A habit
  * under a goal's plan item moves the item's count in the same write.
  */

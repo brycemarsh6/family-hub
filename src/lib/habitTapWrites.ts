@@ -23,7 +23,7 @@ import "server-only";
 
 import { db } from "@/lib/db";
 import type { HabitLog, HabitTimeEntry, Prisma } from "@/generated/prisma/client";
-import { checkEntryMinutes } from "./habitHoursVocabulary";
+import { checkEntryMinutes, entryRefusal } from "./habitHoursVocabulary";
 import { calendarDaysBetween, utcMidnightInstant, type CalendarDate } from "./householdDate";
 import { loadCarriedDay, loadHabitForAction, loadLogStatus, type HabitForAction } from "./habitsRead";
 import { invalid, missing, type WriteError } from "./writeError";
@@ -38,12 +38,11 @@ import {
 import { atomically } from "./habits/participantWrites";
 
 export const HABIT_NOT_FOUND = "That habit isn't available.";
-export const HABIT_TRACKS_HOURS = "That habit tracks hours.";
+export const HABIT_TRACKS_HOURS = "That habit tracks time.";
 export const HABIT_ARCHIVED = "That habit is archived.";
 export const TAP_DAY_REFUSED = "That day can't be changed.";
 export const HOURS_DAY_REFUSED = "Pick a day from the last week.";
-export const HOURS_MINUTES_REFUSED = "Pick a time from half an hour to 12 hours, in quarter hours.";
-export const HABIT_NOT_HOURS = "That habit doesn't track hours.";
+export const HABIT_NOT_HOURS = "That habit doesn't track time.";
 
 /** The caller's access test on the habit: true when it may be tapped. A refused habit answers like a missing one. */
 export type HabitGuard = (habit: HabitForAction) => boolean;
@@ -173,7 +172,7 @@ export async function logHours(
   const habit = await loadHabitForAction(input.habitId);
   if (!habit || !guard(habit)) return missing(HABIT_NOT_FOUND);
   if (habit.archived) return invalid(HABIT_ARCHIVED);
-  if (!checkEntryMinutes(input.minutes)) return invalid(HOURS_MINUTES_REFUSED);
+  if (!checkEntryMinutes(input.minutes, habit.timeUnit)) return invalid(entryRefusal(habit.timeUnit));
   if (!input.day || !isTapDayAllowed(input.day, today, null)) return invalid(HOURS_DAY_REFUSED);
   const entry = await addHabitTimeRow(
     { habitId: input.habitId, userId: input.forUserId, day: input.day, minutes: input.minutes, loggedById: input.loggedById },
